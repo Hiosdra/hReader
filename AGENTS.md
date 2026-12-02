@@ -89,8 +89,9 @@ network belongs.
   shown: a rule that matches an article the reader opened is dropped.
 - A digest covers one calendar day of busy feeds only: feeds averaging fewer than five articles a day
   over the last week are left out so they are read in full. Articles of one story go to the model as
-  one line. The list's day headers open the day's digest, whose review marks read only unread topic
-  articles the reader did not keep; articles outside the topics are never marked.
+  one line. The list's day headers open the day's digest, whose review marks read exactly the unread topic
+  articles the reader did not keep, without expanding to story siblings; articles outside the topics
+  are never marked.
 - Accepted mute rules match titles with plain keywords, never with the model, and mark matching new
   articles read during sync. Rules, proposals and digests live in `hreader_prefs` as JSON.
 

@@ -29,7 +29,7 @@ class CurationArticleRepositoryIntegrationTest {
     private val stories = StoryRepository(database.articleStoryDao())
     private val repository = CurationArticleRepository(
         database.articleHistorySourceDao(),
-        database.articleStoryDao(),
+        database.articleMutationDao(),
         ArticleMutationRepository(database.articleMutationDao(), database.articleStoryDao())
     )
 
@@ -78,11 +78,11 @@ class CurationArticleRepositoryIntegrationTest {
     }
 
     @Test
-    fun `marking read reports story siblings so undo restores them`() = runBlocking {
+    fun `marking read changes only the unread targets, not their story siblings`() = runBlocking {
         val changed = repository.markRead(listOf(1L, 4L))
 
-        assertEquals(setOf(1L, 2L), changed)
-        assertEquals(setOf(3L), repository.observeUnread(listOf(1L, 2L, 3L, 4L)).first())
+        assertEquals(setOf(1L), changed)
+        assertEquals(setOf(2L, 3L), repository.observeUnread(listOf(1L, 2L, 3L, 4L)).first())
 
         repository.markUnread(changed)
 

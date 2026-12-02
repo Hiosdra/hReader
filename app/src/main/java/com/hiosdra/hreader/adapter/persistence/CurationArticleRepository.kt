@@ -1,7 +1,7 @@
 package com.hiosdra.hreader.adapter.persistence
 
 import com.hiosdra.hreader.adapter.persistence.room.dao.ArticleHistorySourceDao
-import com.hiosdra.hreader.adapter.persistence.room.dao.ArticleStoryDao
+import com.hiosdra.hreader.adapter.persistence.room.dao.ArticleMutationDao
 import com.hiosdra.hreader.core.application.curation.FeedTitleSample
 import com.hiosdra.hreader.core.application.curation.FeedVolume
 import com.hiosdra.hreader.core.application.curation.titleMatchesMuteKeywords
@@ -17,7 +17,7 @@ private const val ID_CHUNK = 500
 
 internal class CurationArticleRepository(
     private val articles: ArticleHistorySourceDao,
-    private val stories: ArticleStoryDao,
+    private val exactMutations: ArticleMutationDao,
     private val mutations: ArticleMutationStore
 ) : CurationArticleSource {
     override suspend fun titlesSince(since: Instant, limit: Int): List<FeedTitleSample> =
@@ -67,19 +67,18 @@ internal class CurationArticleRepository(
     }
 
     override suspend fun markRead(entryIds: Collection<Long>): Set<Long> {
-        val targets = entryIds.distinct()
-        if (targets.isEmpty()) return emptySet()
-        val siblings = targets.chunked(ID_CHUNK).flatMap { stories.getUnreadStorySiblings(it) }
-        val unreadBefore = (targets.map(Long::toString) + siblings).distinct()
+        val unreadTargets = entryIds.distinct().map(Long::toString)
             .chunked(ID_CHUNK)
             .flatMap { articles.getUnreadIds(it) }
-        targets.map(Long::toString).chunked(ID_CHUNK).forEach { mutations.updateReadStatus(it, ArticleStatus.READ) }
-        return unreadBefore.mapNotNull(String::toLongOrNull).toSet()
+        unreadTargets.chunked(ID_CHUNK).forEach {
+            exactMutations.updateStatusForIds(it, ArticleStatus.READ, Instant.now())
+        }
+        return unreadTargets.mapNotNull(String::toLongOrNull).toSet()
     }
 
     override suspend fun markUnread(entryIds: Collection<Long>) {
         entryIds.distinct().map(Long::toString).chunked(ID_CHUNK).forEach {
-            mutations.updateReadStatus(it, ArticleStatus.UNREAD)
+            exactMutations.updateStatusForIds(it, ArticleStatus.UNREAD, null)
         }
     }
 }
