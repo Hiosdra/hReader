@@ -98,6 +98,22 @@ class ReadingSessionTrackerTest {
     }
 
     @Test
+    fun `a checkpoint keeps the session open with the same start`() {
+        tracker.open(1L, ArticleOpenSource.LIST)
+        advance(3_000)
+        tracker.pause()
+
+        val checkpoint = tracker.checkpoint()!!
+        tracker.resume()
+        advance(2_000)
+        val finished = tracker.close()!!
+
+        assertEquals(Duration.ofSeconds(3), checkpoint.activeDuration)
+        assertEquals(checkpoint.startedAt, finished.startedAt)
+        assertEquals(Duration.ofSeconds(5), finished.activeDuration)
+    }
+
+    @Test
     fun `closing without an open session returns nothing`() {
         assertNull(tracker.close())
     }

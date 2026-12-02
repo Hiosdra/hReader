@@ -12,6 +12,15 @@ abstract class ReadingHistoryDao {
     @Insert
     abstract suspend fun insertSession(session: ReadingSessionEntity)
 
+    @Query("DELETE FROM reading_sessions WHERE entryId = :entryId AND startedAt = :startedAt")
+    abstract suspend fun deleteSession(entryId: Long, startedAt: Long)
+
+    @Transaction
+    open suspend fun saveSession(session: ReadingSessionEntity) {
+        deleteSession(session.entryId, session.startedAt)
+        insertSession(session)
+    }
+
     @Insert
     abstract suspend fun insertInteractions(events: List<InteractionEventEntity>)
 

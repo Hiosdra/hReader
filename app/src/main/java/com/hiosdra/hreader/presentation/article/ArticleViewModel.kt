@@ -115,7 +115,10 @@ class ArticleViewModel(
         history.recordSession(readingSession.open(entry.id, source))
     }
 
-    fun onReaderPaused() = readingSession.pause()
+    fun onReaderPaused() {
+        readingSession.pause()
+        history.recordSession(readingSession.checkpoint())
+    }
 
     fun onReaderResumed() = readingSession.resume()
 

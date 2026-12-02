@@ -47,20 +47,16 @@ class ReadingSessionTracker(
         if (session.lastActivityMillis == null) session.lastActivityMillis = elapsedMillis()
     }
 
-    fun close(): ReadingSession? {
+    fun checkpoint(): ReadingSession? {
         val session = active ?: return null
-        active = null
         session.accrue()
-        return ReadingSession(
-            entryId = session.entryId,
-            source = session.source,
-            startedAt = session.startedAt,
-            endedAt = now(),
-            activeDuration = Duration.ofMillis(session.activeMillis),
-            startProgress = session.startProgress ?: 0f,
-            maxProgress = session.maxProgress,
-            endProgress = session.endProgress
-        )
+        return session.snapshot()
+    }
+
+    fun close(): ReadingSession? {
+        val finished = checkpoint()
+        active = null
+        return finished
     }
 
     private inner class ActiveSession(
@@ -80,6 +76,17 @@ class ReadingSessionTracker(
             activeMillis += (current - last).coerceIn(0L, idleCap.toMillis())
             lastActivityMillis = current
         }
+
+        fun snapshot() = ReadingSession(
+            entryId = entryId,
+            source = source,
+            startedAt = startedAt,
+            endedAt = now(),
+            activeDuration = Duration.ofMillis(activeMillis),
+            startProgress = startProgress ?: 0f,
+            maxProgress = maxProgress,
+            endProgress = endProgress
+        )
 
         fun observe(progress: Float) {
             if (startProgress == null) startProgress = progress
