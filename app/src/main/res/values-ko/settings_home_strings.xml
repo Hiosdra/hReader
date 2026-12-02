@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_category_account">계정 및 동기화</string>
+    <string name="settings_category_reading">읽기 및 AI</string>
+    <string name="settings_category_app">개인정보 및 앱</string>
+</resources>

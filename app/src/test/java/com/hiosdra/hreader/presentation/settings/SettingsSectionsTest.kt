@@ -67,6 +67,27 @@ class SettingsSectionsTest {
     }
 
     @Test
+    fun `settings home lists every page with its one-line status and opens it`() {
+        val opened = AtomicReference<SettingsPage?>(null)
+        val context = RuntimeEnvironment.getApplication()
+
+        composeTestRule.setContent {
+            HReaderTheme {
+                SettingsHome(
+                    summaries = mapOf(SettingsPage.SYNC to "Every hour"),
+                    onOpen = { opened.set(it) },
+                    contentPadding = androidx.compose.foundation.layout.PaddingValues()
+                )
+            }
+        }
+
+        composeTestRule.onNodeWithText(context.getString(R.string.settings_category_account)).assertIsDisplayed()
+        composeTestRule.onNodeWithText("Every hour").assertIsDisplayed()
+        composeTestRule.onNodeWithText(context.getString(R.string.settings_sync)).performClick()
+        assertEquals(SettingsPage.SYNC, opened.get())
+    }
+
+    @Test
     fun `sync section forwards interval and toggle changes`() {
         val context = RuntimeEnvironment.getApplication()
         val selectedInterval = AtomicInteger()
