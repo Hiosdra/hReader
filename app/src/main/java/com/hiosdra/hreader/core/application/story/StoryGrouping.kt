@@ -1,0 +1,95 @@
+package com.hiosdra.hreader.core.application.story
+
+import java.time.Duration
+import kotlin.math.abs
+import kotlin.math.sqrt
+
+const val STORY_EMBEDDING_DIMENSIONS = 256
+const val STORY_TEXT_MAX_CHARACTERS = 700
+const val STORY_SIMILARITY_THRESHOLD = 0.80f
+private const val STORY_MERGE_FLOOR = 0.72f
+val STORY_TIME_WINDOW: Duration = Duration.ofHours(48)
+
+fun truncateAndNormalize(vector: FloatArray, dimensions: Int = STORY_EMBEDDING_DIMENSIONS): FloatArray {
+    val truncated = vector.copyOf(minOf(dimensions, vector.size))
+    val norm = sqrt(truncated.fold(0.0) { sum, value -> sum + value * value }).toFloat()
+    if (norm == 0f) return truncated
+    return FloatArray(truncated.size) { index -> truncated[index] / norm }
+}
+
+fun cosineSimilarity(left: FloatArray, right: FloatArray): Float {
+    var dot = 0f
+    for (index in 0 until minOf(left.size, right.size)) dot += left[index] * right[index]
+    return dot
+}
+
+fun storyText(title: String, preview: String?, maxCharacters: Int = STORY_TEXT_MAX_CHARACTERS): String {
+    val body = preview?.trim().orEmpty()
+    val text = if (body.isEmpty()) title.trim() else "${title.trim()}. $body"
+    return text.take(maxCharacters)
+}
+
+fun groupStories(
+    embeddings: List<StoryEmbedding>,
+    threshold: Float = STORY_SIMILARITY_THRESHOLD,
+    window: Duration = STORY_TIME_WINDOW
+): List<StoryLink> {
+    val pairs = candidatePairs(embeddings, threshold, window)
+    val components = embeddings.associate { it.entryId to mutableSetOf(it.entryId) }.toMutableMap()
+    val byId = embeddings.associateBy { it.entryId }
+    pairs.forEach { pair ->
+        val left = components.getValue(pair.left)
+        val right = components.getValue(pair.right)
+        if (left === right) return@forEach
+        if (!canMerge(left, right, byId)) return@forEach
+        left.addAll(right)
+        right.forEach { components[it] = left }
+    }
+    return components.values
+        .distinct()
+        .filter { it.size > 1 }
+        .flatMap { members ->
+            val storyId = members.min()
+            members.map { member ->
+                val similarity = members.filter { it != member }
+                    .maxOf { other -> cosineSimilarity(byId.getValue(member).vector, byId.getValue(other).vector) }
+                StoryLink(member, storyId, similarity)
+            }
+        }
+}
+
+private data class CandidatePair(val left: Long, val right: Long, val similarity: Float)
+
+private fun candidatePairs(
+    embeddings: List<StoryEmbedding>,
+    threshold: Float,
+    window: Duration
+): List<CandidatePair> {
+    val pairs = mutableListOf<CandidatePair>()
+    for (leftIndex in embeddings.indices) {
+        val left = embeddings[leftIndex]
+        for (rightIndex in leftIndex + 1 until embeddings.size) {
+            val right = embeddings[rightIndex]
+            if (left.feedUrl == right.feedUrl) continue
+            val gap = abs(Duration.between(left.publishedAt, right.publishedAt).toMinutes())
+            if (gap > window.toMinutes()) continue
+            val similarity = cosineSimilarity(left.vector, right.vector)
+            if (similarity >= threshold) pairs += CandidatePair(left.entryId, right.entryId, similarity)
+        }
+    }
+    return pairs.sortedByDescending { it.similarity }
+}
+
+private fun canMerge(
+    left: Set<Long>,
+    right: Set<Long>,
+    byId: Map<Long, StoryEmbedding>
+): Boolean {
+    val leftFeeds = left.map { byId.getValue(it).feedUrl }.toSet()
+    if (right.any { byId.getValue(it).feedUrl in leftFeeds }) return false
+    return left.all { leftId ->
+        right.all { rightId ->
+            cosineSimilarity(byId.getValue(leftId).vector, byId.getValue(rightId).vector) >= STORY_MERGE_FLOOR
+        }
+    }
+}

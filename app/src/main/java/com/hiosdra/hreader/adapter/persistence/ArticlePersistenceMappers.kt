@@ -38,7 +38,8 @@ internal fun ArticleListItem.toListEntry(): ArticleListEntry = ArticleListEntry(
     ),
     imageUrl = leadImageUrl,
     status = status ?: ArticleStatus.UNREAD,
-    isBacklog = backlogFetchedAt != null
+    isBacklog = backlogFetchedAt != null,
+    relatedStoryCount = relatedStoryCount
 )
 
 internal fun ArticleReaderItem.toEntry(): Entry = Entry(

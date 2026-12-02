@@ -1,14 +1,69 @@
+import java.net.HttpURLConnection
+import java.net.URI
 import java.util.Properties
 import java.security.MessageDigest
 import org.gradle.api.DefaultTask
 import org.gradle.api.artifacts.component.ModuleComponentIdentifier
+import org.gradle.api.file.DirectoryProperty
 import org.gradle.api.file.RegularFileProperty
+import org.gradle.api.provider.MapProperty
 import org.gradle.api.provider.Property
 import org.gradle.api.tasks.Input
 import org.gradle.api.tasks.InputFile
+import org.gradle.api.tasks.OutputDirectory
 import org.gradle.api.tasks.PathSensitive
 import org.gradle.api.tasks.PathSensitivity
 import org.gradle.api.tasks.TaskAction
+
+abstract class DownloadEmbeddingModelTask : DefaultTask() {
+    @get:Input
+    abstract val files: MapProperty<String, String>
+
+    @get:Input
+    abstract val baseUrl: Property<String>
+
+    @get:OutputDirectory
+    abstract val outputDir: DirectoryProperty
+
+    @TaskAction
+    fun download() {
+        val directory = outputDir.get().asFile.resolve("embedding").apply { mkdirs() }
+        val token = System.getenv("HF_TOKEN")?.takeIf { it.isNotBlank() }
+        files.get().forEach { (name, expectedSha256) ->
+            val target = directory.resolve(name)
+            if (target.isFile && target.sha256() == expectedSha256) return@forEach
+            val partial = directory.resolve("$name.part")
+            val connection = URI("${baseUrl.get()}/$name").toURL().openConnection() as HttpURLConnection
+            token?.let { connection.setRequestProperty("Authorization", "Bearer $it") }
+            connection.instanceFollowRedirects = true
+            val status = connection.responseCode
+            if (status != 200) {
+                logger.warn(
+                    "EmbeddingGemma $name could not be downloaded (HTTP $status). " +
+                        "Set HF_TOKEN for an account that accepted the Gemma terms; the app will build without story grouping."
+                )
+                directory.listFiles()?.forEach { it.delete() }
+                return
+            }
+            connection.inputStream.use { input -> partial.outputStream().use { input.copyTo(it) } }
+            check(partial.sha256() == expectedSha256) { "Unexpected checksum for EmbeddingGemma $name" }
+            check(partial.renameTo(target)) { "Could not move EmbeddingGemma $name into place" }
+        }
+    }
+
+    private fun java.io.File.sha256(): String {
+        val digest = MessageDigest.getInstance("SHA-256")
+        inputStream().use { input ->
+            val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
+            while (true) {
+                val read = input.read(buffer)
+                if (read < 0) break
+                digest.update(buffer, 0, read)
+            }
+        }
+        return digest.digest().joinToString("") { byte -> "%02x".format(byte) }
+    }
+}
 
 abstract class VerifyLocalArtifactTask : DefaultTask() {
     @get:InputFile
@@ -177,8 +232,16 @@ android {
             }
         }
     }
+    androidResources {
+        noCompress += listOf("tflite", "model")
+    }
     packaging {
         jniLibs {
+            excludes += setOf(
+                "**/libgecko_embedding_model_jni.so",
+                "**/libsqlite_vector_store_jni.so",
+                "**/libtext_chunker_jni.so"
+            )
             keepDebugSymbols += setOf(
                 "**/libandroidx.graphics.path.so",
                 "**/libonnxruntime.so",
@@ -203,6 +266,24 @@ composeCompiler {
 // Configure KSP to export Room schemas
 ksp {
     arg("room.incremental", "true")
+}
+
+val downloadEmbeddingModel = tasks.register<DownloadEmbeddingModelTask>("downloadEmbeddingModel") {
+    baseUrl.set(
+        "https://huggingface.co/litert-community/embeddinggemma-300m/resolve/459f1d37fec9635eb1730ebdbc219bfc3226c8e7"
+    )
+    files.put(
+        "embeddinggemma-300M_seq256_mixed-precision.tflite",
+        "37115ef7bff76cd37dd86abe503ff511b1032bf85fc624a85c49c84899e92bc5"
+    )
+    files.put("sentencepiece.model", "d6daa52d93d7aad10e8388bd526c4e501d914b47177398d1d9621f1fe48438c7")
+    outputs.cacheIf { false }
+}
+
+androidComponents {
+    onVariants { variant ->
+        variant.sources.assets?.addGeneratedSourceDirectory(downloadEmbeddingModel, DownloadEmbeddingModelTask::outputDir)
+    }
 }
 
 val verifyLocalArtifacts = tasks.register<VerifyLocalArtifactTask>("verifyLocalArtifacts") {
@@ -309,6 +390,10 @@ dependencies {
 
     // On-device Gemma inference
     implementation(libs.litert.lm.android)
+    implementation(libs.localagents.rag) {
+        exclude(group = "org.json", module = "json")
+        exclude(group = "com.google.mediapipe", module = "tasks-genai")
+    }
 
     // Testing - JUnit
     testImplementation(libs.junit)

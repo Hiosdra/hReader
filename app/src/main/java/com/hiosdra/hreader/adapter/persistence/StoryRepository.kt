@@ -1,0 +1,53 @@
+package com.hiosdra.hreader.adapter.persistence
+
+import com.hiosdra.hreader.adapter.persistence.room.dao.ArticleStoryDao
+import com.hiosdra.hreader.adapter.persistence.room.entity.ArticleEmbedding
+import com.hiosdra.hreader.adapter.persistence.room.entity.ArticleStoryLink
+import com.hiosdra.hreader.core.application.port.out.StoryStore
+import com.hiosdra.hreader.core.application.story.StoryCandidate
+import com.hiosdra.hreader.core.application.story.StoryEmbedding
+import com.hiosdra.hreader.core.application.story.StoryLink
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
+import java.time.Instant
+
+internal class StoryRepository(
+    private val dao: ArticleStoryDao
+) : StoryStore {
+    override suspend fun articlesMissingEmbedding(since: Instant, modelId: String, limit: Int): List<StoryCandidate> =
+        dao.getArticlesMissingEmbedding(since, modelId, limit).mapNotNull { row ->
+            val entryId = row.articleId.toLongOrNull() ?: return@mapNotNull null
+            StoryCandidate(entryId, row.feedUrl, row.title, row.preview, row.publishedAt)
+        }
+
+    override suspend fun saveEmbeddings(embeddings: Map<Long, FloatArray>, modelId: String, embeddedAt: Instant) {
+        dao.upsertEmbeddings(
+            embeddings.map { (entryId, vector) -> ArticleEmbedding(entryId, vector.toBytes(), modelId, embeddedAt) }
+        )
+    }
+
+    override suspend fun embeddingsSince(since: Instant, modelId: String): List<StoryEmbedding> =
+        dao.getEmbeddingsSince(since, modelId).map { row ->
+            StoryEmbedding(row.entryId, row.feedUrl, row.publishedAt, row.vector.toFloats())
+        }
+
+    override suspend fun replaceLinks(windowEntryIds: List<Long>, links: List<StoryLink>) {
+        dao.replaceLinks(windowEntryIds, links.map { ArticleStoryLink(it.entryId, it.storyId, it.similarity) })
+    }
+
+    override suspend fun deleteOrphans() {
+        dao.deleteOrphanEmbeddings()
+        dao.deleteOrphanLinks()
+    }
+}
+
+internal fun FloatArray.toBytes(): ByteArray {
+    val buffer = ByteBuffer.allocate(size * Float.SIZE_BYTES).order(ByteOrder.LITTLE_ENDIAN)
+    forEach(buffer::putFloat)
+    return buffer.array()
+}
+
+internal fun ByteArray.toFloats(): FloatArray {
+    val buffer = ByteBuffer.wrap(this).order(ByteOrder.LITTLE_ENDIAN)
+    return FloatArray(size / Float.SIZE_BYTES) { buffer.getFloat() }
+}

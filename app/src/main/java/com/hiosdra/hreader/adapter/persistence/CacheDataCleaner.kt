@@ -33,6 +33,8 @@ internal class CacheDataCleaner(
             articleRecordDao.clearSearchIndex()
             db.feedDao().clearAll()
             db.fullSyncSeenDao().deleteAll()
+            db.articleStoryDao().clearEmbeddings()
+            db.articleStoryDao().clearLinks()
         }
     }
 

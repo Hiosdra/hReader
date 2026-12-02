@@ -54,6 +54,8 @@ private const val CONTENT_SYNC_WORK = "ContentSyncWorker"
 private const val SYNC_PIPELINE_WORK = "SyncPipeline"
 private const val MAINTENANCE_WORK = "SyncMaintenance"
 private const val CURATION_WORK = "FeedCuration"
+private const val STORY_GROUPING_WORK = "StoryGrouping"
+private const val STORY_GROUPING_DELAY_MINUTES = 3L
 private const val CURATION_INTERVAL_HOURS = 24L
 private const val OFFLINE_PREPARATION_TAG = "OfflinePreparation"
 private const val FULL_OFFLINE_PREPARATION_TAG = "FullOfflinePreparation"
@@ -168,6 +170,19 @@ class SyncScheduler(
         scheduleCuration()
     }
 
+    private fun enqueueStoryGrouping() {
+        val request = OneTimeWorkRequestBuilder<StoryGroupingWorker>()
+            .setInitialDelay(STORY_GROUPING_DELAY_MINUTES, TimeUnit.MINUTES)
+            .setConstraints(
+                Constraints.Builder()
+                    .setRequiresBatteryNotLow(true)
+                    .setRequiresStorageNotLow(true)
+                    .build()
+            )
+            .build()
+        workManager.enqueueUniqueWork(STORY_GROUPING_WORK, ExistingWorkPolicy.REPLACE, request)
+    }
+
     private fun scheduleCuration() {
         val request = PeriodicWorkRequestBuilder<FeedCurationWorker>(CURATION_INTERVAL_HOURS, TimeUnit.HOURS)
             .setConstraints(
@@ -188,6 +203,7 @@ class SyncScheduler(
             ExistingWorkPolicy.KEEP,
             prefetchRequest(runId = syncRunId)
         ).then(aiOverviewPreloadRequest()).then(maintenanceRequest()).enqueue()
+        enqueueStoryGrouping()
     }
 
     override fun request(intent: SyncIntent): SyncOperationId? {
@@ -229,6 +245,7 @@ class SyncScheduler(
             continuation = continuation.then(fullPageRequest(plan, operationTitle, syncRunId))
         }
         continuation.then(maintenanceRequest()).enqueue()
+        enqueueStoryGrouping()
         return SyncOperationId(syncWork.id.toString())
     }
 

@@ -32,6 +32,7 @@ espresso = "3.7.0"
 archunit = "1.5.1"
 mockk = "1.14.12"
 litert-lm = "0.18.1"
+localagents-rag = "0.3.0"
 uiautomator = "2.4.1"
 benchmark-macro = "1.5.0"
 
@@ -87,6 +88,7 @@ archunit = { module = "com.tngtech.archunit:archunit", version.ref = "archunit" 
 archunit-junit4 = { module = "com.tngtech.archunit:archunit-junit4", version.ref = "archunit" }
 mockk = { module = "io.mockk:mockk", version.ref = "mockk" }
 litert-lm-android = { module = "com.google.ai.edge.litertlm:litertlm-android", version.ref = "litert-lm" }
+localagents-rag = { module = "com.google.ai.edge.localagents:localagents-rag", version.ref = "localagents-rag" }
 androidx-compose-ui-test-manifest = { module = "androidx.compose.ui:ui-test-manifest" }
 androidx-compose-ui-tooling = { module = "androidx.compose.ui:ui-tooling" }
 androidx-test-uiautomator = { module = "androidx.test.uiautomator:uiautomator", version.ref = "uiautomator" }

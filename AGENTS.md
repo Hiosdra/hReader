@@ -89,6 +89,18 @@ network belongs.
 - Accepted mute rules match titles with plain keywords, never with the model, and mark matching new
   articles read during sync. Rules, proposals and digests live in `hreader_prefs` as JSON.
 
+## Story grouping
+
+- EmbeddingGemma 300M (LiteRT, Gemma Terms of Use) is bundled in the APK. The gated files are
+  downloaded at build time by `downloadEmbeddingModel` with `HF_TOKEN`, for an account that accepted
+  the Gemma terms, and verified against pinned SHA-256 sums; without a token the app builds without
+  the model and story grouping stays off. CI reads the `HF_TOKEN` repository secret.
+- `StoryGroupingWorker` runs a few minutes after each sync. It embeds recent titles and previews,
+  links articles from different feeds whose vectors are close and that were published within 48
+  hours, and stores vectors and links in `article_embeddings` and `article_story_links`.
+- The list shows how many other sources carry the same story, counted in SQL. Marking one article
+  of a story read marks the other unread articles of that story read.
+
 ## Style
 
 - No Javadoc, no inline comments, no feature docs. Use meaningful names instead.

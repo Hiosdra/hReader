@@ -222,7 +222,8 @@ private fun ArticleListEntry.toArticleRowModel(
     preview = preview,
     feedTitle = feed.title.ifBlank { unknownFeedTitle },
     publishedTime = timeFormatter.format(publishedAt),
-    isRead = isRead
+    isRead = isRead,
+    relatedStoryCount = relatedStoryCount
 )
 
 private fun itemKey(item: ArticleListItem): String = when (item) {

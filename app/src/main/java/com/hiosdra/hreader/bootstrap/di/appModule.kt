@@ -6,6 +6,12 @@ import com.hiosdra.hreader.adapter.persistence.room.AppDatabase
 import com.hiosdra.hreader.adapter.persistence.room.APP_MIGRATIONS
 import com.hiosdra.hreader.adapter.persistence.history.ReadingHistoryRepository
 import com.hiosdra.hreader.adapter.persistence.CurationArticleRepository
+import com.hiosdra.hreader.adapter.persistence.StoryRepository
+import com.hiosdra.hreader.adapter.ai.embedding.EmbeddingGemmaEmbedder
+import com.hiosdra.hreader.core.application.port.out.StoryStore
+import com.hiosdra.hreader.core.application.port.out.TextEmbedder
+import com.hiosdra.hreader.core.application.usecase.story.StoryGroupingUseCase
+import com.hiosdra.hreader.entrypoint.worker.StoryGroupingWorker
 import com.hiosdra.hreader.adapter.preferences.CurationPreferencesStore
 import com.hiosdra.hreader.core.application.port.out.CurationArticleSource
 import com.hiosdra.hreader.core.application.port.out.CurationAssistant
@@ -194,6 +200,10 @@ val appModule = module {
     single { get<ReadingHistoryDatabase>().readingHistoryDao() }
     single { get<AppDatabase>().articleHistorySourceDao() }
     single { get<AppDatabase>().feedBoilerplateDao() }
+    single { get<AppDatabase>().articleStoryDao() }
+    single<StoryStore> { StoryRepository(get()) }
+    single<TextEmbedder> { EmbeddingGemmaEmbedder(androidApplication()) }
+    single { StoryGroupingUseCase(get<StoryStore>(), get<TextEmbedder>()) }
     single<FeedBoilerplateSource> { FeedBoilerplateRepository(get()) }
     single<ReadingHistoryStore> { ReadingHistoryRepository(get(), get()) }
     single { get<AppDatabase>().articleQueryDao() }
@@ -254,7 +264,7 @@ val appModule = module {
     }
     single { ArticleQueryRepository(get(), get()) }
     single<ArticleQueryStore> { get<ArticleQueryRepository>() }
-    single<ArticleMutationStore> { ArticleMutationRepository(get()) }
+    single<ArticleMutationStore> { ArticleMutationRepository(get(), get()) }
     single<ArticleSyncStore> { get<ArticleSyncEngine>() }
     single { ArticleMaintenanceRepository(get()) }
     single<ArticleMaintenanceStore> { get<ArticleMaintenanceRepository>() }
@@ -519,6 +529,7 @@ val appModule = module {
     worker { TtsModelDownloadWorker(get(), get(), get(), get()) }
     worker { GemmaModelDownloadWorker(get(), get(), get(), get()) }
     worker { FeedCurationWorker(get(), get(), get()) }
+    worker { StoryGroupingWorker(get(), get(), get()) }
     viewModel { CurationViewModel(get()) }
     viewModel { MainViewModel(get(), get(), get(), get()) }
     viewModel { FeedsViewModel(get(), get<SyncHealthUseCase>().observeSyncActivity()) }

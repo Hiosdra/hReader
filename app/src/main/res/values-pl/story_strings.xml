@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="article_related_sources">
+        <item quantity="one">+%d źródło</item>
+        <item quantity="few">+%d źródła</item>
+        <item quantity="many">+%d źródeł</item>
+        <item quantity="other">+%d źródła</item>
+    </plurals>
+</resources>
