@@ -341,7 +341,8 @@ val appModule = module {
             db = get(),
             imagesDir = File(androidApplication().filesDir, "article_images"),
             pagesDir = File(androidApplication().filesDir, "article_pages"),
-            maintenance = get()
+            maintenance = get(),
+            curation = get()
         )
     }
     single { CacheMaintenanceRepository(get(), get(), get(), get(), get(), get(), get()) }
