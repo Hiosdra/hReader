@@ -48,7 +48,7 @@ class ReadingHistoryRepository(
     override suspend fun recordSession(session: ReadingSession) {
         val source = sourcesFor(listOf(session.entryId)).firstOrNull()
         val content = articles.getBestContent(session.entryId, session.entryId.toString())
-        history.insertSession(
+        history.saveSession(
             ReadingSessionEntity(
                 articleKey = source?.articleKey() ?: entryKey(session.entryId),
                 entryId = session.entryId,
@@ -137,7 +137,10 @@ class ReadingHistoryRepository(
 
     private fun ArticleHistorySource.urlOrNull(): String? = url.trim().takeIf { it.isNotEmpty() }
 
-    private fun ArticleHistorySource.articleKey(): String = urlOrNull() ?: entryKey(entryId())
+    private fun ArticleHistorySource.articleKey(): String {
+        val url = urlOrNull() ?: return entryKey(entryId())
+        return feedUrl?.let { "$it|$url" } ?: url
+    }
 
     private fun entryKey(entryId: Long): String = "entry:$entryId"
 

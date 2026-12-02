@@ -75,7 +75,7 @@ class ReadingHistoryRepositoryIntegrationTest {
         cache.articleRecordDao().clearAll()
 
         val stored = history.allSessions().single()
-        assertEquals("https://example.com/one", stored.articleKey)
+        assertEquals("https://example.com/feed.xml|https://example.com/one", stored.articleKey)
         assertEquals("First", stored.title)
         assertEquals("https://example.com/feed.xml", stored.feedUrl)
         assertEquals("Example Feed", stored.feedTitle)
@@ -83,6 +83,29 @@ class ReadingHistoryRepositoryIntegrationTest {
         assertEquals(42_000L, stored.activeMillis)
         assertEquals(0.8f, stored.maxProgress)
         assertEquals("LIST", stored.source)
+    }
+
+    @Test
+    fun `a checkpointed session is replaced when it ends`() = runBlocking {
+        repository.recordSession(session(entryId = 1L))
+        repository.recordSession(session(entryId = 1L).copy(activeDuration = Duration.ofSeconds(90), maxProgress = 1f))
+
+        val stored = history.allSessions().single()
+        assertEquals(90_000L, stored.activeMillis)
+        assertEquals(1f, stored.maxProgress)
+    }
+
+    @Test
+    fun `the same article in two feeds keeps separate impressions`() = runBlocking {
+        cache.feedDao().insertFeeds(listOf(FeedEntity(8L, "Mirror", "https://mirror.example", "https://mirror.example/feed.xml")))
+        cache.articleRecordDao().insertArticles(listOf(article(id = "4", url = "https://example.com/one", title = "First").copy(feedId = 8L)))
+
+        repository.recordImpressions(listOf(1L, 4L), Instant.parse("2026-12-01T10:00:00Z"))
+
+        val impressions = history.allImpressions().associateBy { it.entryId }
+        assertEquals(1, impressions.getValue(1L).seenCount)
+        assertEquals("https://mirror.example/feed.xml", impressions.getValue(4L).feedUrl)
+        assertEquals("Mirror", impressions.getValue(4L).feedTitle)
     }
 
     @Test
