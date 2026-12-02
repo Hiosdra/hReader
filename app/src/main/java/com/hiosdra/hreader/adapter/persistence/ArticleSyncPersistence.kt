@@ -27,7 +27,8 @@ internal class ArticleSyncPersistence(
     private val fullSyncSeenDao: FullSyncSeenDao,
     private val db: AppDatabase,
     private val imageStore: ArticleImageStore,
-    private val credibilityStore: CredibilityStore
+    private val credibilityStore: CredibilityStore,
+    private val boilerplate: FeedBoilerplateSource
 ) {
     suspend fun clearFullSyncSeenState() = fullSyncSeenDao.deleteAll()
 
@@ -61,6 +62,7 @@ internal class ArticleSyncPersistence(
         if (result.invalidatedEntryIds.isNotEmpty()) {
             credibilityStore.invalidateForEntries(result.invalidatedEntryIds)
         }
+        relearnBoilerplate(result.changedArticles)
         return result.stats
     }
 
@@ -76,6 +78,19 @@ internal class ArticleSyncPersistence(
         db.withTransaction {
             feedDao.insertFeeds(feeds.preservingFeedSettings())
             articleRecordDao.insertArticles(articles)
+        }
+        relearnBoilerplate(articles)
+    }
+
+    private suspend fun relearnBoilerplate(articles: List<ArticleEntity>) {
+        if (articles.isEmpty()) return
+        val articleIdsByFeed = articles.groupBy({ it.feedId }, { it.id })
+        try {
+            boilerplate.relearn(articleIdsByFeed)
+        } catch (error: CancellationException) {
+            throw error
+        } catch (error: Exception) {
+            Log.w(TAG, "Could not refresh feed boilerplate: ${error.message}")
         }
     }
 
@@ -134,7 +149,8 @@ internal class ArticleSyncPersistence(
                 inserted = inserted,
                 updated = changed.size - inserted
             ),
-            invalidatedEntryIds = invalidatedEntryIds
+            invalidatedEntryIds = invalidatedEntryIds,
+            changedArticles = changed.map { it.second }
         )
     }
 
@@ -152,6 +168,7 @@ internal class ArticleSyncPersistence(
 
     private data class PagePersistenceResult(
         val stats: ArticleSyncStats,
-        val invalidatedEntryIds: List<Long>
+        val invalidatedEntryIds: List<Long>,
+        val changedArticles: List<ArticleEntity>
     )
 }

@@ -5,6 +5,8 @@ import com.hiosdra.hreader.R
 import com.hiosdra.hreader.adapter.persistence.room.AppDatabase
 import com.hiosdra.hreader.adapter.persistence.room.APP_MIGRATIONS
 import com.hiosdra.hreader.adapter.persistence.history.ReadingHistoryRepository
+import com.hiosdra.hreader.adapter.persistence.FeedBoilerplateRepository
+import com.hiosdra.hreader.adapter.persistence.FeedBoilerplateSource
 import com.hiosdra.hreader.adapter.persistence.history.room.READING_HISTORY_DATABASE_NAME
 import com.hiosdra.hreader.adapter.persistence.history.room.ReadingHistoryDatabase
 import com.hiosdra.hreader.adapter.preferences.ReadingHistoryPreferencesStore
@@ -183,6 +185,8 @@ val appModule = module {
     }
     single { get<ReadingHistoryDatabase>().readingHistoryDao() }
     single { get<AppDatabase>().articleHistorySourceDao() }
+    single { get<AppDatabase>().feedBoilerplateDao() }
+    single<FeedBoilerplateSource> { FeedBoilerplateRepository(get()) }
     single<ReadingHistoryStore> { ReadingHistoryRepository(get(), get()) }
     single { get<AppDatabase>().articleQueryDao() }
     single { get<AppDatabase>().articleRecordDao() }
@@ -210,7 +214,8 @@ val appModule = module {
             fullSyncSeenDao = get(),
             db = get(),
             imageStore = get(),
-            credibilityStore = get()
+            credibilityStore = get(),
+            boilerplate = get()
         )
     }
     single { PendingArticleStatusUploader(api = get(), backendIdentity = get(), pendingChanges = get()) }
@@ -279,7 +284,8 @@ val appModule = module {
     single {
         ArticleContentPreparationService(
             embeddedMediaLabel = { androidApplication().getString(R.string.article_open_embedded_media) },
-            articleRecordDao = get()
+            articleRecordDao = get(),
+            boilerplate = get()
         )
     }
     single { ArticleImageDownloadCoordinator(get(), get(named("applicationScope"))) }

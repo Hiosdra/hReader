@@ -17,6 +17,7 @@ import com.hiosdra.hreader.adapter.persistence.room.dao.ArticleReadingPositionDa
 import com.hiosdra.hreader.adapter.persistence.room.dao.ArticleRecordDao
 import com.hiosdra.hreader.adapter.persistence.room.dao.ArticleRetentionDao
 import com.hiosdra.hreader.adapter.persistence.room.dao.ArticleStatsDao
+import com.hiosdra.hreader.adapter.persistence.room.dao.FeedBoilerplateDao
 import com.hiosdra.hreader.adapter.persistence.room.dao.FeedDao
 import com.hiosdra.hreader.adapter.persistence.room.dao.FullSyncSeenDao
 import com.hiosdra.hreader.adapter.persistence.room.dao.PendingChangeDao
@@ -69,4 +70,5 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun articleReadingPositionDao(): ArticleReadingPositionDao
     abstract fun fullSyncSeenDao(): FullSyncSeenDao
     abstract fun articleHistorySourceDao(): ArticleHistorySourceDao
+    abstract fun feedBoilerplateDao(): FeedBoilerplateDao
 }

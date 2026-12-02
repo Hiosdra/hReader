@@ -3,6 +3,7 @@ package com.hiosdra.hreader.adapter.persistence
 import com.hiosdra.hreader.adapter.persistence.room.dao.ArticleRecordDao
 import com.hiosdra.hreader.adapter.persistence.room.entity.ArticleContent
 import com.hiosdra.hreader.core.application.content.ArticleHtmlTransformer
+import com.hiosdra.hreader.core.application.content.FeedBoilerplate
 import com.hiosdra.hreader.core.application.content.leadImageUrl
 import com.hiosdra.hreader.core.application.content.prepareArticleImages
 import kotlinx.coroutines.Dispatchers
@@ -31,16 +32,19 @@ internal object ArticleContentImageManifest {
 
 internal class ArticleContentPreparationService(
     private val embeddedMediaLabel: () -> String,
-    private val articleRecordDao: ArticleRecordDao
+    private val articleRecordDao: ArticleRecordDao,
+    private val boilerplate: FeedBoilerplateSource
 ) {
     suspend fun prepare(entryId: Long, content: String, baseUrl: String): PreparedArticle {
         val article = articleRecordDao.getArticlesImmediate(listOf(entryId.toString())).firstOrNull()
+        val feedBoilerplate = article?.let { boilerplate.forFeed(it.feedId) } ?: FeedBoilerplate.NONE
         return withContext(Dispatchers.Default) {
             val images = prepareArticleImages(
                 content,
                 baseUrl,
                 embeddedMediaLabel(),
-                article?.title.orEmpty()
+                article?.title.orEmpty(),
+                feedBoilerplate
             )
             PreparedArticle(
                 html = images.html,
@@ -61,16 +65,15 @@ internal class ArticleContentPreparationService(
             return prepare(entryId, stored.content, stored.url)
         }
 
-        val articleTitle = articleRecordDao.getArticlesImmediate(listOf(entryId.toString()))
-            .firstOrNull()
-            ?.title
-            .orEmpty()
+        val article = articleRecordDao.getArticlesImmediate(listOf(entryId.toString())).firstOrNull()
+        val feedBoilerplate = article?.let { boilerplate.forFeed(it.feedId) } ?: FeedBoilerplate.NONE
         val normalizedContent = withContext(Dispatchers.Default) {
             ArticleHtmlTransformer.transform(
                 html = stored.content,
                 baseUrl = stored.url,
-                articleTitle = articleTitle,
-                embeddedMediaLabel = embeddedMediaLabel()
+                articleTitle = article?.title.orEmpty(),
+                embeddedMediaLabel = embeddedMediaLabel(),
+                boilerplate = feedBoilerplate
             )
         }
         return PreparedArticle(normalizedContent, storedImageUrls, stored.leadImageUrl)

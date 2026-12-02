@@ -216,7 +216,8 @@ private class EngineFixture(context: Context) {
         fullSyncSeenDao = database.fullSyncSeenDao(),
         db = database,
         imageStore = images,
-        credibilityStore = credibility
+        credibilityStore = credibility,
+        boilerplate = FeedBoilerplateSource.None
     )
     val engine = ArticleSyncEngine(
         persistence = persistence,
