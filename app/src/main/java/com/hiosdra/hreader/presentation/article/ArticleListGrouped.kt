@@ -53,7 +53,9 @@ internal fun ArticleListGrouped(
     onCheckedChange: (entryId: Long, checked: Boolean) -> Unit,
     readStateAnimationEnabled: Boolean,
     contentPadding: PaddingValues = PaddingValues(),
+    onImpressions: (Set<Long>) -> Unit = {},
 ) {
+    TrackListImpressions(listState = listState, onImpressions = onImpressions)
     val snapshot = items.itemSnapshotList.items
     val locale = LocalLocale.current.platformLocale
     val timeFormatter = remember(locale) {
@@ -224,7 +226,7 @@ private fun ArticleListEntry.toArticleRowModel(
 )
 
 private fun itemKey(item: ArticleListItem): String = when (item) {
-    is ArticleListItem.Article -> "article-${item.entry.id}"
+    is ArticleListItem.Article -> "$ARTICLE_ITEM_KEY_PREFIX${item.entry.id}"
     is ArticleListItem.DayHeader -> "day-${item.date}"
 }
 

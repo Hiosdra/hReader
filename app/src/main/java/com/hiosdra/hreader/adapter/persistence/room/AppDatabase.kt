@@ -4,6 +4,7 @@ import androidx.room.Database
 import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
 import com.hiosdra.hreader.adapter.persistence.room.dao.ArticleContentDao
+import com.hiosdra.hreader.adapter.persistence.room.dao.ArticleHistorySourceDao
 import com.hiosdra.hreader.adapter.persistence.room.dao.ArticleCredibilityDao
 import com.hiosdra.hreader.adapter.persistence.room.dao.ArticleImageDao
 import com.hiosdra.hreader.adapter.persistence.room.dao.ArticleAiOverviewDao
@@ -67,4 +68,5 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun articlePageSnapshotDao(): ArticlePageSnapshotDao
     abstract fun articleReadingPositionDao(): ArticleReadingPositionDao
     abstract fun fullSyncSeenDao(): FullSyncSeenDao
+    abstract fun articleHistorySourceDao(): ArticleHistorySourceDao
 }

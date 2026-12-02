@@ -19,6 +19,13 @@ fun hasReadableArticleText(html: String?): Boolean {
     return plainText(html).isReadableText()
 }
 
+fun articleWordCount(html: String?): Int? {
+    if (html.isNullOrBlank()) return null
+    val text = plainText(html)
+    if (!text.isReadableText()) return null
+    return text.split(COLLAPSIBLE_WHITESPACE).count { word -> word.any(Char::isLetterOrDigit) }
+}
+
 fun articlePreviewHtml(preview: String?): String? {
     if (preview.isNullOrBlank()) return null
     val escaped = Jsoup.parseBodyFragment("").body().appendText(preview).html()

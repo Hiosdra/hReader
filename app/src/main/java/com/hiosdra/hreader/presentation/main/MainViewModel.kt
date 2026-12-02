@@ -10,6 +10,7 @@ import com.hiosdra.hreader.core.application.sync.OfflinePreparationProgress
 import com.hiosdra.hreader.core.application.sync.OfflinePreparationStage
 import com.hiosdra.hreader.core.application.sync.SyncOperationState
 import com.hiosdra.hreader.core.application.sync.SyncOperationStatus
+import com.hiosdra.hreader.core.application.usecase.history.ReadingHistoryUseCase
 import com.hiosdra.hreader.core.application.usecase.main.MainReaderUseCase
 import com.hiosdra.hreader.core.domain.model.ArticleListItem
 import com.hiosdra.hreader.core.domain.model.ArticleListQuery
@@ -44,7 +45,8 @@ private const val KEY_SEARCH_QUERY = "search_query"
 class MainViewModel(
     private val reader: MainReaderUseCase,
     private val articlePaging: ArticlePagingProvider,
-    private val savedStateHandle: SavedStateHandle
+    private val savedStateHandle: SavedStateHandle,
+    private val history: ReadingHistoryUseCase
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(
         MainUiState(
@@ -54,7 +56,7 @@ class MainViewModel(
         )
     )
     val uiState: StateFlow<MainUiState> = _uiState.asStateFlow()
-    private val readActions = MainArticleReadActions(reader, viewModelScope, _uiState)
+    private val readActions = MainArticleReadActions(reader, history, viewModelScope, _uiState)
 
     private val query = MutableStateFlow(
         ArticleListQuery(
@@ -200,6 +202,11 @@ class MainViewModel(
 
     fun dismissError() {
         _uiState.update { it.copy(error = null) }
+    }
+
+    fun recordImpressions(entryIds: Set<Long>) {
+        if (_uiState.value.searchQuery.isNotBlank()) return
+        history.recordImpressions(entryIds)
     }
 
     fun updateEntryReadStatus(entryId: Long, checked: Boolean) {

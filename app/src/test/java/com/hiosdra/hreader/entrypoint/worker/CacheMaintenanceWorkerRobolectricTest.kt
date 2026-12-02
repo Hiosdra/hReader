@@ -107,7 +107,8 @@ class CacheMaintenanceWorkerRobolectricTest {
                     articleRepository = maintenanceStore,
                     cacheMaintenance = cacheMaintenance,
                     syncPerformanceLogger = CacheMaintenancePerformanceTracker(),
-                    errorReportingManager = errorReporter
+                    errorReportingManager = errorReporter,
+                    readingHistory = mockk(relaxed = true)
                 )
             } else {
                 null

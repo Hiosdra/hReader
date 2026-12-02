@@ -65,6 +65,19 @@ Release builds permit no cleartext traffic. The debug variant overrides
 `res/xml/network_security_config.xml` to allow it, which is where a plain-HTTP server on the local
 network belongs.
 
+## Reading history
+
+- What the reader sees, opens, how long and how far they read, and what they do with an article is
+  recorded locally for future ranking and filtering features. It is recorded only through
+  `ReadingHistoryUseCase`, which drops writes while the user has turned it off in Settings.
+- It lives in its own Room database, `hreader-history` (`ReadingHistoryDatabase`), not in the cache:
+  switching backends and destructive cache migrations must not wipe it. Its schema changes need a
+  `Migration`; it has no destructive fallback.
+- Records are keyed by article URL and feed URL, never by backend IDs, and copy the title and feed
+  title so they stay meaningful after the article leaves the cache.
+- It is excluded from cloud backup and device transfer, and `CacheMaintenanceWorker` prunes
+  records older than 365 days.
+
 ## Style
 
 - No Javadoc, no inline comments, no feature docs. Use meaningful names instead.

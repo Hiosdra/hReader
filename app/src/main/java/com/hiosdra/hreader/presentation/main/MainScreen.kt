@@ -253,7 +253,8 @@ internal fun MainScreen(
                         onCheckedChange = viewModel::updateEntryReadStatus,
                         readStateAnimationEnabled = !uiState.isBulkReadStateUpdating &&
                             uiState.syncState != com.hiosdra.hreader.core.application.sync.SyncOperationState.RUNNING,
-                        contentPadding = PaddingValues(bottom = dockHeight + 32.dp)
+                        contentPadding = PaddingValues(bottom = dockHeight + 32.dp),
+                        onImpressions = viewModel::recordImpressions
                     )
                 }
             }

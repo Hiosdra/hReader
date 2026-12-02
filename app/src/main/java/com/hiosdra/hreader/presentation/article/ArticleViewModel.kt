@@ -5,6 +5,9 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.hiosdra.hreader.R
 import com.hiosdra.hreader.core.application.content.articlePreviewHtml
+import com.hiosdra.hreader.core.application.history.ArticleInteraction
+import com.hiosdra.hreader.core.application.history.ArticleOpenSource
+import com.hiosdra.hreader.core.application.usecase.history.ReadingHistoryUseCase
 import com.hiosdra.hreader.core.application.usecase.article.ArticleReaderUseCase
 import com.hiosdra.hreader.core.application.usecase.article.ArticleDisplayPreferencesUseCase
 import com.hiosdra.hreader.core.application.usecase.article.ArticleDisplayPreferences
@@ -14,6 +17,7 @@ import com.hiosdra.hreader.core.domain.model.ArticleListQuery
 import com.hiosdra.hreader.core.domain.model.ArticleStatus
 import com.hiosdra.hreader.core.domain.model.Entry
 import com.hiosdra.hreader.core.domain.model.OfflinePage
+import com.hiosdra.hreader.core.domain.model.isRead
 import com.hiosdra.hreader.presentation.text.UiText
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
@@ -43,7 +47,8 @@ internal fun readerFallbackContent(entry: Entry): String? =
 
 class ArticleViewModel(
     private val reader: ArticleReaderUseCase,
-    private val displayPreferencesUseCase: ArticleDisplayPreferencesUseCase
+    private val displayPreferencesUseCase: ArticleDisplayPreferencesUseCase,
+    private val history: ReadingHistoryUseCase
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(
         ArticleUiState(
@@ -67,6 +72,8 @@ class ArticleViewModel(
     private var listResolved = false
     private var listResolutionJob: Job? = null
     private val readingPositionWriteJobs = mutableMapOf<Long, Job>()
+    private val readingSession = history.newSessionTracker()
+    private var hasShownArticle = false
 
     init {
         viewModelScope.launch {
@@ -101,6 +108,30 @@ class ArticleViewModel(
         contentCoordinator.loadAround(index)
     }
 
+    fun onArticleShown(index: Int) {
+        val entry = _uiState.value.navigation.entries.getOrNull(index) ?: return
+        val source = if (hasShownArticle) ArticleOpenSource.PAGER else ArticleOpenSource.LIST
+        hasShownArticle = true
+        history.recordSession(readingSession.open(entry.id, source))
+    }
+
+    fun onReaderPaused() = readingSession.pause()
+
+    fun onReaderResumed() = readingSession.resume()
+
+    fun recordInteraction(entryId: Long, interaction: ArticleInteraction) =
+        history.recordInteraction(entryId, interaction)
+
+    fun toggleReadStatus(index: Int) {
+        val entry = _uiState.value.navigation.entries.getOrNull(index) ?: return
+        val markRead = !entry.isRead
+        recordInteraction(
+            entry.id,
+            if (markRead) ArticleInteraction.MARKED_READ else ArticleInteraction.MARKED_UNREAD
+        )
+        updateReadStatus(index, markRead)
+    }
+
     fun updateReadStatus(index: Int, isRead: Boolean) {
         val entry = _uiState.value.navigation.entries.getOrNull(index) ?: return
         val newStatus = if (isRead) ArticleStatus.READ else ArticleStatus.UNREAD
@@ -128,7 +159,9 @@ class ArticleViewModel(
                 reader.markUnreadAsReadUpTo(feedId, entry.id, entry.publishedAt)
             }.onSuccess { action ->
                 if (action.count > 0) {
+                    history.recordBulkRead(action.markedAt, ArticleInteraction.MARKED_READ_UP_TO)
                     onMarkedAsRead(action.count) {
+                        history.forgetBulkRead(action.markedAt)
                         viewModelScope.launch {
                             runCatchingCancellable { action.undo() }
                                 .onFailure { Log.w(BULK_READ_TAG, "Could not undo bulk read state", it) }
@@ -225,6 +258,7 @@ class ArticleViewModel(
 
     fun saveReadingProgress(entryId: Long, progress: Float) {
         val normalized = progress.coerceIn(0f, 1f)
+        readingSession.recordProgress(entryId, normalized)
         if (normalized == 0f) {
             clearReadingProgress(entryId)
             return
@@ -243,6 +277,11 @@ class ArticleViewModel(
         enqueueReadingPositionWrite(entryId) {
             reader.saveReadingProgress(entryId, normalized)
         }
+    }
+
+    fun completeReading(entryId: Long) {
+        readingSession.recordProgress(entryId, 1f)
+        clearReadingProgress(entryId)
     }
 
     fun clearReadingProgress(entryId: Long) {
@@ -272,16 +311,29 @@ class ArticleViewModel(
         _uiState.update { it.copy(content = it.content.copy(contentError = null)) }
     }
 
-    fun generateAiOverview(entryId: Long) = aiCoordinator.generateOverview(entryId)
+    fun generateAiOverview(entryId: Long) {
+        recordInteraction(entryId, ArticleInteraction.AI_OVERVIEW_REQUESTED)
+        aiCoordinator.generateOverview(entryId)
+    }
 
-    fun generateAiArticleSummary(entryId: Long) = aiCoordinator.generateArticleSummary(entryId)
+    fun generateAiArticleSummary(entryId: Long) {
+        recordInteraction(entryId, ArticleInteraction.AI_SUMMARY_REQUESTED)
+        aiCoordinator.generateArticleSummary(entryId)
+    }
 
-    fun analyzeCredibility(entryId: Long, forceRefresh: Boolean = false) =
+    fun analyzeCredibility(entryId: Long, forceRefresh: Boolean = false) {
+        recordInteraction(entryId, ArticleInteraction.CREDIBILITY_REQUESTED)
         aiCoordinator.analyzeCredibility(entryId, forceRefresh)
+    }
 
     fun clearOverviewError() = aiCoordinator.clearOverviewError()
 
     fun clearArticleSummaryError() = aiCoordinator.clearArticleSummaryError()
 
     fun clearScoreError() = aiCoordinator.clearScoreError()
+
+    override fun onCleared() {
+        history.recordSession(readingSession.close())
+        super.onCleared()
+    }
 }

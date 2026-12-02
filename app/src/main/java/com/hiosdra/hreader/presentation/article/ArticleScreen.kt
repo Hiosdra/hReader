@@ -5,6 +5,7 @@ import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableFloatStateOf
@@ -18,12 +19,16 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.currentBackStackEntryAsState
 import coil3.ImageLoader as CoilImageLoader
 import com.hiosdra.hreader.R
 import com.hiosdra.hreader.core.application.content.hasReadableArticleText
+import com.hiosdra.hreader.core.application.history.ArticleInteraction
 import com.hiosdra.hreader.core.application.port.out.ArticleImageDownloader
 import com.hiosdra.hreader.core.application.port.out.ArticleImageLoader
 import com.hiosdra.hreader.core.application.port.out.ArticleImageSharer
@@ -143,6 +148,18 @@ fun ArticleScreen(
     LaunchedEffect(currentRoute) {
         viewModel.refreshDisplayPreferences()
     }
+    val lifecycleOwner = LocalLifecycleOwner.current
+    DisposableEffect(lifecycleOwner, viewModel) {
+        val observer = LifecycleEventObserver { _, event ->
+            when (event) {
+                Lifecycle.Event.ON_START -> viewModel.onReaderResumed()
+                Lifecycle.Event.ON_STOP -> viewModel.onReaderPaused()
+                else -> Unit
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
 
     val currentOfflinePageAvailable = navigation.entries
         .getOrNull(navigation.currentIndex)
@@ -168,6 +185,7 @@ fun ArticleScreen(
         if (!pagerPositioned) return@LaunchedEffect
         snapshotFlow { pagerState.settledPage }.collect { page ->
             val entry = viewModel.uiState.value.navigation.entries.getOrNull(page) ?: return@collect
+            viewModel.onArticleShown(page)
             if (ttsController.state.value.articleId?.let { it != entry.id } == true) {
                 ttsController.pause()
             }
@@ -236,6 +254,7 @@ fun ArticleScreen(
             viewModel.getContentForEntry(entry.id)
                 ?.takeIf(::hasReadableArticleText)
                 ?.let { html ->
+                    viewModel.recordInteraction(entry.id, ArticleInteraction.LISTENED_ALOUD)
                     ttsScope.launch {
                         ttsController.play(
                             articleId = entry.id,
@@ -266,13 +285,18 @@ fun ArticleScreen(
             }
         Unit
     }
+    val recordCurrentArticleInteraction: (String, ArticleInteraction) -> Unit = { url, interaction ->
+        currentEntry?.takeIf { it.url == url }?.let { viewModel.recordInteraction(it.id, interaction) }
+    }
     val openArticleInChrome: (String) -> Unit = { url ->
         if (content.isOnline && url.isNotBlank()) {
+            recordCurrentArticleInteraction(url, ArticleInteraction.OPENED_IN_BROWSER)
             dispatchEffect(ArticleRouteEffect.OpenBrowser(url))
         }
     }
     val openArticleThroughPaywall: (String, PaywallBypassMethod) -> Unit = { url, method ->
         if (content.isOnline && url.isNotBlank()) {
+            recordCurrentArticleInteraction(url, ArticleInteraction.OPENED_THROUGH_PAYWALL_BYPASS)
             dispatchEffect(ArticleRouteEffect.OpenPaywall(url, method))
         }
     }
@@ -318,18 +342,17 @@ fun ArticleScreen(
         onIncreaseTextScale = {
             textScale = (textScale + ARTICLE_TEXT_SCALE_STEP).coerceAtMost(MAX_ARTICLE_TEXT_SCALE)
         },
-        onToggleRead = {
-            currentEntry?.let { entry ->
-                viewModel.updateReadStatus(
-                    index = navigation.currentIndex,
-                    isRead = !entry.isRead
-                )
-            }
-        },
+        onToggleRead = { viewModel.toggleReadStatus(navigation.currentIndex) },
         onBack = { navController.popBackStack() },
-        onToggleWebView = { isWebViewMode = !isWebViewMode },
+        onToggleWebView = {
+            if (!isWebViewMode) {
+                currentEntry?.let { viewModel.recordInteraction(it.id, ArticleInteraction.OPENED_WEB_VIEW) }
+            }
+            isWebViewMode = !isWebViewMode
+        },
         onShare = {
             currentEntry?.let { entry ->
+                viewModel.recordInteraction(entry.id, ArticleInteraction.SHARED)
                 dispatchEffect(ArticleRouteEffect.ShareArticle(entry.title, entry.url))
             }
         },
@@ -378,7 +401,7 @@ fun ArticleScreen(
         coilImageLoader = coilImageLoader,
         remoteResourcePolicy = remoteResourcePolicy,
         onReadingProgressChanged = viewModel::saveReadingProgress,
-        onReadingCompleted = viewModel::clearReadingProgress,
+        onReadingCompleted = viewModel::completeReading,
         onRetryContent = viewModel::retryContent,
         onEffect = dispatchEffect,
         onAiOverview = viewModel::generateAiOverview,

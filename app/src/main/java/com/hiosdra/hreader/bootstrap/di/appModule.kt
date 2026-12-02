@@ -4,6 +4,13 @@ import androidx.room.Room
 import com.hiosdra.hreader.R
 import com.hiosdra.hreader.adapter.persistence.room.AppDatabase
 import com.hiosdra.hreader.adapter.persistence.room.APP_MIGRATIONS
+import com.hiosdra.hreader.adapter.persistence.history.ReadingHistoryRepository
+import com.hiosdra.hreader.adapter.persistence.history.room.READING_HISTORY_DATABASE_NAME
+import com.hiosdra.hreader.adapter.persistence.history.room.ReadingHistoryDatabase
+import com.hiosdra.hreader.adapter.preferences.ReadingHistoryPreferencesStore
+import com.hiosdra.hreader.core.application.port.out.ReadingHistoryPreferences
+import com.hiosdra.hreader.core.application.port.out.ReadingHistoryStore
+import com.hiosdra.hreader.core.application.usecase.history.ReadingHistoryUseCase
 import com.hiosdra.hreader.adapter.persistence.ArticleContentRepository
 import com.hiosdra.hreader.adapter.persistence.ArticleContentPrefetchService
 import com.hiosdra.hreader.adapter.persistence.ArticleContentPreparationService
@@ -166,6 +173,16 @@ val appModule = module {
             .fallbackToDestructiveMigration(false)
             .build()
     }
+    single {
+        Room.databaseBuilder(
+            androidApplication(),
+            ReadingHistoryDatabase::class.java,
+            READING_HISTORY_DATABASE_NAME
+        ).build()
+    }
+    single { get<ReadingHistoryDatabase>().readingHistoryDao() }
+    single { get<AppDatabase>().articleHistorySourceDao() }
+    single<ReadingHistoryStore> { ReadingHistoryRepository(get(), get()) }
     single { get<AppDatabase>().articleQueryDao() }
     single { get<AppDatabase>().articleRecordDao() }
     single { get<AppDatabase>().articleStatsDao() }
@@ -323,6 +340,14 @@ val appModule = module {
     single<BackendPreferences> { BackendPreferencesStore(get(), get()) }
     single<AiPreferences> { AiPreferencesStore(get(), get()) }
     single<ReaderPreferences> { ReaderPreferencesStore(get()) }
+    single<ReadingHistoryPreferences> { ReadingHistoryPreferencesStore(get()) }
+    single {
+        ReadingHistoryUseCase(
+            store = get<ReadingHistoryStore>(),
+            preferences = get<ReadingHistoryPreferences>(),
+            scope = get(named("applicationScope"))
+        )
+    }
     single<SentryPreferences> { SentryPreferencesStore(get()) }
     single<PerformancePreferences> { PerformancePreferencesStore(get(), get()) }
     single<SyncPreferences> { SyncPreferencesStore(get()) }
@@ -463,13 +488,13 @@ val appModule = module {
     worker { ContentSyncWorker(get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }
     worker { ArticleContentSyncWorker(get(), get(), get(), get(), get(), get(), get(), get(), get()) }
     worker { ArticleAiOverviewPreloadWorker(get(), get(), get(), get(), get(), get(), get(), get(), get()) }
-    worker { CacheMaintenanceWorker(get(), get(), get(), get(), get(), get()) }
+    worker { CacheMaintenanceWorker(get(), get(), get(), get(), get(), get(), get()) }
     worker { FullPageSyncWorker(get(), get(), get(), get(), get(), get(), get(), get()) }
     worker { TtsModelDownloadWorker(get(), get(), get(), get()) }
     worker { GemmaModelDownloadWorker(get(), get(), get(), get()) }
-    viewModel { MainViewModel(get(), get(), get()) }
+    viewModel { MainViewModel(get(), get(), get(), get()) }
     viewModel { FeedsViewModel(get(), get<SyncHealthUseCase>().observeSyncActivity()) }
-    viewModel { ArticleViewModel(get(), get()) }
+    viewModel { ArticleViewModel(get(), get(), get()) }
     viewModel { AddFeedViewModel(get()) }
     viewModel { SettingsViewModel(get(), get(), get(), get(), get()) }
     single { SyncHealthUseCase(get(), get(), get(), get(), get()) }

@@ -63,7 +63,8 @@ class MainViewModelTest {
         val viewModel = MainViewModel(
             reader = reader,
             articlePaging = ArticlePagingProvider { flowOf(PagingData.empty()) },
-            savedStateHandle = SavedStateHandle()
+            savedStateHandle = SavedStateHandle(),
+            history = mockk(relaxed = true)
         )
 
         viewModel.refreshFromNetwork()

@@ -2,6 +2,8 @@ package com.hiosdra.hreader.presentation.main
 
 import android.util.Log
 import com.hiosdra.hreader.R
+import com.hiosdra.hreader.core.application.history.ArticleInteraction
+import com.hiosdra.hreader.core.application.usecase.history.ReadingHistoryUseCase
 import com.hiosdra.hreader.core.application.usecase.main.MainReaderUseCase
 import com.hiosdra.hreader.core.application.util.runCatchingCancellable
 import com.hiosdra.hreader.presentation.text.UiText
@@ -12,10 +14,15 @@ import kotlinx.coroutines.launch
 
 internal class MainArticleReadActions(
     private val reader: MainReaderUseCase,
+    private val history: ReadingHistoryUseCase,
     private val scope: CoroutineScope,
     private val uiState: MutableStateFlow<MainUiState>
 ) {
     fun updateEntryReadStatus(entryId: Long, checked: Boolean) {
+        history.recordInteraction(
+            entryId,
+            if (checked) ArticleInteraction.MARKED_READ else ArticleInteraction.MARKED_UNREAD
+        )
         applyReadStatus(listOf(entryId), read = checked)
     }
 
@@ -37,6 +44,7 @@ internal class MainArticleReadActions(
                         return@launch
                     }
                 if (marker.count == 0) return@launch
+                history.recordBulkRead(marker.markedAt, ArticleInteraction.MARKED_READ_IN_BULK)
                 uiState.update {
                     it.copy(
                         undo = UndoableAction(
@@ -61,6 +69,7 @@ internal class MainArticleReadActions(
     fun undoLastAction() {
         val action = uiState.value.undo ?: return
         uiState.update { it.copy(undo = null) }
+        history.forgetBulkRead(action.marker.markedAt)
         scope.launch {
             runCatchingCancellable { reader.undoBulkRead(action.marker) }
                 .onFailure { Log.w(TAG, "Could not undo bulk read state", it) }
