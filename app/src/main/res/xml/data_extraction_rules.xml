@@ -4,12 +4,14 @@
    They have a file of their own precisely so this exclusion can be narrow: excluding the whole of
    hreader_prefs kept the secrets off backup but took every reading preference with them.
    The cache holds nothing the server cannot rebuild, so it is excluded from both paths.
+   The reading history describes how the person reads, so it never leaves the device either.
 -->
 <data-extraction-rules>
     <cloud-backup>
         <exclude domain="sharedpref" path="hreader_secrets.xml" />
         <exclude domain="file" path="datastore/hreader_secrets.preferences_pb" />
         <exclude domain="database" path="hreader-db" />
+        <exclude domain="database" path="hreader-history" />
         <exclude domain="file" path="article_images" />
         <exclude domain="file" path="article_pages" />
         <exclude domain="file" path="tts_models" />
@@ -19,6 +21,7 @@
         <exclude domain="sharedpref" path="hreader_secrets.xml" />
         <exclude domain="file" path="datastore/hreader_secrets.preferences_pb" />
         <exclude domain="database" path="hreader-db" />
+        <exclude domain="database" path="hreader-history" />
         <exclude domain="file" path="article_images" />
         <exclude domain="file" path="article_pages" />
         <exclude domain="file" path="tts_models" />

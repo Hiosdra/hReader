@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_category_account">账户与同步</string>
+    <string name="settings_category_reading">阅读与 AI</string>
+    <string name="settings_category_app">隐私与应用</string>
+</resources>

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="reading_history_title">Leseverlauf</string>
+    <string name="reading_history_description">Nur auf diesem Gerät gespeichert und nie gesichert: welche Artikel du öffnest oder überspringst, wie lange und wie weit du sie liest und was du mit ihnen machst. hReader nutzt ihn, um zu lernen, welche Artikel dir wichtig sind.</string>
+    <string name="reading_history_empty">Noch nichts aufgezeichnet.</string>
+    <string name="reading_history_counts">Lesesitzungen: %1$d\nIn Listen gesehene Artikel: %2$d\nAufgezeichnete Aktionen: %3$d</string>
+    <string name="reading_history_since">Aufgezeichnet seit %1$s</string>
+    <string name="reading_history_export">Als JSON exportieren</string>
+    <string name="reading_history_exported">Leseverlauf exportiert.</string>
+    <string name="reading_history_export_failed">Leseverlauf konnte nicht exportiert werden.</string>
+    <string name="reading_history_clear">Leseverlauf löschen</string>
+    <string name="reading_history_clear_confirm_title">Leseverlauf löschen?</string>
+    <string name="reading_history_clear_confirm_message">Alle auf diesem Gerät aufgezeichneten Lesesitzungen, Listenansichten und Aktionen werden gelöscht. Dies kann nicht rückgängig gemacht werden.</string>
+    <string name="reading_history_clear_confirm">Löschen</string>
+    <string name="reading_history_cleared">Leseverlauf gelöscht.</string>
+    <string name="reading_history_clear_failed">Leseverlauf konnte nicht gelöscht werden.</string>
+</resources>

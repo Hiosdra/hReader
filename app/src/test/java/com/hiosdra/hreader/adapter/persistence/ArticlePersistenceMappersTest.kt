@@ -33,10 +33,12 @@ class ArticlePersistenceMappersTest {
             feedTitle = null,
             feedSiteUrl = "https://example.com",
             feedUrl = null,
-            feedAutoMarkRead = null
+            feedAutoMarkRead = null,
+            relatedStoryCount = 2
         ).toListEntry()
 
         assertEquals(42L, entry.id)
+        assertEquals(2, entry.relatedStoryCount)
         assertEquals(ArticleStatus.UNREAD, entry.status)
         assertEquals("https://example.com/image", entry.imageUrl)
         assertEquals(7L, entry.feed.id)

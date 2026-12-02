@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
@@ -33,6 +34,9 @@ import com.hiosdra.hreader.R
 import com.hiosdra.hreader.core.domain.model.ArticleListEntry
 import com.hiosdra.hreader.core.domain.model.ArticleListItem
 import com.hiosdra.hreader.core.domain.model.isRead
+import com.hiosdra.hreader.presentation.digest.DayDigestChip
+import com.hiosdra.hreader.presentation.digest.DayDigestChipButton
+import com.hiosdra.hreader.presentation.digest.DayDigestOverview
 import com.hiosdra.hreader.presentation.theme.HReaderSpacing
 import java.time.LocalDate
 import java.time.ZoneId
@@ -53,7 +57,11 @@ internal fun ArticleListGrouped(
     onCheckedChange: (entryId: Long, checked: Boolean) -> Unit,
     readStateAnimationEnabled: Boolean,
     contentPadding: PaddingValues = PaddingValues(),
+    onImpressions: (Set<Long>) -> Unit = {},
+    digestOverview: DayDigestOverview? = null,
+    onOpenDigest: (LocalDate) -> Unit = {},
 ) {
+    TrackListImpressions(listState = listState, onImpressions = onImpressions)
     val snapshot = items.itemSnapshotList.items
     val locale = LocalLocale.current.platformLocale
     val timeFormatter = remember(locale) {
@@ -62,6 +70,11 @@ internal fun ArticleListGrouped(
             .withZone(ZoneId.systemDefault())
     }
     val unknownFeedTitle = stringResource(R.string.article_unknown_feed)
+    val loadedArticlesPerDay = remember(snapshot) {
+        snapshot.filterIsInstance<ArticleListItem.Article>()
+            .groupingBy { it.entry.publishedAt.atZone(ZoneId.systemDefault()).toLocalDate() }
+            .eachCount()
+    }
     val separatorIndices = remember(snapshot) {
         snapshot.mapIndexedNotNull { index, item ->
             index.takeIf { item is ArticleListItem.DayHeader }
@@ -114,7 +127,14 @@ internal fun ArticleListGrouped(
                     key = "day-${separator.date}",
                     contentType = DAY_CONTENT_TYPE
                 ) {
-                    DayHeader(separator.date)
+                    DayHeader(
+                        date = separator.date,
+                        digestChip = digestOverview?.chipFor(
+                            separator.date,
+                            loadedArticlesPerDay[separator.date] ?: 0
+                        ),
+                        onOpenDigest = { onOpenDigest(separator.date) }
+                    )
                 }
                 rangeStart = separatorIndex + 1
             }
@@ -220,11 +240,12 @@ private fun ArticleListEntry.toArticleRowModel(
     preview = preview,
     feedTitle = feed.title.ifBlank { unknownFeedTitle },
     publishedTime = timeFormatter.format(publishedAt),
-    isRead = isRead
+    isRead = isRead,
+    relatedStoryCount = relatedStoryCount
 )
 
 private fun itemKey(item: ArticleListItem): String = when (item) {
-    is ArticleListItem.Article -> "article-${item.entry.id}"
+    is ArticleListItem.Article -> "$ARTICLE_ITEM_KEY_PREFIX${item.entry.id}"
     is ArticleListItem.DayHeader -> "day-${item.date}"
 }
 
@@ -234,21 +255,27 @@ private fun itemContentType(item: ArticleListItem): String = when (item) {
 }
 
 @Composable
-private fun DayHeader(date: LocalDate) {
+private fun DayHeader(
+    date: LocalDate,
+    digestChip: DayDigestChip? = null,
+    onOpenDigest: () -> Unit = {}
+) {
     val locale = LocalLocale.current.platformLocale
     Surface(
         color = MaterialTheme.colorScheme.surfaceContainerLow,
         modifier = Modifier.fillMaxWidth()
     ) {
-        Box(
+        Row(
             modifier = Modifier
                 .fillMaxWidth()
+                .heightIn(min = 40.dp)
                 .padding(
                     start = HReaderSpacing.space4,
                     end = HReaderSpacing.space4,
                     top = HReaderSpacing.space3,
                     bottom = HReaderSpacing.space2
-                )
+                ),
+            verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
                 text = date.format(
@@ -256,8 +283,9 @@ private fun DayHeader(date: LocalDate) {
                 ),
                 style = MaterialTheme.typography.titleSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.align(Alignment.CenterStart)
+                modifier = Modifier.weight(1f)
             )
+            digestChip?.let { DayDigestChipButton(chip = it, onClick = onOpenDigest) }
         }
     }
     HorizontalDivider(

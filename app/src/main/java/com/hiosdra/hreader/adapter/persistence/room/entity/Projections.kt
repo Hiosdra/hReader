@@ -19,7 +19,8 @@ data class ArticleListItem(
     val feedTitle: String?,
     val feedSiteUrl: String?,
     val feedUrl: String?,
-    val feedAutoMarkRead: Boolean?
+    val feedAutoMarkRead: Boolean?,
+    val relatedStoryCount: Int
 )
 
 data class ArticleReaderItem(

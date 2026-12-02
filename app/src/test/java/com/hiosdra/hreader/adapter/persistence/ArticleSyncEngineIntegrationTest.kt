@@ -7,6 +7,9 @@ import androidx.room.withTransaction
 import com.hiosdra.hreader.adapter.persistence.room.AppDatabase
 import com.hiosdra.hreader.adapter.persistence.room.entity.ArticleEntity
 import com.hiosdra.hreader.adapter.persistence.room.entity.FeedEntity
+import com.hiosdra.hreader.core.application.curation.CurationState
+import com.hiosdra.hreader.core.application.curation.InMemoryCurationStore
+import com.hiosdra.hreader.core.application.curation.MuteRule
 import com.hiosdra.hreader.core.application.observability.ArticleSyncStats
 import com.hiosdra.hreader.core.application.observability.SyncPerformanceOperation
 import com.hiosdra.hreader.core.application.port.out.ArticleImageStore
@@ -77,6 +80,27 @@ class ArticleSyncEngineIntegrationTest {
         assertEquals(0, fullSyncSeenCount())
         assertTrue(fixture.preferences.getLastFullSyncTimestamp() > 0L)
         assertNull(fixture.preferences.getSyncCheckpoint())
+    }
+
+    @Test
+    fun `new articles matching an accepted mute rule arrive read and queued for the server`() = runBlocking {
+        val feed = Feed(1L, "Feed", "https://example.com", "https://example.com/feed.xml")
+        fixture.curation.update {
+            CurationState(
+                rules = listOf(
+                    MuteRule("rule", feed.feedUrl, feed.title, "Third", listOf("article 3"), Instant.EPOCH)
+                )
+            )
+        }
+        fixture.backend.feeds = listOf(feed)
+        fixture.backend.unreadPage = { EntriesPage(listOf(entry(3L, feed), entry(4L, feed)), null) }
+
+        fixture.engine.refreshArticles(forceFullSync = true)
+
+        val stored = fixture.database.articleRecordDao().getArticlesImmediate(listOf("3", "4")).associateBy { it.id }
+        assertEquals(ArticleStatus.READ, stored.getValue("3").status)
+        assertTrue(stored.getValue("3").pendingSync)
+        assertEquals(ArticleStatus.UNREAD, stored.getValue("4").status)
     }
 
     @Test
@@ -209,6 +233,7 @@ private class EngineFixture(context: Context) {
     private val identity = FixedBackendIdentity()
     private val images = mockk<ArticleImageStore>(relaxed = true)
     private val credibility = mockk<CredibilityStore>(relaxed = true)
+    val curation = InMemoryCurationStore()
     private val persistence = ArticleSyncPersistence(
         articleRecordDao = database.articleRecordDao(),
         articleContentDao = database.articleContentDao(),
@@ -216,7 +241,9 @@ private class EngineFixture(context: Context) {
         fullSyncSeenDao = database.fullSyncSeenDao(),
         db = database,
         imageStore = images,
-        credibilityStore = credibility
+        credibilityStore = credibility,
+        boilerplate = FeedBoilerplateSource.None,
+        curation = curation
     )
     val engine = ArticleSyncEngine(
         persistence = persistence,

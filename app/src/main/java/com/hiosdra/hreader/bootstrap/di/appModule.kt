@@ -4,6 +4,33 @@ import androidx.room.Room
 import com.hiosdra.hreader.R
 import com.hiosdra.hreader.adapter.persistence.room.AppDatabase
 import com.hiosdra.hreader.adapter.persistence.room.APP_MIGRATIONS
+import com.hiosdra.hreader.adapter.persistence.history.ReadingHistoryRepository
+import com.hiosdra.hreader.adapter.persistence.CurationArticleRepository
+import com.hiosdra.hreader.adapter.persistence.StoryRepository
+import com.hiosdra.hreader.adapter.ai.embedding.EmbeddingGemmaEmbedder
+import com.hiosdra.hreader.core.application.port.out.StoryStore
+import com.hiosdra.hreader.core.application.port.out.TextEmbedder
+import com.hiosdra.hreader.core.application.usecase.story.StoryGroupingUseCase
+import com.hiosdra.hreader.entrypoint.worker.StoryGroupingWorker
+import com.hiosdra.hreader.adapter.preferences.CurationPreferencesStore
+import com.hiosdra.hreader.core.application.port.out.CurationArticleSource
+import com.hiosdra.hreader.core.application.port.out.CurationAssistant
+import com.hiosdra.hreader.core.application.port.out.CurationStore
+import com.hiosdra.hreader.core.application.usecase.curation.CurationUseCase
+import com.hiosdra.hreader.core.application.usecase.curation.DailyDigestUseCase
+import com.hiosdra.hreader.entrypoint.worker.FeedCurationWorker
+import com.hiosdra.hreader.presentation.curation.CurationViewModel
+import com.hiosdra.hreader.presentation.digest.DayDigestBadgesViewModel
+import com.hiosdra.hreader.presentation.digest.DigestViewModel
+import com.hiosdra.hreader.adapter.persistence.FeedBoilerplateRepository
+import com.hiosdra.hreader.adapter.persistence.FeedBoilerplateSource
+import com.hiosdra.hreader.adapter.persistence.history.room.READING_HISTORY_DATABASE_NAME
+import com.hiosdra.hreader.adapter.persistence.history.room.ReadingHistoryDatabase
+import com.hiosdra.hreader.adapter.preferences.ReadingHistoryPreferencesStore
+import com.hiosdra.hreader.core.application.port.out.ReadingHistoryPreferences
+import com.hiosdra.hreader.core.application.port.out.ReadingHistoryStore
+import com.hiosdra.hreader.core.application.usecase.history.ReadingHistoryUseCase
+import com.hiosdra.hreader.presentation.settings.ReadingHistoryViewModel
 import com.hiosdra.hreader.adapter.persistence.ArticleContentRepository
 import com.hiosdra.hreader.adapter.persistence.ArticleContentPrefetchService
 import com.hiosdra.hreader.adapter.persistence.ArticleContentPreparationService
@@ -166,6 +193,22 @@ val appModule = module {
             .fallbackToDestructiveMigration(false)
             .build()
     }
+    single {
+        Room.databaseBuilder(
+            androidApplication(),
+            ReadingHistoryDatabase::class.java,
+            READING_HISTORY_DATABASE_NAME
+        ).build()
+    }
+    single { get<ReadingHistoryDatabase>().readingHistoryDao() }
+    single { get<AppDatabase>().articleHistorySourceDao() }
+    single { get<AppDatabase>().feedBoilerplateDao() }
+    single { get<AppDatabase>().articleStoryDao() }
+    single<StoryStore> { StoryRepository(get()) }
+    single<TextEmbedder> { EmbeddingGemmaEmbedder(androidApplication()) }
+    single { StoryGroupingUseCase(get<StoryStore>(), get<TextEmbedder>()) }
+    single<FeedBoilerplateSource> { FeedBoilerplateRepository(get()) }
+    single<ReadingHistoryStore> { ReadingHistoryRepository(get(), get()) }
     single { get<AppDatabase>().articleQueryDao() }
     single { get<AppDatabase>().articleRecordDao() }
     single { get<AppDatabase>().articleStatsDao() }
@@ -192,7 +235,9 @@ val appModule = module {
             fullSyncSeenDao = get(),
             db = get(),
             imageStore = get(),
-            credibilityStore = get()
+            credibilityStore = get(),
+            boilerplate = get(),
+            curation = get()
         )
     }
     single { PendingArticleStatusUploader(api = get(), backendIdentity = get(), pendingChanges = get()) }
@@ -222,7 +267,7 @@ val appModule = module {
     }
     single { ArticleQueryRepository(get(), get()) }
     single<ArticleQueryStore> { get<ArticleQueryRepository>() }
-    single<ArticleMutationStore> { ArticleMutationRepository(get()) }
+    single<ArticleMutationStore> { ArticleMutationRepository(get(), get()) }
     single<ArticleSyncStore> { get<ArticleSyncEngine>() }
     single { ArticleMaintenanceRepository(get()) }
     single<ArticleMaintenanceStore> { get<ArticleMaintenanceRepository>() }
@@ -261,7 +306,8 @@ val appModule = module {
     single {
         ArticleContentPreparationService(
             embeddedMediaLabel = { androidApplication().getString(R.string.article_open_embedded_media) },
-            articleRecordDao = get()
+            articleRecordDao = get(),
+            boilerplate = get()
         )
     }
     single { ArticleImageDownloadCoordinator(get(), get(named("applicationScope"))) }
@@ -295,7 +341,8 @@ val appModule = module {
             db = get(),
             imagesDir = File(androidApplication().filesDir, "article_images"),
             pagesDir = File(androidApplication().filesDir, "article_pages"),
-            maintenance = get()
+            maintenance = get(),
+            curation = get()
         )
     }
     single { CacheMaintenanceRepository(get(), get(), get(), get(), get(), get(), get()) }
@@ -323,8 +370,33 @@ val appModule = module {
     single<BackendPreferences> { BackendPreferencesStore(get(), get()) }
     single<AiPreferences> { AiPreferencesStore(get(), get()) }
     single<ReaderPreferences> { ReaderPreferencesStore(get()) }
+    single<ReadingHistoryPreferences> { ReadingHistoryPreferencesStore(get()) }
+    single {
+        ReadingHistoryUseCase(
+            store = get<ReadingHistoryStore>(),
+            preferences = get<ReadingHistoryPreferences>(),
+            scope = get(named("applicationScope"))
+        )
+    }
     single<SentryPreferences> { SentryPreferencesStore(get()) }
     single<PerformancePreferences> { PerformancePreferencesStore(get(), get()) }
+    single<CurationStore> { CurationPreferencesStore(get(), get()) }
+    single<CurationArticleSource> { CurationArticleRepository(get(), get(), get()) }
+    single {
+        DailyDigestUseCase(
+            store = get<CurationStore>(),
+            articles = get<CurationArticleSource>(),
+            assistant = get<CurationAssistant>()
+        )
+    }
+    single {
+        CurationUseCase(
+            store = get<CurationStore>(),
+            articles = get<CurationArticleSource>(),
+            assistant = get<CurationAssistant>(),
+            history = get<ReadingHistoryStore>()
+        )
+    }
     single<SyncPreferences> { SyncPreferencesStore(get()) }
     single<SyncHealthStore> { SyncHealthPreferencesStore(get(), get()) }
     single<TtsPreferences> { TtsPreferencesStore(get()) }
@@ -463,15 +535,21 @@ val appModule = module {
     worker { ContentSyncWorker(get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }
     worker { ArticleContentSyncWorker(get(), get(), get(), get(), get(), get(), get(), get(), get()) }
     worker { ArticleAiOverviewPreloadWorker(get(), get(), get(), get(), get(), get(), get(), get(), get()) }
-    worker { CacheMaintenanceWorker(get(), get(), get(), get(), get(), get()) }
+    worker { CacheMaintenanceWorker(get(), get(), get(), get(), get(), get(), get()) }
     worker { FullPageSyncWorker(get(), get(), get(), get(), get(), get(), get(), get()) }
     worker { TtsModelDownloadWorker(get(), get(), get(), get()) }
     worker { GemmaModelDownloadWorker(get(), get(), get(), get()) }
-    viewModel { MainViewModel(get(), get(), get()) }
+    worker { FeedCurationWorker(get(), get(), get(), get()) }
+    worker { StoryGroupingWorker(get(), get(), get()) }
+    viewModel { CurationViewModel(get()) }
+    viewModel { params -> DigestViewModel(params.get(), get(), get()) }
+    viewModel { DayDigestBadgesViewModel(get()) }
+    viewModel { MainViewModel(get(), get(), get(), get()) }
     viewModel { FeedsViewModel(get(), get<SyncHealthUseCase>().observeSyncActivity()) }
-    viewModel { ArticleViewModel(get(), get()) }
+    viewModel { ArticleViewModel(get(), get(), get()) }
     viewModel { AddFeedViewModel(get()) }
     viewModel { SettingsViewModel(get(), get(), get(), get(), get()) }
+    viewModel { ReadingHistoryViewModel(get()) }
     single { SyncHealthUseCase(get(), get(), get(), get(), get()) }
     viewModel { SyncHealthViewModel(get(), get()) }
 }

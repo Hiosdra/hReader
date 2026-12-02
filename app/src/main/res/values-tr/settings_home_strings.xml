@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_category_account">Hesap ve senkronizasyon</string>
+    <string name="settings_category_reading">Okuma ve yapay zekâ</string>
+    <string name="settings_category_app">Gizlilik ve uygulama</string>
+</resources>

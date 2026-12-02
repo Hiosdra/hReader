@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="curation_title">Resumo e regras de silêncio</string>
+    <string name="curation_intro">O hReader usa o modelo Gemma do dispositivo para escrever um resumo diário e sugerir regras de silêncio para feeds muito movimentados. Ambos rodam uma vez por dia enquanto o telefone carrega, e você pode iniciá-los aqui. Nada sai do dispositivo.</string>
+    <string name="curation_digest_title">Resumo do dia</string>
+    <string name="curation_digest_open_today">Hoje</string>
+    <string name="curation_digest_empty">Ainda não há resumo.</string>
+    <string name="curation_proposals_title">Regras de silêncio sugeridas</string>
+    <string name="curation_proposals_suggest">Sugerir agora</string>
+    <string name="curation_proposals_empty">Nenhuma sugestão pendente.</string>
+    <string name="curation_proposal_heading">%1$s · %2$s</string>
+    <string name="curation_keywords">Palavras-chave: %1$s</string>
+    <string name="curation_proposal_matches">Corresponde a %1$d de %2$d artigos da última semana; você não abriu nenhum deles.</string>
+    <string name="curation_accept">Silenciar</string>
+    <string name="curation_reject">Dispensar</string>
+    <string name="curation_rules_title">Regras de silêncio ativas</string>
+    <string name="curation_rules_empty">Ainda não há regras. Artigos que correspondem a uma regra são marcados como lidos ao chegar.</string>
+    <string name="curation_remove_rule">Remover regra</string>
+    <string name="curation_message_not_enough_articles">Ainda não há artigos recentes suficientes.</string>
+    <string name="curation_message_model_missing">Baixe primeiro o modelo Gemma nas Configurações.</string>
+    <string name="curation_message_failed">Não foi possível usar a resposta do modelo. Tente mais tarde.</string>
+    <string name="curation_dismiss">OK</string>
+    <plurals name="curation_message_suggestions_ready">
+        <item quantity="one">%d sugestão pendente.</item>
+        <item quantity="many">%d sugestões pendentes.</item>
+        <item quantity="other">%d sugestões pendentes.</item>
+    </plurals>
+    <plurals name="curation_message_rule_accepted">
+        <item quantity="one">Regra salva. %d artigo marcado como lido.</item>
+        <item quantity="many">Regra salva. %d artigos marcados como lidos.</item>
+        <item quantity="other">Regra salva. %d artigos marcados como lidos.</item>
+    </plurals>
+</resources>

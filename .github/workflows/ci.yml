@@ -41,6 +41,8 @@ jobs:
           packages: platform-tools
 
       - name: Run lint, tests and release notice snapshot check
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
         run: |
           ./gradlew lint test :app:writeReleaseRuntimeDependencyReport
           python3 tools/verify_release_notices.py --check
@@ -90,6 +92,7 @@ jobs:
 
       - name: Assemble debug APK
         env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
           SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
         run: ./gradlew --configuration-cache assembleDebug
 
@@ -235,6 +238,7 @@ jobs:
           SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
           SENTRY_ORG: ${{ secrets.SENTRY_ORG }}
           SENTRY_PROJECT: ${{ secrets.SENTRY_PROJECT }}
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
         run: ./gradlew --no-build-cache assembleRelease bundleRelease :app:writeReleaseRuntimeDependencyReport
 
       - name: Verify the release APK is signed

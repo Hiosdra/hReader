@@ -7,6 +7,8 @@ import com.hiosdra.hreader.adapter.ai.common.CredibilityPromptBuilder
 import com.hiosdra.hreader.adapter.ai.common.CredibilityReportFactory
 import com.hiosdra.hreader.adapter.ai.common.CredibilityResponseParser
 import com.hiosdra.hreader.adapter.ai.gemma.GemmaArticleAiService
+import com.hiosdra.hreader.adapter.ai.gemma.GemmaCurationAssistant
+import com.hiosdra.hreader.core.application.port.out.CurationAssistant
 import com.hiosdra.hreader.adapter.ai.gemma.GemmaInferenceEngine
 import com.hiosdra.hreader.adapter.ai.gemma.GemmaModelManager
 import com.hiosdra.hreader.adapter.ai.openrouter.ArticleAiService
@@ -160,6 +162,7 @@ val networkModule = module {
     single { GemmaInferenceEngine(androidApplication(), get(), get()) }
     single<GemmaModelLifecycle> { get<GemmaInferenceEngine>() }
     single { GemmaArticleAiService(get(), get(), get(), get()) }
+    single<CurationAssistant> { GemmaCurationAssistant(get(), get()) }
     single<ArticleAiGateway> {
         ArticleAiGatewayRouter(
             openRouter = get(),

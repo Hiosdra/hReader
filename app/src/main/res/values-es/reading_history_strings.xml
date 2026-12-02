@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="reading_history_title">Historial de lectura</string>
+    <string name="reading_history_description">Se guarda solo en este dispositivo y nunca se incluye en copias de seguridad: qué artículos abres u omites, cuánto tiempo y hasta dónde los lees y qué haces con ellos. hReader lo usará para aprender qué artículos te importan.</string>
+    <string name="reading_history_empty">Aún no se ha registrado nada.</string>
+    <string name="reading_history_counts">Sesiones de lectura: %1$d\nArtículos vistos en listas: %2$d\nAcciones registradas: %3$d</string>
+    <string name="reading_history_since">Registrado desde el %1$s</string>
+    <string name="reading_history_export">Exportar como JSON</string>
+    <string name="reading_history_exported">Historial de lectura exportado.</string>
+    <string name="reading_history_export_failed">No se pudo exportar el historial de lectura.</string>
+    <string name="reading_history_clear">Eliminar historial de lectura</string>
+    <string name="reading_history_clear_confirm_title">¿Eliminar el historial de lectura?</string>
+    <string name="reading_history_clear_confirm_message">Se eliminarán todas las sesiones de lectura, vistas de listas y acciones registradas en este dispositivo. Esta acción no se puede deshacer.</string>
+    <string name="reading_history_clear_confirm">Eliminar</string>
+    <string name="reading_history_cleared">Historial de lectura eliminado.</string>
+    <string name="reading_history_clear_failed">No se pudo eliminar el historial de lectura.</string>
+</resources>

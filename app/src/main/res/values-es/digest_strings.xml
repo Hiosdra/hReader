@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="digest_empty">Todavía no hay resumen de este día. Gemma agrupa en temas los artículos del día de los feeds con mucha actividad. Los feeds tranquilos, con menos de cinco artículos al día, quedan fuera para que puedas leerlos completos.</string>
+    <string name="digest_create">Escribir resumen</string>
+    <string name="digest_refresh">Volver a escribir</string>
+    <string name="digest_generating">Gemma está escribiendo el resumen…</string>
+    <string name="digest_reviewed">Revisado</string>
+    <string name="digest_mark_reviewed">Marcar como revisado</string>
+    <string name="digest_other_title">Fuera de los temas</string>
+    <string name="digest_other_hint">Al terminar la revisión, estos siguen sin leer.</string>
+    <string name="digest_keep_unread">Dejar sin leer</string>
+    <string name="digest_not_enough_articles">Los feeds con mucha actividad publicaron muy pocos artículos este día.</string>
+    <string name="digest_chip_reviewed">Resumen</string>
+    <string name="digest_chip_create">Resumen</string>
+    <plurals name="digest_day_topics">
+        <item quantity="one">%d tema</item>
+        <item quantity="many">%d temas</item>
+        <item quantity="other">%d temas</item>
+    </plurals>
+    <plurals name="digest_chip_topics">
+        <item quantity="one">Resumen · %d tema</item>
+        <item quantity="many">Resumen · %d temas</item>
+        <item quantity="other">Resumen · %d temas</item>
+    </plurals>
+    <plurals name="digest_meta">
+        <item quantity="one">%d artículo de feeds con mucha actividad. Los feeds tranquilos quedan fuera.</item>
+        <item quantity="many">%d artículos de feeds con mucha actividad. Los feeds tranquilos quedan fuera.</item>
+        <item quantity="other">%d artículos de feeds con mucha actividad. Los feeds tranquilos quedan fuera.</item>
+    </plurals>
+    <plurals name="digest_new_articles">
+        <item quantity="one">Llegó %d artículo nuevo después de escribir este resumen.</item>
+        <item quantity="many">Llegaron %d artículos nuevos después de escribir este resumen.</item>
+        <item quantity="other">Llegaron %d artículos nuevos después de escribir este resumen.</item>
+    </plurals>
+    <plurals name="digest_mark_topic_read">
+        <item quantity="one">Marcar %d como leído</item>
+        <item quantity="many">Marcar %d como leídos</item>
+        <item quantity="other">Marcar %d como leídos</item>
+    </plurals>
+    <plurals name="digest_finish_review">
+        <item quantity="one">Revisado · marcar %d como leído</item>
+        <item quantity="many">Revisado · marcar %d como leídos</item>
+        <item quantity="other">Revisado · marcar %d como leídos</item>
+    </plurals>
+    <plurals name="digest_marked_read">
+        <item quantity="one">%d artículo marcado como leído</item>
+        <item quantity="many">%d artículos marcados como leídos</item>
+        <item quantity="other">%d artículos marcados como leídos</item>
+    </plurals>
+</resources>

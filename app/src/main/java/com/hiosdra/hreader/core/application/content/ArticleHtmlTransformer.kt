@@ -9,15 +9,20 @@ object ArticleHtmlTransformer {
         html: String,
         baseUrl: String?,
         articleTitle: String,
-        embeddedMediaLabel: String
+        embeddedMediaLabel: String,
+        boilerplate: FeedBoilerplate = FeedBoilerplate.NONE
     ): String {
-        val key = CacheKey(contentFingerprint(html, baseUrl, articleTitle, embeddedMediaLabel))
+        val key = CacheKey(
+            contentFingerprint(html, baseUrl, articleTitle, embeddedMediaLabel),
+            boilerplate.encode()
+        )
         cache[key]?.let { return it }
         val transformed = sanitizeArticleHtml(html, baseUrl, embeddedMediaLabel)
             .let { removeDuplicateArticleTitle(it, articleTitle) }
+            .let { stripFeedBoilerplate(it, boilerplate) }
         cache.put(key, transformed)
         return transformed
     }
 
-    private data class CacheKey(val fingerprint: String)
+    private data class CacheKey(val fingerprint: String, val boilerplate: String)
 }

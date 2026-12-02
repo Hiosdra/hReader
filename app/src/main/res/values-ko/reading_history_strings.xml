@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="reading_history_title">읽기 기록</string>
+    <string name="reading_history_description">이 기기에만 저장되며 백업되지 않습니다. 어떤 기사를 열거나 건너뛰는지, 얼마나 오래 어디까지 읽는지, 기사로 무엇을 하는지 기록합니다. hReader는 이를 사용해 어떤 기사가 중요한지 학습합니다.</string>
+    <string name="reading_history_empty">아직 기록된 내용이 없습니다.</string>
+    <string name="reading_history_counts">읽기 세션: %1$d\n목록에서 본 기사: %2$d\n기록된 작업: %3$d</string>
+    <string name="reading_history_since">%1$s부터 기록됨</string>
+    <string name="reading_history_export">JSON으로 내보내기</string>
+    <string name="reading_history_exported">읽기 기록을 내보냈습니다.</string>
+    <string name="reading_history_export_failed">읽기 기록을 내보낼 수 없습니다.</string>
+    <string name="reading_history_clear">읽기 기록 삭제</string>
+    <string name="reading_history_clear_confirm_title">읽기 기록을 삭제할까요?</string>
+    <string name="reading_history_clear_confirm_message">이 기기에 기록된 모든 읽기 세션, 목록 보기, 작업이 삭제됩니다. 이 작업은 되돌릴 수 없습니다.</string>
+    <string name="reading_history_clear_confirm">삭제</string>
+    <string name="reading_history_cleared">읽기 기록을 삭제했습니다.</string>
+    <string name="reading_history_clear_failed">읽기 기록을 삭제할 수 없습니다.</string>
+</resources>

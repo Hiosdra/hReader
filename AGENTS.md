@@ -65,6 +65,48 @@ Release builds permit no cleartext traffic. The debug variant overrides
 `res/xml/network_security_config.xml` to allow it, which is where a plain-HTTP server on the local
 network belongs.
 
+## Reading history
+
+- What the reader sees, opens, how long and how far they read, and what they do with an article is
+  recorded locally for future ranking and filtering features. It is recorded only through
+  `ReadingHistoryUseCase`, which drops writes while the user has turned it off in Settings.
+- It lives in its own Room database, `hreader-history` (`ReadingHistoryDatabase`), not in the cache:
+  switching backends and destructive cache migrations must not wipe it. Its schema changes need a
+  `Migration`; it has no destructive fallback.
+- Records are keyed by article URL and feed URL, never by backend IDs, and copy the title and feed
+  title so they stay meaningful after the article leaves the cache.
+- It is excluded from cloud backup and device transfer, and `CacheMaintenanceWorker` prunes
+  records older than 365 days.
+
+## Feed curation
+
+- Per-feed boilerplate (text blocks repeated across most of a feed's latest articles) is learned in
+  memory by `FeedBoilerplateRepository`, refreshed on sync, and stripped only from the start and end
+  of previews and reader content.
+- `FeedCurationWorker` runs every few hours while charging. With the on-device Gemma model it writes
+  the digests of yesterday and today when they are missing or at least five articles behind, and,
+  weekly, suggests mute rules from skipped titles. Suggestions are checked in code before they are
+  shown: a rule that matches an article the reader opened is dropped.
+- A digest covers one calendar day of busy feeds only: feeds averaging fewer than five articles a day
+  over the last week are left out so they are read in full. Articles of one story go to the model as
+  one line. The list's day headers open the day's digest, whose review marks read exactly the unread topic
+  articles the reader did not keep, without expanding to story siblings; articles outside the topics
+  are never marked.
+- Accepted mute rules match titles with plain keywords, never with the model, and mark matching new
+  articles read during sync. Rules, proposals and digests live in `hreader_prefs` as JSON.
+
+## Story grouping
+
+- EmbeddingGemma 300M (LiteRT, Gemma Terms of Use) is bundled in the APK. The gated files are
+  downloaded at build time by `downloadEmbeddingModel` with `HF_TOKEN`, for an account that accepted
+  the Gemma terms, and verified against pinned SHA-256 sums; without a token the app builds without
+  the model and story grouping stays off. CI reads the `HF_TOKEN` repository secret.
+- `StoryGroupingWorker` runs a few minutes after each sync. It embeds recent titles and previews,
+  links articles from different feeds whose vectors are close and that were published within 48
+  hours, and stores vectors and links in `article_embeddings` and `article_story_links`.
+- The list shows how many other sources carry the same story, counted in SQL. Marking one article
+  of a story read marks the other unread articles of that story read.
+
 ## Style
 
 - No Javadoc, no inline comments, no feature docs. Use meaningful names instead.

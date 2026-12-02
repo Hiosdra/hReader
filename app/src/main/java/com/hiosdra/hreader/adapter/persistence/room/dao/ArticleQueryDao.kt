@@ -15,7 +15,10 @@ private const val LIST_COLUMNS =
         "a.leadImageUrl AS leadImageUrl, a.status AS status, " +
         "a.backlogFetchedAt AS backlogFetchedAt, a.feedId AS feedId, " +
         "f.title AS feedTitle, f.siteUrl AS feedSiteUrl, f.feedUrl AS feedUrl, " +
-        "f.autoMarkRead AS feedAutoMarkRead"
+        "f.autoMarkRead AS feedAutoMarkRead, " +
+        "(SELECT COUNT(*) FROM article_story_links mine " +
+        "INNER JOIN article_story_links other ON other.storyId = mine.storyId " +
+        "AND other.entryId != mine.entryId WHERE mine.entryId = CAST(a.id AS INTEGER)) AS relatedStoryCount"
 
 private const val FROM_ARTICLES_WITH_FEED = "FROM articles a LEFT JOIN feeds f ON f.id = a.feedId"
 private const val FROM_ARTICLES = "FROM articles a"

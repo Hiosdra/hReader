@@ -46,7 +46,11 @@ class ArticleContentRepositoryTest {
     private val articleImageStore = mockk<ArticleImageStore>(relaxed = true)
     private val credibilityStore = mockk<CredibilityStore>(relaxed = true)
     private val contentReader = ArticleContentReader(backend, articleContentDao, articleDao)
-    private val contentPreparation = ArticleContentPreparationService({ "Open embedded media" }, articleDao)
+    private val contentPreparation = ArticleContentPreparationService(
+        { "Open embedded media" },
+        articleDao,
+        FeedBoilerplateSource.None
+    )
     private val imageDownloads = ArticleImageDownloadCoordinator(
         articleImageStore,
         CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)

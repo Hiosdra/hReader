@@ -47,8 +47,8 @@ class MigrationsTest {
 
     @Test
     fun migrationsFormAContinuousChainToTheCurrentSchema() {
-        assertEquals(listOf(15, 16, 17, 18, 19, 20, 21, 22, 23, 24), APP_MIGRATIONS.map { it.startVersion })
-        assertEquals(listOf(16, 17, 18, 19, 20, 21, 22, 23, 24, 25), APP_MIGRATIONS.map { it.endVersion })
+        assertEquals(listOf(15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25), APP_MIGRATIONS.map { it.startVersion })
+        assertEquals(listOf(16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26), APP_MIGRATIONS.map { it.endVersion })
         APP_MIGRATIONS.asList().zipWithNext().forEach { (current, next) ->
             assertEquals(current.endVersion, next.startVersion)
         }
@@ -56,14 +56,14 @@ class MigrationsTest {
 
     @Test
     fun everySupportedSchemaVersionMigratesToTheCurrentSchema() {
-        (15..24).forEach { startVersion ->
+        (15..25).forEach { startVersion ->
             val databaseName = "migration-$startVersion-${System.nanoTime()}"
             migrationHelper.createDatabase(databaseName, startVersion).also { database ->
                 seedDatabase(database, startVersion)
                 database.close()
             }
 
-            migrationHelper.runMigrationsAndValidate(databaseName, 25, true, *APP_MIGRATIONS).also {
+            migrationHelper.runMigrationsAndValidate(databaseName, 26, true, *APP_MIGRATIONS).also {
                 assertMigratedData(it, startVersion)
                 it.close()
             }
@@ -81,6 +81,7 @@ class MigrationsTest {
                 put("feedUrl", "https://example.com/feed.xml")
                 if (version >= 20) put("preloadAiOverview", 1)
                 if (version >= 24) put("autoMarkRead", 1)
+                if (version >= 25) put("preloadAiArticleSummary", 0)
             }
         )
         database.insert(
@@ -235,6 +236,8 @@ class MigrationsTest {
         assertEquals(1, scalarInt(database, "SELECT autoMarkRead FROM feeds WHERE id = 7"))
         assertEquals(0, scalarInt(database, "SELECT preloadAiArticleSummary FROM feeds WHERE id = 7"))
         assertEquals(0, scalarInt(database, "SELECT COUNT(*) FROM article_ai_summaries"))
+        assertEquals(0, scalarInt(database, "SELECT COUNT(*) FROM article_embeddings"))
+        assertEquals(0, scalarInt(database, "SELECT COUNT(*) FROM article_story_links"))
         assertEquals(
             if (startVersion >= 22) 1 else 0,
             scalarInt(database, "SELECT COUNT(*) FROM full_sync_seen")

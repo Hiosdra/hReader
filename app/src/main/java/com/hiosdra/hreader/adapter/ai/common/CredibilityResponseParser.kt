@@ -5,8 +5,8 @@ import com.hiosdra.hreader.core.domain.model.CredibilityFactor
 import com.squareup.moshi.Moshi
 import com.squareup.moshi.Types
 
-private const val MAX_JSON_CANDIDATES = 4
 private const val MAX_NESTING_DEPTH = 2
+private const val MAX_CREDIBILITY_JSON_CANDIDATES = 4
 
 class CredibilityParseException(message: String) : Exception(message)
 
@@ -25,7 +25,7 @@ class CredibilityResponseParser(moshi: Moshi) {
     ).lenient()
 
     fun parse(raw: String): ParsedCredibility {
-        val candidates = jsonObjectCandidates(raw)
+        val candidates = jsonObjectCandidates(raw, MAX_CREDIBILITY_JSON_CANDIDATES)
         if (candidates.isEmpty()) {
             throw CredibilityParseException("The model did not return a JSON verdict.")
         }
@@ -56,41 +56,6 @@ class CredibilityResponseParser(moshi: Moshi) {
             redFlags = coerceStringList(fields["red_flags"] ?: fields["redflags"]),
             factors = coerceFactors(fields["factors"])
         )
-    }
-
-    private fun jsonObjectCandidates(raw: String): List<String> {
-        val candidates = mutableListOf<String>()
-        var searchFrom = 0
-        while (candidates.size < MAX_JSON_CANDIDATES) {
-            val start = raw.indexOf('{', searchFrom)
-            if (start < 0) break
-            val end = matchingBraceIndex(raw, start)
-            if (end < 0) break
-            candidates.add(raw.substring(start, end + 1))
-            searchFrom = end + 1
-        }
-        return candidates
-    }
-
-    private fun matchingBraceIndex(raw: String, start: Int): Int {
-        var depth = 0
-        var inString = false
-        var escaped = false
-        for (i in start until raw.length) {
-            val character = raw[i]
-            when {
-                escaped -> escaped = false
-                character == '\\' && inString -> escaped = true
-                character == '"' -> inString = !inString
-                inString -> Unit
-                character == '{' -> depth++
-                character == '}' -> {
-                    depth--
-                    if (depth == 0) return i
-                }
-            }
-        }
-        return -1
     }
 
     private fun coerceScore(value: Any?): Float? {

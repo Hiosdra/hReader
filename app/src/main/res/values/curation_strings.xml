@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="curation_title">Digest &amp; mute rules</string>
+    <string name="curation_intro">hReader uses the on-device Gemma model to write a daily digest and to suggest mute rules for busy feeds. Both run once a day while the phone charges, and you can start them here. Nothing leaves the device.</string>
+    <string name="curation_digest_title">Daily digest</string>
+    <string name="curation_digest_open_today">Today</string>
+    <string name="curation_digest_empty">No digest yet.</string>
+    <string name="curation_proposals_title">Suggested mute rules</string>
+    <string name="curation_proposals_suggest">Suggest now</string>
+    <string name="curation_proposals_empty">No suggestions waiting.</string>
+    <string name="curation_proposal_heading">%1$s · %2$s</string>
+    <string name="curation_keywords">Keywords: %1$s</string>
+    <string name="curation_proposal_matches">Matches %1$d of %2$d articles from the past week, none of which you opened.</string>
+    <string name="curation_accept">Mute</string>
+    <string name="curation_reject">Dismiss</string>
+    <string name="curation_rules_title">Active mute rules</string>
+    <string name="curation_rules_empty">No mute rules yet. Articles a rule matches are marked as read when they arrive.</string>
+    <string name="curation_remove_rule">Remove rule</string>
+    <string name="curation_message_not_enough_articles">Not enough recent articles yet.</string>
+    <string name="curation_message_model_missing">Download the on-device Gemma model in Settings first.</string>
+    <string name="curation_message_failed">The model\'s answer could not be used. Try again later.</string>
+    <string name="curation_dismiss">OK</string>
+    <plurals name="curation_message_suggestions_ready">
+        <item quantity="one">%d suggestion waiting.</item>
+        <item quantity="other">%d suggestions waiting.</item>
+    </plurals>
+    <plurals name="curation_message_rule_accepted">
+        <item quantity="one">Rule saved. %d article marked as read.</item>
+        <item quantity="other">Rule saved. %d articles marked as read.</item>
+    </plurals>
+</resources>

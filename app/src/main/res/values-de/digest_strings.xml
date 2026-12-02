@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="digest_empty">Für diesen Tag gibt es noch keinen Überblick. Gemma fasst die Artikel aktiver Feeds des Tages zu Themen zusammen. Ruhige Feeds mit weniger als fünf Artikeln am Tag bleiben außen vor, damit du sie vollständig lesen kannst.</string>
+    <string name="digest_create">Überblick schreiben</string>
+    <string name="digest_refresh">Neu schreiben</string>
+    <string name="digest_generating">Gemma schreibt den Überblick…</string>
+    <string name="digest_reviewed">Durchgesehen</string>
+    <string name="digest_mark_reviewed">Als durchgesehen markieren</string>
+    <string name="digest_other_title">Außerhalb der Themen</string>
+    <string name="digest_other_hint">Diese bleiben beim Abschließen ungelesen.</string>
+    <string name="digest_keep_unread">Ungelesen lassen</string>
+    <string name="digest_not_enough_articles">Aktive Feeds haben an diesem Tag zu wenige Artikel veröffentlicht.</string>
+    <string name="digest_chip_reviewed">Überblick</string>
+    <string name="digest_chip_create">Überblick</string>
+    <plurals name="digest_day_topics">
+        <item quantity="one">%d Thema</item>
+        <item quantity="other">%d Themen</item>
+    </plurals>
+    <plurals name="digest_chip_topics">
+        <item quantity="one">Überblick · %d Thema</item>
+        <item quantity="other">Überblick · %d Themen</item>
+    </plurals>
+    <plurals name="digest_meta">
+        <item quantity="one">%d Artikel aus aktiven Feeds. Ruhige Feeds sind ausgenommen.</item>
+        <item quantity="other">%d Artikel aus aktiven Feeds. Ruhige Feeds sind ausgenommen.</item>
+    </plurals>
+    <plurals name="digest_new_articles">
+        <item quantity="one">Seit dem Überblick ist %d neuer Artikel erschienen.</item>
+        <item quantity="other">Seit dem Überblick sind %d neue Artikel erschienen.</item>
+    </plurals>
+    <plurals name="digest_mark_topic_read">
+        <item quantity="one">%d als gelesen markieren</item>
+        <item quantity="other">%d als gelesen markieren</item>
+    </plurals>
+    <plurals name="digest_finish_review">
+        <item quantity="one">Durchgesehen · %d als gelesen markieren</item>
+        <item quantity="other">Durchgesehen · %d als gelesen markieren</item>
+    </plurals>
+    <plurals name="digest_marked_read">
+        <item quantity="one">%d Artikel als gelesen markiert</item>
+        <item quantity="other">%d Artikel als gelesen markiert</item>
+    </plurals>
+</resources>

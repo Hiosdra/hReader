@@ -16,6 +16,13 @@ The AAR SHA-256 is
 The embedded notice SHA-256 is
 `67d807a83a6e4f9457365ca61ff3fa1db95b135a17feeefadeff8e9f02123243`.
 
+## Google AI Edge RAG 0.3.0
+
+`localagents-rag/LICENSE` is the Apache-2.0 license of
+`com.google.ai.edge.localagents:localagents-rag:0.3.0`, which runs EmbeddingGemma on the device.
+Only its `libgemma_embedding_model_jni.so` is packaged; the AAR ships no license or third-party
+notice of its own.
+
 ## sherpa-onnx 1.13.4
 
 `sherpa-onnx/LICENSE` is the upstream Apache-2.0 license for the local AAR.

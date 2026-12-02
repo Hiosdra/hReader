@@ -11,12 +11,14 @@ fun prepareArticleImages(
     html: String,
     baseUri: String,
     embeddedMediaLabel: String,
-    articleTitle: String = ""
+    articleTitle: String = "",
+    boilerplate: FeedBoilerplate = FeedBoilerplate.NONE
 ): PreparedArticleImages {
     if (html.isBlank()) return PreparedArticleImages(html, emptyList())
 
     val document = Jsoup.parse(html, baseUri)
     sanitizeArticleDocument(document, embeddedMediaLabel)
+    stripFeedBoilerplate(document, boilerplate)
     removeDuplicateArticleTitle(document, articleTitle)
     document.select("source[srcset]").forEach { it.removeAttr("srcset") }
     val imageUrls = document.select("img").map { image ->

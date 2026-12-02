@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_category_account">アカウントと同期</string>
+    <string name="settings_category_reading">読書とAI</string>
+    <string name="settings_category_app">プライバシーとアプリ</string>
+</resources>

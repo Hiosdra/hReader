@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="digest_empty">这一天还没有摘要。Gemma 会把活跃订阅源当天的文章按主题分组。每天少于五篇文章的安静订阅源不会纳入，方便你完整阅读。</string>
+    <string name="digest_create">生成摘要</string>
+    <string name="digest_refresh">重新生成</string>
+    <string name="digest_generating">Gemma 正在生成摘要…</string>
+    <string name="digest_reviewed">已浏览</string>
+    <string name="digest_mark_reviewed">标记为已浏览</string>
+    <string name="digest_other_title">主题之外</string>
+    <string name="digest_other_hint">完成浏览后，这些文章仍保持未读。</string>
+    <string name="digest_keep_unread">保持未读</string>
+    <string name="digest_not_enough_articles">这一天活跃订阅源发布的文章太少。</string>
+    <string name="digest_chip_reviewed">摘要</string>
+    <string name="digest_chip_create">摘要</string>
+    <plurals name="digest_day_topics">
+        <item quantity="other">%d 个主题</item>
+    </plurals>
+    <plurals name="digest_chip_topics">
+        <item quantity="other">摘要 · %d 个主题</item>
+    </plurals>
+    <plurals name="digest_meta">
+        <item quantity="other">来自活跃订阅源的 %d 篇文章。安静订阅源不纳入。</item>
+    </plurals>
+    <plurals name="digest_new_articles">
+        <item quantity="other">生成此摘要后又有 %d 篇新文章。</item>
+    </plurals>
+    <plurals name="digest_mark_topic_read">
+        <item quantity="other">将 %d 篇标为已读</item>
+    </plurals>
+    <plurals name="digest_finish_review">
+        <item quantity="other">已浏览 · 将 %d 篇标为已读</item>
+    </plurals>
+    <plurals name="digest_marked_read">
+        <item quantity="other">已将 %d 篇文章标为已读</item>
+    </plurals>
+</resources>

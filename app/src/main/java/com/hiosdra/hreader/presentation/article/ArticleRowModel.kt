@@ -9,5 +9,6 @@ internal data class ArticleRowModel(
     val preview: String?,
     val feedTitle: String,
     val publishedTime: String,
-    val isRead: Boolean
+    val isRead: Boolean,
+    val relatedStoryCount: Int = 0
 )

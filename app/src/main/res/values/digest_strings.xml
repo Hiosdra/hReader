@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="digest_empty">There is no digest for this day yet. Gemma groups the day\'s articles from busy feeds into topics. Quiet feeds, with fewer than five articles a day, are left out so you can read them in full.</string>
+    <string name="digest_create">Write digest</string>
+    <string name="digest_refresh">Write again</string>
+    <string name="digest_generating">Gemma is writing the digest…</string>
+    <string name="digest_reviewed">Reviewed</string>
+    <string name="digest_mark_reviewed">Mark as reviewed</string>
+    <string name="digest_other_title">Outside the topics</string>
+    <string name="digest_other_hint">Finishing the review leaves these unread.</string>
+    <string name="digest_keep_unread">Keep unread</string>
+    <string name="digest_not_enough_articles">Busy feeds published too few articles on this day.</string>
+    <string name="digest_chip_reviewed">Digest</string>
+    <string name="digest_chip_create">Digest</string>
+    <plurals name="digest_day_topics">
+        <item quantity="one">%d topic</item>
+        <item quantity="other">%d topics</item>
+    </plurals>
+    <plurals name="digest_chip_topics">
+        <item quantity="one">Digest · %d topic</item>
+        <item quantity="other">Digest · %d topics</item>
+    </plurals>
+    <plurals name="digest_meta">
+        <item quantity="one">%d article from busy feeds. Quiet feeds are left out.</item>
+        <item quantity="other">%d articles from busy feeds. Quiet feeds are left out.</item>
+    </plurals>
+    <plurals name="digest_new_articles">
+        <item quantity="one">%d new article arrived after this digest was written.</item>
+        <item quantity="other">%d new articles arrived after this digest was written.</item>
+    </plurals>
+    <plurals name="digest_mark_topic_read">
+        <item quantity="one">Mark %d read</item>
+        <item quantity="other">Mark %d read</item>
+    </plurals>
+    <plurals name="digest_finish_review">
+        <item quantity="one">Reviewed · mark %d read</item>
+        <item quantity="other">Reviewed · mark %d read</item>
+    </plurals>
+    <plurals name="digest_marked_read">
+        <item quantity="one">%d article marked read</item>
+        <item quantity="other">%d articles marked read</item>
+    </plurals>
+</resources>

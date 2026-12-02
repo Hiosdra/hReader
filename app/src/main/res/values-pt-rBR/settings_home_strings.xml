@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_category_account">Conta e sincronização</string>
+    <string name="settings_category_reading">Leitura e IA</string>
+    <string name="settings_category_app">Privacidade e app</string>
+</resources>

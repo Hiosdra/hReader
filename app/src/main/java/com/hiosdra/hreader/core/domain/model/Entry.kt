@@ -26,5 +26,6 @@ data class ArticleListEntry(
     val feed: Feed,
     val imageUrl: String?,
     val status: ArticleStatus = ArticleStatus.UNREAD,
-    val isBacklog: Boolean = false
+    val isBacklog: Boolean = false,
+    val relatedStoryCount: Int = 0
 )

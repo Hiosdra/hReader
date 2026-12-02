@@ -53,6 +53,10 @@ import java.util.UUID
 private const val CONTENT_SYNC_WORK = "ContentSyncWorker"
 private const val SYNC_PIPELINE_WORK = "SyncPipeline"
 private const val MAINTENANCE_WORK = "SyncMaintenance"
+private const val CURATION_WORK = "FeedCuration"
+private const val STORY_GROUPING_WORK = "StoryGrouping"
+private const val STORY_GROUPING_DELAY_MINUTES = 3L
+private const val CURATION_INTERVAL_HOURS = 3L
 private const val OFFLINE_PREPARATION_TAG = "OfflinePreparation"
 private const val FULL_OFFLINE_PREPARATION_TAG = "FullOfflinePreparation"
 private const val OFFLINE_SYNC_STAGE_TAG = "OfflineSyncStage"
@@ -163,6 +167,33 @@ class SyncScheduler(
             ExistingPeriodicWorkPolicy.UPDATE,
             workRequest
         )
+        scheduleCuration()
+    }
+
+    private fun enqueueStoryGrouping() {
+        val request = OneTimeWorkRequestBuilder<StoryGroupingWorker>()
+            .setInitialDelay(STORY_GROUPING_DELAY_MINUTES, TimeUnit.MINUTES)
+            .setConstraints(
+                Constraints.Builder()
+                    .setRequiresBatteryNotLow(true)
+                    .setRequiresStorageNotLow(true)
+                    .build()
+            )
+            .build()
+        workManager.enqueueUniqueWork(STORY_GROUPING_WORK, ExistingWorkPolicy.REPLACE, request)
+    }
+
+    private fun scheduleCuration() {
+        val request = PeriodicWorkRequestBuilder<FeedCurationWorker>(CURATION_INTERVAL_HOURS, TimeUnit.HOURS)
+            .setConstraints(
+                Constraints.Builder()
+                    .setRequiresCharging(true)
+                    .setRequiresBatteryNotLow(true)
+                    .setRequiresStorageNotLow(true)
+                    .build()
+            )
+            .build()
+        workManager.enqueueUniquePeriodicWork(CURATION_WORK, ExistingPeriodicWorkPolicy.UPDATE, request)
     }
 
     override fun enqueuePrefetch(runId: String?) {
@@ -172,6 +203,7 @@ class SyncScheduler(
             ExistingWorkPolicy.KEEP,
             prefetchRequest(runId = syncRunId)
         ).then(aiOverviewPreloadRequest()).then(maintenanceRequest()).enqueue()
+        enqueueStoryGrouping()
     }
 
     override fun request(intent: SyncIntent): SyncOperationId? {
@@ -213,6 +245,7 @@ class SyncScheduler(
             continuation = continuation.then(fullPageRequest(plan, operationTitle, syncRunId))
         }
         continuation.then(maintenanceRequest()).enqueue()
+        enqueueStoryGrouping()
         return SyncOperationId(syncWork.id.toString())
     }
 

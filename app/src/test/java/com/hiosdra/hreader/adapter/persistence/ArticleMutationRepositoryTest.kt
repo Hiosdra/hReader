@@ -1,6 +1,7 @@
 package com.hiosdra.hreader.adapter.persistence
 
 import com.hiosdra.hreader.adapter.persistence.room.dao.ArticleMutationDao
+import com.hiosdra.hreader.adapter.persistence.room.dao.ArticleStoryDao
 import com.hiosdra.hreader.core.application.port.out.BulkReadMarker
 import com.hiosdra.hreader.core.domain.model.ArticleStatus
 import io.mockk.coEvery
@@ -13,7 +14,8 @@ import java.time.Instant
 
 class ArticleMutationRepositoryTest {
     private val articleMutationDao = mockk<ArticleMutationDao>(relaxed = true)
-    private val repository = ArticleMutationRepository(articleMutationDao)
+    private val articleStoryDao = mockk<ArticleStoryDao>(relaxed = true)
+    private val repository = ArticleMutationRepository(articleMutationDao, articleStoryDao)
 
     @Test
     fun `queues a local read status change`() = runBlocking {

@@ -27,6 +27,7 @@ import java.time.Instant
 
 data class UndoableArticleReadAction(
     val count: Int,
+    val markedAt: Instant,
     val undo: suspend () -> Int
 )
 
@@ -135,7 +136,7 @@ class ArticleReaderUseCase(
         publishedAt: Instant
     ): UndoableArticleReadAction {
         val marker = articleMutations.markUnreadAsReadUpTo(feedId, articleId.toString(), publishedAt)
-        return UndoableArticleReadAction(marker.count) { articleMutations.undoBulkRead(marker) }
+        return UndoableArticleReadAction(marker.count, marker.markedAt) { articleMutations.undoBulkRead(marker) }
     }
 
     suspend fun saveReadingProgress(entryId: Long, progress: Float) = positions.saveProgress(entryId, progress)

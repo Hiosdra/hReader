@@ -2,6 +2,7 @@ package com.hiosdra.hreader.adapter.persistence
 
 import android.util.Log
 import com.hiosdra.hreader.adapter.persistence.room.dao.ArticleMutationDao
+import com.hiosdra.hreader.adapter.persistence.room.dao.ArticleStoryDao
 import com.hiosdra.hreader.core.application.port.out.ArticleMutationStore
 import com.hiosdra.hreader.core.application.port.out.BulkReadMarker
 import com.hiosdra.hreader.core.domain.model.ArticleStatus
@@ -12,17 +13,24 @@ private const val TAG = "ArticleMutationRepository"
 private const val LOCAL_UPDATE_CHUNK = 400
 
 internal class ArticleMutationRepository(
-    private val articleMutationDao: ArticleMutationDao
+    private val articleMutationDao: ArticleMutationDao,
+    private val articleStoryDao: ArticleStoryDao
 ) : ArticleMutationStore {
     private val lastBulkReadTimestampMillis = AtomicLong(0L)
 
     override suspend fun updateReadStatus(articleIds: List<String>, newStatus: ArticleStatus) {
         if (articleIds.isEmpty()) return
         val readAt = Instant.now().takeIf { newStatus == ArticleStatus.READ }
-        articleIds.chunked(LOCAL_UPDATE_CHUNK).forEach { chunk ->
+        val affected = if (newStatus == ArticleStatus.READ) articleIds + unreadStorySiblings(articleIds) else articleIds
+        affected.distinct().chunked(LOCAL_UPDATE_CHUNK).forEach { chunk ->
             articleMutationDao.updateStatusForIds(chunk, newStatus, readAt)
         }
     }
+
+    private suspend fun unreadStorySiblings(articleIds: List<String>): List<String> =
+        articleIds.mapNotNull(String::toLongOrNull)
+            .chunked(LOCAL_UPDATE_CHUNK)
+            .flatMap { articleStoryDao.getUnreadStorySiblings(it) }
 
     override suspend fun updateReadStatus(articleId: String, newStatus: ArticleStatus) {
         updateReadStatus(listOf(articleId), newStatus)

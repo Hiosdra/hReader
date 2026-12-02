@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="curation_title">Przegląd i reguły</string>
+    <string name="curation_intro">hReader używa modelu Gemma działającego na urządzeniu, by pisać codzienny przegląd i proponować reguły wyciszania dla ruchliwych feedów. Oba zadania uruchamiają się raz dziennie podczas ładowania telefonu, a tutaj możesz je uruchomić ręcznie. Nic nie opuszcza urządzenia.</string>
+    <string name="curation_digest_title">Przegląd dnia</string>
+    <string name="curation_digest_open_today">Dzisiaj</string>
+    <string name="curation_digest_empty">Nie ma jeszcze przeglądu.</string>
+    <string name="curation_proposals_title">Proponowane reguły wyciszania</string>
+    <string name="curation_proposals_suggest">Zaproponuj teraz</string>
+    <string name="curation_proposals_empty">Brak oczekujących propozycji.</string>
+    <string name="curation_proposal_heading">%1$s · %2$s</string>
+    <string name="curation_keywords">Słowa kluczowe: %1$s</string>
+    <string name="curation_proposal_matches">Pasuje do %1$d z %2$d artykułów z ostatniego tygodnia; żadnego z nich nie otwierano.</string>
+    <string name="curation_accept">Wycisz</string>
+    <string name="curation_reject">Odrzuć</string>
+    <string name="curation_rules_title">Aktywne reguły wyciszania</string>
+    <string name="curation_rules_empty">Nie ma jeszcze reguł. Artykuły pasujące do reguły są oznaczane jako przeczytane od razu po pobraniu.</string>
+    <string name="curation_remove_rule">Usuń regułę</string>
+    <string name="curation_message_not_enough_articles">Za mało nowych artykułów.</string>
+    <string name="curation_message_model_missing">Najpierw pobierz model Gemma w Ustawieniach.</string>
+    <string name="curation_message_failed">Nie udało się wykorzystać odpowiedzi modelu. Spróbuj później.</string>
+    <string name="curation_dismiss">OK</string>
+    <plurals name="curation_message_suggestions_ready">
+        <item quantity="one">Czeka %d propozycja.</item>
+        <item quantity="few">Czekają %d propozycje.</item>
+        <item quantity="many">Czeka %d propozycji.</item>
+        <item quantity="other">Czeka %d propozycji.</item>
+    </plurals>
+    <plurals name="curation_message_rule_accepted">
+        <item quantity="one">Zapisano regułę. Oznaczono %d artykuł jako przeczytany.</item>
+        <item quantity="few">Zapisano regułę. Oznaczono %d artykuły jako przeczytane.</item>
+        <item quantity="many">Zapisano regułę. Oznaczono %d artykułów jako przeczytane.</item>
+        <item quantity="other">Zapisano regułę. Oznaczono %d artykułu jako przeczytane.</item>
+    </plurals>
+</resources>

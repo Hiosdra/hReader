@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="digest_empty">この日のダイジェストはまだありません。Gemma が更新の多いフィードのその日の記事をトピックにまとめます。1 日 5 件未満の落ち着いたフィードは、すべて読めるように対象外です。</string>
+    <string name="digest_create">ダイジェストを作成</string>
+    <string name="digest_refresh">作り直す</string>
+    <string name="digest_generating">Gemma がダイジェストを作成しています…</string>
+    <string name="digest_reviewed">確認済み</string>
+    <string name="digest_mark_reviewed">確認済みにする</string>
+    <string name="digest_other_title">トピック外</string>
+    <string name="digest_other_hint">確認を終えても、これらは未読のままです。</string>
+    <string name="digest_keep_unread">未読のままにする</string>
+    <string name="digest_not_enough_articles">この日は更新の多いフィードの記事が少なすぎます。</string>
+    <string name="digest_chip_reviewed">ダイジェスト</string>
+    <string name="digest_chip_create">ダイジェスト</string>
+    <plurals name="digest_day_topics">
+        <item quantity="other">%d 件のトピック</item>
+    </plurals>
+    <plurals name="digest_chip_topics">
+        <item quantity="other">ダイジェスト · %d 件</item>
+    </plurals>
+    <plurals name="digest_meta">
+        <item quantity="other">更新の多いフィードの記事 %d 件。落ち着いたフィードは対象外です。</item>
+    </plurals>
+    <plurals name="digest_new_articles">
+        <item quantity="other">このダイジェストの後に新しい記事が %d 件届きました。</item>
+    </plurals>
+    <plurals name="digest_mark_topic_read">
+        <item quantity="other">%d 件を既読にする</item>
+    </plurals>
+    <plurals name="digest_finish_review">
+        <item quantity="other">確認済み · %d 件を既読にする</item>
+    </plurals>
+    <plurals name="digest_marked_read">
+        <item quantity="other">%d 件の記事を既読にしました</item>
+    </plurals>
+</resources>

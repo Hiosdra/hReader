@@ -4,6 +4,7 @@ import androidx.room.Database
 import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
 import com.hiosdra.hreader.adapter.persistence.room.dao.ArticleContentDao
+import com.hiosdra.hreader.adapter.persistence.room.dao.ArticleHistorySourceDao
 import com.hiosdra.hreader.adapter.persistence.room.dao.ArticleCredibilityDao
 import com.hiosdra.hreader.adapter.persistence.room.dao.ArticleImageDao
 import com.hiosdra.hreader.adapter.persistence.room.dao.ArticleAiOverviewDao
@@ -16,10 +17,14 @@ import com.hiosdra.hreader.adapter.persistence.room.dao.ArticleReadingPositionDa
 import com.hiosdra.hreader.adapter.persistence.room.dao.ArticleRecordDao
 import com.hiosdra.hreader.adapter.persistence.room.dao.ArticleRetentionDao
 import com.hiosdra.hreader.adapter.persistence.room.dao.ArticleStatsDao
+import com.hiosdra.hreader.adapter.persistence.room.dao.ArticleStoryDao
+import com.hiosdra.hreader.adapter.persistence.room.dao.FeedBoilerplateDao
 import com.hiosdra.hreader.adapter.persistence.room.dao.FeedDao
 import com.hiosdra.hreader.adapter.persistence.room.dao.FullSyncSeenDao
 import com.hiosdra.hreader.adapter.persistence.room.dao.PendingChangeDao
 import com.hiosdra.hreader.adapter.persistence.room.entity.ArticleContent
+import com.hiosdra.hreader.adapter.persistence.room.entity.ArticleEmbedding
+import com.hiosdra.hreader.adapter.persistence.room.entity.ArticleStoryLink
 import com.hiosdra.hreader.adapter.persistence.room.entity.ArticleCredibility
 import com.hiosdra.hreader.adapter.persistence.room.entity.ArticleEntity
 import com.hiosdra.hreader.adapter.persistence.room.entity.ArticleFts
@@ -45,9 +50,11 @@ import com.hiosdra.hreader.adapter.persistence.room.entity.FullSyncSeenEntity
         ArticleAiSummary::class,
         ArticlePageSnapshot::class,
         ArticleReadingPosition::class,
-        FullSyncSeenEntity::class
+        FullSyncSeenEntity::class,
+        ArticleEmbedding::class,
+        ArticleStoryLink::class
     ],
-    version = 25
+    version = 26
 )
 @TypeConverters(Converters::class)
 abstract class AppDatabase : RoomDatabase() {
@@ -67,4 +74,7 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun articlePageSnapshotDao(): ArticlePageSnapshotDao
     abstract fun articleReadingPositionDao(): ArticleReadingPositionDao
     abstract fun fullSyncSeenDao(): FullSyncSeenDao
+    abstract fun articleHistorySourceDao(): ArticleHistorySourceDao
+    abstract fun feedBoilerplateDao(): FeedBoilerplateDao
+    abstract fun articleStoryDao(): ArticleStoryDao
 }

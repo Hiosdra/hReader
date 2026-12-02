@@ -19,6 +19,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -27,6 +28,9 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import coil3.ImageLoader as CoilImageLoader
 import com.hiosdra.hreader.presentation.article.ArticleScreen
+import com.hiosdra.hreader.presentation.curation.CurationScreen
+import com.hiosdra.hreader.presentation.digest.DayDigestBadgesViewModel
+import com.hiosdra.hreader.presentation.digest.DigestScreen
 import com.hiosdra.hreader.core.application.port.out.ArticleImageDownloader
 import com.hiosdra.hreader.core.application.port.out.ArticleImageLoader
 import com.hiosdra.hreader.core.application.port.out.ArticleImageSharer
@@ -66,6 +70,8 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import org.koin.androidx.compose.koinViewModel
 import org.koin.compose.koinInject
+import org.koin.core.parameter.parametersOf
+import java.time.LocalDate
 
 @Composable
 fun AppNavigation(
@@ -266,6 +272,7 @@ fun AppNavigation(
             SettingsScreen(
                 navController = navController,
                 settingsViewModel = koinViewModel(),
+                readingHistoryViewModel = koinViewModel(),
                 onSignedOut = {
                     navController.navigate(Routes.SERVER_SETUP) {
                         popUpTo(Routes.MAIN) { inclusive = true }
@@ -290,6 +297,38 @@ fun AppNavigation(
                 viewModel = koinViewModel()
             )
         }
+        composable(Routes.CURATION) {
+            CurationScreen(
+                viewModel = koinViewModel(),
+                onBack = { navController.popBackStack() },
+                onOpenDigest = { date -> navController.navigate(Routes.digest(date)) }
+            )
+        }
+        composable(
+            route = Routes.DIGEST,
+            arguments = listOf(navArgument("date") { type = NavType.StringType })
+        ) { backStackEntry ->
+            val date = backStackEntry.arguments?.getString("date")
+                ?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
+            if (date == null) {
+                Text(text = stringResource(R.string.feeds_not_found))
+                return@composable
+            }
+            DigestScreen(
+                viewModel = koinViewModel(key = "digest-$date") { parametersOf(date) },
+                onBack = { navController.popBackStack() },
+                onOpenArticle = { entryId ->
+                    navController.navigate(
+                        Routes.article(
+                            feedId = null,
+                            startArticleId = entryId,
+                            includeRead = true,
+                            sessionStartMillis = System.currentTimeMillis()
+                        )
+                    )
+                }
+            )
+        }
     }
 }
 
@@ -298,8 +337,10 @@ private fun MainWithSubscriptions(
     navController: NavHostController,
     mainViewModel: MainViewModel,
     feedsViewModel: FeedsViewModel,
-    networkStatus: NetworkStatus
+    networkStatus: NetworkStatus,
+    digestBadgesViewModel: DayDigestBadgesViewModel = koinViewModel()
 ) {
+    val digestOverview by digestBadgesViewModel.overview.collectAsStateWithLifecycle()
     val drawerState = rememberSubscriptionsDrawerState()
     val scope = rememberCoroutineScope()
     var selectedFeedId by rememberSaveable { mutableStateOf<Long?>(null) }
@@ -328,7 +369,8 @@ private fun MainWithSubscriptions(
             feedId = selectedFeedId,
             viewModel = mainViewModel,
             onLeaveFeed = { selectedFeedId = null },
-            onFeedMarkedRead = onFeedMarkedRead
+            onFeedMarkedRead = onFeedMarkedRead,
+            digestOverview = digestOverview
         )
     }
 }

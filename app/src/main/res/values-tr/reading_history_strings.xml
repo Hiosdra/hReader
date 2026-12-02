@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="reading_history_title">Okuma geçmişi</string>
+    <string name="reading_history_description">Yalnızca bu cihazda tutulur ve asla yedeklenmez: hangi makaleleri açtığınız veya atladığınız, onları ne kadar süre ve ne kadar okuduğunuz ve onlarla ne yaptığınız. hReader bunu, sizin için hangi makalelerin önemli olduğunu öğrenmek için kullanacak.</string>
+    <string name="reading_history_empty">Henüz hiçbir şey kaydedilmedi.</string>
+    <string name="reading_history_counts">Okuma oturumları: %1$d\nListelerde görülen makaleler: %2$d\nKaydedilen işlemler: %3$d</string>
+    <string name="reading_history_since">%1$s tarihinden beri kaydediliyor</string>
+    <string name="reading_history_export">JSON olarak dışa aktar</string>
+    <string name="reading_history_exported">Okuma geçmişi dışa aktarıldı.</string>
+    <string name="reading_history_export_failed">Okuma geçmişi dışa aktarılamadı.</string>
+    <string name="reading_history_clear">Okuma geçmişini sil</string>
+    <string name="reading_history_clear_confirm_title">Okuma geçmişi silinsin mi?</string>
+    <string name="reading_history_clear_confirm_message">Bu cihazda kaydedilen tüm okuma oturumları, liste görüntülemeleri ve işlemler silinecek. Bu işlem geri alınamaz.</string>
+    <string name="reading_history_clear_confirm">Sil</string>
+    <string name="reading_history_cleared">Okuma geçmişi silindi.</string>
+    <string name="reading_history_clear_failed">Okuma geçmişi silinemedi.</string>
+</resources>
