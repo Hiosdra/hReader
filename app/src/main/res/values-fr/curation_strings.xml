@@ -3,7 +3,7 @@
     <string name="curation_title">Synthèse et règles de masquage</string>
     <string name="curation_intro">hReader utilise le modèle Gemma de l\'appareil pour rédiger une synthèse quotidienne et proposer des règles de masquage pour les flux très actifs. Les deux s\'exécutent une fois par jour pendant la charge du téléphone, et vous pouvez les lancer ici. Rien ne quitte l\'appareil.</string>
     <string name="curation_digest_title">Synthèse du jour</string>
-    <string name="curation_digest_generate">Rédiger maintenant</string>
+    <string name="curation_digest_open_today">Aujourd\'hui</string>
     <string name="curation_digest_empty">Pas encore de synthèse.</string>
     <string name="curation_proposals_title">Règles de masquage proposées</string>
     <string name="curation_proposals_suggest">Proposer maintenant</string>
@@ -16,16 +16,10 @@
     <string name="curation_rules_title">Règles de masquage actives</string>
     <string name="curation_rules_empty">Aucune règle pour l\'instant. Les articles correspondant à une règle sont marqués comme lus à leur arrivée.</string>
     <string name="curation_remove_rule">Supprimer la règle</string>
-    <string name="curation_message_digest_ready">Synthèse prête.</string>
     <string name="curation_message_not_enough_articles">Pas encore assez d\'articles récents.</string>
     <string name="curation_message_model_missing">Téléchargez d\'abord le modèle Gemma dans les paramètres.</string>
     <string name="curation_message_failed">La réponse du modèle est inutilisable. Réessayez plus tard.</string>
     <string name="curation_dismiss">OK</string>
-    <plurals name="curation_digest_meta">
-        <item quantity="one">%1$s · %2$d article</item>
-        <item quantity="many">%1$s · %2$d articles</item>
-        <item quantity="other">%1$s · %2$d articles</item>
-    </plurals>
     <plurals name="curation_message_suggestions_ready">
         <item quantity="one">%d proposition en attente.</item>
         <item quantity="many">%d propositions en attente.</item>

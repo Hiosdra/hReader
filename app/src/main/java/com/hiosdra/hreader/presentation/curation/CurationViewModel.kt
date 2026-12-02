@@ -18,12 +18,10 @@ private const val STATE_SUBSCRIPTION_TIMEOUT_MILLIS = 5_000L
 private const val MAX_FAILURE_DETAIL_CHARACTERS = 200
 
 enum class CurationTask {
-    DIGEST,
     SUGGESTIONS
 }
 
 sealed interface CurationMessage {
-    data object DigestReady : CurationMessage
     data class SuggestionsReady(val pending: Int) : CurationMessage
     data object NotEnoughArticles : CurationMessage
     data object ModelMissing : CurationMessage
@@ -54,10 +52,6 @@ class CurationViewModel(
         started = SharingStarted.WhileSubscribed(STATE_SUBSCRIPTION_TIMEOUT_MILLIS),
         initialValue = CurationUiState()
     )
-
-    fun writeDigest() = run(CurationTask.DIGEST) {
-        curation.writeDailyDigest().toMessage { CurationMessage.DigestReady }
-    }
 
     fun suggestRules() = run(CurationTask.SUGGESTIONS) {
         curation.suggestMuteRules().toMessage { CurationMessage.SuggestionsReady(it.count) }

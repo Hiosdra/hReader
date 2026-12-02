@@ -1,10 +1,7 @@
 package com.hiosdra.hreader.core.application.usecase.curation
 
-import com.hiosdra.hreader.core.application.curation.CurationState
-import com.hiosdra.hreader.core.application.curation.DigestTopicDraft
 import com.hiosdra.hreader.core.application.curation.FeedTitleSample
 import com.hiosdra.hreader.core.application.curation.InMemoryCurationStore
-import com.hiosdra.hreader.core.application.curation.MuteRule
 import com.hiosdra.hreader.core.application.curation.SuggestedMuteRule
 import com.hiosdra.hreader.core.application.port.out.CurationArticleSource
 import com.hiosdra.hreader.core.application.port.out.CurationAssistant
@@ -19,7 +16,6 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.Clock
 import java.time.Instant
-import java.time.LocalDate
 import java.time.ZoneOffset
 
 class CurationUseCaseTest {
@@ -104,28 +100,6 @@ class CurationUseCaseTest {
 
         assertEquals(CurationRunResult.NotEnoughArticles, useCase.suggestMuteRules())
         coVerify(exactly = 0) { assistant.suggestMuteRules(any(), any()) }
-    }
-
-    @Test
-    fun `the digest links topics to articles and leaves muted articles out`() = runBlocking {
-        store.update {
-            CurationState(rules = listOf(MuteRule("r", feedUrl, "Tech", "Deals", listOf("record low"), now)))
-        }
-        coEvery { articles.titlesSince(any(), any()) } returns samples
-        coEvery { assistant.groupIntoTopics(any()) } answers {
-            val titles = firstArg<List<String>>()
-            assertEquals(12, titles.size)
-            assertFalse(titles.any { "record low" in it })
-            Result.success(listOf(DigestTopicDraft("Phones", "Many reviews.", listOf(1, 2, 99))))
-        }
-
-        val result = useCase.writeDailyDigest()
-
-        assertEquals(CurationRunResult.Completed(1), result)
-        val digest = store.current().digests.single()
-        assertEquals(LocalDate.of(2026, 12, 2), digest.date)
-        assertEquals(2, digest.topics.single().articles.size)
-        assertFalse(useCase.digestIsDue())
     }
 
     @Test

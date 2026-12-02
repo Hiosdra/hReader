@@ -1,9 +1,6 @@
 package com.hiosdra.hreader.core.application.usecase.curation
 
 import com.hiosdra.hreader.core.application.curation.CurationState
-import com.hiosdra.hreader.core.application.curation.DailyDigest
-import com.hiosdra.hreader.core.application.curation.DigestArticle
-import com.hiosdra.hreader.core.application.curation.DigestTopic
 import com.hiosdra.hreader.core.application.curation.FeedTitleSample
 import com.hiosdra.hreader.core.application.curation.MuteRule
 import com.hiosdra.hreader.core.application.curation.MuteRuleProposal
@@ -20,12 +17,10 @@ import kotlinx.coroutines.flow.Flow
 import java.time.Clock
 import java.time.Duration
 import java.time.Instant
-import java.time.LocalDate
 import java.util.UUID
 
 private val SUGGESTION_WINDOW: Duration = Duration.ofDays(7)
 private val SUGGESTION_INTERVAL: Duration = Duration.ofDays(7)
-private val DIGEST_WINDOW: Duration = Duration.ofHours(24)
 private const val MIN_FEED_TITLES_FOR_SUGGESTIONS = 15
 private const val MAX_FEEDS_PER_SUGGESTION_RUN = 4
 private const val MAX_TITLES_PER_FEED_PROMPT = 70
@@ -34,10 +29,7 @@ private const val MIN_RULE_MATCH_SHARE = 0.1
 private const val MAX_PENDING_PROPOSALS = 12
 private const val MAX_PROPOSAL_EXAMPLES = 3
 private const val MAX_TITLES_SCANNED = 2_000
-private const val MAX_DIGEST_TITLES = 50
-private const val MIN_DIGEST_TITLES = 5
 private const val MAX_TITLE_CHARACTERS = 100
-private const val KEPT_DIGESTS = 7
 
 sealed interface CurationRunResult {
     data class Completed(val count: Int) : CurationRunResult
@@ -58,8 +50,6 @@ class CurationUseCase(
         val lastRun = store.current().lastSuggestionRunAt ?: return true
         return !lastRun.plus(SUGGESTION_INTERVAL).isAfter(clock.instant())
     }
-
-    fun digestIsDue(): Boolean = store.current().digests.none { it.date == LocalDate.now(clock) }
 
     suspend fun suggestMuteRules(): CurationRunResult {
         val now = clock.instant()
@@ -135,37 +125,6 @@ class CurationUseCase(
         store.update { state -> state.copy(rules = state.rules.filterNot { it.id == ruleId }) }
     }
 
-    suspend fun writeDailyDigest(): CurationRunResult {
-        val now = clock.instant()
-        val samples = articles.titlesSince(now.minus(DIGEST_WINDOW), MAX_TITLES_SCANNED)
-            .filterNot { sample -> store.current().rules.any { it.mutesSample(sample) } }
-        if (samples.size < MIN_DIGEST_TITLES) return CurationRunResult.NotEnoughArticles
-        val included = samples.sortedByDescending { it.publishedAt }.take(MAX_DIGEST_TITLES)
-        val numbered = included.mapIndexed { index, sample ->
-            "${index + 1}. [${sample.feedTitle}] ${sample.title.take(MAX_TITLE_CHARACTERS)}"
-        }
-        val drafts = assistant.groupIntoTopics(numbered).getOrElse { return CurationRunResult.Failed(it) }
-        val topics = drafts.mapNotNull { draft ->
-            val topicArticles = draft.articleNumbers
-                .distinct()
-                .mapNotNull { number -> included.getOrNull(number - 1) }
-                .map { DigestArticle(it.entryId, it.title, it.feedTitle, it.url) }
-            if (draft.title.isBlank() || topicArticles.isEmpty()) return@mapNotNull null
-            DigestTopic(draft.title.trim(), draft.summary.trim(), topicArticles)
-        }
-        if (topics.isEmpty()) return CurationRunResult.Failed(IllegalStateException("No usable topics"))
-        val digest = DailyDigest(
-            date = LocalDate.now(clock),
-            generatedAt = now,
-            articleCount = samples.size,
-            topics = topics
-        )
-        store.update { state ->
-            state.copy(digests = (listOf(digest) + state.digests.filterNot { it.date == digest.date }).take(KEPT_DIGESTS))
-        }
-        return CurationRunResult.Completed(topics.size)
-    }
-
     private fun validate(
         suggestion: SuggestedMuteRule,
         feedUrl: String,
@@ -193,7 +152,4 @@ class CurationUseCase(
             proposedAt = now
         )
     }
-
-    private fun MuteRule.mutesSample(sample: FeedTitleSample): Boolean =
-        feedUrl == sample.feedUrl && titleMatchesMuteKeywords(sample.title, keywords)
 }

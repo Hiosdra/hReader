@@ -83,9 +83,14 @@ network belongs.
 - Per-feed boilerplate (text blocks repeated across most of a feed's latest articles) is learned in
   memory by `FeedBoilerplateRepository`, refreshed on sync, and stripped only from the start and end
   of previews and reader content.
-- `FeedCurationWorker` runs daily while charging. With the on-device Gemma model it writes the daily
-  digest and, weekly, suggests mute rules from skipped titles. Suggestions are checked in code before
-  they are shown: a rule that matches an article the reader opened is dropped.
+- `FeedCurationWorker` runs every few hours while charging. With the on-device Gemma model it writes
+  the digests of yesterday and today when they are missing or at least five articles behind, and,
+  weekly, suggests mute rules from skipped titles. Suggestions are checked in code before they are
+  shown: a rule that matches an article the reader opened is dropped.
+- A digest covers one calendar day of busy feeds only: feeds averaging fewer than five articles a day
+  over the last week are left out so they are read in full. Articles of one story go to the model as
+  one line. The list's day headers open the day's digest, whose review marks read only unread topic
+  articles the reader did not keep; articles outside the topics are never marked.
 - Accepted mute rules match titles with plain keywords, never with the model, and mark matching new
   articles read during sync. Rules, proposals and digests live in `hreader_prefs` as JSON.
 

@@ -3,7 +3,7 @@
     <string name="curation_title">Resumo e regras de silêncio</string>
     <string name="curation_intro">O hReader usa o modelo Gemma do dispositivo para escrever um resumo diário e sugerir regras de silêncio para feeds muito movimentados. Ambos rodam uma vez por dia enquanto o telefone carrega, e você pode iniciá-los aqui. Nada sai do dispositivo.</string>
     <string name="curation_digest_title">Resumo do dia</string>
-    <string name="curation_digest_generate">Escrever agora</string>
+    <string name="curation_digest_open_today">Hoje</string>
     <string name="curation_digest_empty">Ainda não há resumo.</string>
     <string name="curation_proposals_title">Regras de silêncio sugeridas</string>
     <string name="curation_proposals_suggest">Sugerir agora</string>
@@ -16,16 +16,10 @@
     <string name="curation_rules_title">Regras de silêncio ativas</string>
     <string name="curation_rules_empty">Ainda não há regras. Artigos que correspondem a uma regra são marcados como lidos ao chegar.</string>
     <string name="curation_remove_rule">Remover regra</string>
-    <string name="curation_message_digest_ready">Resumo pronto.</string>
     <string name="curation_message_not_enough_articles">Ainda não há artigos recentes suficientes.</string>
     <string name="curation_message_model_missing">Baixe primeiro o modelo Gemma nas Configurações.</string>
     <string name="curation_message_failed">Não foi possível usar a resposta do modelo. Tente mais tarde.</string>
     <string name="curation_dismiss">OK</string>
-    <plurals name="curation_digest_meta">
-        <item quantity="one">%1$s · %2$d artigo</item>
-        <item quantity="many">%1$s · %2$d artigos</item>
-        <item quantity="other">%1$s · %2$d artigos</item>
-    </plurals>
     <plurals name="curation_message_suggestions_ready">
         <item quantity="one">%d sugestão pendente.</item>
         <item quantity="many">%d sugestões pendentes.</item>

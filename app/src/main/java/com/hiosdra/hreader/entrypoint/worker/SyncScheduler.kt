@@ -56,7 +56,7 @@ private const val MAINTENANCE_WORK = "SyncMaintenance"
 private const val CURATION_WORK = "FeedCuration"
 private const val STORY_GROUPING_WORK = "StoryGrouping"
 private const val STORY_GROUPING_DELAY_MINUTES = 3L
-private const val CURATION_INTERVAL_HOURS = 24L
+private const val CURATION_INTERVAL_HOURS = 3L
 private const val OFFLINE_PREPARATION_TAG = "OfflinePreparation"
 private const val FULL_OFFLINE_PREPARATION_TAG = "FullOfflinePreparation"
 private const val OFFLINE_SYNC_STAGE_TAG = "OfflineSyncStage"
@@ -193,7 +193,7 @@ class SyncScheduler(
                     .build()
             )
             .build()
-        workManager.enqueueUniquePeriodicWork(CURATION_WORK, ExistingPeriodicWorkPolicy.KEEP, request)
+        workManager.enqueueUniquePeriodicWork(CURATION_WORK, ExistingPeriodicWorkPolicy.UPDATE, request)
     }
 
     override fun enqueuePrefetch(runId: String?) {

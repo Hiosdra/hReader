@@ -42,8 +42,13 @@ data class DailyDigest(
     val date: LocalDate,
     val generatedAt: Instant,
     val articleCount: Int,
-    val topics: List<DigestTopic>
-)
+    val topics: List<DigestTopic>,
+    val otherArticles: List<DigestArticle> = emptyList(),
+    val reviewedAt: Instant? = null
+) {
+    val topicEntryIds: Set<Long> get() = topics.flatMap { it.articles }.mapTo(mutableSetOf()) { it.entryId }
+    val entryIds: Set<Long> get() = topicEntryIds + otherArticles.map { it.entryId }
+}
 
 data class CurationState(
     val rules: List<MuteRule> = emptyList(),
@@ -59,7 +64,14 @@ data class FeedTitleSample(
     val feedTitle: String,
     val url: String,
     val title: String,
-    val publishedAt: Instant
+    val publishedAt: Instant,
+    val storyId: Long? = null
+)
+
+data class FeedVolume(
+    val feedUrl: String,
+    val articleCount: Int,
+    val firstPublishedAt: Instant
 )
 
 data class TitleForSuggestion(

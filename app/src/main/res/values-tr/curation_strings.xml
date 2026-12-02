@@ -3,7 +3,7 @@
     <string name="curation_title">Özet ve sessize alma kuralları</string>
     <string name="curation_intro">hReader, günlük bir özet yazmak ve yoğun akışlar için sessize alma kuralları önermek için cihazdaki Gemma modelini kullanır. Her ikisi de telefon şarj olurken günde bir kez çalışır ve buradan başlatabilirsiniz. Hiçbir şey cihazdan çıkmaz.</string>
     <string name="curation_digest_title">Günlük özet</string>
-    <string name="curation_digest_generate">Şimdi yaz</string>
+    <string name="curation_digest_open_today">Bugün</string>
     <string name="curation_digest_empty">Henüz özet yok.</string>
     <string name="curation_proposals_title">Önerilen sessize alma kuralları</string>
     <string name="curation_proposals_suggest">Şimdi öner</string>
@@ -16,15 +16,10 @@
     <string name="curation_rules_title">Etkin sessize alma kuralları</string>
     <string name="curation_rules_empty">Henüz kural yok. Bir kuralla eşleşen makaleler geldiklerinde okundu olarak işaretlenir.</string>
     <string name="curation_remove_rule">Kuralı kaldır</string>
-    <string name="curation_message_digest_ready">Özet hazır.</string>
     <string name="curation_message_not_enough_articles">Henüz yeterince yeni makale yok.</string>
     <string name="curation_message_model_missing">Önce Ayarlar\'dan Gemma modelini indirin.</string>
     <string name="curation_message_failed">Modelin yanıtı kullanılamadı. Daha sonra tekrar deneyin.</string>
     <string name="curation_dismiss">Tamam</string>
-    <plurals name="curation_digest_meta">
-        <item quantity="one">%1$s · %2$d makale</item>
-        <item quantity="other">%1$s · %2$d makale</item>
-    </plurals>
     <plurals name="curation_message_suggestions_ready">
         <item quantity="one">%d öneri bekliyor.</item>
         <item quantity="other">%d öneri bekliyor.</item>

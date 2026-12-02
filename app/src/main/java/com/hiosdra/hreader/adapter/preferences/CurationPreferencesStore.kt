@@ -79,7 +79,9 @@ internal data class DailyDigestJson(
     val date: String,
     val generatedAt: Long,
     val articleCount: Int,
-    val topics: List<DigestTopicJson>
+    val topics: List<DigestTopicJson>,
+    val otherArticles: List<DigestArticleJson> = emptyList(),
+    val reviewedAt: Long? = null
 )
 
 @JsonClass(generateAdapter = true)
@@ -116,9 +118,11 @@ private fun CurationState.toJson() = CurationStateJson(
                 DigestTopicJson(
                     title = topic.title,
                     summary = topic.summary,
-                    articles = topic.articles.map { DigestArticleJson(it.entryId, it.title, it.feedTitle, it.url) }
+                    articles = topic.articles.map { it.toJson() }
                 )
-            }
+            },
+            otherArticles = digest.otherArticles.map { it.toJson() },
+            reviewedAt = digest.reviewedAt?.toEpochMilli()
         )
     }
 )
@@ -142,9 +146,15 @@ private fun CurationStateJson.toState() = CurationState(
                 DigestTopic(
                     title = topic.title,
                     summary = topic.summary,
-                    articles = topic.articles.map { DigestArticle(it.entryId, it.title, it.feedTitle, it.url) }
+                    articles = topic.articles.map { it.toArticle() }
                 )
-            }
+            },
+            otherArticles = digest.otherArticles.map { it.toArticle() },
+            reviewedAt = digest.reviewedAt?.let(Instant::ofEpochMilli)
         )
     }
 )
+
+private fun DigestArticle.toJson() = DigestArticleJson(entryId, title, feedTitle, url)
+
+private fun DigestArticleJson.toArticle() = DigestArticle(entryId, title, feedTitle, url)

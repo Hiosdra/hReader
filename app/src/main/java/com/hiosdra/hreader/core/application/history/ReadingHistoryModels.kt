@@ -20,7 +20,8 @@ enum class ArticleInteraction {
     LISTENED_ALOUD,
     AI_OVERVIEW_REQUESTED,
     AI_SUMMARY_REQUESTED,
-    CREDIBILITY_REQUESTED
+    CREDIBILITY_REQUESTED,
+    MARKED_READ_FROM_DIGEST
 }
 
 data class ReadingSession(

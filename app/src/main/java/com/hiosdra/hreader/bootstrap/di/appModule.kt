@@ -17,8 +17,11 @@ import com.hiosdra.hreader.core.application.port.out.CurationArticleSource
 import com.hiosdra.hreader.core.application.port.out.CurationAssistant
 import com.hiosdra.hreader.core.application.port.out.CurationStore
 import com.hiosdra.hreader.core.application.usecase.curation.CurationUseCase
+import com.hiosdra.hreader.core.application.usecase.curation.DailyDigestUseCase
 import com.hiosdra.hreader.entrypoint.worker.FeedCurationWorker
 import com.hiosdra.hreader.presentation.curation.CurationViewModel
+import com.hiosdra.hreader.presentation.digest.DayDigestBadgesViewModel
+import com.hiosdra.hreader.presentation.digest.DigestViewModel
 import com.hiosdra.hreader.adapter.persistence.FeedBoilerplateRepository
 import com.hiosdra.hreader.adapter.persistence.FeedBoilerplateSource
 import com.hiosdra.hreader.adapter.persistence.history.room.READING_HISTORY_DATABASE_NAME
@@ -377,7 +380,14 @@ val appModule = module {
     single<SentryPreferences> { SentryPreferencesStore(get()) }
     single<PerformancePreferences> { PerformancePreferencesStore(get(), get()) }
     single<CurationStore> { CurationPreferencesStore(get(), get()) }
-    single<CurationArticleSource> { CurationArticleRepository(get(), get()) }
+    single<CurationArticleSource> { CurationArticleRepository(get(), get(), get()) }
+    single {
+        DailyDigestUseCase(
+            store = get<CurationStore>(),
+            articles = get<CurationArticleSource>(),
+            assistant = get<CurationAssistant>()
+        )
+    }
     single {
         CurationUseCase(
             store = get<CurationStore>(),
@@ -528,9 +538,11 @@ val appModule = module {
     worker { FullPageSyncWorker(get(), get(), get(), get(), get(), get(), get(), get()) }
     worker { TtsModelDownloadWorker(get(), get(), get(), get()) }
     worker { GemmaModelDownloadWorker(get(), get(), get(), get()) }
-    worker { FeedCurationWorker(get(), get(), get()) }
+    worker { FeedCurationWorker(get(), get(), get(), get()) }
     worker { StoryGroupingWorker(get(), get(), get()) }
     viewModel { CurationViewModel(get()) }
+    viewModel { params -> DigestViewModel(params.get(), get(), get()) }
+    viewModel { DayDigestBadgesViewModel(get()) }
     viewModel { MainViewModel(get(), get(), get(), get()) }
     viewModel { FeedsViewModel(get(), get<SyncHealthUseCase>().observeSyncActivity()) }
     viewModel { ArticleViewModel(get(), get(), get()) }

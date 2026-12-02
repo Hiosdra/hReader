@@ -2,6 +2,7 @@ package com.hiosdra.hreader.presentation.navigation
 
 import android.net.Uri
 import android.os.Bundle
+import java.time.LocalDate
 
 data class ArticleRouteArguments(
     val feedId: Long?,
@@ -23,6 +24,7 @@ object Routes {
         "&includeRead={includeRead}&session={session}"
     const val SETTINGS = "settings"
     const val CURATION = "curation"
+    const val DIGEST = "digest/{date}"
     const val SYNC_HEALTH = "settings/sync-health"
     const val TTS_SETTINGS = "settings/tts"
     const val LICENSES = "settings/licenses"
@@ -49,6 +51,8 @@ object Routes {
             "&includeRead=${arguments.includeRead}&session=${arguments.sessionStartMillis}"
 
     fun feed(feedId: Long): String = "feed/$feedId"
+
+    fun digest(date: LocalDate): String = "digest/$date"
 }
 
 fun Bundle?.toArticleRouteArguments(): ArticleRouteArguments? {

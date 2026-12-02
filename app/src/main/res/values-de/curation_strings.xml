@@ -3,7 +3,7 @@
     <string name="curation_title">Überblick &amp; Stummregeln</string>
     <string name="curation_intro">hReader nutzt das Gemma-Modell auf dem Gerät, um einen täglichen Überblick zu schreiben und Stummregeln für viel beschäftigte Feeds vorzuschlagen. Beides läuft einmal täglich, während das Telefon lädt, und du kannst es hier starten. Nichts verlässt das Gerät.</string>
     <string name="curation_digest_title">Tagesüberblick</string>
-    <string name="curation_digest_generate">Jetzt schreiben</string>
+    <string name="curation_digest_open_today">Heute</string>
     <string name="curation_digest_empty">Noch kein Überblick.</string>
     <string name="curation_proposals_title">Vorgeschlagene Stummregeln</string>
     <string name="curation_proposals_suggest">Jetzt vorschlagen</string>
@@ -16,15 +16,10 @@
     <string name="curation_rules_title">Aktive Stummregeln</string>
     <string name="curation_rules_empty">Noch keine Stummregeln. Artikel, auf die eine Regel zutrifft, werden beim Eintreffen als gelesen markiert.</string>
     <string name="curation_remove_rule">Regel entfernen</string>
-    <string name="curation_message_digest_ready">Überblick fertig.</string>
     <string name="curation_message_not_enough_articles">Noch nicht genug neue Artikel.</string>
     <string name="curation_message_model_missing">Lade zuerst das Gemma-Modell in den Einstellungen herunter.</string>
     <string name="curation_message_failed">Die Antwort des Modells war nicht verwendbar. Versuche es später erneut.</string>
     <string name="curation_dismiss">OK</string>
-    <plurals name="curation_digest_meta">
-        <item quantity="one">%1$s · %2$d Artikel</item>
-        <item quantity="other">%1$s · %2$d Artikel</item>
-    </plurals>
     <plurals name="curation_message_suggestions_ready">
         <item quantity="one">%d Vorschlag wartet.</item>
         <item quantity="other">%d Vorschläge warten.</item>
