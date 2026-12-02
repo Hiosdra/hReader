@@ -113,6 +113,9 @@ class ReadingHistoryRepository(
 
     override suspend fun pruneBefore(cutoff: Instant): Int = history.pruneBefore(cutoff.toEpochMilli())
 
+    override suspend fun openedArticleUrls(since: Instant): Set<String> =
+        history.openedArticleUrls(since.toEpochMilli()).toSet()
+
     private suspend fun sourcesFor(entryIds: Collection<Long>): List<ArticleHistorySource> =
         entryIds.map(Long::toString).chunked(SQLITE_VARIABLE_CHUNK).flatMap { articles.getSources(it) }
 

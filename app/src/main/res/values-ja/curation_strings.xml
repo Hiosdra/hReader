@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="curation_title">ダイジェストとミュートルール</string>
+    <string name="curation_intro">hReader は端末上の Gemma モデルを使って、毎日のダイジェストを作成し、更新の多いフィードのミュートルールを提案します。どちらも充電中に 1 日 1 回実行され、ここから手動で開始することもできます。データが端末の外に出ることはありません。</string>
+    <string name="curation_digest_title">今日のダイジェスト</string>
+    <string name="curation_digest_generate">今すぐ作成</string>
+    <string name="curation_digest_empty">まだダイジェストはありません。</string>
+    <string name="curation_proposals_title">提案されたミュートルール</string>
+    <string name="curation_proposals_suggest">今すぐ提案</string>
+    <string name="curation_proposals_empty">保留中の提案はありません。</string>
+    <string name="curation_proposal_heading">%1$s · %2$s</string>
+    <string name="curation_keywords">キーワード: %1$s</string>
+    <string name="curation_proposal_matches">先週の %2$d 件中 %1$d 件の記事に一致します。そのうち開いた記事はありません。</string>
+    <string name="curation_accept">ミュート</string>
+    <string name="curation_reject">却下</string>
+    <string name="curation_rules_title">有効なミュートルール</string>
+    <string name="curation_rules_empty">ミュートルールはまだありません。ルールに一致する記事は、届いた時点で既読になります。</string>
+    <string name="curation_remove_rule">ルールを削除</string>
+    <string name="curation_message_digest_ready">ダイジェストができました。</string>
+    <string name="curation_message_not_enough_articles">最近の記事がまだ足りません。</string>
+    <string name="curation_message_model_missing">先に設定で Gemma モデルをダウンロードしてください。</string>
+    <string name="curation_message_failed">モデルの回答を使用できませんでした。後でもう一度お試しください。</string>
+    <string name="curation_dismiss">OK</string>
+    <plurals name="curation_digest_meta">
+        <item quantity="other">%1$s · %2$d 件の記事</item>
+    </plurals>
+    <plurals name="curation_message_suggestions_ready">
+        <item quantity="other">%d 件の提案があります。</item>
+    </plurals>
+    <plurals name="curation_message_rule_accepted">
+        <item quantity="other">ルールを保存しました。%d 件の記事を既読にしました。</item>
+    </plurals>
+</resources>

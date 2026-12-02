@@ -12,7 +12,9 @@ import com.hiosdra.hreader.adapter.persistence.room.entity.FeedEntity
 import com.hiosdra.hreader.adapter.persistence.room.entity.FullSyncSeenEntity
 import com.hiosdra.hreader.core.application.observability.ArticleSyncStats
 import com.hiosdra.hreader.core.application.port.out.ArticleImageStore
+import com.hiosdra.hreader.core.application.curation.mutes
 import com.hiosdra.hreader.core.application.port.out.CredibilityStore
+import com.hiosdra.hreader.core.application.port.out.CurationStore
 import com.hiosdra.hreader.core.domain.model.ArticleStatus
 import com.hiosdra.hreader.core.domain.model.Entry
 import kotlinx.coroutines.CancellationException
@@ -28,16 +30,18 @@ internal class ArticleSyncPersistence(
     private val db: AppDatabase,
     private val imageStore: ArticleImageStore,
     private val credibilityStore: CredibilityStore,
-    private val boilerplate: FeedBoilerplateSource
+    private val boilerplate: FeedBoilerplateSource,
+    private val curation: CurationStore
 ) {
     suspend fun clearFullSyncSeenState() = fullSyncSeenDao.deleteAll()
 
     suspend fun persistPage(entries: List<Entry>, fullSyncRunId: String?): ArticleSyncStats {
         val feeds = entries.associate { it.feed.id to it.feed.toArticleFeedEntity() }.values.toList()
         val articles = entries.map { it.toEntity() }
+        val mutedIds = mutedArticleIds(entries)
         val result = db.withTransaction {
             feedDao.insertFeeds(feeds.preservingFeedSettings())
-            insertArticlesPreservingPendingStatus(articles).also { persistenceResult ->
+            insertArticlesPreservingPendingStatus(articles, mutedIds).also { persistenceResult ->
                 if (fullSyncRunId != null) {
                     fullSyncSeenDao.insertAll(
                         entries.map { entry ->
@@ -117,15 +121,26 @@ internal class ArticleSyncPersistence(
         fullSyncSeenDao.deleteRun(runId)
     }
 
+    private fun mutedArticleIds(entries: List<Entry>): Set<String> {
+        val rules = curation.current().rules
+        if (rules.isEmpty()) return emptySet()
+        return entries
+            .filter { it.status == ArticleStatus.UNREAD && rules.mutes(it.feed.feedUrl, it.title) }
+            .mapTo(hashSetOf()) { it.id.toString() }
+    }
+
     private suspend fun insertArticlesPreservingPendingStatus(
-        fetchedArticles: List<ArticleEntity>
+        fetchedArticles: List<ArticleEntity>,
+        mutedIds: Set<String>
     ): PagePersistenceResult {
         val existingArticles = articleRecordDao
             .getArticlesImmediate(fetchedArticles.map { it.id })
             .associateBy { it.id }
         val now = java.time.Instant.now()
         val reconciled = fetchedArticles.map { fetched ->
-            fetched to fetched.reconciledWith(existingArticles[fetched.id], now)
+            val local = existingArticles[fetched.id]
+            val merged = fetched.reconciledWith(local, now)
+            fetched to if (local == null && fetched.id in mutedIds) merged.mutedAt(now) else merged
         }
         val changed = reconciled.filter { (fetched, merged) -> existingArticles[fetched.id] != merged }
         val invalidatedEntryIds = reconciled.mapNotNull { (fetched, _) ->
@@ -165,6 +180,9 @@ internal class ArticleSyncPersistence(
             )
         }
     }
+
+    private fun ArticleEntity.mutedAt(now: java.time.Instant): ArticleEntity =
+        copy(status = ArticleStatus.READ, pendingSync = true, readAt = now)
 
     private data class PagePersistenceResult(
         val stats: ArticleSyncStats,

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="curation_title">摘要与屏蔽规则</string>
+    <string name="curation_intro">hReader 使用设备上的 Gemma 模型撰写每日摘要，并为更新频繁的订阅源建议屏蔽规则。两者都会在手机充电时每天运行一次，你也可以在这里手动开始。数据不会离开设备。</string>
+    <string name="curation_digest_title">今日摘要</string>
+    <string name="curation_digest_generate">立即撰写</string>
+    <string name="curation_digest_empty">还没有摘要。</string>
+    <string name="curation_proposals_title">建议的屏蔽规则</string>
+    <string name="curation_proposals_suggest">立即建议</string>
+    <string name="curation_proposals_empty">没有待处理的建议。</string>
+    <string name="curation_proposal_heading">%1$s · %2$s</string>
+    <string name="curation_keywords">关键词：%1$s</string>
+    <string name="curation_proposal_matches">匹配过去一周 %2$d 篇文章中的 %1$d 篇，其中没有你打开过的文章。</string>
+    <string name="curation_accept">屏蔽</string>
+    <string name="curation_reject">忽略</string>
+    <string name="curation_rules_title">生效的屏蔽规则</string>
+    <string name="curation_rules_empty">还没有屏蔽规则。匹配规则的文章在到达时会被标记为已读。</string>
+    <string name="curation_remove_rule">删除规则</string>
+    <string name="curation_message_digest_ready">摘要已生成。</string>
+    <string name="curation_message_not_enough_articles">近期文章还不够多。</string>
+    <string name="curation_message_model_missing">请先在设置中下载 Gemma 模型。</string>
+    <string name="curation_message_failed">无法使用模型的回答，请稍后再试。</string>
+    <string name="curation_dismiss">好</string>
+    <plurals name="curation_digest_meta">
+        <item quantity="other">%1$s · %2$d 篇文章</item>
+    </plurals>
+    <plurals name="curation_message_suggestions_ready">
+        <item quantity="other">有 %d 条待处理的建议。</item>
+    </plurals>
+    <plurals name="curation_message_rule_accepted">
+        <item quantity="other">规则已保存，已将 %d 篇文章标记为已读。</item>
+    </plurals>
+</resources>

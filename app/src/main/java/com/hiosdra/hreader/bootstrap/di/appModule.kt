@@ -5,6 +5,14 @@ import com.hiosdra.hreader.R
 import com.hiosdra.hreader.adapter.persistence.room.AppDatabase
 import com.hiosdra.hreader.adapter.persistence.room.APP_MIGRATIONS
 import com.hiosdra.hreader.adapter.persistence.history.ReadingHistoryRepository
+import com.hiosdra.hreader.adapter.persistence.CurationArticleRepository
+import com.hiosdra.hreader.adapter.preferences.CurationPreferencesStore
+import com.hiosdra.hreader.core.application.port.out.CurationArticleSource
+import com.hiosdra.hreader.core.application.port.out.CurationAssistant
+import com.hiosdra.hreader.core.application.port.out.CurationStore
+import com.hiosdra.hreader.core.application.usecase.curation.CurationUseCase
+import com.hiosdra.hreader.entrypoint.worker.FeedCurationWorker
+import com.hiosdra.hreader.presentation.curation.CurationViewModel
 import com.hiosdra.hreader.adapter.persistence.FeedBoilerplateRepository
 import com.hiosdra.hreader.adapter.persistence.FeedBoilerplateSource
 import com.hiosdra.hreader.adapter.persistence.history.room.READING_HISTORY_DATABASE_NAME
@@ -215,7 +223,8 @@ val appModule = module {
             db = get(),
             imageStore = get(),
             credibilityStore = get(),
-            boilerplate = get()
+            boilerplate = get(),
+            curation = get()
         )
     }
     single { PendingArticleStatusUploader(api = get(), backendIdentity = get(), pendingChanges = get()) }
@@ -357,6 +366,16 @@ val appModule = module {
     }
     single<SentryPreferences> { SentryPreferencesStore(get()) }
     single<PerformancePreferences> { PerformancePreferencesStore(get(), get()) }
+    single<CurationStore> { CurationPreferencesStore(get(), get()) }
+    single<CurationArticleSource> { CurationArticleRepository(get(), get()) }
+    single {
+        CurationUseCase(
+            store = get<CurationStore>(),
+            articles = get<CurationArticleSource>(),
+            assistant = get<CurationAssistant>(),
+            history = get<ReadingHistoryStore>()
+        )
+    }
     single<SyncPreferences> { SyncPreferencesStore(get()) }
     single<SyncHealthStore> { SyncHealthPreferencesStore(get(), get()) }
     single<TtsPreferences> { TtsPreferencesStore(get()) }
@@ -499,6 +518,8 @@ val appModule = module {
     worker { FullPageSyncWorker(get(), get(), get(), get(), get(), get(), get(), get()) }
     worker { TtsModelDownloadWorker(get(), get(), get(), get()) }
     worker { GemmaModelDownloadWorker(get(), get(), get(), get()) }
+    worker { FeedCurationWorker(get(), get(), get()) }
+    viewModel { CurationViewModel(get()) }
     viewModel { MainViewModel(get(), get(), get(), get()) }
     viewModel { FeedsViewModel(get(), get<SyncHealthUseCase>().observeSyncActivity()) }
     viewModel { ArticleViewModel(get(), get(), get()) }

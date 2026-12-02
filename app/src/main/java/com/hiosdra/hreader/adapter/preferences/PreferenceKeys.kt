@@ -61,6 +61,12 @@ internal object ReadingHistoryPreferenceKeys {
     val readingHistoryEnabled = booleanPreferencesKey(READING_HISTORY_ENABLED)
 }
 
+internal object CurationPreferenceKeys {
+    const val CURATION_STATE = "curation_state"
+
+    val curationState = stringPreferencesKey(CURATION_STATE)
+}
+
 internal object SentryPreferenceKeys {
     const val SENTRY_REPORTING_ENABLED = "sentry_reporting_enabled"
     const val SENTRY_REPORTING_CHOICE_MADE = "sentry_reporting_choice_made"

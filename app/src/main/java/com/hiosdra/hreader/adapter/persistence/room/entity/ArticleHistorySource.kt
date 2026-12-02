@@ -10,3 +10,8 @@ data class ArticleHistorySource(
     val feedUrl: String?,
     val feedTitle: String?
 )
+
+data class ArticleTitleRow(
+    val id: String,
+    val title: String
+)

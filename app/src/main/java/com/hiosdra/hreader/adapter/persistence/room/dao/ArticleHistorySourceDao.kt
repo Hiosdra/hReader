@@ -3,6 +3,8 @@ package com.hiosdra.hreader.adapter.persistence.room.dao
 import androidx.room.Dao
 import androidx.room.Query
 import com.hiosdra.hreader.adapter.persistence.room.entity.ArticleHistorySource
+import com.hiosdra.hreader.adapter.persistence.room.entity.ArticleTitleRow
+import com.hiosdra.hreader.core.domain.model.ArticleStatus
 import java.time.Instant
 
 @Dao
@@ -41,4 +43,30 @@ interface ArticleHistorySourceDao {
         """
     )
     suspend fun getBestContent(entryId: Long, articleId: String): String?
+
+    @Query(
+        """
+        SELECT a.id AS articleId, a.url AS url, a.title AS title, a.publishedAt AS publishedAt,
+            f.feedUrl AS feedUrl, f.title AS feedTitle
+        FROM articles a
+        INNER JOIN feeds f ON f.id = a.feedId
+        WHERE a.publishedAt >= :since
+        ORDER BY a.publishedAt DESC
+        LIMIT :limit
+        """
+    )
+    suspend fun getSourcesPublishedSince(since: Instant, limit: Int): List<ArticleHistorySource>
+
+    @Query(
+        """
+        SELECT a.id AS id, a.title AS title
+        FROM articles a
+        INNER JOIN feeds f ON f.id = a.feedId
+        WHERE f.feedUrl = :feedUrl AND (a.status IS NULL OR a.status != :readStatus)
+        """
+    )
+    suspend fun getUnreadTitlesForFeed(
+        feedUrl: String,
+        readStatus: ArticleStatus = ArticleStatus.READ
+    ): List<ArticleTitleRow>
 }

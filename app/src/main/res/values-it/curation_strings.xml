@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="curation_title">Riepilogo e regole di silenzio</string>
+    <string name="curation_intro">hReader usa il modello Gemma sul dispositivo per scrivere un riepilogo giornaliero e suggerire regole di silenzio per i feed più attivi. Entrambi vengono eseguiti una volta al giorno mentre il telefono è in carica e puoi avviarli da qui. Nulla lascia il dispositivo.</string>
+    <string name="curation_digest_title">Riepilogo del giorno</string>
+    <string name="curation_digest_generate">Scrivi ora</string>
+    <string name="curation_digest_empty">Ancora nessun riepilogo.</string>
+    <string name="curation_proposals_title">Regole di silenzio suggerite</string>
+    <string name="curation_proposals_suggest">Suggerisci ora</string>
+    <string name="curation_proposals_empty">Nessun suggerimento in attesa.</string>
+    <string name="curation_proposal_heading">%1$s · %2$s</string>
+    <string name="curation_keywords">Parole chiave: %1$s</string>
+    <string name="curation_proposal_matches">Corrisponde a %1$d articoli su %2$d dell\'ultima settimana; non ne hai aperto nessuno.</string>
+    <string name="curation_accept">Silenzia</string>
+    <string name="curation_reject">Ignora</string>
+    <string name="curation_rules_title">Regole di silenzio attive</string>
+    <string name="curation_rules_empty">Ancora nessuna regola. Gli articoli che corrispondono a una regola vengono segnati come letti all\'arrivo.</string>
+    <string name="curation_remove_rule">Rimuovi regola</string>
+    <string name="curation_message_digest_ready">Riepilogo pronto.</string>
+    <string name="curation_message_not_enough_articles">Non ci sono ancora abbastanza articoli recenti.</string>
+    <string name="curation_message_model_missing">Scarica prima il modello Gemma nelle Impostazioni.</string>
+    <string name="curation_message_failed">Impossibile usare la risposta del modello. Riprova più tardi.</string>
+    <string name="curation_dismiss">OK</string>
+    <plurals name="curation_digest_meta">
+        <item quantity="one">%1$s · %2$d articolo</item>
+        <item quantity="many">%1$s · %2$d articoli</item>
+        <item quantity="other">%1$s · %2$d articoli</item>
+    </plurals>
+    <plurals name="curation_message_suggestions_ready">
+        <item quantity="one">%d suggerimento in attesa.</item>
+        <item quantity="many">%d suggerimenti in attesa.</item>
+        <item quantity="other">%d suggerimenti in attesa.</item>
+    </plurals>
+    <plurals name="curation_message_rule_accepted">
+        <item quantity="one">Regola salvata. %d articolo segnato come letto.</item>
+        <item quantity="many">Regola salvata. %d articoli segnati come letti.</item>
+        <item quantity="other">Regola salvata. %d articoli segnati come letti.</item>
+    </plurals>
+</resources>

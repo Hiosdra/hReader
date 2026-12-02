@@ -186,6 +186,7 @@ internal fun MainScreen(
                         onDismissOfflineBanner = { offlineBannerDismissed = true },
                         onOpenSubscriptions = onOpenSubscriptions,
                         onOpenSettings = { navController.navigate(Routes.SETTINGS) },
+                        onOpenCuration = { navController.navigate(Routes.CURATION) },
                         onDismissAiModelWarning = viewModel::dismissAiModelWarning,
                         onRefresh = viewModel::refreshFromNetwork,
                         onSearchQueryChange = viewModel::updateSearchQuery,

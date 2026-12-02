@@ -27,6 +27,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import coil3.ImageLoader as CoilImageLoader
 import com.hiosdra.hreader.presentation.article.ArticleScreen
+import com.hiosdra.hreader.presentation.curation.CurationScreen
 import com.hiosdra.hreader.core.application.port.out.ArticleImageDownloader
 import com.hiosdra.hreader.core.application.port.out.ArticleImageLoader
 import com.hiosdra.hreader.core.application.port.out.ArticleImageSharer
@@ -289,6 +290,22 @@ fun AppNavigation(
             SyncHealthScreen(
                 navController = navController,
                 viewModel = koinViewModel()
+            )
+        }
+        composable(Routes.CURATION) {
+            CurationScreen(
+                viewModel = koinViewModel(),
+                onBack = { navController.popBackStack() },
+                onOpenArticle = { entryId ->
+                    navController.navigate(
+                        Routes.article(
+                            feedId = null,
+                            startArticleId = entryId,
+                            includeRead = true,
+                            sessionStartMillis = System.currentTimeMillis()
+                        )
+                    )
+                }
             )
         }
     }

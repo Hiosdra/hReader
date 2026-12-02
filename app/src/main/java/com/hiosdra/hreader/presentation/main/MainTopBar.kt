@@ -71,6 +71,7 @@ internal data class MainTopBarBindings(
     val onDismissOfflineBanner: () -> Unit,
     val onOpenSubscriptions: () -> Unit,
     val onOpenSettings: () -> Unit,
+    val onOpenCuration: () -> Unit,
     val onDismissAiModelWarning: () -> Unit,
     val onRefresh: () -> Unit,
     val onSearchQueryChange: (String) -> Unit,
@@ -249,6 +250,18 @@ internal fun MainTopBar(bindings: MainTopBarBindings) {
                                 }
                             },
                             enabled = uiState.isOnline && !uiState.offlinePreparation.isRunning
+                        )
+                        DropdownMenuItem(
+                            text = {
+                                Text(
+                                    stringResource(R.string.curation_title),
+                                    style = MaterialTheme.typography.labelLarge
+                                )
+                            },
+                            onClick = {
+                                expanded.value = false
+                                bindings.onOpenCuration()
+                            }
                         )
                         DropdownMenuItem(
                             text = {

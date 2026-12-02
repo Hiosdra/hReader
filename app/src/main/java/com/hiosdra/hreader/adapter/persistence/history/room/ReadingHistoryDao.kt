@@ -62,6 +62,9 @@ abstract class ReadingHistoryDao {
     )
     abstract fun observeSummary(): Flow<ReadingHistorySummaryRow>
 
+    @Query("SELECT DISTINCT articleUrl FROM reading_sessions WHERE startedAt >= :since AND articleUrl IS NOT NULL")
+    abstract suspend fun openedArticleUrls(since: Long): List<String>
+
     @Query("SELECT * FROM reading_sessions ORDER BY startedAt")
     abstract suspend fun allSessions(): List<ReadingSessionEntity>
 

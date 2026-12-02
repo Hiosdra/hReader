@@ -16,4 +16,5 @@ interface ReadingHistoryStore {
     suspend fun exportJson(exportedAt: Instant): String
     suspend fun clear()
     suspend fun pruneBefore(cutoff: Instant): Int
+    suspend fun openedArticleUrls(since: Instant): Set<String>
 }

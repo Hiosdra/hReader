@@ -78,6 +78,17 @@ network belongs.
 - It is excluded from cloud backup and device transfer, and `CacheMaintenanceWorker` prunes
   records older than 365 days.
 
+## Feed curation
+
+- Per-feed boilerplate (text blocks repeated across most of a feed's latest articles) is learned in
+  memory by `FeedBoilerplateRepository`, refreshed on sync, and stripped only from the start and end
+  of previews and reader content.
+- `FeedCurationWorker` runs daily while charging. With the on-device Gemma model it writes the daily
+  digest and, weekly, suggests mute rules from skipped titles. Suggestions are checked in code before
+  they are shown: a rule that matches an article the reader opened is dropped.
+- Accepted mute rules match titles with plain keywords, never with the model, and mark matching new
+  articles read during sync. Rules, proposals and digests live in `hreader_prefs` as JSON.
+
 ## Style
 
 - No Javadoc, no inline comments, no feature docs. Use meaningful names instead.
