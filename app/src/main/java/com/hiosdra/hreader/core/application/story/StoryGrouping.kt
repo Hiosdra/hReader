@@ -41,7 +41,7 @@ fun groupStories(
         val left = components.getValue(pair.left)
         val right = components.getValue(pair.right)
         if (left === right) return@forEach
-        if (!canMerge(left, right, byId)) return@forEach
+        if (!canMerge(left, right, byId, window)) return@forEach
         left.addAll(right)
         right.forEach { components[it] = left }
     }
@@ -71,8 +71,7 @@ private fun candidatePairs(
         for (rightIndex in leftIndex + 1 until embeddings.size) {
             val right = embeddings[rightIndex]
             if (left.feedUrl == right.feedUrl) continue
-            val gap = abs(Duration.between(left.publishedAt, right.publishedAt).toMinutes())
-            if (gap > window.toMinutes()) continue
+            if (!publishedWithin(left, right, window)) continue
             val similarity = cosineSimilarity(left.vector, right.vector)
             if (similarity >= threshold) pairs += CandidatePair(left.entryId, right.entryId, similarity)
         }
@@ -83,13 +82,20 @@ private fun candidatePairs(
 private fun canMerge(
     left: Set<Long>,
     right: Set<Long>,
-    byId: Map<Long, StoryEmbedding>
+    byId: Map<Long, StoryEmbedding>,
+    window: Duration
 ): Boolean {
     val leftFeeds = left.map { byId.getValue(it).feedUrl }.toSet()
     if (right.any { byId.getValue(it).feedUrl in leftFeeds }) return false
     return left.all { leftId ->
         right.all { rightId ->
-            cosineSimilarity(byId.getValue(leftId).vector, byId.getValue(rightId).vector) >= STORY_MERGE_FLOOR
+            val leftEmbedding = byId.getValue(leftId)
+            val rightEmbedding = byId.getValue(rightId)
+            publishedWithin(leftEmbedding, rightEmbedding, window) &&
+                cosineSimilarity(leftEmbedding.vector, rightEmbedding.vector) >= STORY_MERGE_FLOOR
         }
     }
 }
+
+private fun publishedWithin(left: StoryEmbedding, right: StoryEmbedding, window: Duration): Boolean =
+    abs(Duration.between(left.publishedAt, right.publishedAt).toMinutes()) <= window.toMinutes()

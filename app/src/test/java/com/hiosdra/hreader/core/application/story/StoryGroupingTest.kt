@@ -45,6 +45,22 @@ class StoryGroupingTest {
     }
 
     @Test
+    fun `an article published in between does not bridge articles far apart`() {
+        val links = groupStories(
+            listOf(
+                embedding(1, "verge", vector(1f, 0f)),
+                embedding(2, "authority", vector(1f, 0f), hoursLater = 36),
+                embedding(3, "engadget", vector(1f, 0f), hoursLater = 72)
+            )
+        )
+
+        val stories = links.groupBy { it.storyId }.values.map { group -> group.map { it.entryId }.toSet() }
+        assertEquals(1, stories.size)
+        assertEquals(2, stories.single().size)
+        assertTrue(stories.single() != setOf(1L, 3L))
+    }
+
+    @Test
     fun `a group holds at most one article per feed`() {
         val links = groupStories(
             listOf(
