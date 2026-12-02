@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="reading_history_title">閲覧履歴</string>
+    <string name="reading_history_description">このデバイスにのみ保存され、バックアップされることはありません。開いた記事やスキップした記事、読んだ時間と読んだ位置、記事に対して行った操作を記録します。hReader はこれを使って、あなたにとって大切な記事を学習します。</string>
+    <string name="reading_history_empty">まだ何も記録されていません。</string>
+    <string name="reading_history_counts">閲覧セッション: %1$d\nリストで表示された記事: %2$d\n記録された操作: %3$d</string>
+    <string name="reading_history_since">%1$s から記録</string>
+    <string name="reading_history_export">JSON としてエクスポート</string>
+    <string name="reading_history_exported">閲覧履歴をエクスポートしました。</string>
+    <string name="reading_history_export_failed">閲覧履歴をエクスポートできませんでした。</string>
+    <string name="reading_history_clear">閲覧履歴を削除</string>
+    <string name="reading_history_clear_confirm_title">閲覧履歴を削除しますか？</string>
+    <string name="reading_history_clear_confirm_message">このデバイスに記録されたすべての閲覧セッション、リスト表示、操作が削除されます。この操作は元に戻せません。</string>
+    <string name="reading_history_clear_confirm">削除</string>
+    <string name="reading_history_cleared">閲覧履歴を削除しました。</string>
+    <string name="reading_history_clear_failed">閲覧履歴を削除できませんでした。</string>
+</resources>

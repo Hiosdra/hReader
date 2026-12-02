@@ -53,8 +53,10 @@ import com.hiosdra.hreader.presentation.navigation.Routes
 fun SettingsScreen(
     navController: NavController? = null,
     onSignedOut: () -> Unit = {},
-    settingsViewModel: SettingsViewModel
+    settingsViewModel: SettingsViewModel,
+    readingHistoryViewModel: ReadingHistoryViewModel
 ) {
+    val readingHistory by readingHistoryViewModel.uiState.collectAsStateWithLifecycle()
     val serverSettings by settingsViewModel.uiState.collectAsStateWithLifecycle()
     val openRouterApiKey by settingsViewModel.openRouterApiKey.collectAsStateWithLifecycle()
     val aiModels by settingsViewModel.aiModels.collectAsStateWithLifecycle()
@@ -261,6 +263,13 @@ fun SettingsScreen(
                         actions.preferences.onLoadPerformanceRecords()
                         showPerformanceDialog = true
                     }
+                )
+                Spacer(modifier = Modifier.height(12.dp))
+                ReadingHistorySection(
+                    state = readingHistory,
+                    onEnabledChange = readingHistoryViewModel::setEnabled,
+                    onExport = readingHistoryViewModel::exportTo,
+                    onClear = readingHistoryViewModel::clear
                 )
                 Spacer(modifier = Modifier.height(12.dp))
                 LocalDataSection(

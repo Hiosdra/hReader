@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="reading_history_title">阅读记录</string>
+    <string name="reading_history_description">仅保存在此设备上，绝不备份：你打开或跳过了哪些文章、阅读了多长时间和多少内容，以及你对文章执行了哪些操作。hReader 将用它来了解哪些文章对你重要。</string>
+    <string name="reading_history_empty">尚未记录任何内容。</string>
+    <string name="reading_history_counts">阅读会话：%1$d\n在列表中看到的文章：%2$d\n记录的操作：%3$d</string>
+    <string name="reading_history_since">自 %1$s 起记录</string>
+    <string name="reading_history_export">导出为 JSON</string>
+    <string name="reading_history_exported">阅读记录已导出。</string>
+    <string name="reading_history_export_failed">无法导出阅读记录。</string>
+    <string name="reading_history_clear">删除阅读记录</string>
+    <string name="reading_history_clear_confirm_title">要删除阅读记录吗？</string>
+    <string name="reading_history_clear_confirm_message">此设备上记录的所有阅读会话、列表浏览和操作都将被删除。此操作无法撤销。</string>
+    <string name="reading_history_clear_confirm">删除</string>
+    <string name="reading_history_cleared">阅读记录已删除。</string>
+    <string name="reading_history_clear_failed">无法删除阅读记录。</string>
+</resources>

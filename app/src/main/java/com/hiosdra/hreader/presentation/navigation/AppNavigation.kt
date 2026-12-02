@@ -266,6 +266,7 @@ fun AppNavigation(
             SettingsScreen(
                 navController = navController,
                 settingsViewModel = koinViewModel(),
+                readingHistoryViewModel = koinViewModel(),
                 onSignedOut = {
                     navController.navigate(Routes.SERVER_SETUP) {
                         popUpTo(Routes.MAIN) { inclusive = true }

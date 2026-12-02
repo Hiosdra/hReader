@@ -11,6 +11,7 @@ import com.hiosdra.hreader.adapter.preferences.ReadingHistoryPreferencesStore
 import com.hiosdra.hreader.core.application.port.out.ReadingHistoryPreferences
 import com.hiosdra.hreader.core.application.port.out.ReadingHistoryStore
 import com.hiosdra.hreader.core.application.usecase.history.ReadingHistoryUseCase
+import com.hiosdra.hreader.presentation.settings.ReadingHistoryViewModel
 import com.hiosdra.hreader.adapter.persistence.ArticleContentRepository
 import com.hiosdra.hreader.adapter.persistence.ArticleContentPrefetchService
 import com.hiosdra.hreader.adapter.persistence.ArticleContentPreparationService
@@ -497,6 +498,7 @@ val appModule = module {
     viewModel { ArticleViewModel(get(), get(), get()) }
     viewModel { AddFeedViewModel(get()) }
     viewModel { SettingsViewModel(get(), get(), get(), get(), get()) }
+    viewModel { ReadingHistoryViewModel(get()) }
     single { SyncHealthUseCase(get(), get(), get(), get(), get()) }
     viewModel { SyncHealthViewModel(get(), get()) }
 }
