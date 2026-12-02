@@ -9,7 +9,12 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class GemmaCurationAssistantTest {
-    private val assistant = GemmaCurationAssistant(mockk(), Moshi.Builder().build()) { "Polish" }
+    private val assistant = GemmaCurationAssistant(
+        engine = mockk(),
+        moshi = Moshi.Builder().build(),
+        language = { "Polish" },
+        logWarning = {}
+    )
 
     @Test
     fun `mute rules are read from json surrounded by prose`() {
@@ -29,6 +34,18 @@ class GemmaCurationAssistantTest {
         val topics = assistant.parseTopics(raw)
 
         assertEquals(listOf(1, 4), topics.single().articleNumbers)
+    }
+
+    @Test
+    fun `complete topics are recovered from an answer cut off mid-way`() {
+        val raw = "{\"topics\":[{\"title\":\"Phones\",\"summary\":\"S\",\"articles\":[1,2]}," +
+            "{\"Topic\":\"Deals\",\"Description\":\"D\",\"ids\":\"3, 5\"},{\"title\":\"Cut"
+
+        val topics = assistant.parseTopics(raw)
+
+        assertEquals(listOf("Phones", "Deals"), topics.map { it.title })
+        assertEquals(listOf(3, 5), topics[1].articleNumbers)
+        assertEquals("D", topics[1].summary)
     }
 
     @Test

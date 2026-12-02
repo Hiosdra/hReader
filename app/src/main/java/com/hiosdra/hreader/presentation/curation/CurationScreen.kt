@@ -313,7 +313,10 @@ private fun CurationMessageCard(message: CurationMessage, onDismiss: () -> Unit)
         )
         CurationMessage.NotEnoughArticles -> stringResource(R.string.curation_message_not_enough_articles)
         CurationMessage.ModelMissing -> stringResource(R.string.curation_message_model_missing)
-        CurationMessage.Failed -> stringResource(R.string.curation_message_failed)
+        is CurationMessage.Failed -> listOfNotNull(
+            stringResource(R.string.curation_message_failed),
+            message.detail
+        ).joinToString("\n")
         is CurationMessage.RuleAccepted -> pluralStringResource(
             R.plurals.curation_message_rule_accepted,
             message.mutedArticles,

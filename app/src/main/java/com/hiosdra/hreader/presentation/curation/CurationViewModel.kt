@@ -15,6 +15,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 private const val STATE_SUBSCRIPTION_TIMEOUT_MILLIS = 5_000L
+private const val MAX_FAILURE_DETAIL_CHARACTERS = 200
 
 enum class CurationTask {
     DIGEST,
@@ -26,7 +27,7 @@ sealed interface CurationMessage {
     data class SuggestionsReady(val pending: Int) : CurationMessage
     data object NotEnoughArticles : CurationMessage
     data object ModelMissing : CurationMessage
-    data object Failed : CurationMessage
+    data class Failed(val detail: String?) : CurationMessage
     data class RuleAccepted(val mutedArticles: Int) : CurationMessage
 }
 
@@ -65,7 +66,7 @@ class CurationViewModel(
     fun acceptProposal(proposalId: String) {
         viewModelScope.launch {
             message.value = runCatchingCancellable { curation.acceptProposal(proposalId) }
-                .fold({ CurationMessage.RuleAccepted(it) }, { CurationMessage.Failed })
+                .fold({ CurationMessage.RuleAccepted(it) }, { CurationMessage.Failed(it.failureDetail()) })
         }
     }
 
@@ -83,7 +84,8 @@ class CurationViewModel(
         message.value = null
         viewModelScope.launch {
             try {
-                message.value = runCatchingCancellable { block() }.getOrDefault(CurationMessage.Failed)
+                message.value = runCatchingCancellable { block() }
+                    .getOrElse { CurationMessage.Failed(it.failureDetail()) }
             } finally {
                 runningTask.value = null
             }
@@ -98,7 +100,10 @@ class CurationViewModel(
         is CurationRunResult.Failed -> if (error is GemmaModelNotInstalledException) {
             CurationMessage.ModelMissing
         } else {
-            CurationMessage.Failed
+            CurationMessage.Failed(error.failureDetail())
         }
     }
+
+    private fun Throwable.failureDetail(): String? =
+        (message ?: this::class.simpleName)?.take(MAX_FAILURE_DETAIL_CHARACTERS)
 }

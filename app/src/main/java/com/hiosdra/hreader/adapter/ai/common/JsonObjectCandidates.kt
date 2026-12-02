@@ -14,6 +14,17 @@ internal fun jsonObjectCandidates(raw: String, maxCandidates: Int): List<String>
     return candidates
 }
 
+internal fun nestedJsonObjects(raw: String, maxObjects: Int): List<String> {
+    val objects = mutableListOf<String>()
+    var start = raw.indexOf('{')
+    while (start >= 0 && objects.size < maxObjects) {
+        val end = matchingBraceIndex(raw, start)
+        if (end >= 0) objects.add(raw.substring(start, end + 1))
+        start = raw.indexOf('{', start + 1)
+    }
+    return objects
+}
+
 private fun matchingBraceIndex(raw: String, start: Int): Int {
     var depth = 0
     var inString = false
