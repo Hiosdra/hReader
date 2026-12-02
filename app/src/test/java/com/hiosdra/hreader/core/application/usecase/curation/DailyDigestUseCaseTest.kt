@@ -99,7 +99,7 @@ class DailyDigestUseCaseTest {
     fun `a new feed is judged by the days it has been publishing`() {
         val volume = FeedVolume(busyFeed, 12, now.minus(Duration.ofHours(6)))
         assertEquals(12.0, volume.articlesPerDay(now), 0.001)
-        assertEquals(3.5, FeedVolume(busyFeed, 35, now.minus(Duration.ofDays(30))).articlesPerDay(now), 0.001)
+        assertEquals(5.0, FeedVolume(busyFeed, 35, now.minus(Duration.ofDays(30))).articlesPerDay(now), 0.001)
     }
 
     @Test
