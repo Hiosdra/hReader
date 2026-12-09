@@ -36,7 +36,6 @@ import com.hiosdra.hreader.core.application.sync.SyncOperationState
 import com.hiosdra.hreader.presentation.navigation.Routes
 import com.hiosdra.hreader.presentation.article.ArticleListGrouped
 import com.hiosdra.hreader.presentation.components.ArticleListSkeleton
-import com.hiosdra.hreader.presentation.digest.DayDigestOverview
 import com.hiosdra.hreader.presentation.feedback.FeedbackKind
 import com.hiosdra.hreader.presentation.feedback.FeedbackRequest
 import com.hiosdra.hreader.presentation.feedback.showFeedback
@@ -51,8 +50,7 @@ internal fun MainScreen(
     onLeaveFeed: () -> Unit = {},
     onFeedMarkedRead: (Long) -> Unit = {},
     feedId: Long? = null,
-    viewModel: MainViewModel,
-    digestOverview: DayDigestOverview? = null
+    viewModel: MainViewModel
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val articles = viewModel.articles.collectAsLazyPagingItems()
@@ -257,9 +255,7 @@ internal fun MainScreen(
                         readStateAnimationEnabled = !uiState.isBulkReadStateUpdating &&
                             uiState.syncState != com.hiosdra.hreader.core.application.sync.SyncOperationState.RUNNING,
                         contentPadding = PaddingValues(bottom = dockHeight + 32.dp),
-                        onImpressions = viewModel::recordImpressions,
-                        digestOverview = digestOverview?.takeIf { feedId == null && !isSearching },
-                        onOpenDigest = { date -> navController.navigate(Routes.digest(date)) }
+                        onImpressions = viewModel::recordImpressions
                     )
                 }
             }

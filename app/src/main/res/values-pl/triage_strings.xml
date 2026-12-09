@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="triage_title">Przegląd źródła</string>
+    <string name="triage_review_feed">Przejrzyj</string>
+    <string name="triage_classify">Posortuj ponownie</string>
+    <string name="triage_classifying">Porządkuję artykuły na urządzeniu…</string>
+    <string name="triage_empty">Nic do przejrzenia w tym źródle.</string>
+    <string name="triage_section_interest">Twoje zainteresowania</string>
+    <string name="triage_section_interest_hint">Podobne do tego, co czytasz do końca.</string>
+    <string name="triage_section_valuable">Wartościowe</string>
+    <string name="triage_section_unsorted">Jeszcze nieposortowane</string>
+    <string name="triage_section_noise">Szum</string>
+    <string name="triage_section_noise_hint">Oznacz gwiazdką to, co chcesz zostawić nieprzeczytane.</string>
+    <string name="triage_keep">Zostaw nieprzeczytane</string>
+    <string name="triage_reason_mute_rule">Reguła wyciszania</string>
+    <string name="triage_reason_story_read">Ta historia już przeczytana</string>
+    <string name="triage_reason_ignored">Wielokrotnie pominięty</string>
+    <string name="triage_reason_model">Ocena Gemmy</string>
+    <string name="triage_model_missing">Pobierz model Gemma w Ustawieniach → AI na urządzeniu, żeby oddzielić wartościowe artykuły od szumu.</string>
+    <string name="triage_failed">Nie udało się posortować: %1$s</string>
+    <plurals name="triage_mark_noise_read">
+        <item quantity="one">Oznacz %d artykuł z szumu jako przeczytany</item>
+        <item quantity="few">Oznacz %d artykuły z szumu jako przeczytane</item>
+        <item quantity="many">Oznacz %d artykułów z szumu jako przeczytane</item>
+        <item quantity="other">Oznacz %d artykułu z szumu jako przeczytane</item>
+    </plurals>
+    <plurals name="triage_marked_read">
+        <item quantity="one">Oznaczono %d artykuł jako przeczytany</item>
+        <item quantity="few">Oznaczono %d artykuły jako przeczytane</item>
+        <item quantity="many">Oznaczono %d artykułów jako przeczytane</item>
+        <item quantity="other">Oznaczono %d artykułu jako przeczytane</item>
+    </plurals>
+</resources>

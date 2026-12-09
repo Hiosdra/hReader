@@ -3,6 +3,7 @@ package com.hiosdra.hreader.adapter.persistence.history
 import android.app.Application
 import androidx.room.Room
 import com.hiosdra.hreader.adapter.persistence.history.room.ReadingHistoryDatabase
+import com.hiosdra.hreader.adapter.persistence.StoryRepository
 import com.hiosdra.hreader.adapter.persistence.room.AppDatabase
 import com.hiosdra.hreader.adapter.persistence.room.entity.ArticleContent
 import com.hiosdra.hreader.adapter.persistence.room.entity.ArticleEntity
@@ -203,6 +204,36 @@ class ReadingHistoryRepositoryIntegrationTest {
         status = if (readAt == null) ArticleStatus.UNREAD else ArticleStatus.READ,
         readAt = readAt
     )
+
+    @Test
+    fun `deep reads with an embedding become interest signals once`() = runBlocking {
+        repository.recordSession(session(entryId = 1L))
+        StoryRepository(cache.articleStoryDao()).saveEmbeddings(
+            mapOf(1L to floatArrayOf(0.6f, 0.8f)),
+            "model",
+            Instant.parse("2026-12-01T12:00:00Z")
+        )
+        val profile = InterestProfileRepository(history, cache.articleStoryDao())
+
+        assertEquals(1, profile.captureDeepReads(Instant.parse("2026-11-01T00:00:00Z"), "model"))
+        assertEquals(0, profile.captureDeepReads(Instant.parse("2026-11-01T00:00:00Z"), "model"))
+        cache.articleRecordDao().clearAll()
+
+        assertEquals(listOf(0.6f, 0.8f), profile.signals("model").single().toList())
+        assertTrue(profile.signals("other").isEmpty())
+    }
+
+    @Test
+    fun `articles shown often but never opened count as ignored`() = runBlocking {
+        repeat(4) { hour ->
+            repository.recordImpressions(listOf(1L, 2L), Instant.parse("2026-12-01T1$hour:00:00Z"))
+        }
+        repository.recordSession(session(entryId = 1L))
+
+        val ignored = repository.ignoredInList(listOf("https://example.com/one", "https://example.com/two"), 4)
+
+        assertEquals(setOf("https://example.com/two"), ignored)
+    }
 
     private fun session(entryId: Long) = ReadingSession(
         entryId = entryId,

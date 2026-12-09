@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="triage_title">来源整理</string>
+    <string name="triage_review_feed">整理</string>
+    <string name="triage_classify">重新分类</string>
+    <string name="triage_classifying">正在设备上整理文章…</string>
+    <string name="triage_empty">此来源没有需要整理的文章。</string>
+    <string name="triage_section_interest">你的兴趣</string>
+    <string name="triage_section_interest_hint">与你读完的文章相近。</string>
+    <string name="triage_section_valuable">值得一读</string>
+    <string name="triage_section_unsorted">尚未分类</string>
+    <string name="triage_section_noise">噪音</string>
+    <string name="triage_section_noise_hint">为想保留为未读的文章加星标。</string>
+    <string name="triage_keep">保留为未读</string>
+    <string name="triage_reason_mute_rule">静音规则</string>
+    <string name="triage_reason_story_read">该新闻已读过</string>
+    <string name="triage_reason_ignored">多次跳过</string>
+    <string name="triage_reason_model">Gemma 判断</string>
+    <string name="triage_model_missing">请在 设置 → 设备端 AI 中下载 Gemma 模型，以便将有价值的文章与噪音分开。</string>
+    <string name="triage_failed">整理失败：%1$s</string>
+    <plurals name="triage_mark_noise_read">
+        <item quantity="other">将 %d 篇噪音文章标为已读</item>
+    </plurals>
+    <plurals name="triage_marked_read">
+        <item quantity="other">已将 %d 篇文章标为已读</item>
+    </plurals>
+</resources>

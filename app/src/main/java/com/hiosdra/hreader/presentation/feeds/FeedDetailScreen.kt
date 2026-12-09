@@ -36,6 +36,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
+import com.hiosdra.hreader.presentation.navigation.Routes
 import com.hiosdra.hreader.presentation.navigation.openChromeCustomTab
 import com.hiosdra.hreader.presentation.feedback.FeedbackRequest
 import com.hiosdra.hreader.presentation.feedback.showFeedback
@@ -61,6 +62,11 @@ fun FeedDetailScreen(feedId: Long, navController: NavController, viewModel: Feed
                 navigationIcon = {
                     IconButton(onClick = { navController.popBackStack() }) {
                         Icon(imageVector = Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.action_back))
+                    }
+                },
+                actions = {
+                    TextButton(onClick = { navController.navigate(Routes.triage(feedId)) }) {
+                        Text(stringResource(R.string.triage_review_feed))
                     }
                 }
             )

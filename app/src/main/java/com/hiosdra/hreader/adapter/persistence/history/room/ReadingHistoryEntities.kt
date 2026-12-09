@@ -66,3 +66,20 @@ data class ReadingHistorySummaryRow(
     val interactionCount: Int,
     val since: Long?
 )
+
+@Entity(tableName = "interest_signals", indices = [Index("modelId"), Index("readAt")])
+class InterestSignalEntity(
+    @PrimaryKey val articleKey: String,
+    val articleUrl: String,
+    val feedUrl: String?,
+    val vector: ByteArray,
+    val modelId: String,
+    val readAt: Long
+)
+
+data class DeepReadRow(
+    val articleKey: String,
+    val articleUrl: String,
+    val feedUrl: String?,
+    val readAt: Long
+)

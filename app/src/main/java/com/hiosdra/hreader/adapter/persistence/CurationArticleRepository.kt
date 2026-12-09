@@ -3,7 +3,6 @@ package com.hiosdra.hreader.adapter.persistence
 import com.hiosdra.hreader.adapter.persistence.room.dao.ArticleHistorySourceDao
 import com.hiosdra.hreader.adapter.persistence.room.dao.ArticleMutationDao
 import com.hiosdra.hreader.core.application.curation.FeedTitleSample
-import com.hiosdra.hreader.core.application.curation.FeedVolume
 import com.hiosdra.hreader.core.application.curation.titleMatchesMuteKeywords
 import com.hiosdra.hreader.core.application.port.out.ArticleMutationStore
 import com.hiosdra.hreader.core.application.port.out.CurationArticleSource
@@ -33,22 +32,6 @@ internal class CurationArticleRepository(
                 publishedAt = source.publishedAt
             )
         }
-
-    override suspend fun titlesPublishedBetween(start: Instant, end: Instant, limit: Int): List<FeedTitleSample> =
-        articles.getCurationArticlesPublishedBetween(start, end, limit).mapNotNull { row ->
-            FeedTitleSample(
-                entryId = row.articleId.toLongOrNull() ?: return@mapNotNull null,
-                feedUrl = row.feedUrl,
-                feedTitle = row.feedTitle.orEmpty(),
-                url = row.url.trim(),
-                title = row.title,
-                publishedAt = row.publishedAt,
-                storyId = row.storyId
-            )
-        }
-
-    override suspend fun feedVolumesSince(since: Instant): List<FeedVolume> =
-        articles.getFeedVolumesSince(since).map { FeedVolume(it.feedUrl, it.articleCount, it.firstPublishedAt) }
 
     override suspend fun markMatchingUnreadAsRead(feedUrl: String, keywords: List<String>): Int {
         val matching = articles.getUnreadTitlesForFeed(feedUrl)

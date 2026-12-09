@@ -3,7 +3,6 @@ package com.hiosdra.hreader.adapter.ai.gemma
 import android.util.Log
 import com.hiosdra.hreader.adapter.ai.common.jsonObjectCandidates
 import com.hiosdra.hreader.adapter.ai.common.nestedJsonObjects
-import com.hiosdra.hreader.core.application.curation.DigestTopicDraft
 import com.hiosdra.hreader.core.application.curation.SuggestedMuteRule
 import com.hiosdra.hreader.core.application.curation.TitleForSuggestion
 import com.hiosdra.hreader.core.application.port.out.CurationAssistant
@@ -13,7 +12,7 @@ import java.util.Locale
 
 private const val MAX_JSON_CANDIDATES = 3
 private const val MUTE_RULES_MAX_OUTPUT_TOKENS = 500
-private const val DIGEST_MAX_OUTPUT_TOKENS = 900
+private const val NOISE_MAX_OUTPUT_TOKENS = 200
 private const val CURATION_TEMPERATURE = 0.2
 private const val OPENED_MARKER = "[OPENED] "
 private const val CURATION_TAG = "GemmaCuration"
@@ -44,13 +43,13 @@ class GemmaCurationAssistant(
         temperature = CURATION_TEMPERATURE
     ).mapCatching(::parseMuteRules)
 
-    override suspend fun groupIntoTopics(numberedTitles: List<String>): Result<List<DigestTopicDraft>> =
+    override suspend fun findNoise(feedTitle: String, numberedArticles: List<String>): Result<Set<Int>> =
         engine.generate(
             systemPrompt = SYSTEM_PROMPT,
-            userPrompt = digestPrompt(numberedTitles),
-            maxOutputTokens = DIGEST_MAX_OUTPUT_TOKENS,
+            userPrompt = noisePrompt(feedTitle, numberedArticles),
+            maxOutputTokens = NOISE_MAX_OUTPUT_TOKENS,
             temperature = CURATION_TEMPERATURE
-        ).mapCatching(::parseTopics)
+        ).mapCatching(::parseNoise)
 
     internal fun muteRulesPrompt(feedTitle: String, titles: List<TitleForSuggestion>): String = buildString {
         appendLine("Feed: $feedTitle")
@@ -76,22 +75,17 @@ class GemmaCurationAssistant(
         }
     }
 
-    internal fun digestPrompt(numberedTitles: List<String>): String = buildString {
+    internal fun noisePrompt(feedTitle: String, numberedArticles: List<String>): String = buildString {
+        appendLine("Feed: $feedTitle")
+        appendLine("Below are numbered unread articles from this feed, each a title and the start of its text.")
         appendLine(
-            "Below are numbered article titles published in the last 24 hours, each with its feed in brackets."
+            "Pick the ones that are noise: deals and discounts, sponsored or promotional posts, giveaways, " +
+                "clickbait, thin listicles, minor rumours and repeated announcements. Everything else, such as " +
+                "news, analysis, reviews and guides, is valuable and must not be picked. When unsure, do not pick."
         )
-        appendLine(
-            "Group them into at most 6 topics that tell the person what happened. Put titles about the same " +
-                "story or theme together. Leave out deals and promotions unless they are major news. For each " +
-                "topic write a short title, a one-sentence summary based only on the titles, and the numbers of " +
-                "its titles. Do not copy the titles into the answer."
-        )
-        appendLine(
-            "Answer with JSON only: {\"topics\":[{\"title\":\"...\",\"summary\":\"...\",\"articles\":[1,4]}]}. " +
-                "Write titles and summaries in ${language()}."
-        )
-        appendLine("Titles:")
-        numberedTitles.forEach(::appendLine)
+        appendLine("Answer with JSON only: {\"noise\":[2,5]}. Use an empty list when nothing is noise.")
+        appendLine("Articles:")
+        numberedArticles.forEach(::appendLine)
     }
 
     internal fun parseMuteRules(raw: String): List<SuggestedMuteRule> =
@@ -102,13 +96,17 @@ class GemmaCurationAssistant(
             SuggestedMuteRule(name, keywords, rule.text(REASON_KEYS))
         }.also { if (it.isEmpty()) logUnusable("mute rules", raw) }
 
-    internal fun parseTopics(raw: String): List<DigestTopicDraft> =
-        items(raw, "topics", identifyingKeys = TOPIC_TITLE_KEYS).mapNotNull { topic ->
-            val title = topic.text(TOPIC_TITLE_KEYS)
-            val numbers = topic.list(ARTICLE_NUMBER_KEYS).flatMap(::articleNumbers).distinct()
-            if (title.isEmpty() || numbers.isEmpty()) return@mapNotNull null
-            DigestTopicDraft(title, topic.text(SUMMARY_KEYS), numbers)
-        }.also { if (it.isEmpty()) logUnusable("digest topics", raw) }
+    internal fun parseNoise(raw: String): Set<Int> {
+        val noise = jsonObjectCandidates(raw, MAX_JSON_CANDIDATES).firstNotNullOfOrNull { candidate ->
+            val root = parse(candidate)?.lowercaseKeys() ?: return@firstNotNullOfOrNull null
+            if (NOISE_KEYS.none(root::containsKey)) null else root.list(NOISE_KEYS)
+        }
+        if (noise == null) {
+            logUnusable("noise", raw)
+            throw CurationParseException("The model answer has no \"noise\" list.")
+        }
+        return noise.flatMap(::articleNumbers).toSet()
+    }
 
     private fun items(raw: String, field: String, identifyingKeys: List<String>): List<Map<*, *>> {
         val complete = jsonObjectCandidates(raw, MAX_JSON_CANDIDATES).firstNotNullOfOrNull { candidate ->
@@ -160,8 +158,6 @@ class GemmaCurationAssistant(
         val RULE_NAME_KEYS = listOf("name", "label", "title")
         val KEYWORD_KEYS = listOf("keywords", "phrases", "keyword")
         val REASON_KEYS = listOf("reason", "why", "description")
-        val TOPIC_TITLE_KEYS = listOf("title", "topic", "name", "headline")
-        val SUMMARY_KEYS = listOf("summary", "description", "text")
-        val ARTICLE_NUMBER_KEYS = listOf("articles", "article_numbers", "numbers", "ids", "items")
+        val NOISE_KEYS = listOf("noise", "articles", "numbers", "ids", "items")
     }
 }

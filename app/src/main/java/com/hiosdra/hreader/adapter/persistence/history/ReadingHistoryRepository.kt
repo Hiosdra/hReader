@@ -116,6 +116,12 @@ class ReadingHistoryRepository(
     override suspend fun openedArticleUrls(since: Instant): Set<String> =
         history.openedArticleUrls(since.toEpochMilli()).toSet()
 
+    override suspend fun ignoredInList(articleUrls: Collection<String>, minImpressions: Int): Set<String> =
+        articleUrls.map(String::trim).filter(String::isNotEmpty).distinct()
+            .chunked(SQLITE_VARIABLE_CHUNK)
+            .flatMap { history.ignoredInList(it, minImpressions) }
+            .toSet()
+
     private suspend fun sourcesFor(entryIds: Collection<Long>): List<ArticleHistorySource> =
         entryIds.map(Long::toString).chunked(SQLITE_VARIABLE_CHUNK).flatMap { articles.getSources(it) }
 

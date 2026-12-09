@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="triage_title">ソースの整理</string>
+    <string name="triage_review_feed">整理する</string>
+    <string name="triage_classify">並べ直す</string>
+    <string name="triage_classifying">端末上で記事を整理しています…</string>
+    <string name="triage_empty">このソースに整理する記事はありません。</string>
+    <string name="triage_section_interest">あなたの関心</string>
+    <string name="triage_section_interest_hint">最後まで読む記事に近いもの。</string>
+    <string name="triage_section_valuable">読む価値あり</string>
+    <string name="triage_section_unsorted">未分類</string>
+    <string name="triage_section_noise">ノイズ</string>
+    <string name="triage_section_noise_hint">未読のまま残したいものに星を付けてください。</string>
+    <string name="triage_keep">未読のままにする</string>
+    <string name="triage_reason_mute_rule">ミュートルール</string>
+    <string name="triage_reason_story_read">既読のストーリー</string>
+    <string name="triage_reason_ignored">何度もスキップ</string>
+    <string name="triage_reason_model">Gemma の判定</string>
+    <string name="triage_model_missing">価値ある記事とノイズを分けるには、設定 → 端末上の AI で Gemma モデルをダウンロードしてください。</string>
+    <string name="triage_failed">整理に失敗しました: %1$s</string>
+    <plurals name="triage_mark_noise_read">
+        <item quantity="other">ノイズ %d 件を既読にする</item>
+    </plurals>
+    <plurals name="triage_marked_read">
+        <item quantity="other">%d 件を既読にしました</item>
+    </plurals>
+</resources>

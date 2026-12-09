@@ -17,15 +17,19 @@ import com.hiosdra.hreader.core.application.port.out.CurationArticleSource
 import com.hiosdra.hreader.core.application.port.out.CurationAssistant
 import com.hiosdra.hreader.core.application.port.out.CurationStore
 import com.hiosdra.hreader.core.application.usecase.curation.CurationUseCase
-import com.hiosdra.hreader.core.application.usecase.curation.DailyDigestUseCase
+import com.hiosdra.hreader.core.application.usecase.triage.ArticleTriageUseCase
+import com.hiosdra.hreader.core.application.port.out.TriageArticleSource
+import com.hiosdra.hreader.core.application.port.out.InterestProfileStore
+import com.hiosdra.hreader.adapter.persistence.TriageArticleRepository
+import com.hiosdra.hreader.adapter.persistence.history.InterestProfileRepository
 import com.hiosdra.hreader.entrypoint.worker.FeedCurationWorker
 import com.hiosdra.hreader.presentation.curation.CurationViewModel
-import com.hiosdra.hreader.presentation.digest.DayDigestBadgesViewModel
-import com.hiosdra.hreader.presentation.digest.DigestViewModel
+import com.hiosdra.hreader.presentation.triage.TriageViewModel
 import com.hiosdra.hreader.adapter.persistence.FeedBoilerplateRepository
 import com.hiosdra.hreader.adapter.persistence.FeedBoilerplateSource
 import com.hiosdra.hreader.adapter.persistence.history.room.READING_HISTORY_DATABASE_NAME
 import com.hiosdra.hreader.adapter.persistence.history.room.ReadingHistoryDatabase
+import com.hiosdra.hreader.adapter.persistence.history.room.READING_HISTORY_MIGRATION_1_2
 import com.hiosdra.hreader.adapter.preferences.ReadingHistoryPreferencesStore
 import com.hiosdra.hreader.core.application.port.out.ReadingHistoryPreferences
 import com.hiosdra.hreader.core.application.port.out.ReadingHistoryStore
@@ -198,7 +202,8 @@ val appModule = module {
             androidApplication(),
             ReadingHistoryDatabase::class.java,
             READING_HISTORY_DATABASE_NAME
-        ).build()
+        ).addMigrations(READING_HISTORY_MIGRATION_1_2)
+            .build()
     }
     single { get<ReadingHistoryDatabase>().readingHistoryDao() }
     single { get<AppDatabase>().articleHistorySourceDao() }
@@ -341,8 +346,7 @@ val appModule = module {
             db = get(),
             imagesDir = File(androidApplication().filesDir, "article_images"),
             pagesDir = File(androidApplication().filesDir, "article_pages"),
-            maintenance = get(),
-            curation = get()
+            maintenance = get()
         )
     }
     single { CacheMaintenanceRepository(get(), get(), get(), get(), get(), get(), get()) }
@@ -382,11 +386,19 @@ val appModule = module {
     single<PerformancePreferences> { PerformancePreferencesStore(get(), get()) }
     single<CurationStore> { CurationPreferencesStore(get(), get()) }
     single<CurationArticleSource> { CurationArticleRepository(get(), get(), get()) }
+    single { get<AppDatabase>().articleTriageDao() }
+    single<TriageArticleSource> { TriageArticleRepository(get()) }
+    single<InterestProfileStore> { InterestProfileRepository(get(), get()) }
     single {
-        DailyDigestUseCase(
-            store = get<CurationStore>(),
+        ArticleTriageUseCase(
+            source = get<TriageArticleSource>(),
+            interests = get<InterestProfileStore>(),
+            history = get<ReadingHistoryStore>(),
+            curation = get<CurationStore>(),
             articles = get<CurationArticleSource>(),
-            assistant = get<CurationAssistant>()
+            assistant = get<CurationAssistant>(),
+            embedder = get<TextEmbedder>(),
+            stories = get<StoryStore>()
         )
     }
     single {
@@ -542,8 +554,7 @@ val appModule = module {
     worker { FeedCurationWorker(get(), get(), get(), get()) }
     worker { StoryGroupingWorker(get(), get(), get()) }
     viewModel { CurationViewModel(get()) }
-    viewModel { params -> DigestViewModel(params.get(), get(), get()) }
-    viewModel { DayDigestBadgesViewModel(get()) }
+    viewModel { params -> TriageViewModel(params.get(), get(), get()) }
     viewModel { MainViewModel(get(), get(), get(), get()) }
     viewModel { FeedsViewModel(get(), get<SyncHealthUseCase>().observeSyncActivity()) }
     viewModel { ArticleViewModel(get(), get(), get()) }

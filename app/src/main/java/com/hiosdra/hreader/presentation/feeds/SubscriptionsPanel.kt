@@ -9,15 +9,18 @@ import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
@@ -68,6 +71,7 @@ import java.io.IOException
 import java.io.OutputStream
 import kotlin.text.Charsets.UTF_8
 
+private const val REVIEW_MIN_UNREAD = 8
 private const val OPML_MIME_TYPE = "text/x-opml"
 private const val MAX_OPML_BYTES = 100L * 1024L * 1024L
 
@@ -78,6 +82,7 @@ fun SubscriptionsPanel(
     onSelectFeed: (Long?) -> Unit,
     onFeedDetails: (Long) -> Unit,
     onAddFeed: () -> Unit,
+    onReviewFeed: (Long) -> Unit = {},
     modifier: Modifier = Modifier,
     viewModel: FeedsViewModel,
     networkStatus: NetworkStatus
@@ -275,6 +280,7 @@ fun SubscriptionsPanel(
                             selected = feed.id == selectedFeedId,
                             onClick = { onSelectFeed(feed.id) },
                             onDetailsClick = { onFeedDetails(feed.id) },
+                            onReview = { onReviewFeed(feed.id) },
                             onRename = { feedPendingRename = feed },
                             onUnsubscribe = { feedPendingDeletion = feed }
                         )
@@ -374,6 +380,7 @@ private fun PanelRow(
     subtitle: String? = null,
     unreadCount: Int = 0,
     onDetailsClick: (() -> Unit)? = null,
+    onReview: (() -> Unit)? = null,
     onRename: (() -> Unit)? = null,
     onUnsubscribe: (() -> Unit)? = null
 ) {
@@ -408,6 +415,15 @@ private fun PanelRow(
                         MaterialTheme.colorScheme.onSurface
                     }
                 )
+                if (onReview != null && unreadCount >= REVIEW_MIN_UNREAD) {
+                    TextButton(
+                        onClick = onReview,
+                        contentPadding = PaddingValues(horizontal = 8.dp),
+                        modifier = Modifier.heightIn(min = 32.dp)
+                    ) {
+                        Text(stringResource(R.string.triage_review_feed), style = MaterialTheme.typography.labelMedium)
+                    }
+                }
                 if (unreadCount > 0) {
                     Text(
                         text = stringResource(R.string.feeds_unread_count, unreadCount),
@@ -447,6 +463,16 @@ private fun PanelRow(
                         onClick = {
                             menuOpen = false
                             details()
+                        }
+                    )
+                }
+                onReview?.let { review ->
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.triage_review_feed)) },
+                        leadingIcon = { Icon(Icons.Filled.Check, contentDescription = null) },
+                        onClick = {
+                            menuOpen = false
+                            review()
                         }
                     )
                 }

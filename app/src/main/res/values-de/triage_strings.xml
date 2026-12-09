@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="triage_title">Quellenübersicht</string>
+    <string name="triage_review_feed">Durchsehen</string>
+    <string name="triage_classify">Neu sortieren</string>
+    <string name="triage_classifying">Artikel werden auf dem Gerät sortiert…</string>
+    <string name="triage_empty">In dieser Quelle gibt es nichts durchzusehen.</string>
+    <string name="triage_section_interest">Deine Interessen</string>
+    <string name="triage_section_interest_hint">Ähnlich wie das, was du bis zum Ende liest.</string>
+    <string name="triage_section_valuable">Lesenswert</string>
+    <string name="triage_section_unsorted">Noch nicht sortiert</string>
+    <string name="triage_section_noise">Rauschen</string>
+    <string name="triage_section_noise_hint">Markiere mit einem Stern, was ungelesen bleiben soll.</string>
+    <string name="triage_keep">Ungelesen lassen</string>
+    <string name="triage_reason_mute_rule">Stummschaltregel</string>
+    <string name="triage_reason_story_read">Geschichte bereits gelesen</string>
+    <string name="triage_reason_ignored">Oft übersprungen</string>
+    <string name="triage_reason_model">Von Gemma bewertet</string>
+    <string name="triage_model_missing">Lade das Gemma-Modell unter Einstellungen → KI auf dem Gerät herunter, um lesenswerte Artikel vom Rauschen zu trennen.</string>
+    <string name="triage_failed">Sortieren fehlgeschlagen: %1$s</string>
+    <plurals name="triage_mark_noise_read">
+        <item quantity="one">%d Rauschartikel als gelesen markieren</item>
+        <item quantity="other">%d Rauschartikel als gelesen markieren</item>
+    </plurals>
+    <plurals name="triage_marked_read">
+        <item quantity="one">%d Artikel als gelesen markiert</item>
+        <item quantity="other">%d Artikel als gelesen markiert</item>
+    </plurals>
+</resources>

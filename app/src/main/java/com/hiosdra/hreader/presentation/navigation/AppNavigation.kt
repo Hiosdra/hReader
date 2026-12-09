@@ -29,8 +29,7 @@ import androidx.navigation.navArgument
 import coil3.ImageLoader as CoilImageLoader
 import com.hiosdra.hreader.presentation.article.ArticleScreen
 import com.hiosdra.hreader.presentation.curation.CurationScreen
-import com.hiosdra.hreader.presentation.digest.DayDigestBadgesViewModel
-import com.hiosdra.hreader.presentation.digest.DigestScreen
+import com.hiosdra.hreader.presentation.triage.TriageScreen
 import com.hiosdra.hreader.core.application.port.out.ArticleImageDownloader
 import com.hiosdra.hreader.core.application.port.out.ArticleImageLoader
 import com.hiosdra.hreader.core.application.port.out.ArticleImageSharer
@@ -71,7 +70,6 @@ import kotlinx.coroutines.launch
 import org.koin.androidx.compose.koinViewModel
 import org.koin.compose.koinInject
 import org.koin.core.parameter.parametersOf
-import java.time.LocalDate
 
 @Composable
 fun AppNavigation(
@@ -300,28 +298,22 @@ fun AppNavigation(
         composable(Routes.CURATION) {
             CurationScreen(
                 viewModel = koinViewModel(),
-                onBack = { navController.popBackStack() },
-                onOpenDigest = { date -> navController.navigate(Routes.digest(date)) }
+                onBack = { navController.popBackStack() }
             )
         }
         composable(
-            route = Routes.DIGEST,
-            arguments = listOf(navArgument("date") { type = NavType.StringType })
+            route = Routes.TRIAGE,
+            arguments = listOf(navArgument("feedId") { type = NavType.LongType })
         ) { backStackEntry ->
-            val date = backStackEntry.arguments?.getString("date")
-                ?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
-            if (date == null) {
-                Text(text = stringResource(R.string.feeds_not_found))
-                return@composable
-            }
-            DigestScreen(
-                viewModel = koinViewModel(key = "digest-$date") { parametersOf(date) },
+            val feedId = backStackEntry.arguments?.getLong("feedId") ?: return@composable
+            TriageScreen(
+                viewModel = koinViewModel(key = "triage-$feedId") { parametersOf(feedId) },
                 onBack = { navController.popBackStack() },
-                onOpenArticle = { entryId ->
+                onOpenArticle = { articleId ->
                     navController.navigate(
                         Routes.article(
-                            feedId = null,
-                            startArticleId = entryId,
+                            feedId = feedId,
+                            startArticleId = articleId,
                             includeRead = true,
                             sessionStartMillis = System.currentTimeMillis()
                         )
@@ -337,10 +329,8 @@ private fun MainWithSubscriptions(
     navController: NavHostController,
     mainViewModel: MainViewModel,
     feedsViewModel: FeedsViewModel,
-    networkStatus: NetworkStatus,
-    digestBadgesViewModel: DayDigestBadgesViewModel = koinViewModel()
+    networkStatus: NetworkStatus
 ) {
-    val digestOverview by digestBadgesViewModel.overview.collectAsStateWithLifecycle()
     val drawerState = rememberSubscriptionsDrawerState()
     val scope = rememberCoroutineScope()
     var selectedFeedId by rememberSaveable { mutableStateOf<Long?>(null) }
@@ -358,6 +348,7 @@ private fun MainWithSubscriptions(
         selectedFeedId = selectedFeedId,
         onSelectFeed = { selected -> selectedFeedId = selected },
         onFeedDetails = { navController.navigate(Routes.feed(it)) },
+        onReviewFeed = { navController.navigate(Routes.triage(it)) },
         onAddFeed = { navController.navigate(Routes.addFeed()) },
         viewModel = feedsViewModel,
         networkStatus = networkStatus,
@@ -369,8 +360,7 @@ private fun MainWithSubscriptions(
             feedId = selectedFeedId,
             viewModel = mainViewModel,
             onLeaveFeed = { selectedFeedId = null },
-            onFeedMarkedRead = onFeedMarkedRead,
-            digestOverview = digestOverview
+            onFeedMarkedRead = onFeedMarkedRead
         )
     }
 }

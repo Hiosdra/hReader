@@ -83,17 +83,21 @@ network belongs.
 - Per-feed boilerplate (text blocks repeated across most of a feed's latest articles) is learned in
   memory by `FeedBoilerplateRepository`, refreshed on sync, and stripped only from the start and end
   of previews and reader content.
-- `FeedCurationWorker` runs every few hours while charging. With the on-device Gemma model it writes
-  the digests of yesterday and today when they are missing or at least five articles behind, and,
-  weekly, suggests mute rules from skipped titles. Suggestions are checked in code before they are
-  shown: a rule that matches an article the reader opened is dropped.
-- A digest covers one calendar day of busy feeds only: feeds averaging fewer than five articles a day
-  over the last week are left out so they are read in full. Articles of one story go to the model as
-  one line. The list's day headers open the day's digest, whose review marks read exactly the unread topic
-  articles the reader did not keep, without expanding to story siblings; articles outside the topics
-  are never marked.
+- `FeedCurationWorker` runs every few hours while charging. It triages recent unread articles and,
+  weekly, suggests mute rules from skipped titles with the on-device Gemma model. Suggestions are
+  checked in code before they are shown: a rule that matches an article the reader opened is dropped.
+- Triage is per source and labels each article as interest, valuable or noise. Noise comes first from
+  hard signals (a mute rule, a story already read elsewhere, shown at least four times in the list and
+  never opened), then from Gemma. Interest compares the article's EmbeddingGemma vector with the
+  reader's deep reads in code, never with the model, and stays off below twenty such reads.
+- Labels live in the `article_triage` cache table and are wiped with the cache. The reader's deep-read
+  vectors live in `interest_signals` in the history database so the profile survives cache eviction
+  and backend switches.
+- Noise is only proposed: the triage screen, opened from the drawer or a feed's details, marks it read
+  on one tap with undo, and never expands to story siblings. Nothing is marked read automatically
+  except by accepted mute rules.
 - Accepted mute rules match titles with plain keywords, never with the model, and mark matching new
-  articles read during sync. Rules, proposals and digests live in `hreader_prefs` as JSON.
+  articles read during sync. Rules and proposals live in `hreader_prefs` as JSON.
 
 ## Story grouping
 

@@ -9,6 +9,7 @@ import com.hiosdra.hreader.adapter.persistence.room.entity.ArticleEmbedding
 import com.hiosdra.hreader.adapter.persistence.room.entity.ArticleStoryLink
 import com.hiosdra.hreader.adapter.persistence.room.entity.StoredEmbeddingRow
 import com.hiosdra.hreader.adapter.persistence.room.entity.StoryCandidateRow
+import com.hiosdra.hreader.adapter.persistence.room.entity.UrlEmbeddingRow
 import com.hiosdra.hreader.core.domain.model.ArticleStatus
 import java.time.Instant
 
@@ -41,6 +42,17 @@ abstract class ArticleStoryDao {
         """
     )
     abstract suspend fun getEmbeddingsSince(since: Instant, modelId: String): List<StoredEmbeddingRow>
+
+    @Query(
+        """
+        SELECT a.url AS url, f.feedUrl AS feedUrl, e.vector AS vector
+        FROM article_embeddings e
+        INNER JOIN articles a ON a.id = CAST(e.entryId AS TEXT)
+        INNER JOIN feeds f ON f.id = a.feedId
+        WHERE e.modelId = :modelId AND a.url IN (:urls)
+        """
+    )
+    abstract suspend fun getEmbeddingsForUrls(urls: List<String>, modelId: String): List<UrlEmbeddingRow>
 
     @Query("DELETE FROM article_story_links WHERE entryId IN (:entryIds)")
     abstract suspend fun deleteLinks(entryIds: List<Long>)

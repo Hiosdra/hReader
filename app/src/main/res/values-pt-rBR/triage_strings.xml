@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="triage_title">Revisão da fonte</string>
+    <string name="triage_review_feed">Revisar</string>
+    <string name="triage_classify">Ordenar novamente</string>
+    <string name="triage_classifying">Ordenando artigos no dispositivo…</string>
+    <string name="triage_empty">Nada para revisar nesta fonte.</string>
+    <string name="triage_section_interest">Seus interesses</string>
+    <string name="triage_section_interest_hint">Parecido com o que você lê até o fim.</string>
+    <string name="triage_section_valuable">Vale a leitura</string>
+    <string name="triage_section_unsorted">Ainda não ordenados</string>
+    <string name="triage_section_noise">Ruído</string>
+    <string name="triage_section_noise_hint">Marque com estrela o que quiser manter não lido.</string>
+    <string name="triage_keep">Manter não lido</string>
+    <string name="triage_reason_mute_rule">Regra de silenciamento</string>
+    <string name="triage_reason_story_read">História já lida</string>
+    <string name="triage_reason_ignored">Ignorado várias vezes</string>
+    <string name="triage_reason_model">Avaliado pelo Gemma</string>
+    <string name="triage_model_missing">Baixe o modelo Gemma em Configurações → IA no dispositivo para separar artigos relevantes do ruído.</string>
+    <string name="triage_failed">Falha ao ordenar: %1$s</string>
+    <plurals name="triage_mark_noise_read">
+        <item quantity="one">Marcar %d artigo de ruído como lido</item>
+        <item quantity="other">Marcar %d artigos de ruído como lidos</item>
+    </plurals>
+    <plurals name="triage_marked_read">
+        <item quantity="one">%d artigo marcado como lido</item>
+        <item quantity="other">%d artigos marcados como lidos</item>
+    </plurals>
+</resources>

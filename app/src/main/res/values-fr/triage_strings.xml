@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="triage_title">Revue de la source</string>
+    <string name="triage_review_feed">Passer en revue</string>
+    <string name="triage_classify">Trier à nouveau</string>
+    <string name="triage_classifying">Tri des articles sur l’appareil…</string>
+    <string name="triage_empty">Rien à passer en revue dans cette source.</string>
+    <string name="triage_section_interest">Vos centres d’intérêt</string>
+    <string name="triage_section_interest_hint">Proche de ce que vous lisez jusqu’au bout.</string>
+    <string name="triage_section_valuable">À lire</string>
+    <string name="triage_section_unsorted">Pas encore trié</string>
+    <string name="triage_section_noise">Bruit</string>
+    <string name="triage_section_noise_hint">Ajoutez une étoile à ce que vous voulez garder non lu.</string>
+    <string name="triage_keep">Garder non lu</string>
+    <string name="triage_reason_mute_rule">Règle de masquage</string>
+    <string name="triage_reason_story_read">Sujet déjà lu</string>
+    <string name="triage_reason_ignored">Ignoré plusieurs fois</string>
+    <string name="triage_reason_model">Évalué par Gemma</string>
+    <string name="triage_model_missing">Téléchargez le modèle Gemma dans Réglages → IA sur l’appareil pour séparer les articles intéressants du bruit.</string>
+    <string name="triage_failed">Échec du tri : %1$s</string>
+    <plurals name="triage_mark_noise_read">
+        <item quantity="one">Marquer %d article de bruit comme lu</item>
+        <item quantity="other">Marquer %d articles de bruit comme lus</item>
+    </plurals>
+    <plurals name="triage_marked_read">
+        <item quantity="one">%d article marqué comme lu</item>
+        <item quantity="other">%d articles marqués comme lus</item>
+    </plurals>
+</resources>

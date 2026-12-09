@@ -1,10 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="curation_title">Digest &amp; mute rules</string>
-    <string name="curation_intro">hReader uses the on-device Gemma model to write a daily digest and to suggest mute rules for busy feeds. Both run once a day while the phone charges, and you can start them here. Nothing leaves the device.</string>
-    <string name="curation_digest_title">Daily digest</string>
-    <string name="curation_digest_open_today">Today</string>
-    <string name="curation_digest_empty">No digest yet.</string>
+    <string name="curation_title">Mute rules</string>
+    <string name="curation_intro">hReader uses the on-device Gemma model to suggest mute rules for busy feeds. It runs every few hours while the phone charges, and you can start it here. Nothing leaves the device.</string>
     <string name="curation_proposals_title">Suggested mute rules</string>
     <string name="curation_proposals_suggest">Suggest now</string>
     <string name="curation_proposals_empty">No suggestions waiting.</string>

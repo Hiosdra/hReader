@@ -17,4 +17,5 @@ interface ReadingHistoryStore {
     suspend fun clear()
     suspend fun pruneBefore(cutoff: Instant): Int
     suspend fun openedArticleUrls(since: Instant): Set<String>
+    suspend fun ignoredInList(articleUrls: Collection<String>, minImpressions: Int): Set<String>
 }

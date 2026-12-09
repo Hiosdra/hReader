@@ -1,10 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="curation_title">Riepilogo e regole di silenzio</string>
-    <string name="curation_intro">hReader usa il modello Gemma sul dispositivo per scrivere un riepilogo giornaliero e suggerire regole di silenzio per i feed più attivi. Entrambi vengono eseguiti una volta al giorno mentre il telefono è in carica e puoi avviarli da qui. Nulla lascia il dispositivo.</string>
-    <string name="curation_digest_title">Riepilogo del giorno</string>
-    <string name="curation_digest_open_today">Oggi</string>
-    <string name="curation_digest_empty">Ancora nessun riepilogo.</string>
+    <string name="curation_title">Regole di silenziamento</string>
+    <string name="curation_intro">hReader usa il modello Gemma sul dispositivo per suggerire regole di silenziamento per i feed più attivi. Viene eseguito ogni poche ore mentre il telefono è in carica e puoi avviarlo qui. Nulla lascia il dispositivo.</string>
     <string name="curation_proposals_title">Regole di silenzio suggerite</string>
     <string name="curation_proposals_suggest">Suggerisci ora</string>
     <string name="curation_proposals_empty">Nessun suggerimento in attesa.</string>

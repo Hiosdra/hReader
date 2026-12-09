@@ -28,29 +28,21 @@ class GemmaCurationAssistantTest {
     }
 
     @Test
-    fun `topics accept article numbers written as numbers or strings`() {
-        val raw = "{\"topics\":[{\"title\":\"Phones\",\"summary\":\"S\",\"articles\":[1,\"#4\",\"x\"]}]}"
+    fun `noise numbers are read as numbers or strings from json surrounded by prose`() {
+        val raw = "Here you go: {\"noise\":[1,\"#4\",\"x\"]}"
 
-        val topics = assistant.parseTopics(raw)
-
-        assertEquals(listOf(1, 4), topics.single().articleNumbers)
+        assertEquals(setOf(1, 4), assistant.parseNoise(raw))
     }
 
     @Test
-    fun `complete topics are recovered from an answer cut off mid-way`() {
-        val raw = "{\"topics\":[{\"title\":\"Phones\",\"summary\":\"S\",\"articles\":[1,2]}," +
-            "{\"Topic\":\"Deals\",\"Description\":\"D\",\"ids\":\"3, 5\"},{\"title\":\"Cut"
-
-        val topics = assistant.parseTopics(raw)
-
-        assertEquals(listOf("Phones", "Deals"), topics.map { it.title })
-        assertEquals(listOf(3, 5), topics[1].articleNumbers)
-        assertEquals("D", topics[1].summary)
+    fun `an empty noise list means everything is valuable`() {
+        assertEquals(emptySet<Int>(), assistant.parseNoise("{\"noise\":[]}"))
     }
 
     @Test
     fun `answers without the expected list are rejected`() {
-        assertThrows(CurationParseException::class.java) { assistant.parseTopics("no json here") }
+        assertThrows(CurationParseException::class.java) { assistant.parseNoise("no json here") }
+        assertThrows(CurationParseException::class.java) { assistant.parseNoise("{\"other\":[1]}") }
     }
 
     @Test
@@ -63,5 +55,13 @@ class GemmaCurationAssistantTest {
         assertTrue(prompt.contains("- [OPENED] Read me"))
         assertTrue(prompt.contains("- Skip me"))
         assertTrue(prompt.contains("in Polish"))
+    }
+
+    @Test
+    fun `the noise prompt lists the numbered articles of one feed`() {
+        val prompt = assistant.noisePrompt("Tech", listOf("1. Phone review — Hands on", "2. 30% off chargers"))
+
+        assertTrue(prompt.contains("Feed: Tech"))
+        assertTrue(prompt.contains("2. 30% off chargers"))
     }
 }

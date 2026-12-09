@@ -36,6 +36,8 @@ import com.hiosdra.hreader.adapter.persistence.room.entity.FeedEntity
 import com.hiosdra.hreader.adapter.persistence.room.entity.ArticlePageSnapshot
 import com.hiosdra.hreader.adapter.persistence.room.entity.ArticleReadingPosition
 import com.hiosdra.hreader.adapter.persistence.room.entity.FullSyncSeenEntity
+import com.hiosdra.hreader.adapter.persistence.room.entity.ArticleTriageEntity
+import com.hiosdra.hreader.adapter.persistence.room.dao.ArticleTriageDao
 
 @Database(
     entities = [
@@ -52,9 +54,10 @@ import com.hiosdra.hreader.adapter.persistence.room.entity.FullSyncSeenEntity
         ArticleReadingPosition::class,
         FullSyncSeenEntity::class,
         ArticleEmbedding::class,
-        ArticleStoryLink::class
+        ArticleStoryLink::class,
+        ArticleTriageEntity::class
     ],
-    version = 26
+    version = 27
 )
 @TypeConverters(Converters::class)
 abstract class AppDatabase : RoomDatabase() {
@@ -77,4 +80,5 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun articleHistorySourceDao(): ArticleHistorySourceDao
     abstract fun feedBoilerplateDao(): FeedBoilerplateDao
     abstract fun articleStoryDao(): ArticleStoryDao
+    abstract fun articleTriageDao(): ArticleTriageDao
 }

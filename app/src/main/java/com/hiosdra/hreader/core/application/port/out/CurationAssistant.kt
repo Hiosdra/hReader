@@ -1,6 +1,5 @@
 package com.hiosdra.hreader.core.application.port.out
 
-import com.hiosdra.hreader.core.application.curation.DigestTopicDraft
 import com.hiosdra.hreader.core.application.curation.SuggestedMuteRule
 import com.hiosdra.hreader.core.application.curation.TitleForSuggestion
 
@@ -10,5 +9,5 @@ interface CurationAssistant {
         titles: List<TitleForSuggestion>
     ): Result<List<SuggestedMuteRule>>
 
-    suspend fun groupIntoTopics(numberedTitles: List<String>): Result<List<DigestTopicDraft>>
+    suspend fun findNoise(feedTitle: String, numberedArticles: List<String>): Result<Set<Int>>
 }

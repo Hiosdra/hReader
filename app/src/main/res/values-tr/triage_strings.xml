@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="triage_title">Kaynak incelemesi</string>
+    <string name="triage_review_feed">İncele</string>
+    <string name="triage_classify">Yeniden sırala</string>
+    <string name="triage_classifying">Makaleler cihazda sıralanıyor…</string>
+    <string name="triage_empty">Bu kaynakta incelenecek bir şey yok.</string>
+    <string name="triage_section_interest">İlgi alanların</string>
+    <string name="triage_section_interest_hint">Sonuna kadar okuduklarına benzer.</string>
+    <string name="triage_section_valuable">Okumaya değer</string>
+    <string name="triage_section_unsorted">Henüz sıralanmadı</string>
+    <string name="triage_section_noise">Gürültü</string>
+    <string name="triage_section_noise_hint">Okunmamış kalmasını istediklerini yıldızla.</string>
+    <string name="triage_keep">Okunmamış bırak</string>
+    <string name="triage_reason_mute_rule">Sessize alma kuralı</string>
+    <string name="triage_reason_story_read">Haber zaten okundu</string>
+    <string name="triage_reason_ignored">Birçok kez atlandı</string>
+    <string name="triage_reason_model">Gemma değerlendirmesi</string>
+    <string name="triage_model_missing">Değerli makaleleri gürültüden ayırmak için Ayarlar → Cihaz üzerinde yapay zekâ bölümünden Gemma modelini indir.</string>
+    <string name="triage_failed">Sıralama başarısız: %1$s</string>
+    <plurals name="triage_mark_noise_read">
+        <item quantity="one">%d gürültü makalesini okundu işaretle</item>
+        <item quantity="other">%d gürültü makalesini okundu işaretle</item>
+    </plurals>
+    <plurals name="triage_marked_read">
+        <item quantity="one">%d makale okundu olarak işaretlendi</item>
+        <item quantity="other">%d makale okundu olarak işaretlendi</item>
+    </plurals>
+</resources>

@@ -74,6 +74,48 @@ abstract class ReadingHistoryDao {
     @Query("SELECT DISTINCT articleUrl FROM reading_sessions WHERE startedAt >= :since AND articleUrl IS NOT NULL")
     abstract suspend fun openedArticleUrls(since: Long): List<String>
 
+    @Query(
+        """
+        SELECT DISTINCT i.articleUrl FROM list_impressions i
+        WHERE i.articleUrl IN (:articleUrls) AND i.seenCount >= :minImpressions
+            AND NOT EXISTS (SELECT 1 FROM reading_sessions s WHERE s.articleUrl = i.articleUrl)
+        """
+    )
+    abstract suspend fun ignoredInList(articleUrls: List<String>, minImpressions: Int): List<String>
+
+    @Query(
+        """
+        SELECT s.articleKey AS articleKey, s.articleUrl AS articleUrl, s.feedUrl AS feedUrl, MAX(s.endedAt) AS readAt
+        FROM reading_sessions s
+        WHERE s.articleUrl IS NOT NULL AND s.startedAt >= :since
+            AND NOT EXISTS (SELECT 1 FROM interest_signals i WHERE i.articleKey = s.articleKey)
+        GROUP BY s.articleKey
+        HAVING SUM(s.activeMillis) >= :minActiveMillis
+            OR (MAX(s.maxProgress) >= :minProgress AND SUM(s.activeMillis) >= :minActiveMillisWithProgress)
+        ORDER BY readAt DESC
+        LIMIT :limit
+        """
+    )
+    abstract suspend fun deepReadsWithoutSignal(
+        since: Long,
+        minActiveMillis: Long,
+        minProgress: Float,
+        minActiveMillisWithProgress: Long,
+        limit: Int
+    ): List<DeepReadRow>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    abstract suspend fun insertInterestSignals(signals: List<InterestSignalEntity>)
+
+    @Query("SELECT vector FROM interest_signals WHERE modelId = :modelId ORDER BY readAt DESC LIMIT :limit")
+    abstract suspend fun interestVectors(modelId: String, limit: Int): List<ByteArray>
+
+    @Query("DELETE FROM interest_signals WHERE readAt < :cutoff")
+    abstract suspend fun deleteInterestSignalsBefore(cutoff: Long): Int
+
+    @Query("DELETE FROM interest_signals")
+    abstract suspend fun clearInterestSignals()
+
     @Query("SELECT * FROM reading_sessions ORDER BY startedAt")
     abstract suspend fun allSessions(): List<ReadingSessionEntity>
 
@@ -94,7 +136,8 @@ abstract class ReadingHistoryDao {
 
     @Transaction
     open suspend fun pruneBefore(cutoff: Long): Int =
-        deleteSessionsBefore(cutoff) + deleteImpressionsBefore(cutoff) + deleteInteractionsBefore(cutoff)
+        deleteSessionsBefore(cutoff) + deleteImpressionsBefore(cutoff) + deleteInteractionsBefore(cutoff) +
+            deleteInterestSignalsBefore(cutoff)
 
     @Query("DELETE FROM reading_sessions")
     abstract suspend fun clearSessions()
@@ -110,5 +153,6 @@ abstract class ReadingHistoryDao {
         clearSessions()
         clearImpressions()
         clearInteractions()
+        clearInterestSignals()
     }
 }

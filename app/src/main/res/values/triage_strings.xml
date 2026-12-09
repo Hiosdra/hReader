@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="triage_title">Source review</string>
+    <string name="triage_review_feed">Review</string>
+    <string name="triage_classify">Sort again</string>
+    <string name="triage_classifying">Sorting articles on the device…</string>
+    <string name="triage_empty">Nothing to review in this source.</string>
+    <string name="triage_section_interest">Your interests</string>
+    <string name="triage_section_interest_hint">Close to what you read to the end.</string>
+    <string name="triage_section_valuable">Worth reading</string>
+    <string name="triage_section_unsorted">Not sorted yet</string>
+    <string name="triage_section_noise">Noise</string>
+    <string name="triage_section_noise_hint">Star anything you want to keep unread.</string>
+    <string name="triage_keep">Keep unread</string>
+    <string name="triage_reason_mute_rule">Mute rule</string>
+    <string name="triage_reason_story_read">Story already read</string>
+    <string name="triage_reason_ignored">Skipped many times</string>
+    <string name="triage_reason_model">Judged by Gemma</string>
+    <string name="triage_model_missing">Download the Gemma model in Settings → On-device AI to separate worthwhile articles from noise.</string>
+    <string name="triage_failed">Sorting failed: %1$s</string>
+    <plurals name="triage_mark_noise_read">
+        <item quantity="one">Mark %d noise article read</item>
+        <item quantity="other">Mark %d noise articles read</item>
+    </plurals>
+    <plurals name="triage_marked_read">
+        <item quantity="one">Marked %d article read</item>
+        <item quantity="other">Marked %d articles read</item>
+    </plurals>
+</resources>

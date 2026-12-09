@@ -58,26 +58,6 @@ class CurationArticleRepositoryIntegrationTest {
     }
 
     @Test
-    fun `titles of one day carry their story`() = runBlocking {
-        val titles = repository.titlesPublishedBetween(
-            Instant.parse("2026-12-01T00:00:00Z"),
-            Instant.parse("2026-12-02T00:00:00Z"),
-            limit = 10
-        )
-
-        assertEquals(listOf(2L to 1L, 1L to 1L), titles.map { it.entryId to it.storyId })
-    }
-
-    @Test
-    fun `feed volumes count articles and the first publication in the window`() = runBlocking {
-        val volumes = repository.feedVolumesSince(Instant.parse("2026-12-01T00:00:00Z")).associateBy { it.feedUrl }
-
-        assertEquals(2, volumes.getValue("https://verge.example/feed").articleCount)
-        assertEquals(Instant.parse("2026-12-01T08:00:00Z"), volumes.getValue("https://verge.example/feed").firstPublishedAt)
-        assertEquals(1, volumes.getValue("https://authority.example/feed").articleCount)
-    }
-
-    @Test
     fun `marking read changes only the unread targets, not their story siblings`() = runBlocking {
         val changed = repository.markRead(listOf(1L, 4L))
 

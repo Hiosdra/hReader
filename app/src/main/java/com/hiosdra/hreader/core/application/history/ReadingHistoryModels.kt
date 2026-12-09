@@ -21,7 +21,7 @@ enum class ArticleInteraction {
     AI_OVERVIEW_REQUESTED,
     AI_SUMMARY_REQUESTED,
     CREDIBILITY_REQUESTED,
-    MARKED_READ_FROM_DIGEST
+    MARKED_READ_AS_NOISE
 }
 
 data class ReadingSession(
