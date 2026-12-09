@@ -3,6 +3,7 @@ package com.hiosdra.hreader.core.application.usecase.triage
 import com.hiosdra.hreader.core.application.ai.GemmaModelNotInstalledException
 import com.hiosdra.hreader.core.application.curation.MuteRule
 import com.hiosdra.hreader.core.application.curation.titleMatchesMuteKeywords
+import com.hiosdra.hreader.core.application.history.ArticleInteraction
 import com.hiosdra.hreader.core.application.port.out.CurationArticleSource
 import com.hiosdra.hreader.core.application.port.out.CurationAssistant
 import com.hiosdra.hreader.core.application.port.out.CurationStore
@@ -14,15 +15,17 @@ import com.hiosdra.hreader.core.application.port.out.TriageArticleSource
 import com.hiosdra.hreader.core.application.story.storyText
 import com.hiosdra.hreader.core.application.story.truncateAndNormalize
 import com.hiosdra.hreader.core.application.triage.ArticleTriage
-import com.hiosdra.hreader.core.application.triage.INTEREST_THRESHOLD
+import com.hiosdra.hreader.core.application.triage.FeedNoise
+import com.hiosdra.hreader.core.application.triage.InterestProgress
 import com.hiosdra.hreader.core.application.triage.MIN_INTEREST_SIGNALS
 import com.hiosdra.hreader.core.application.triage.NoiseReason
 import com.hiosdra.hreader.core.application.triage.TriageCandidate
 import com.hiosdra.hreader.core.application.triage.TriageFeed
 import com.hiosdra.hreader.core.application.triage.TriageItem
 import com.hiosdra.hreader.core.application.triage.TriageLabel
+import com.hiosdra.hreader.core.application.triage.TriageStats
+import com.hiosdra.hreader.core.application.triage.calibratedInterestThreshold
 import com.hiosdra.hreader.core.application.triage.interestScore
-import com.hiosdra.hreader.core.application.usecase.curation.CurationRunResult
 import kotlinx.coroutines.flow.Flow
 import java.time.Clock
 import java.time.Duration
@@ -30,9 +33,13 @@ import java.time.Instant
 
 val TRIAGE_LOOKBACK: Duration = Duration.ofDays(14)
 val INTEREST_LOOKBACK: Duration = Duration.ofDays(180)
+val TRIAGE_STATS_WINDOW: Duration = Duration.ofDays(30)
+val IGNORED_MIN_SPAN: Duration = Duration.ofHours(12)
 const val IGNORED_AFTER_IMPRESSIONS = 4
 const val ARTICLES_PER_PROMPT = 30
 const val MAX_PROMPTS_PER_RUN = 8
+const val MAX_DEEP_READ_BACKFILL = 60
+const val KEPT_EXAMPLES_PER_PROMPT = 8
 private const val MAX_CANDIDATES = 600
 private const val MAX_PREVIEW_CHARACTERS = 140
 
@@ -54,49 +61,101 @@ class ArticleTriageUseCase(
 ) {
     fun observeFeed(feedId: Long): Flow<List<TriageItem>> = source.observeFeed(feedId)
 
+    fun observeNoiseBacklog(): Flow<List<FeedNoise>> = source.observeNoiseBacklog()
+
     suspend fun feed(feedId: Long): TriageFeed? = source.feed(feedId)
 
     suspend fun markRead(entryIds: Collection<Long>): Set<Long> = articles.markRead(entryIds)
 
     suspend fun markUnread(entryIds: Collection<Long>) = articles.markUnread(entryIds)
 
+    suspend fun keep(item: TriageItem) {
+        source.save(listOf(ArticleTriage(item.entryId, TriageLabel.VALUABLE, null, item.interestScore, clock.instant())))
+    }
+
+    suspend fun restore(item: TriageItem) {
+        val label = item.label ?: return
+        source.save(listOf(ArticleTriage(item.entryId, label, item.noiseReason, item.interestScore, clock.instant())))
+    }
+
+    suspend fun interestProgress(): InterestProgress {
+        if (!embedder.isAvailable()) return InterestProgress(false, 0, MIN_INTEREST_SIGNALS)
+        return InterestProgress(true, interests.signalCount(embedder.modelId), MIN_INTEREST_SIGNALS)
+    }
+
+    suspend fun stats(): TriageStats {
+        val counts = history.interactionCounts(TRIAGE_INTERACTIONS, clock.instant().minus(TRIAGE_STATS_WINDOW))
+        return TriageStats(
+            noiseMarkedRead = counts[ArticleInteraction.MARKED_READ_AS_NOISE] ?: 0,
+            noiseReadUndone = counts[ArticleInteraction.NOISE_READ_UNDONE] ?: 0,
+            keptFromNoise = counts[ArticleInteraction.KEPT_FROM_NOISE] ?: 0,
+            openedInterest = counts[ArticleInteraction.OPENED_FROM_TRIAGE_INTEREST] ?: 0,
+            openedValuable = counts[ArticleInteraction.OPENED_FROM_TRIAGE_VALUABLE] ?: 0,
+            openedNoise = counts[ArticleInteraction.OPENED_FROM_TRIAGE_NOISE] ?: 0
+        )
+    }
+
     suspend fun classifyPending(feedUrl: String? = null, maxPrompts: Int = MAX_PROMPTS_PER_RUN): TriageRunResult {
         val now = clock.instant()
         source.deleteOrphans()
-        val embeddingsReady = embedder.isAvailable()
-        val signals = if (embeddingsReady) interestSignals(now) else emptyList()
-        val candidates = source.pendingCandidates(now.minus(TRIAGE_LOOKBACK), embedder.modelId, MAX_CANDIDATES, feedUrl)
+        val profile = if (embedder.isAvailable()) interestProfile(now) else InterestProfile.NONE
+        val candidates = source.pendingCandidates(
+            since = now.minus(TRIAGE_LOOKBACK),
+            modelId = embedder.modelId,
+            limit = MAX_CANDIDATES,
+            feedUrl = feedUrl,
+            includeValuable = profile.ready
+        )
         if (candidates.isEmpty()) return TriageRunResult.Classified(0, 0)
-        val vectors = if (signals.size >= MIN_INTEREST_SIGNALS) vectorsFor(candidates, now) else emptyMap()
-        val ignored = history.ignoredInList(candidates.map { it.url }, IGNORED_AFTER_IMPRESSIONS)
+        val vectors = if (profile.ready) vectorsFor(candidates, now) else emptyMap()
+        val unlabeled = candidates.filter { it.currentLabel == null }
+        val ignored = history.ignoredInList(unlabeled.map { it.url }, IGNORED_AFTER_IMPRESSIONS, IGNORED_MIN_SPAN)
         val rules = curation.current().rules.groupBy { it.feedUrl }
         val decided = mutableListOf<ArticleTriage>()
         val toJudge = mutableListOf<Pair<TriageCandidate, Float?>>()
         candidates.forEach { candidate ->
+            val score = vectors[candidate.entryId]?.let { interestScore(it, profile.signals) }
+            val interesting = score != null && score >= profile.threshold
+            if (candidate.currentLabel != null) {
+                if (interesting) decided += candidate.triage(TriageLabel.INTEREST, null, score, now)
+                return@forEach
+            }
             val noise = candidate.hardNoise(rules[candidate.feedUrl].orEmpty(), ignored)
-            val score = vectors[candidate.entryId]?.let { interestScore(it, signals) }
             when {
                 noise != null -> decided += candidate.triage(TriageLabel.NOISE, noise, score, now)
-                score != null && score >= INTEREST_THRESHOLD ->
-                    decided += candidate.triage(TriageLabel.INTEREST, null, score, now)
+                interesting -> decided += candidate.triage(TriageLabel.INTEREST, null, score, now)
                 else -> toJudge += candidate to score
             }
         }
+        source.save(decided)
         val judged = judge(toJudge, maxPrompts, now)
-        source.save(decided + judged.results)
-        val classified = decided.size + judged.results.size
+        val classified = decided.size + judged.count
         val error = judged.error
         if (error != null && error !is GemmaModelNotInstalledException) return TriageRunResult.Failed(classified, error)
         return TriageRunResult.Classified(
             count = classified,
-            pendingModel = toJudge.size - judged.results.size,
+            pendingModel = toJudge.size - judged.count,
             modelMissing = error is GemmaModelNotInstalledException
         )
     }
 
-    private suspend fun interestSignals(now: Instant): List<FloatArray> {
-        interests.captureDeepReads(now.minus(INTEREST_LOOKBACK), embedder.modelId)
-        return interests.signals(embedder.modelId)
+    private suspend fun interestProfile(now: Instant): InterestProfile {
+        val since = now.minus(INTEREST_LOOKBACK)
+        backfillDeepReadEmbeddings(since, now)
+        interests.captureDeepReads(since, embedder.modelId)
+        val signals = interests.signals(embedder.modelId)
+        if (signals.size < MIN_INTEREST_SIGNALS) return InterestProfile(signals, 1f)
+        return InterestProfile(signals, calibratedInterestThreshold(signals))
+    }
+
+    private suspend fun backfillDeepReadEmbeddings(since: Instant, now: Instant) {
+        val missing = interests.deepReadsMissingEmbedding(since, embedder.modelId, MAX_DEEP_READ_BACKFILL)
+        val embedded = mutableMapOf<Long, FloatArray>()
+        for (article in missing) {
+            val vector = embedder.embed(storyText(article.title, article.preview)).getOrNull() ?: break
+            embedded[article.entryId] = truncateAndNormalize(vector)
+        }
+        if (embedded.isNotEmpty()) stories.saveEmbeddings(embedded, embedder.modelId, now)
     }
 
     private suspend fun vectorsFor(candidates: List<TriageCandidate>, now: Instant): Map<Long, FloatArray> {
@@ -115,24 +174,50 @@ class ArticleTriageUseCase(
         maxPrompts: Int,
         now: Instant
     ): Judgement {
-        val results = mutableListOf<ArticleTriage>()
+        var count = 0
         val batches = candidates.groupBy { it.first.feedUrl }.values.flatMap { it.chunked(ARTICLES_PER_PROMPT) }
+        val keptByFeed = mutableMapOf<String, List<String>>()
         for (batch in batches.take(maxPrompts)) {
+            val feed = batch.first().first
+            val kept = keptByFeed.getOrPut(feed.feedUrl) {
+                history.recentInteractionTitles(feed.feedUrl, ArticleInteraction.KEPT_FROM_NOISE, KEPT_EXAMPLES_PER_PROMPT)
+            }
             val lines = batch.mapIndexed { index, (candidate, _) -> candidate.promptLine(index + 1) }
-            val noise = assistant.findNoise(batch.first().first.feedTitle, lines)
-                .getOrElse { return Judgement(results, it) }
-            batch.forEachIndexed { index, (candidate, score) ->
-                results += if (index + 1 in noise) {
+            val noise = assistant.findNoise(feed.feedTitle, lines, kept).getOrElse { return Judgement(count, it) }
+            val results = batch.mapIndexed { index, (candidate, score) ->
+                if (index + 1 in noise) {
                     candidate.triage(TriageLabel.NOISE, NoiseReason.MODEL, score, now)
                 } else {
                     candidate.triage(TriageLabel.VALUABLE, null, score, now)
                 }
             }
+            source.save(results)
+            count += results.size
         }
-        return Judgement(results, null)
+        return Judgement(count, null)
     }
 
-    private class Judgement(val results: List<ArticleTriage>, val error: Throwable?)
+    private class Judgement(val count: Int, val error: Throwable?)
+
+    private class InterestProfile(val signals: List<FloatArray>, val threshold: Float) {
+        val ready: Boolean
+            get() = signals.size >= MIN_INTEREST_SIGNALS
+
+        companion object {
+            val NONE = InterestProfile(emptyList(), 1f)
+        }
+    }
+
+    private companion object {
+        val TRIAGE_INTERACTIONS = listOf(
+            ArticleInteraction.MARKED_READ_AS_NOISE,
+            ArticleInteraction.NOISE_READ_UNDONE,
+            ArticleInteraction.KEPT_FROM_NOISE,
+            ArticleInteraction.OPENED_FROM_TRIAGE_INTEREST,
+            ArticleInteraction.OPENED_FROM_TRIAGE_VALUABLE,
+            ArticleInteraction.OPENED_FROM_TRIAGE_NOISE
+        )
+    }
 }
 
 private fun TriageCandidate.hardNoise(rules: List<MuteRule>, ignoredUrls: Set<String>): NoiseReason? = when {

@@ -83,3 +83,5 @@ data class DeepReadRow(
     val feedUrl: String?,
     val readAt: Long
 )
+
+data class InteractionCountRow(val type: String, val count: Int)

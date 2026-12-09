@@ -10,8 +10,8 @@
     <string name="triage_section_valuable">Worth reading</string>
     <string name="triage_section_unsorted">Not sorted yet</string>
     <string name="triage_section_noise">Noise</string>
-    <string name="triage_section_noise_hint">Star anything you want to keep unread.</string>
-    <string name="triage_keep">Keep unread</string>
+    <string name="triage_section_noise_hint">Tap Keep on anything worth reading. hReader learns from it.</string>
+    <string name="triage_keep">Keep</string>
     <string name="triage_reason_mute_rule">Mute rule</string>
     <string name="triage_reason_story_read">Story already read</string>
     <string name="triage_reason_ignored">Skipped many times</string>
@@ -25,5 +25,15 @@
     <plurals name="triage_marked_read">
         <item quantity="one">Marked %d article read</item>
         <item quantity="other">Marked %d articles read</item>
+    </plurals>
+    <string name="triage_kept">Moved to Worth reading</string>
+    <string name="triage_interest_progress">Your interests appear after %2$d articles you read closely. So far: %1$d.</string>
+    <string name="triage_stats_title">Last 30 days</string>
+    <string name="triage_stats_noise">Noise marked read: %1$d, undone: %2$d</string>
+    <string name="triage_stats_kept">Kept from noise: %1$d</string>
+    <string name="triage_stats_opened">Opened from your interests: %1$d, worth reading: %2$d, noise: %3$d</string>
+    <plurals name="triage_noise_backlog">
+        <item quantity="one">%1$d article in %2$s looks like noise</item>
+        <item quantity="other">%1$d articles in %2$s look like noise</item>
     </plurals>
 </resources>

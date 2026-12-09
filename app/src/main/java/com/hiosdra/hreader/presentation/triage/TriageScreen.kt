@@ -15,8 +15,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material.icons.filled.Star
-import androidx.compose.material.icons.outlined.Star
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -47,8 +45,10 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.hiosdra.hreader.R
+import com.hiosdra.hreader.core.application.triage.InterestProgress
 import com.hiosdra.hreader.core.application.triage.NoiseReason
 import com.hiosdra.hreader.core.application.triage.TriageItem
+import com.hiosdra.hreader.core.application.triage.TriageStats
 import com.hiosdra.hreader.presentation.theme.sectionCardColors
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -129,24 +129,33 @@ fun TriageScreen(
             if (state.loaded && empty) {
                 item(key = "empty") { HintText(stringResource(R.string.triage_empty)) }
             }
+            state.interestProgress?.takeIf { it.available && !it.ready }?.let { progress ->
+                item(key = "interest-progress") { InterestProgressCard(progress) }
+            }
+            val open: (TriageItem) -> Unit = { item ->
+                viewModel.opened(item)
+                onOpenArticle(item.entryId)
+            }
             section(
                 key = "interest",
                 title = R.string.triage_section_interest,
                 hint = R.string.triage_section_interest_hint,
                 items = state.interest,
-                onOpen = onOpenArticle
+                onOpen = open
             )
-            section(key = "valuable", title = R.string.triage_section_valuable, items = state.valuable, onOpen = onOpenArticle)
-            section(key = "unsorted", title = R.string.triage_section_unsorted, items = state.unsorted, onOpen = onOpenArticle)
+            section(key = "valuable", title = R.string.triage_section_valuable, items = state.valuable, onOpen = open)
+            section(key = "unsorted", title = R.string.triage_section_unsorted, items = state.unsorted, onOpen = open)
             section(
                 key = "noise",
                 title = R.string.triage_section_noise,
                 hint = R.string.triage_section_noise_hint,
                 items = state.noise,
-                onOpen = onOpenArticle,
-                kept = state.kept,
-                onToggleKeep = viewModel::toggleKeep
+                onOpen = open,
+                onKeep = viewModel::keep
             )
+            state.stats?.takeUnless { it.isEmpty }?.let { stats ->
+                item(key = "stats") { StatsCard(stats) }
+            }
         }
     }
 }
@@ -155,10 +164,9 @@ private fun LazyListScope.section(
     key: String,
     title: Int,
     items: List<TriageItem>,
-    onOpen: (Long) -> Unit,
+    onOpen: (TriageItem) -> Unit,
     hint: Int? = null,
-    kept: Set<Long>? = null,
-    onToggleKeep: (Long) -> Unit = {}
+    onKeep: ((TriageItem) -> Unit)? = null
 ) {
     if (items.isEmpty()) return
     item(key = "$key-header") {
@@ -177,9 +185,8 @@ private fun LazyListScope.section(
                 if (index > 0) HorizontalDivider()
                 TriageRow(
                     item = article,
-                    kept = kept?.contains(article.entryId),
-                    onOpen = { onOpen(article.entryId) },
-                    onToggleKeep = { onToggleKeep(article.entryId) }
+                    onOpen = { onOpen(article) },
+                    onKeep = onKeep?.let { keep -> { keep(article) } }
                 )
             }
         }
@@ -189,9 +196,8 @@ private fun LazyListScope.section(
 @Composable
 private fun TriageRow(
     item: TriageItem,
-    kept: Boolean?,
     onOpen: () -> Unit,
-    onToggleKeep: () -> Unit
+    onKeep: (() -> Unit)?
 ) {
     val locale = LocalLocale.current.platformLocale
     val formatter = remember(locale) {
@@ -202,7 +208,7 @@ private fun TriageRow(
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onOpen)
-            .padding(start = 16.dp, end = if (kept == null) 16.dp else 4.dp, top = 12.dp, bottom = 12.dp),
+            .padding(start = 16.dp, end = if (onKeep == null) 16.dp else 4.dp, top = 12.dp, bottom = 12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -218,15 +224,41 @@ private fun TriageRow(
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
-        if (kept != null) {
-            IconButton(onClick = onToggleKeep) {
-                Icon(
-                    imageVector = if (kept) Icons.Filled.Star else Icons.Outlined.Star,
-                    contentDescription = stringResource(R.string.triage_keep),
-                    tint = if (kept) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
-                )
+        if (onKeep != null) {
+            TextButton(onClick = onKeep) {
+                Text(stringResource(R.string.triage_keep))
             }
         }
+    }
+}
+
+@Composable
+private fun InterestProgressCard(progress: InterestProgress) {
+    Card(modifier = Modifier.fillMaxWidth(), colors = sectionCardColors()) {
+        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(
+                text = stringResource(R.string.triage_interest_progress, progress.signals, progress.required),
+                style = MaterialTheme.typography.bodyMedium
+            )
+            LinearProgressIndicator(
+                progress = { (progress.signals.toFloat() / progress.required).coerceIn(0f, 1f) },
+                modifier = Modifier.fillMaxWidth()
+            )
+        }
+    }
+}
+
+@Composable
+private fun StatsCard(stats: TriageStats) {
+    Column(modifier = Modifier.padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(
+            text = stringResource(R.string.triage_stats_title),
+            style = MaterialTheme.typography.titleSmall,
+            color = MaterialTheme.colorScheme.primary
+        )
+        HintText(stringResource(R.string.triage_stats_noise, stats.noiseMarkedRead, stats.noiseReadUndone))
+        HintText(stringResource(R.string.triage_stats_kept, stats.keptFromNoise))
+        HintText(stringResource(R.string.triage_stats_opened, stats.openedInterest, stats.openedValuable, stats.openedNoise))
     }
 }
 
@@ -266,7 +298,11 @@ private fun UndoSnackbar(
     onUndo: () -> Unit,
     onDismiss: (Long) -> Unit
 ) {
-    val message = undo?.let { pluralStringResource(R.plurals.triage_marked_read, it.entryIds.size, it.entryIds.size) }
+    val message = when (undo) {
+        is TriageUndo.MarkedRead -> pluralStringResource(R.plurals.triage_marked_read, undo.entryIds.size, undo.entryIds.size)
+        is TriageUndo.Kept -> stringResource(R.string.triage_kept)
+        null -> null
+    }
     val action = stringResource(R.string.action_undo)
     LaunchedEffect(undo?.id) {
         if (undo == null || message == null) return@LaunchedEffect

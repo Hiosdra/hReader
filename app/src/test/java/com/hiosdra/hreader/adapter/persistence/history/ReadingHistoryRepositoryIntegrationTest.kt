@@ -224,15 +224,55 @@ class ReadingHistoryRepositoryIntegrationTest {
     }
 
     @Test
-    fun `articles shown often but never opened count as ignored`() = runBlocking {
-        repeat(4) { hour ->
-            repository.recordImpressions(listOf(1L, 2L), Instant.parse("2026-12-01T1$hour:00:00Z"))
+    fun `articles shown often across a day but never opened count as ignored`() = runBlocking {
+        repeat(4) { day ->
+            repository.recordImpressions(listOf(1L, 2L), Instant.parse("2026-12-0${day + 1}T10:00:00Z"))
+        }
+        repeat(4) { minute ->
+            repository.recordImpressions(listOf(3L), Instant.parse("2026-12-01T10:0$minute:00Z"))
         }
         repository.recordSession(session(entryId = 1L))
+        val urls = listOf("https://example.com/one", "https://example.com/two", "https://example.com/three")
 
-        val ignored = repository.ignoredInList(listOf("https://example.com/one", "https://example.com/two"), 4)
+        val ignored = repository.ignoredInList(urls, 4, Duration.ofHours(12))
 
         assertEquals(setOf("https://example.com/two"), ignored)
+    }
+
+    @Test
+    fun `triage interactions are counted, listed by feed and found by url`() = runBlocking {
+        val at = Instant.parse("2026-12-01T12:00:00Z")
+        repository.recordInteraction(1L, ArticleInteraction.KEPT_FROM_NOISE, at)
+        repository.recordInteraction(2L, ArticleInteraction.KEPT_FROM_NOISE, at.plusSeconds(60))
+        repository.recordInteraction(2L, ArticleInteraction.MARKED_READ_AS_NOISE, at)
+
+        val counts = repository.interactionCounts(
+            listOf(ArticleInteraction.KEPT_FROM_NOISE, ArticleInteraction.MARKED_READ_AS_NOISE, ArticleInteraction.SHARED),
+            at.minusSeconds(1)
+        )
+
+        assertEquals(2, counts[ArticleInteraction.KEPT_FROM_NOISE])
+        assertEquals(1, counts[ArticleInteraction.MARKED_READ_AS_NOISE])
+        assertEquals(0, counts[ArticleInteraction.SHARED])
+        assertEquals(
+            listOf("Second", "First"),
+            repository.recentInteractionTitles("https://example.com/feed.xml", ArticleInteraction.KEPT_FROM_NOISE, 5)
+        )
+        assertEquals(
+            setOf("https://example.com/one", "https://example.com/two"),
+            repository.interactedArticleUrls(ArticleInteraction.KEPT_FROM_NOISE, at.minusSeconds(1))
+        )
+    }
+
+    @Test
+    fun `deep reads still in the cache without an embedding are offered for backfill`() = runBlocking {
+        repository.recordSession(session(entryId = 1L))
+        val profile = InterestProfileRepository(history, cache.articleStoryDao())
+
+        val missing = profile.deepReadsMissingEmbedding(Instant.parse("2026-11-01T00:00:00Z"), "model", 10)
+
+        assertEquals(listOf(1L), missing.map { it.entryId })
+        assertEquals("First", missing.single().title)
     }
 
     private fun session(entryId: Long) = ReadingSession(

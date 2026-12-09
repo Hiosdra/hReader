@@ -24,6 +24,7 @@ import com.hiosdra.hreader.adapter.persistence.TriageArticleRepository
 import com.hiosdra.hreader.adapter.persistence.history.InterestProfileRepository
 import com.hiosdra.hreader.entrypoint.worker.FeedCurationWorker
 import com.hiosdra.hreader.presentation.curation.CurationViewModel
+import com.hiosdra.hreader.presentation.triage.TriageHintViewModel
 import com.hiosdra.hreader.presentation.triage.TriageViewModel
 import com.hiosdra.hreader.adapter.persistence.FeedBoilerplateRepository
 import com.hiosdra.hreader.adapter.persistence.FeedBoilerplateSource
@@ -555,6 +556,7 @@ val appModule = module {
     worker { StoryGroupingWorker(get(), get(), get()) }
     viewModel { CurationViewModel(get()) }
     viewModel { params -> TriageViewModel(params.get(), get(), get()) }
+    viewModel { TriageHintViewModel(get()) }
     viewModel { MainViewModel(get(), get(), get(), get()) }
     viewModel { FeedsViewModel(get(), get<SyncHealthUseCase>().observeSyncActivity()) }
     viewModel { ArticleViewModel(get(), get(), get()) }

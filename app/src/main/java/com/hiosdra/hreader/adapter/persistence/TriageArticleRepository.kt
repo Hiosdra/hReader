@@ -5,6 +5,7 @@ import com.hiosdra.hreader.adapter.persistence.room.entity.ArticleTriageEntity
 import com.hiosdra.hreader.adapter.persistence.room.entity.TriageItemRow
 import com.hiosdra.hreader.core.application.port.out.TriageArticleSource
 import com.hiosdra.hreader.core.application.triage.ArticleTriage
+import com.hiosdra.hreader.core.application.triage.FeedNoise
 import com.hiosdra.hreader.core.application.triage.NoiseReason
 import com.hiosdra.hreader.core.application.triage.TriageCandidate
 import com.hiosdra.hreader.core.application.triage.TriageFeed
@@ -24,8 +25,9 @@ internal class TriageArticleRepository(private val dao: ArticleTriageDao) : Tria
         since: Instant,
         modelId: String,
         limit: Int,
-        feedUrl: String?
-    ): List<TriageCandidate> = dao.getPendingCandidates(since, modelId, limit, feedUrl).mapNotNull { row ->
+        feedUrl: String?,
+        includeValuable: Boolean
+    ): List<TriageCandidate> = dao.getPendingCandidates(since, modelId, limit, feedUrl, includeValuable).mapNotNull { row ->
         TriageCandidate(
             entryId = row.articleId.toLongOrNull() ?: return@mapNotNull null,
             feedUrl = row.feedUrl,
@@ -34,7 +36,8 @@ internal class TriageArticleRepository(private val dao: ArticleTriageDao) : Tria
             title = row.title,
             preview = row.preview,
             storyAlreadyRead = row.storyAlreadyRead,
-            vector = row.vector?.toFloats()
+            vector = row.vector?.toFloats(),
+            currentLabel = row.currentLabel.toLabel()
         )
     }
 
@@ -50,6 +53,10 @@ internal class TriageArticleRepository(private val dao: ArticleTriageDao) : Tria
     override fun observeFeed(feedId: Long): Flow<List<TriageItem>> =
         dao.observeFeed(feedId, MAX_FEED_ITEMS).map { rows -> rows.mapNotNull { it.toItem() } }
 
+    override fun observeNoiseBacklog(): Flow<List<FeedNoise>> = dao.observeNoiseCounts().map { rows ->
+        rows.map { FeedNoise(it.feedId, it.title.orEmpty(), it.count) }
+    }
+
     override suspend fun deleteOrphans() {
         dao.deleteOrphans()
     }
@@ -59,7 +66,9 @@ private fun TriageItemRow.toItem(): TriageItem? = TriageItem(
     entryId = articleId.toLongOrNull() ?: return null,
     title = title,
     publishedAt = publishedAt,
-    label = label?.let { name -> TriageLabel.entries.firstOrNull { it.name == name } },
+    label = label.toLabel(),
     noiseReason = noiseReason?.let { name -> NoiseReason.entries.firstOrNull { it.name == name } },
     interestScore = interestScore
 )
+
+private fun String?.toLabel(): TriageLabel? = this?.let { name -> TriageLabel.entries.firstOrNull { it.name == name } }

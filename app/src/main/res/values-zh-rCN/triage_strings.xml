@@ -10,8 +10,8 @@
     <string name="triage_section_valuable">值得一读</string>
     <string name="triage_section_unsorted">尚未分类</string>
     <string name="triage_section_noise">噪音</string>
-    <string name="triage_section_noise_hint">为想保留为未读的文章加星标。</string>
-    <string name="triage_keep">保留为未读</string>
+    <string name="triage_section_noise_hint">值得阅读的文章请点按“保留”，hReader 会从中学习。</string>
+    <string name="triage_keep">保留</string>
     <string name="triage_reason_mute_rule">静音规则</string>
     <string name="triage_reason_story_read">该新闻已读过</string>
     <string name="triage_reason_ignored">多次跳过</string>
@@ -23,5 +23,14 @@
     </plurals>
     <plurals name="triage_marked_read">
         <item quantity="other">已将 %d 篇文章标为已读</item>
+    </plurals>
+    <string name="triage_kept">已移到“值得阅读”</string>
+    <string name="triage_interest_progress">仔细阅读 %2$d 篇文章后会显示你的兴趣。目前：%1$d 篇。</string>
+    <string name="triage_stats_title">最近 30 天</string>
+    <string name="triage_stats_noise">标为已读的噪音：%1$d，已撤销：%2$d</string>
+    <string name="triage_stats_kept">从噪音中保留：%1$d</string>
+    <string name="triage_stats_opened">从兴趣中打开：%1$d，值得阅读：%2$d，噪音：%3$d</string>
+    <plurals name="triage_noise_backlog">
+        <item quantity="other">%2$s 中有 %1$d 篇文章像是噪音</item>
     </plurals>
 </resources>

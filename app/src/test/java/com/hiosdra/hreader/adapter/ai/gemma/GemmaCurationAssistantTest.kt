@@ -64,4 +64,13 @@ class GemmaCurationAssistantTest {
         assertTrue(prompt.contains("Feed: Tech"))
         assertTrue(prompt.contains("2. 30% off chargers"))
     }
+
+    @Test
+    fun `the noise prompt names what the reader rescued before`() {
+        val withKept = assistant.noisePrompt("Tech", listOf("1. Phone review"), listOf("Kernel release notes"))
+        val withoutKept = assistant.noisePrompt("Tech", listOf("1. Phone review"))
+
+        assertTrue(withKept.contains("- Kernel release notes"))
+        assertTrue(!withoutKept.contains("rescued"))
+    }
 }

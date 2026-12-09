@@ -78,10 +78,34 @@ abstract class ReadingHistoryDao {
         """
         SELECT DISTINCT i.articleUrl FROM list_impressions i
         WHERE i.articleUrl IN (:articleUrls) AND i.seenCount >= :minImpressions
+            AND i.lastSeenAt - i.firstSeenAt >= :minSpanMillis
             AND NOT EXISTS (SELECT 1 FROM reading_sessions s WHERE s.articleUrl = i.articleUrl)
         """
     )
-    abstract suspend fun ignoredInList(articleUrls: List<String>, minImpressions: Int): List<String>
+    abstract suspend fun ignoredInList(articleUrls: List<String>, minImpressions: Int, minSpanMillis: Long): List<String>
+
+    @Query(
+        "SELECT DISTINCT articleUrl FROM interaction_events " +
+            "WHERE type = :type AND occurredAt >= :since AND articleUrl IS NOT NULL"
+    )
+    abstract suspend fun interactedArticleUrls(type: String, since: Long): List<String>
+
+    @Query(
+        """
+        SELECT title FROM interaction_events
+        WHERE feedUrl = :feedUrl AND type = :type AND title IS NOT NULL
+        GROUP BY articleKey
+        ORDER BY MAX(occurredAt) DESC
+        LIMIT :limit
+        """
+    )
+    abstract suspend fun recentInteractionTitles(feedUrl: String, type: String, limit: Int): List<String>
+
+    @Query(
+        "SELECT type, COUNT(*) AS count FROM interaction_events " +
+            "WHERE occurredAt >= :since AND type IN (:types) GROUP BY type"
+    )
+    abstract suspend fun interactionCounts(types: List<String>, since: Long): List<InteractionCountRow>
 
     @Query(
         """
@@ -109,6 +133,9 @@ abstract class ReadingHistoryDao {
 
     @Query("SELECT vector FROM interest_signals WHERE modelId = :modelId ORDER BY readAt DESC LIMIT :limit")
     abstract suspend fun interestVectors(modelId: String, limit: Int): List<ByteArray>
+
+    @Query("SELECT COUNT(*) FROM interest_signals WHERE modelId = :modelId")
+    abstract suspend fun interestSignalCount(modelId: String): Int
 
     @Query("DELETE FROM interest_signals WHERE readAt < :cutoff")
     abstract suspend fun deleteInterestSignalsBefore(cutoff: Long): Int

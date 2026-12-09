@@ -10,8 +10,8 @@
     <string name="triage_section_valuable">Lesenswert</string>
     <string name="triage_section_unsorted">Noch nicht sortiert</string>
     <string name="triage_section_noise">Rauschen</string>
-    <string name="triage_section_noise_hint">Markiere mit einem Stern, was ungelesen bleiben soll.</string>
-    <string name="triage_keep">Ungelesen lassen</string>
+    <string name="triage_section_noise_hint">Tippe bei Lesenswertem auf Behalten. hReader lernt daraus.</string>
+    <string name="triage_keep">Behalten</string>
     <string name="triage_reason_mute_rule">Stummschaltregel</string>
     <string name="triage_reason_story_read">Geschichte bereits gelesen</string>
     <string name="triage_reason_ignored">Oft übersprungen</string>
@@ -25,5 +25,15 @@
     <plurals name="triage_marked_read">
         <item quantity="one">%d Artikel als gelesen markiert</item>
         <item quantity="other">%d Artikel als gelesen markiert</item>
+    </plurals>
+    <string name="triage_kept">Zu Lesenswert verschoben</string>
+    <string name="triage_interest_progress">Deine Interessen erscheinen nach %2$d aufmerksam gelesenen Artikeln. Bisher: %1$d.</string>
+    <string name="triage_stats_title">Letzte 30 Tage</string>
+    <string name="triage_stats_noise">Rauschen als gelesen markiert: %1$d, rückgängig: %2$d</string>
+    <string name="triage_stats_kept">Aus dem Rauschen behalten: %1$d</string>
+    <string name="triage_stats_opened">Geöffnet aus Interessen: %1$d, Lesenswert: %2$d, Rauschen: %3$d</string>
+    <plurals name="triage_noise_backlog">
+        <item quantity="one">%1$d Artikel in %2$s wirkt wie Rauschen</item>
+        <item quantity="other">%1$d Artikel in %2$s wirken wie Rauschen</item>
     </plurals>
 </resources>

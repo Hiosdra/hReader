@@ -9,6 +9,7 @@ import com.hiosdra.hreader.core.application.curation.TitleForSuggestion
 import com.hiosdra.hreader.core.application.curation.muteRuleKey
 import com.hiosdra.hreader.core.application.curation.normalizeMuteKeywords
 import com.hiosdra.hreader.core.application.curation.titleMatchesMuteKeywords
+import com.hiosdra.hreader.core.application.history.ArticleInteraction
 import com.hiosdra.hreader.core.application.port.out.CurationArticleSource
 import com.hiosdra.hreader.core.application.port.out.CurationAssistant
 import com.hiosdra.hreader.core.application.port.out.CurationStore
@@ -55,7 +56,8 @@ class CurationUseCase(
         val now = clock.instant()
         val since = now.minus(SUGGESTION_WINDOW)
         val samples = articles.titlesSince(since, MAX_TITLES_SCANNED)
-        val opened = history.openedArticleUrls(since)
+        val opened = history.openedArticleUrls(since) +
+            history.interactedArticleUrls(ArticleInteraction.KEPT_FROM_NOISE, since)
         val busyFeeds = samples.groupBy { it.feedUrl }
             .filterValues { it.size >= MIN_FEED_TITLES_FOR_SUGGESTIONS }
             .entries

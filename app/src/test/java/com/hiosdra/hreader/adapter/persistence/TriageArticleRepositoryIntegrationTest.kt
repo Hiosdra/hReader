@@ -7,6 +7,7 @@ import com.hiosdra.hreader.adapter.persistence.room.entity.ArticleEntity
 import com.hiosdra.hreader.adapter.persistence.room.entity.FeedEntity
 import com.hiosdra.hreader.core.application.story.StoryLink
 import com.hiosdra.hreader.core.application.triage.ArticleTriage
+import com.hiosdra.hreader.core.application.triage.FeedNoise
 import com.hiosdra.hreader.core.application.triage.NoiseReason
 import com.hiosdra.hreader.core.application.triage.TriageLabel
 import com.hiosdra.hreader.core.domain.model.ArticleStatus
@@ -99,6 +100,32 @@ class TriageArticleRepositoryIntegrationTest {
             cursor.moveToFirst()
             assertEquals(0, cursor.getInt(0))
         }
+    }
+
+    @Test
+    fun `valuable articles come back for rescoring after the unlabeled ones`() = runBlocking {
+        repository.save(listOf(ArticleTriage(3L, TriageLabel.VALUABLE, null, null, since)))
+
+        val withValuable = repository.pendingCandidates(since, "model", limit = 10, includeValuable = true)
+
+        assertEquals(listOf(1L, 3L), withValuable.map { it.entryId })
+        assertEquals(TriageLabel.VALUABLE, withValuable.last().currentLabel)
+        assertNull(withValuable.first().currentLabel)
+        assertEquals(listOf(1L), repository.pendingCandidates(since, "model", limit = 10).map { it.entryId })
+    }
+
+    @Test
+    fun `noise backlog counts unread noise per feed`() = runBlocking {
+        repository.save(
+            listOf(
+                ArticleTriage(1L, TriageLabel.NOISE, NoiseReason.MODEL, null, since),
+                ArticleTriage(3L, TriageLabel.NOISE, NoiseReason.MODEL, null, since),
+                ArticleTriage(2L, TriageLabel.NOISE, NoiseReason.MODEL, null, since),
+                ArticleTriage(4L, TriageLabel.VALUABLE, null, null, since)
+            )
+        )
+
+        assertEquals(listOf(FeedNoise(1L, "The Verge", 2)), repository.observeNoiseBacklog().first())
     }
 
     private fun article(

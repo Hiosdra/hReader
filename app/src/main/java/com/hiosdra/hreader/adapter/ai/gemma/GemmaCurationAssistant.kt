@@ -43,10 +43,14 @@ class GemmaCurationAssistant(
         temperature = CURATION_TEMPERATURE
     ).mapCatching(::parseMuteRules)
 
-    override suspend fun findNoise(feedTitle: String, numberedArticles: List<String>): Result<Set<Int>> =
+    override suspend fun findNoise(
+        feedTitle: String,
+        numberedArticles: List<String>,
+        keptTitles: List<String>
+    ): Result<Set<Int>> =
         engine.generate(
             systemPrompt = SYSTEM_PROMPT,
-            userPrompt = noisePrompt(feedTitle, numberedArticles),
+            userPrompt = noisePrompt(feedTitle, numberedArticles, keptTitles),
             maxOutputTokens = NOISE_MAX_OUTPUT_TOKENS,
             temperature = CURATION_TEMPERATURE
         ).mapCatching(::parseNoise)
@@ -75,7 +79,11 @@ class GemmaCurationAssistant(
         }
     }
 
-    internal fun noisePrompt(feedTitle: String, numberedArticles: List<String>): String = buildString {
+    internal fun noisePrompt(
+        feedTitle: String,
+        numberedArticles: List<String>,
+        keptTitles: List<String> = emptyList()
+    ): String = buildString {
         appendLine("Feed: $feedTitle")
         appendLine("Below are numbered unread articles from this feed, each a title and the start of its text.")
         appendLine(
@@ -83,6 +91,10 @@ class GemmaCurationAssistant(
                 "clickbait, thin listicles, minor rumours and repeated announcements. Everything else, such as " +
                 "news, analysis, reviews and guides, is valuable and must not be picked. When unsure, do not pick."
         )
+        if (keptTitles.isNotEmpty()) {
+            appendLine("The person rescued these earlier picks from this feed, so similar articles are not noise:")
+            keptTitles.forEach { appendLine("- $it") }
+        }
         appendLine("Answer with JSON only: {\"noise\":[2,5]}. Use an empty list when nothing is noise.")
         appendLine("Articles:")
         numberedArticles.forEach(::appendLine)

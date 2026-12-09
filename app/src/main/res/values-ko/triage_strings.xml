@@ -10,8 +10,8 @@
     <string name="triage_section_valuable">읽을 만한 기사</string>
     <string name="triage_section_unsorted">아직 분류 안 됨</string>
     <string name="triage_section_noise">노이즈</string>
-    <string name="triage_section_noise_hint">읽지 않은 상태로 둘 기사에 별표를 표시하세요.</string>
-    <string name="triage_keep">읽지 않음으로 두기</string>
+    <string name="triage_section_noise_hint">읽을 만한 기사는 \'남기기\'를 탭하세요. hReader가 학습합니다.</string>
+    <string name="triage_keep">남기기</string>
     <string name="triage_reason_mute_rule">음소거 규칙</string>
     <string name="triage_reason_story_read">이미 읽은 소식</string>
     <string name="triage_reason_ignored">여러 번 건너뜀</string>
@@ -23,5 +23,14 @@
     </plurals>
     <plurals name="triage_marked_read">
         <item quantity="other">기사 %d개를 읽음으로 표시했습니다</item>
+    </plurals>
+    <string name="triage_kept">\'읽을 만함\'으로 이동했습니다</string>
+    <string name="triage_interest_progress">관심사는 기사 %2$d개를 꼼꼼히 읽은 후 표시됩니다. 현재: %1$d개.</string>
+    <string name="triage_stats_title">최근 30일</string>
+    <string name="triage_stats_noise">읽음으로 표시한 노이즈: %1$d, 실행 취소: %2$d</string>
+    <string name="triage_stats_kept">노이즈에서 남긴 기사: %1$d</string>
+    <string name="triage_stats_opened">관심사에서 연 기사: %1$d, 읽을 만함: %2$d, 노이즈: %3$d</string>
+    <plurals name="triage_noise_backlog">
+        <item quantity="other">%2$s의 기사 %1$d개가 노이즈로 보입니다</item>
     </plurals>
 </resources>

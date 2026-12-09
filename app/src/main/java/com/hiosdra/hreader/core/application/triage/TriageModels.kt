@@ -22,7 +22,8 @@ class TriageCandidate(
     val title: String,
     val preview: String?,
     val storyAlreadyRead: Boolean,
-    val vector: FloatArray?
+    val vector: FloatArray?,
+    val currentLabel: TriageLabel? = null
 )
 
 data class TriageItem(
@@ -39,3 +40,22 @@ data class TriageFeed(
     val feedUrl: String,
     val title: String
 )
+
+data class FeedNoise(val feedId: Long, val title: String, val count: Int)
+
+data class InterestProgress(val available: Boolean, val signals: Int, val required: Int) {
+    val ready: Boolean
+        get() = available && signals >= required
+}
+
+data class TriageStats(
+    val noiseMarkedRead: Int,
+    val noiseReadUndone: Int,
+    val keptFromNoise: Int,
+    val openedInterest: Int,
+    val openedValuable: Int,
+    val openedNoise: Int
+) {
+    val isEmpty: Boolean
+        get() = noiseMarkedRead + keptFromNoise + openedInterest + openedValuable + openedNoise == 0
+}

@@ -10,8 +10,8 @@
     <string name="triage_section_valuable">Okumaya değer</string>
     <string name="triage_section_unsorted">Henüz sıralanmadı</string>
     <string name="triage_section_noise">Gürültü</string>
-    <string name="triage_section_noise_hint">Okunmamış kalmasını istediklerini yıldızla.</string>
-    <string name="triage_keep">Okunmamış bırak</string>
+    <string name="triage_section_noise_hint">Okumaya değer olanlarda Sakla\'ya dokunun. hReader bundan öğrenir.</string>
+    <string name="triage_keep">Sakla</string>
     <string name="triage_reason_mute_rule">Sessize alma kuralı</string>
     <string name="triage_reason_story_read">Haber zaten okundu</string>
     <string name="triage_reason_ignored">Birçok kez atlandı</string>
@@ -25,5 +25,15 @@
     <plurals name="triage_marked_read">
         <item quantity="one">%d makale okundu olarak işaretlendi</item>
         <item quantity="other">%d makale okundu olarak işaretlendi</item>
+    </plurals>
+    <string name="triage_kept">Okumaya değer bölümüne taşındı</string>
+    <string name="triage_interest_progress">İlgi alanlarınız %2$d makaleyi dikkatle okuduktan sonra görünür. Şu ana kadar: %1$d.</string>
+    <string name="triage_stats_title">Son 30 gün</string>
+    <string name="triage_stats_noise">Okundu olarak işaretlenen gürültü: %1$d, geri alınan: %2$d</string>
+    <string name="triage_stats_kept">Gürültüden saklanan: %1$d</string>
+    <string name="triage_stats_opened">İlgi alanlarınızdan açılan: %1$d, okumaya değer: %2$d, gürültü: %3$d</string>
+    <plurals name="triage_noise_backlog">
+        <item quantity="one">%2$s içindeki %1$d makale gürültü gibi görünüyor</item>
+        <item quantity="other">%2$s içindeki %1$d makale gürültü gibi görünüyor</item>
     </plurals>
 </resources>

@@ -10,8 +10,8 @@
     <string name="triage_section_valuable">Wartościowe</string>
     <string name="triage_section_unsorted">Jeszcze nieposortowane</string>
     <string name="triage_section_noise">Szum</string>
-    <string name="triage_section_noise_hint">Oznacz gwiazdką to, co chcesz zostawić nieprzeczytane.</string>
-    <string name="triage_keep">Zostaw nieprzeczytane</string>
+    <string name="triage_section_noise_hint">Dotknij „Zostaw” przy tym, co warto przeczytać. hReader się tego uczy.</string>
+    <string name="triage_keep">Zostaw</string>
     <string name="triage_reason_mute_rule">Reguła wyciszania</string>
     <string name="triage_reason_story_read">Ta historia już przeczytana</string>
     <string name="triage_reason_ignored">Wielokrotnie pominięty</string>
@@ -29,5 +29,17 @@
         <item quantity="few">Oznaczono %d artykuły jako przeczytane</item>
         <item quantity="many">Oznaczono %d artykułów jako przeczytane</item>
         <item quantity="other">Oznaczono %d artykułu jako przeczytane</item>
+    </plurals>
+    <string name="triage_kept">Przeniesiono do wartościowych</string>
+    <string name="triage_interest_progress">Twoje zainteresowania pojawią się po %2$d uważnie przeczytanych artykułach. Na razie: %1$d.</string>
+    <string name="triage_stats_title">Ostatnie 30 dni</string>
+    <string name="triage_stats_noise">Szum oznaczony jako przeczytany: %1$d, cofnięty: %2$d</string>
+    <string name="triage_stats_kept">Zostawione z szumu: %1$d</string>
+    <string name="triage_stats_opened">Otwarte z zainteresowań: %1$d, z wartościowych: %2$d, z szumu: %3$d</string>
+    <plurals name="triage_noise_backlog">
+        <item quantity="one">%1$d artykuł w %2$s wygląda na szum</item>
+        <item quantity="few">%1$d artykuły w %2$s wyglądają na szum</item>
+        <item quantity="many">%1$d artykułów w %2$s wygląda na szum</item>
+        <item quantity="other">%1$d artykułu w %2$s wygląda na szum</item>
     </plurals>
 </resources>

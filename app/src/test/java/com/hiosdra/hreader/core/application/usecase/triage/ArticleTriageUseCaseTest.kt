@@ -4,6 +4,7 @@ import com.hiosdra.hreader.core.application.ai.GemmaModelNotInstalledException
 import com.hiosdra.hreader.core.application.curation.CurationState
 import com.hiosdra.hreader.core.application.curation.InMemoryCurationStore
 import com.hiosdra.hreader.core.application.curation.MuteRule
+import com.hiosdra.hreader.core.application.history.ArticleInteraction
 import com.hiosdra.hreader.core.application.port.out.CurationArticleSource
 import com.hiosdra.hreader.core.application.port.out.CurationAssistant
 import com.hiosdra.hreader.core.application.port.out.InterestProfileStore
@@ -11,15 +12,17 @@ import com.hiosdra.hreader.core.application.port.out.ReadingHistoryStore
 import com.hiosdra.hreader.core.application.port.out.StoryStore
 import com.hiosdra.hreader.core.application.port.out.TextEmbedder
 import com.hiosdra.hreader.core.application.port.out.TriageArticleSource
+import com.hiosdra.hreader.core.application.story.StoryCandidate
 import com.hiosdra.hreader.core.application.triage.ArticleTriage
+import com.hiosdra.hreader.core.application.triage.InterestProgress
 import com.hiosdra.hreader.core.application.triage.NoiseReason
 import com.hiosdra.hreader.core.application.triage.TriageCandidate
+import com.hiosdra.hreader.core.application.triage.TriageItem
 import com.hiosdra.hreader.core.application.triage.TriageLabel
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
-import io.mockk.slot
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -31,7 +34,10 @@ import java.time.ZoneOffset
 class ArticleTriageUseCaseTest {
     private val now = Instant.parse("2026-12-09T06:00:00Z")
     private val feedUrl = "https://tech.example/feed"
-    private val source = mockk<TriageArticleSource>(relaxed = true)
+    private val saved = mutableListOf<List<ArticleTriage>>()
+    private val source = mockk<TriageArticleSource>(relaxed = true) {
+        coEvery { save(any()) } answers { saved += firstArg<List<ArticleTriage>>() }
+    }
     private val interests = mockk<InterestProfileStore>(relaxed = true)
     private val history = mockk<ReadingHistoryStore>(relaxed = true)
     private val articles = mockk<CurationArticleSource>(relaxed = true)
@@ -47,97 +53,197 @@ class ArticleTriageUseCaseTest {
     private val useCase = ArticleTriageUseCase(
         source, interests, history, curation, articles, assistant, embedder, stories, Clock.fixed(now, ZoneOffset.UTC)
     )
-    private val saved = slot<List<ArticleTriage>>()
+    private val savedById: Map<Long, ArticleTriage>
+        get() = saved.flatten().associateBy { it.entryId }
 
     @Test
     fun `hard signals mark noise before the model is asked`() = runBlocking {
-        coEvery { source.pendingCandidates(any(), any(), any(), any()) } returns listOf(
+        pending(
             candidate(1, "Best deal today"),
             candidate(2, "Second take on the launch", storyAlreadyRead = true),
             candidate(3, "Newsletter roundup"),
             candidate(4, "Deep dive into kernels")
         )
-        coEvery { history.ignoredInList(any(), IGNORED_AFTER_IMPRESSIONS) } returns setOf(url(3))
-        coEvery { assistant.findNoise("Tech", any()) } returns Result.success(emptySet())
-        coEvery { source.save(capture(saved)) } returns Unit
+        coEvery { history.ignoredInList(any(), IGNORED_AFTER_IMPRESSIONS, IGNORED_MIN_SPAN) } returns setOf(url(3))
+        coEvery { assistant.findNoise("Tech", any(), any()) } returns Result.success(emptySet())
 
         val result = useCase.classifyPending()
 
         assertEquals(TriageRunResult.Classified(count = 4, pendingModel = 0), result)
-        val byId = saved.captured.associateBy { it.entryId }
-        assertEquals(NoiseReason.MUTE_RULE, byId.getValue(1).noiseReason)
-        assertEquals(NoiseReason.STORY_ALREADY_READ, byId.getValue(2).noiseReason)
-        assertEquals(NoiseReason.IGNORED_IN_LIST, byId.getValue(3).noiseReason)
-        assertEquals(TriageLabel.VALUABLE, byId.getValue(4).label)
-        coVerify(exactly = 1) { assistant.findNoise("Tech", listOf("1. Deep dive into kernels — Preview 4")) }
+        assertEquals(NoiseReason.MUTE_RULE, savedById.getValue(1).noiseReason)
+        assertEquals(NoiseReason.STORY_ALREADY_READ, savedById.getValue(2).noiseReason)
+        assertEquals(NoiseReason.IGNORED_IN_LIST, savedById.getValue(3).noiseReason)
+        assertEquals(TriageLabel.VALUABLE, savedById.getValue(4).label)
+        coVerify(exactly = 1) { assistant.findNoise("Tech", listOf("1. Deep dive into kernels — Preview 4"), emptyList()) }
+    }
+
+    @Test
+    fun `hard decisions are saved before the model is asked`() = runBlocking {
+        pending(candidate(1, "Best deal today"), candidate(2, "Deep dive"))
+        coEvery { assistant.findNoise(any(), any(), any()) } answers {
+            assertEquals(listOf(1L), saved.flatten().map { it.entryId })
+            Result.success(emptySet())
+        }
+
+        useCase.classifyPending()
+
+        assertEquals(listOf(listOf(1L), listOf(2L)), saved.map { batch -> batch.map { it.entryId } })
     }
 
     @Test
     fun `articles close to deep reads are interests and the rest is judged by the model`() = runBlocking {
-        coEvery { interests.signals("model") } returns List(20) { floatArrayOf(1f, 0f) }
-        coEvery { source.pendingCandidates(any(), any(), any(), any()) } returns listOf(
+        signals(List(20) { index -> if (index % 2 == 0) floatArrayOf(1f, 0f) else floatArrayOf(0.8f, 0.6f) })
+        pending(
             candidate(1, "Kotlin coroutines", vector = floatArrayOf(1f, 0f)),
             candidate(2, "Celebrity gossip", vector = floatArrayOf(0f, 1f)),
             candidate(3, "Rust release", vector = floatArrayOf(0f, 1f))
         )
-        coEvery { assistant.findNoise("Tech", any()) } returns Result.success(setOf(1))
-        coEvery { source.save(capture(saved)) } returns Unit
+        coEvery { assistant.findNoise("Tech", any(), any()) } returns Result.success(setOf(1))
 
         useCase.classifyPending()
 
-        val byId = saved.captured.associateBy { it.entryId }
-        assertEquals(TriageLabel.INTEREST, byId.getValue(1).label)
-        assertEquals(TriageLabel.NOISE, byId.getValue(2).label)
-        assertEquals(NoiseReason.MODEL, byId.getValue(2).noiseReason)
-        assertEquals(TriageLabel.VALUABLE, byId.getValue(3).label)
+        assertEquals(TriageLabel.INTEREST, savedById.getValue(1).label)
+        assertEquals(TriageLabel.NOISE, savedById.getValue(2).label)
+        assertEquals(NoiseReason.MODEL, savedById.getValue(2).noiseReason)
+        assertEquals(TriageLabel.VALUABLE, savedById.getValue(3).label)
     }
 
     @Test
-    fun `without enough signals no interests are proposed and nothing is embedded`() = runBlocking {
-        coEvery { interests.signals("model") } returns List(5) { floatArrayOf(1f, 0f) }
-        coEvery { source.pendingCandidates(any(), any(), any(), any()) } returns listOf(candidate(1, "Kotlin coroutines"))
-        coEvery { assistant.findNoise(any(), any()) } returns Result.success(emptySet())
-        coEvery { source.save(capture(saved)) } returns Unit
+    fun `valuable articles are promoted once the profile matches them and never sent to the model again`() = runBlocking {
+        signals(List(20) { floatArrayOf(1f, 0f) })
+        pending(
+            candidate(1, "Kotlin coroutines", vector = floatArrayOf(1f, 0f), currentLabel = TriageLabel.VALUABLE),
+            candidate(2, "Rust release", vector = floatArrayOf(0f, 1f), currentLabel = TriageLabel.VALUABLE)
+        )
+
+        val result = useCase.classifyPending()
+
+        assertEquals(TriageRunResult.Classified(count = 1, pendingModel = 0), result)
+        assertEquals(setOf(1L), savedById.keys)
+        assertEquals(TriageLabel.INTEREST, savedById.getValue(1).label)
+        coVerify(exactly = 0) { assistant.findNoise(any(), any(), any()) }
+        coVerify { source.pendingCandidates(any(), "model", any(), null, true) }
+    }
+
+    @Test
+    fun `without enough signals nothing is embedded and valuable articles are not rescored`() = runBlocking {
+        signals(List(5) { floatArrayOf(1f, 0f) })
+        pending(candidate(1, "Kotlin coroutines"))
+        coEvery { assistant.findNoise(any(), any(), any()) } returns Result.success(emptySet())
 
         useCase.classifyPending()
 
-        assertEquals(TriageLabel.VALUABLE, saved.captured.single().label)
+        assertEquals(TriageLabel.VALUABLE, savedById.getValue(1).label)
         coVerify(exactly = 0) { embedder.embed(any()) }
+        coVerify { source.pendingCandidates(any(), "model", any(), null, false) }
+    }
+
+    @Test
+    fun `deep reads without an embedding are embedded before the profile is captured`() = runBlocking {
+        coEvery { interests.deepReadsMissingEmbedding(any(), "model", MAX_DEEP_READ_BACKFILL) } returns listOf(
+            StoryCandidate(7, feedUrl, "Long read", "Body", now)
+        )
+        coEvery { embedder.embed(any()) } returns Result.success(floatArrayOf(3f, 4f))
+        pending()
+
+        useCase.classifyPending()
+
+        coVerify(ordering = io.mockk.Ordering.ORDERED) {
+            stories.saveEmbeddings(match { it.keys == setOf(7L) && it.getValue(7L).toList() == listOf(0.6f, 0.8f) }, "model", now)
+            interests.captureDeepReads(any(), "model")
+        }
+    }
+
+    @Test
+    fun `titles the reader kept steer the model for that feed`() = runBlocking {
+        pending(candidate(4, "Deep dive into kernels"))
+        coEvery {
+            history.recentInteractionTitles(feedUrl, ArticleInteraction.KEPT_FROM_NOISE, KEPT_EXAMPLES_PER_PROMPT)
+        } returns listOf("Kernel release notes")
+        coEvery { assistant.findNoise(any(), any(), any()) } returns Result.success(emptySet())
+
+        useCase.classifyPending()
+
+        coVerify { assistant.findNoise("Tech", any(), listOf("Kernel release notes")) }
     }
 
     @Test
     fun `a missing model keeps the undecided articles pending`() = runBlocking {
-        coEvery { source.pendingCandidates(any(), any(), any(), any()) } returns listOf(
-            candidate(1, "Best deal today"),
-            candidate(2, "Deep dive into kernels")
-        )
-        coEvery { assistant.findNoise(any(), any()) } returns Result.failure(GemmaModelNotInstalledException())
-        coEvery { source.save(capture(saved)) } returns Unit
+        pending(candidate(1, "Best deal today"), candidate(2, "Deep dive into kernels"))
+        coEvery { assistant.findNoise(any(), any(), any()) } returns Result.failure(GemmaModelNotInstalledException())
 
         val result = useCase.classifyPending()
 
         assertEquals(TriageRunResult.Classified(count = 1, pendingModel = 1, modelMissing = true), result)
-        assertEquals(listOf(1L), saved.captured.map { it.entryId })
+        assertEquals(setOf(1L), savedById.keys)
     }
 
     @Test
     fun `a model error is reported with what was classified`() = runBlocking {
         val error = IllegalStateException("boom")
-        coEvery { source.pendingCandidates(any(), any(), any(), any()) } returns listOf(candidate(2, "Deep dive"))
-        coEvery { assistant.findNoise(any(), any()) } returns Result.failure(error)
+        pending(candidate(2, "Deep dive"))
+        coEvery { assistant.findNoise(any(), any(), any()) } returns Result.failure(error)
 
-        val result = useCase.classifyPending()
-
-        assertEquals(TriageRunResult.Failed(0, error), result)
+        assertEquals(TriageRunResult.Failed(0, error), useCase.classifyPending())
     }
 
     @Test
     fun `nothing pending means nothing to do`() = runBlocking {
-        coEvery { source.pendingCandidates(any(), any(), any(), any()) } returns emptyList()
+        pending()
 
         assertEquals(TriageRunResult.Classified(0, 0), useCase.classifyPending())
-        coVerify(exactly = 0) { assistant.findNoise(any(), any()) }
-        assertTrue(!saved.isCaptured)
+        coVerify(exactly = 0) { assistant.findNoise(any(), any(), any()) }
+        assertTrue(saved.isEmpty())
+    }
+
+    @Test
+    fun `keeping moves noise to valuable and restoring puts it back`() = runBlocking {
+        val item = TriageItem(5, "Kernel notes", now, TriageLabel.NOISE, NoiseReason.MODEL, 0.4f)
+
+        useCase.keep(item)
+        useCase.restore(item)
+
+        assertEquals(
+            listOf(
+                ArticleTriage(5, TriageLabel.VALUABLE, null, 0.4f, now),
+                ArticleTriage(5, TriageLabel.NOISE, NoiseReason.MODEL, 0.4f, now)
+            ),
+            saved.flatten()
+        )
+    }
+
+    @Test
+    fun `progress counts signals only when embeddings are available`() = runBlocking {
+        coEvery { interests.signalCount("model") } returns 7
+
+        assertEquals(InterestProgress(true, 7, 20), useCase.interestProgress())
+
+        every { embedder.isAvailable() } returns false
+        assertEquals(InterestProgress(false, 0, 20), useCase.interestProgress())
+    }
+
+    @Test
+    fun `stats count triage interactions of the last thirty days`() = runBlocking {
+        coEvery { history.interactionCounts(any(), now.minus(TRIAGE_STATS_WINDOW)) } returns mapOf(
+            ArticleInteraction.MARKED_READ_AS_NOISE to 40,
+            ArticleInteraction.NOISE_READ_UNDONE to 2,
+            ArticleInteraction.OPENED_FROM_TRIAGE_INTEREST to 6
+        )
+
+        val stats = useCase.stats()
+
+        assertEquals(40, stats.noiseMarkedRead)
+        assertEquals(2, stats.noiseReadUndone)
+        assertEquals(6, stats.openedInterest)
+        assertEquals(0, stats.keptFromNoise)
+    }
+
+    private fun pending(vararg candidates: TriageCandidate) {
+        coEvery { source.pendingCandidates(any(), any(), any(), any(), any()) } returns candidates.toList()
+    }
+
+    private fun signals(vectors: List<FloatArray>) {
+        coEvery { interests.signals("model") } returns vectors
     }
 
     private fun url(id: Long) = "https://tech.example/$id"
@@ -146,6 +252,7 @@ class ArticleTriageUseCaseTest {
         id: Long,
         title: String,
         storyAlreadyRead: Boolean = false,
-        vector: FloatArray? = null
-    ) = TriageCandidate(id, feedUrl, "Tech", url(id), title, "Preview $id", storyAlreadyRead, vector)
+        vector: FloatArray? = null,
+        currentLabel: TriageLabel? = null
+    ) = TriageCandidate(id, feedUrl, "Tech", url(id), title, "Preview $id", storyAlreadyRead, vector, currentLabel)
 }

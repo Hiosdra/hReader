@@ -10,8 +10,8 @@
     <string name="triage_section_valuable">Da leggere</string>
     <string name="triage_section_unsorted">Non ancora ordinati</string>
     <string name="triage_section_noise">Rumore</string>
-    <string name="triage_section_noise_hint">Aggiungi una stella a ciò che vuoi lasciare non letto.</string>
-    <string name="triage_keep">Lascia non letto</string>
+    <string name="triage_section_noise_hint">Tocca Tieni su ciò che vale la pena leggere. hReader ne tiene conto.</string>
+    <string name="triage_keep">Tieni</string>
     <string name="triage_reason_mute_rule">Regola di silenziamento</string>
     <string name="triage_reason_story_read">Notizia già letta</string>
     <string name="triage_reason_ignored">Saltato più volte</string>
@@ -25,5 +25,15 @@
     <plurals name="triage_marked_read">
         <item quantity="one">%d articolo segnato come letto</item>
         <item quantity="other">%d articoli segnati come letti</item>
+    </plurals>
+    <string name="triage_kept">Spostato in Da leggere</string>
+    <string name="triage_interest_progress">I tuoi interessi compaiono dopo %2$d articoli letti con attenzione. Finora: %1$d.</string>
+    <string name="triage_stats_title">Ultimi 30 giorni</string>
+    <string name="triage_stats_noise">Rumore segnato come letto: %1$d, annullato: %2$d</string>
+    <string name="triage_stats_kept">Tenuti dal rumore: %1$d</string>
+    <string name="triage_stats_opened">Aperti dai tuoi interessi: %1$d, da leggere: %2$d, rumore: %3$d</string>
+    <plurals name="triage_noise_backlog">
+        <item quantity="one">%1$d articolo di %2$s sembra rumore</item>
+        <item quantity="other">%1$d articoli di %2$s sembrano rumore</item>
     </plurals>
 </resources>

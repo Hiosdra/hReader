@@ -3,8 +3,10 @@ package com.hiosdra.hreader.presentation.triage
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.hiosdra.hreader.core.application.history.ArticleInteraction
+import com.hiosdra.hreader.core.application.triage.InterestProgress
 import com.hiosdra.hreader.core.application.triage.TriageItem
 import com.hiosdra.hreader.core.application.triage.TriageLabel
+import com.hiosdra.hreader.core.application.triage.TriageStats
 import com.hiosdra.hreader.core.application.usecase.history.ReadingHistoryUseCase
 import com.hiosdra.hreader.core.application.usecase.triage.ArticleTriageUseCase
 import com.hiosdra.hreader.core.application.usecase.triage.TriageRunResult
@@ -27,7 +29,12 @@ sealed interface TriageMessage {
     data class Failed(val detail: String?) : TriageMessage
 }
 
-data class TriageUndo(val id: Long, val entryIds: Set<Long>)
+sealed interface TriageUndo {
+    val id: Long
+
+    data class MarkedRead(override val id: Long, val entryIds: Set<Long>) : TriageUndo
+    data class Kept(override val id: Long, val item: TriageItem) : TriageUndo
+}
 
 data class TriageUiState(
     val feedTitle: String = "",
@@ -36,21 +43,23 @@ data class TriageUiState(
     val valuable: List<TriageItem> = emptyList(),
     val unsorted: List<TriageItem> = emptyList(),
     val noise: List<TriageItem> = emptyList(),
-    val kept: Set<Long> = emptySet(),
     val classifying: Boolean = false,
     val message: TriageMessage? = null,
-    val undo: TriageUndo? = null
+    val undo: TriageUndo? = null,
+    val interestProgress: InterestProgress? = null,
+    val stats: TriageStats? = null
 ) {
     val noiseTargets: Set<Long>
-        get() = noise.mapTo(mutableSetOf()) { it.entryId } - kept
+        get() = noise.mapTo(mutableSetOf()) { it.entryId }
 }
 
 private data class TriageLocalState(
     val feedTitle: String = "",
-    val kept: Set<Long> = emptySet(),
     val classifying: Boolean = false,
     val message: TriageMessage? = null,
-    val undo: TriageUndo? = null
+    val undo: TriageUndo? = null,
+    val interestProgress: InterestProgress? = null,
+    val stats: TriageStats? = null
 )
 
 class TriageViewModel(
@@ -70,10 +79,11 @@ class TriageViewModel(
             valuable = byLabel[TriageLabel.VALUABLE].orEmpty(),
             unsorted = byLabel[null].orEmpty(),
             noise = byLabel[TriageLabel.NOISE].orEmpty(),
-            kept = state.kept,
             classifying = state.classifying,
             message = state.message,
-            undo = state.undo
+            undo = state.undo,
+            interestProgress = state.interestProgress,
+            stats = state.stats
         )
     }.stateIn(
         scope = viewModelScope,
@@ -85,6 +95,7 @@ class TriageViewModel(
         viewModelScope.launch {
             val feed = triage.feed(feedId) ?: return@launch
             local.update { it.copy(feedTitle = feed.title) }
+            refreshInsights()
             if (items.first().any { it.label == null }) classify()
         }
     }
@@ -101,13 +112,27 @@ class TriageViewModel(
                     .fold(onSuccess = ::messageFor, onFailure = { TriageMessage.Failed(it.failureDetail()) })
             }
             local.update { it.copy(classifying = false, message = message) }
+            refreshInsights()
         }
     }
 
-    fun toggleKeep(entryId: Long) {
-        local.update { state ->
-            state.copy(kept = if (entryId in state.kept) state.kept - entryId else state.kept + entryId)
+    fun keep(item: TriageItem) {
+        viewModelScope.launch {
+            triage.keep(item)
+            history.recordInteraction(item.entryId, ArticleInteraction.KEPT_FROM_NOISE)
+            local.update { it.copy(undo = TriageUndo.Kept(System.nanoTime(), item)) }
+            refreshInsights()
         }
+    }
+
+    fun opened(item: TriageItem) {
+        val interaction = when (item.label) {
+            TriageLabel.INTEREST -> ArticleInteraction.OPENED_FROM_TRIAGE_INTEREST
+            TriageLabel.VALUABLE -> ArticleInteraction.OPENED_FROM_TRIAGE_VALUABLE
+            TriageLabel.NOISE -> ArticleInteraction.OPENED_FROM_TRIAGE_NOISE
+            null -> return
+        }
+        history.recordInteraction(item.entryId, interaction)
     }
 
     fun markNoiseRead() {
@@ -116,7 +141,8 @@ class TriageViewModel(
         viewModelScope.launch {
             val changed = triage.markRead(targets)
             changed.forEach { history.recordInteraction(it, ArticleInteraction.MARKED_READ_AS_NOISE) }
-            if (changed.isNotEmpty()) local.update { it.copy(undo = TriageUndo(System.nanoTime(), changed)) }
+            if (changed.isNotEmpty()) local.update { it.copy(undo = TriageUndo.MarkedRead(System.nanoTime(), changed)) }
+            refreshInsights()
         }
     }
 
@@ -124,8 +150,14 @@ class TriageViewModel(
         val undo = local.value.undo ?: return
         local.update { it.copy(undo = null) }
         viewModelScope.launch {
-            triage.markUnread(undo.entryIds)
-            undo.entryIds.forEach { history.recordInteraction(it, ArticleInteraction.MARKED_UNREAD) }
+            when (undo) {
+                is TriageUndo.MarkedRead -> {
+                    triage.markUnread(undo.entryIds)
+                    undo.entryIds.forEach { history.recordInteraction(it, ArticleInteraction.NOISE_READ_UNDONE) }
+                }
+                is TriageUndo.Kept -> triage.restore(undo.item)
+            }
+            refreshInsights()
         }
     }
 
@@ -135,6 +167,12 @@ class TriageViewModel(
 
     fun dismissMessage() {
         local.update { it.copy(message = null) }
+    }
+
+    private suspend fun refreshInsights() {
+        val progress = runCatchingCancellable { triage.interestProgress() }.getOrNull()
+        val stats = runCatchingCancellable { triage.stats() }.getOrNull()
+        local.update { it.copy(interestProgress = progress, stats = stats) }
     }
 
     private fun messageFor(result: TriageRunResult): TriageMessage? = when (result) {

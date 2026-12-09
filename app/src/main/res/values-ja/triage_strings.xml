@@ -10,8 +10,8 @@
     <string name="triage_section_valuable">読む価値あり</string>
     <string name="triage_section_unsorted">未分類</string>
     <string name="triage_section_noise">ノイズ</string>
-    <string name="triage_section_noise_hint">未読のまま残したいものに星を付けてください。</string>
-    <string name="triage_keep">未読のままにする</string>
+    <string name="triage_section_noise_hint">読む価値のある記事は「残す」をタップしてください。hReader が学習します。</string>
+    <string name="triage_keep">残す</string>
     <string name="triage_reason_mute_rule">ミュートルール</string>
     <string name="triage_reason_story_read">既読のストーリー</string>
     <string name="triage_reason_ignored">何度もスキップ</string>
@@ -23,5 +23,14 @@
     </plurals>
     <plurals name="triage_marked_read">
         <item quantity="other">%d 件を既読にしました</item>
+    </plurals>
+    <string name="triage_kept">「読む価値あり」に移動しました</string>
+    <string name="triage_interest_progress">あなたの興味は、%2$d 件の記事をじっくり読むと表示されます。現在：%1$d 件。</string>
+    <string name="triage_stats_title">過去 30 日間</string>
+    <string name="triage_stats_noise">既読にしたノイズ：%1$d、取り消し：%2$d</string>
+    <string name="triage_stats_kept">ノイズから残した記事：%1$d</string>
+    <string name="triage_stats_opened">興味から開いた記事：%1$d、読む価値あり：%2$d、ノイズ：%3$d</string>
+    <plurals name="triage_noise_backlog">
+        <item quantity="other">%2$s の %1$d 件の記事はノイズのようです</item>
     </plurals>
 </resources>
