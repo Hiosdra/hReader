@@ -10,7 +10,8 @@ data class ArticleTriageEntity(
     val label: String,
     val noiseReason: String?,
     val interestScore: Float?,
-    val classifiedAt: Instant
+    val classifiedAt: Instant,
+    val keptByUser: Boolean
 )
 
 class TriageCandidateRow(
@@ -22,7 +23,8 @@ class TriageCandidateRow(
     val preview: String?,
     val storyAlreadyRead: Boolean,
     val vector: ByteArray?,
-    val currentLabel: String?
+    val currentLabel: String?,
+    val kept: Boolean?
 )
 
 data class TriageItemRow(
@@ -31,7 +33,8 @@ data class TriageItemRow(
     val publishedAt: Instant,
     val label: String?,
     val noiseReason: String?,
-    val interestScore: Float?
+    val interestScore: Float?,
+    val keptByUser: Boolean?
 )
 
 data class TriageFeedRow(

@@ -399,7 +399,8 @@ val appModule = module {
             articles = get<CurationArticleSource>(),
             assistant = get<CurationAssistant>(),
             embedder = get<TextEmbedder>(),
-            stories = get<StoryStore>()
+            stories = get<StoryStore>(),
+            historyWrites = get<ReadingHistoryUseCase>()
         )
     }
     single {

@@ -60,11 +60,13 @@ abstract class ReadingHistoryDao {
             (SELECT COUNT(*) FROM reading_sessions) AS sessionCount,
             (SELECT COUNT(*) FROM list_impressions) AS impressionCount,
             (SELECT COUNT(*) FROM interaction_events) AS interactionCount,
+            (SELECT COUNT(*) FROM interest_signals) AS interestSignalCount,
             (
                 SELECT MIN(oldest) FROM (
                     SELECT MIN(startedAt) AS oldest FROM reading_sessions
                     UNION ALL SELECT MIN(firstSeenAt) FROM list_impressions
                     UNION ALL SELECT MIN(occurredAt) FROM interaction_events
+                    UNION ALL SELECT MIN(readAt) FROM interest_signals
                 )
             ) AS since
         """

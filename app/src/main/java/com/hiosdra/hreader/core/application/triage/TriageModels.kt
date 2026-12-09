@@ -11,7 +11,8 @@ data class ArticleTriage(
     val label: TriageLabel,
     val noiseReason: NoiseReason?,
     val interestScore: Float?,
-    val classifiedAt: Instant
+    val classifiedAt: Instant,
+    val kept: Boolean = false
 )
 
 class TriageCandidate(
@@ -23,7 +24,8 @@ class TriageCandidate(
     val preview: String?,
     val storyAlreadyRead: Boolean,
     val vector: FloatArray?,
-    val currentLabel: TriageLabel? = null
+    val currentLabel: TriageLabel? = null,
+    val kept: Boolean = false
 )
 
 data class TriageItem(
@@ -32,7 +34,8 @@ data class TriageItem(
     val publishedAt: Instant,
     val label: TriageLabel?,
     val noiseReason: NoiseReason?,
-    val interestScore: Float?
+    val interestScore: Float?,
+    val kept: Boolean = false
 )
 
 data class TriageFeed(

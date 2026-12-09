@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 27,
-    "identityHash": "ffba35c0313ee6b38c5e47b0958d5d15",
+    "identityHash": "1c9b366ba35177cbf3acca8afa2423b3",
     "entities": [
       {
         "tableName": "articles",
@@ -778,7 +778,7 @@
       },
       {
         "tableName": "article_triage",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`entryId` INTEGER NOT NULL, `label` TEXT NOT NULL, `noiseReason` TEXT, `interestScore` REAL, `classifiedAt` INTEGER NOT NULL, PRIMARY KEY(`entryId`))",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`entryId` INTEGER NOT NULL, `label` TEXT NOT NULL, `noiseReason` TEXT, `interestScore` REAL, `classifiedAt` INTEGER NOT NULL, `keptByUser` INTEGER NOT NULL, PRIMARY KEY(`entryId`))",
         "fields": [
           {
             "fieldPath": "entryId",
@@ -807,6 +807,12 @@
             "columnName": "classifiedAt",
             "affinity": "INTEGER",
             "notNull": true
+          },
+          {
+            "fieldPath": "keptByUser",
+            "columnName": "keptByUser",
+            "affinity": "INTEGER",
+            "notNull": true
           }
         ],
         "primaryKey": {
@@ -819,7 +825,7 @@
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'ffba35c0313ee6b38c5e47b0958d5d15')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '1c9b366ba35177cbf3acca8afa2423b3')"
     ]
   }
 }

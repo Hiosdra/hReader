@@ -174,6 +174,7 @@ class ReadingHistoryRepository(
         sessionCount = sessionCount,
         impressionCount = impressionCount,
         interactionCount = interactionCount,
+        interestSignalCount = interestSignalCount,
         since = since?.let(Instant::ofEpochMilli)
     )
 

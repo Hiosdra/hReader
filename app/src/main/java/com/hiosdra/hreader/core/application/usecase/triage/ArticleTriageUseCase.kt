@@ -25,6 +25,7 @@ import com.hiosdra.hreader.core.application.triage.TriageItem
 import com.hiosdra.hreader.core.application.triage.TriageLabel
 import com.hiosdra.hreader.core.application.triage.TriageStats
 import com.hiosdra.hreader.core.application.triage.calibratedInterestThreshold
+import com.hiosdra.hreader.core.application.usecase.history.ReadingHistoryUseCase
 import com.hiosdra.hreader.core.application.triage.interestScore
 import kotlinx.coroutines.flow.Flow
 import java.time.Clock
@@ -57,6 +58,7 @@ class ArticleTriageUseCase(
     private val assistant: CurationAssistant,
     private val embedder: TextEmbedder,
     private val stories: StoryStore,
+    private val historyWrites: ReadingHistoryUseCase,
     private val clock: Clock = Clock.systemUTC()
 ) {
     fun observeFeed(feedId: Long): Flow<List<TriageItem>> = source.observeFeed(feedId)
@@ -70,12 +72,16 @@ class ArticleTriageUseCase(
     suspend fun markUnread(entryIds: Collection<Long>) = articles.markUnread(entryIds)
 
     suspend fun keep(item: TriageItem) {
-        source.save(listOf(ArticleTriage(item.entryId, TriageLabel.VALUABLE, null, item.interestScore, clock.instant())))
+        source.save(
+            listOf(ArticleTriage(item.entryId, TriageLabel.VALUABLE, null, item.interestScore, clock.instant(), kept = true))
+        )
     }
 
     suspend fun restore(item: TriageItem) {
         val label = item.label ?: return
-        source.save(listOf(ArticleTriage(item.entryId, label, item.noiseReason, item.interestScore, clock.instant())))
+        source.save(
+            listOf(ArticleTriage(item.entryId, label, item.noiseReason, item.interestScore, clock.instant(), item.kept))
+        )
     }
 
     suspend fun interestProgress(): InterestProgress {
@@ -103,24 +109,27 @@ class ArticleTriageUseCase(
             since = now.minus(TRIAGE_LOOKBACK),
             modelId = embedder.modelId,
             limit = MAX_CANDIDATES,
-            feedUrl = feedUrl,
-            includeValuable = profile.ready
+            feedUrl = feedUrl
         )
         if (candidates.isEmpty()) return TriageRunResult.Classified(0, 0)
-        val vectors = if (profile.ready) vectorsFor(candidates, now) else emptyMap()
-        val unlabeled = candidates.filter { it.currentLabel == null }
-        val ignored = history.ignoredInList(unlabeled.map { it.url }, IGNORED_AFTER_IMPRESSIONS, IGNORED_MIN_SPAN)
+        val vectors = if (profile.ready) vectorsFor(candidates.filter { it.mayBecomeInterest }, now) else emptyMap()
+        val checkable = candidates.filterNot { it.kept }
+        val ignored = history.ignoredInList(checkable.map { it.url }, IGNORED_AFTER_IMPRESSIONS, IGNORED_MIN_SPAN)
         val rules = curation.current().rules.groupBy { it.feedUrl }
         val decided = mutableListOf<ArticleTriage>()
         val toJudge = mutableListOf<Pair<TriageCandidate, Float?>>()
         candidates.forEach { candidate ->
             val score = vectors[candidate.entryId]?.let { interestScore(it, profile.signals) }
             val interesting = score != null && score >= profile.threshold
+            val noise = if (candidate.kept) null else candidate.hardNoise(rules[candidate.feedUrl].orEmpty(), ignored)
             if (candidate.currentLabel != null) {
-                if (interesting) decided += candidate.triage(TriageLabel.INTEREST, null, score, now)
+                when {
+                    noise != null -> decided += candidate.triage(TriageLabel.NOISE, noise, score, now)
+                    interesting && candidate.currentLabel == TriageLabel.VALUABLE ->
+                        decided += candidate.triage(TriageLabel.INTEREST, null, score, now)
+                }
                 return@forEach
             }
-            val noise = candidate.hardNoise(rules[candidate.feedUrl].orEmpty(), ignored)
             when {
                 noise != null -> decided += candidate.triage(TriageLabel.NOISE, noise, score, now)
                 interesting -> decided += candidate.triage(TriageLabel.INTEREST, null, score, now)
@@ -142,7 +151,7 @@ class ArticleTriageUseCase(
     private suspend fun interestProfile(now: Instant): InterestProfile {
         val since = now.minus(INTEREST_LOOKBACK)
         backfillDeepReadEmbeddings(since, now)
-        interests.captureDeepReads(since, embedder.modelId)
+        historyWrites.captureInterestSignals { interests.captureDeepReads(since, embedder.modelId) }
         val signals = interests.signals(embedder.modelId)
         if (signals.size < MIN_INTEREST_SIGNALS) return InterestProfile(signals, 1f)
         return InterestProfile(signals, calibratedInterestThreshold(signals))
@@ -227,8 +236,11 @@ private fun TriageCandidate.hardNoise(rules: List<MuteRule>, ignoredUrls: Set<St
     else -> null
 }
 
+private val TriageCandidate.mayBecomeInterest: Boolean
+    get() = currentLabel == null || currentLabel == TriageLabel.VALUABLE
+
 private fun TriageCandidate.triage(label: TriageLabel, reason: NoiseReason?, score: Float?, now: Instant) =
-    ArticleTriage(entryId, label, reason, score, now)
+    ArticleTriage(entryId, label, reason, score, now, kept)
 
 private fun TriageCandidate.promptLine(number: Int): String {
     val excerpt = preview?.replace(Regex("\\s+"), " ")?.trim()?.take(MAX_PREVIEW_CHARACTERS).orEmpty()

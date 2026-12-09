@@ -51,6 +51,21 @@ class ReadingHistoryUseCaseTest {
     }
 
     @Test
+    fun `interest capture runs after a clear queued before it and not while history is off`() =
+        runTest(UnconfinedTestDispatcher()) {
+            val useCase = useCase(backgroundScope)
+            val calls = mutableListOf<String>()
+            coEvery { store.clear() } answers { calls += "clear" }
+
+            useCase.clear()
+            assertEquals(3, useCase.captureInterestSignals { calls += "capture"; 3 })
+            enabled = false
+            assertEquals(0, useCase.captureInterestSignals { calls += "late"; 9 })
+
+            assertEquals(listOf("clear", "capture"), calls)
+        }
+
+    @Test
     fun `undoing a bulk read is applied after the bulk read was recorded`() = runTest(UnconfinedTestDispatcher()) {
         val useCase = useCase(backgroundScope)
 

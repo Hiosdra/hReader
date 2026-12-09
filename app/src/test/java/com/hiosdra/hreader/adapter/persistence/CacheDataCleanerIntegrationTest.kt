@@ -45,7 +45,7 @@ class CacheDataCleanerIntegrationTest {
     fun `clearAll forgets triage labels of the previous backend's articles`() = kotlinx.coroutines.runBlocking {
         seedCache()
         database.articleTriageDao().upsert(
-            listOf(ArticleTriageEntity(1L, "NOISE", "MODEL", null, Instant.EPOCH))
+            listOf(ArticleTriageEntity(1L, "NOISE", "MODEL", null, Instant.EPOCH, keptByUser = false))
         )
 
         cleaner.clearAll()

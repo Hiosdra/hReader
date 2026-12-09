@@ -21,7 +21,7 @@ interface ArticleTriageDao {
     @Query(
         """
         SELECT a.id AS articleId, f.feedUrl AS feedUrl, f.title AS feedTitle, a.url AS url, a.title AS title,
-            a.preview AS preview, e.vector AS vector, t.label AS currentLabel,
+            a.preview AS preview, e.vector AS vector, t.label AS currentLabel, t.keptByUser AS kept,
             EXISTS (
                 SELECT 1 FROM article_story_links mine
                 INNER JOIN article_story_links other ON other.storyId = mine.storyId AND other.entryId != mine.entryId
@@ -32,7 +32,7 @@ interface ArticleTriageDao {
         INNER JOIN feeds f ON f.id = a.feedId
         LEFT JOIN article_embeddings e ON a.id = CAST(e.entryId AS TEXT) AND e.modelId = :modelId
         LEFT JOIN article_triage t ON a.id = CAST(t.entryId AS TEXT)
-        WHERE (t.entryId IS NULL OR (:includeValuable AND t.label = :valuableLabel))
+        WHERE (t.entryId IS NULL OR t.label != :noiseLabel)
             AND a.publishedAt >= :since
             AND (a.status IS NULL OR a.status != :readStatus)
             AND (:feedUrl IS NULL OR f.feedUrl = :feedUrl)
@@ -45,8 +45,7 @@ interface ArticleTriageDao {
         modelId: String,
         limit: Int,
         feedUrl: String?,
-        includeValuable: Boolean,
-        valuableLabel: String = "VALUABLE",
+        noiseLabel: String = "NOISE",
         readStatus: ArticleStatus = ArticleStatus.READ
     ): List<TriageCandidateRow>
 
@@ -56,7 +55,8 @@ interface ArticleTriageDao {
     @Query(
         """
         SELECT a.id AS articleId, a.title AS title, a.publishedAt AS publishedAt,
-            t.label AS label, t.noiseReason AS noiseReason, t.interestScore AS interestScore
+            t.label AS label, t.noiseReason AS noiseReason, t.interestScore AS interestScore,
+            t.keptByUser AS keptByUser
         FROM articles a
         LEFT JOIN article_triage t ON a.id = CAST(t.entryId AS TEXT)
         WHERE a.feedId = :feedId AND (a.status IS NULL OR a.status != :readStatus)

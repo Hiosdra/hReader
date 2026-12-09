@@ -25,9 +25,8 @@ internal class TriageArticleRepository(private val dao: ArticleTriageDao) : Tria
         since: Instant,
         modelId: String,
         limit: Int,
-        feedUrl: String?,
-        includeValuable: Boolean
-    ): List<TriageCandidate> = dao.getPendingCandidates(since, modelId, limit, feedUrl, includeValuable).mapNotNull { row ->
+        feedUrl: String?
+    ): List<TriageCandidate> = dao.getPendingCandidates(since, modelId, limit, feedUrl).mapNotNull { row ->
         TriageCandidate(
             entryId = row.articleId.toLongOrNull() ?: return@mapNotNull null,
             feedUrl = row.feedUrl,
@@ -37,7 +36,8 @@ internal class TriageArticleRepository(private val dao: ArticleTriageDao) : Tria
             preview = row.preview,
             storyAlreadyRead = row.storyAlreadyRead,
             vector = row.vector?.toFloats(),
-            currentLabel = row.currentLabel.toLabel()
+            currentLabel = row.currentLabel.toLabel(),
+            kept = row.kept == true
         )
     }
 
@@ -45,7 +45,7 @@ internal class TriageArticleRepository(private val dao: ArticleTriageDao) : Tria
         if (results.isEmpty()) return
         dao.upsert(
             results.map {
-                ArticleTriageEntity(it.entryId, it.label.name, it.noiseReason?.name, it.interestScore, it.classifiedAt)
+                ArticleTriageEntity(it.entryId, it.label.name, it.noiseReason?.name, it.interestScore, it.classifiedAt, it.kept)
             }
         )
     }
@@ -68,7 +68,8 @@ private fun TriageItemRow.toItem(): TriageItem? = TriageItem(
     publishedAt = publishedAt,
     label = label.toLabel(),
     noiseReason = noiseReason?.let { name -> NoiseReason.entries.firstOrNull { it.name == name } },
-    interestScore = interestScore
+    interestScore = interestScore,
+    kept = keptByUser == true
 )
 
 private fun String?.toLabel(): TriageLabel? = this?.let { name -> TriageLabel.entries.firstOrNull { it.name == name } }

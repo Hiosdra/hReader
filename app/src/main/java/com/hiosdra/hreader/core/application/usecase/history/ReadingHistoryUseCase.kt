@@ -67,6 +67,11 @@ class ReadingHistoryUseCase(
 
     suspend fun clear() = awaitInOrder { store.clear() }
 
+    suspend fun captureInterestSignals(capture: suspend () -> Int): Int {
+        if (!isEnabled()) return 0
+        return awaitInOrder(capture)
+    }
+
     private fun record(write: suspend () -> Unit) {
         if (!isEnabled()) return
         enqueue(write)

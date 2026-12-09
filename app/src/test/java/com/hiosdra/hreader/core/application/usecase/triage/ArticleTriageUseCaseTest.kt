@@ -19,6 +19,7 @@ import com.hiosdra.hreader.core.application.triage.NoiseReason
 import com.hiosdra.hreader.core.application.triage.TriageCandidate
 import com.hiosdra.hreader.core.application.triage.TriageItem
 import com.hiosdra.hreader.core.application.triage.TriageLabel
+import com.hiosdra.hreader.core.application.usecase.history.ReadingHistoryUseCase
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
@@ -50,8 +51,12 @@ class ArticleTriageUseCaseTest {
     private val curation = InMemoryCurationStore(
         CurationState(rules = listOf(MuteRule("r", feedUrl, "Tech", "Deals", listOf("deal"), Instant.EPOCH)))
     )
+    private val historyWrites = mockk<ReadingHistoryUseCase> {
+        coEvery { captureInterestSignals(any()) } coAnswers { firstArg<suspend () -> Int>().invoke() }
+    }
     private val useCase = ArticleTriageUseCase(
-        source, interests, history, curation, articles, assistant, embedder, stories, Clock.fixed(now, ZoneOffset.UTC)
+        source, interests, history, curation, articles, assistant, embedder, stories, historyWrites,
+        Clock.fixed(now, ZoneOffset.UTC)
     )
     private val savedById: Map<Long, ArticleTriage>
         get() = saved.flatten().associateBy { it.entryId }
@@ -122,11 +127,50 @@ class ArticleTriageUseCaseTest {
         assertEquals(setOf(1L), savedById.keys)
         assertEquals(TriageLabel.INTEREST, savedById.getValue(1).label)
         coVerify(exactly = 0) { assistant.findNoise(any(), any(), any()) }
-        coVerify { source.pendingCandidates(any(), "model", any(), null, true) }
     }
 
     @Test
-    fun `without enough signals nothing is embedded and valuable articles are not rescored`() = runBlocking {
+    fun `classified articles turn into noise when a hard signal arrives later, unless the reader kept them`() =
+        runBlocking {
+            pending(
+                candidate(1, "Launch recap", storyAlreadyRead = true, currentLabel = TriageLabel.VALUABLE),
+                candidate(2, "Launch analysis", storyAlreadyRead = true, currentLabel = TriageLabel.VALUABLE, kept = true),
+                candidate(3, "Kernel notes", currentLabel = TriageLabel.INTEREST),
+                candidate(4, "Best deal today", currentLabel = TriageLabel.VALUABLE, kept = true)
+            )
+            coEvery { history.ignoredInList(any(), any(), any()) } returns setOf(url(3))
+
+            useCase.classifyPending()
+
+            assertEquals(setOf(1L, 3L), savedById.keys)
+            assertEquals(NoiseReason.STORY_ALREADY_READ, savedById.getValue(1).noiseReason)
+            assertEquals(NoiseReason.IGNORED_IN_LIST, savedById.getValue(3).noiseReason)
+            coVerify { history.ignoredInList(listOf(url(1), url(3)), any(), any()) }
+            coVerify(exactly = 0) { assistant.findNoise(any(), any(), any()) }
+        }
+
+    @Test
+    fun `a kept article keeps its mark when it is promoted to an interest`() = runBlocking {
+        signals(List(20) { floatArrayOf(1f, 0f) })
+        pending(candidate(1, "Kotlin", vector = floatArrayOf(1f, 0f), currentLabel = TriageLabel.VALUABLE, kept = true))
+
+        useCase.classifyPending()
+
+        assertEquals(ArticleTriage(1, TriageLabel.INTEREST, null, 1f, now, kept = true), savedById.getValue(1))
+    }
+
+    @Test
+    fun `deep reads are captured through the serialized history writes`() = runBlocking {
+        pending()
+
+        useCase.classifyPending()
+
+        coVerify { historyWrites.captureInterestSignals(any()) }
+        coVerify { interests.captureDeepReads(any(), "model") }
+    }
+
+    @Test
+    fun `without enough signals nothing is embedded`() = runBlocking {
         signals(List(5) { floatArrayOf(1f, 0f) })
         pending(candidate(1, "Kotlin coroutines"))
         coEvery { assistant.findNoise(any(), any(), any()) } returns Result.success(emptySet())
@@ -135,7 +179,6 @@ class ArticleTriageUseCaseTest {
 
         assertEquals(TriageLabel.VALUABLE, savedById.getValue(1).label)
         coVerify(exactly = 0) { embedder.embed(any()) }
-        coVerify { source.pendingCandidates(any(), "model", any(), null, false) }
     }
 
     @Test
@@ -205,8 +248,8 @@ class ArticleTriageUseCaseTest {
 
         assertEquals(
             listOf(
-                ArticleTriage(5, TriageLabel.VALUABLE, null, 0.4f, now),
-                ArticleTriage(5, TriageLabel.NOISE, NoiseReason.MODEL, 0.4f, now)
+                ArticleTriage(5, TriageLabel.VALUABLE, null, 0.4f, now, kept = true),
+                ArticleTriage(5, TriageLabel.NOISE, NoiseReason.MODEL, 0.4f, now, kept = false)
             ),
             saved.flatten()
         )
@@ -239,7 +282,7 @@ class ArticleTriageUseCaseTest {
     }
 
     private fun pending(vararg candidates: TriageCandidate) {
-        coEvery { source.pendingCandidates(any(), any(), any(), any(), any()) } returns candidates.toList()
+        coEvery { source.pendingCandidates(any(), any(), any(), any()) } returns candidates.toList()
     }
 
     private fun signals(vectors: List<FloatArray>) {
@@ -253,6 +296,7 @@ class ArticleTriageUseCaseTest {
         title: String,
         storyAlreadyRead: Boolean = false,
         vector: FloatArray? = null,
-        currentLabel: TriageLabel? = null
-    ) = TriageCandidate(id, feedUrl, "Tech", url(id), title, "Preview $id", storyAlreadyRead, vector, currentLabel)
+        currentLabel: TriageLabel? = null,
+        kept: Boolean = false
+    ) = TriageCandidate(id, feedUrl, "Tech", url(id), title, "Preview $id", storyAlreadyRead, vector, currentLabel, kept)
 }

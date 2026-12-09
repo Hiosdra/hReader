@@ -345,6 +345,7 @@ val MIGRATION_26_27 = object : Migration(26, 27) {
                 `noiseReason` TEXT,
                 `interestScore` REAL,
                 `classifiedAt` INTEGER NOT NULL,
+                `keptByUser` INTEGER NOT NULL,
                 PRIMARY KEY(`entryId`)
             )
             """.trimIndent()

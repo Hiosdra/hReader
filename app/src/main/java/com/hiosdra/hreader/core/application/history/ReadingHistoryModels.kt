@@ -44,10 +44,11 @@ data class ReadingHistorySummary(
     val sessionCount: Int = 0,
     val impressionCount: Int = 0,
     val interactionCount: Int = 0,
+    val interestSignalCount: Int = 0,
     val since: Instant? = null
 ) {
     val isEmpty: Boolean
-        get() = sessionCount == 0 && impressionCount == 0 && interactionCount == 0
+        get() = sessionCount == 0 && impressionCount == 0 && interactionCount == 0 && interestSignalCount == 0
 }
 
 val READING_HISTORY_RETENTION: Duration = Duration.ofDays(365)

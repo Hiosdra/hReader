@@ -14,8 +14,7 @@ interface TriageArticleSource {
         since: Instant,
         modelId: String,
         limit: Int,
-        feedUrl: String? = null,
-        includeValuable: Boolean = false
+        feedUrl: String? = null
     ): List<TriageCandidate>
     suspend fun save(results: List<ArticleTriage>)
     fun observeFeed(feedId: Long): Flow<List<TriageItem>>

@@ -64,6 +64,7 @@ data class ReadingHistorySummaryRow(
     val sessionCount: Int,
     val impressionCount: Int,
     val interactionCount: Int,
+    val interestSignalCount: Int,
     val since: Long?
 )
 
