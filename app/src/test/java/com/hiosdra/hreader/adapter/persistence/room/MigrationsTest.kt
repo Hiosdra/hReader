@@ -8,6 +8,8 @@ import android.content.res.AssetManager
 import android.content.ContentValues
 import android.database.sqlite.SQLiteDatabase
 import androidx.room.testing.MigrationTestHelper
+import com.hiosdra.hreader.adapter.persistence.history.room.READING_HISTORY_MIGRATION_1_2
+import com.hiosdra.hreader.adapter.persistence.history.room.ReadingHistoryDatabase
 import androidx.sqlite.db.SupportSQLiteDatabase
 import androidx.sqlite.db.SupportSQLiteOpenHelper
 import androidx.sqlite.db.framework.FrameworkSQLiteOpenHelperFactory
@@ -40,6 +42,14 @@ class MigrationsTest {
         ResolvedDatabasePathOpenHelperFactory()
     )
 
+    @get:Rule
+    val historyMigrationHelper = MigrationTestHelper(
+        TestInstrumentation(schemaContext),
+        ReadingHistoryDatabase::class.java,
+        emptyList(),
+        ResolvedDatabasePathOpenHelperFactory()
+    )
+
     @After
     fun tearDown() {
         schemaArchive.delete()
@@ -47,8 +57,8 @@ class MigrationsTest {
 
     @Test
     fun migrationsFormAContinuousChainToTheCurrentSchema() {
-        assertEquals(listOf(15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25), APP_MIGRATIONS.map { it.startVersion })
-        assertEquals(listOf(16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26), APP_MIGRATIONS.map { it.endVersion })
+        assertEquals(listOf(15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26), APP_MIGRATIONS.map { it.startVersion })
+        assertEquals(listOf(16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27), APP_MIGRATIONS.map { it.endVersion })
         APP_MIGRATIONS.asList().zipWithNext().forEach { (current, next) ->
             assertEquals(current.endVersion, next.startVersion)
         }
@@ -56,16 +66,29 @@ class MigrationsTest {
 
     @Test
     fun everySupportedSchemaVersionMigratesToTheCurrentSchema() {
-        (15..25).forEach { startVersion ->
+        (15..26).forEach { startVersion ->
             val databaseName = "migration-$startVersion-${System.nanoTime()}"
             migrationHelper.createDatabase(databaseName, startVersion).also { database ->
                 seedDatabase(database, startVersion)
                 database.close()
             }
 
-            migrationHelper.runMigrationsAndValidate(databaseName, 26, true, *APP_MIGRATIONS).also {
+            migrationHelper.runMigrationsAndValidate(databaseName, 27, true, *APP_MIGRATIONS).also {
                 assertMigratedData(it, startVersion)
                 it.close()
+            }
+        }
+    }
+
+    @Test
+    fun readingHistoryMigratesToTheInterestSignalSchema() {
+        val databaseName = "history-migration-${System.nanoTime()}"
+        historyMigrationHelper.createDatabase(databaseName, 1).close()
+
+        historyMigrationHelper.runMigrationsAndValidate(databaseName, 2, true, READING_HISTORY_MIGRATION_1_2).use { database ->
+            database.query("SELECT COUNT(*) FROM interest_signals").use { cursor ->
+                assertTrue(cursor.moveToFirst())
+                assertEquals(0, cursor.getInt(0))
             }
         }
     }
