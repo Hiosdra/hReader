@@ -2,6 +2,7 @@ package com.hiosdra.hreader.presentation.triage
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -11,7 +12,8 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.shape.ZeroCornerSize
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Refresh
@@ -38,6 +40,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -117,20 +121,19 @@ fun TriageScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding),
-            contentPadding = PaddingValues(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 16.dp)
         ) {
-            if (state.classifying) item(key = "classifying") { ClassifyingBanner() }
+            if (state.classifying) item(key = "classifying") { Spaced { ClassifyingBanner() } }
             state.message?.let { message ->
-                item(key = "message") { MessageCard(message, onDismiss = viewModel::dismissMessage) }
+                item(key = "message") { Spaced { MessageCard(message, onDismiss = viewModel::dismissMessage) } }
             }
             val empty = state.interest.isEmpty() && state.valuable.isEmpty() &&
                 state.unsorted.isEmpty() && state.noise.isEmpty()
             if (state.loaded && empty) {
-                item(key = "empty") { HintText(stringResource(R.string.triage_empty)) }
+                item(key = "empty") { Spaced { HintText(stringResource(R.string.triage_empty)) } }
             }
             state.interestProgress?.takeIf { it.available && !it.ready }?.let { progress ->
-                item(key = "interest-progress") { InterestProgressCard(progress) }
+                item(key = "interest-progress") { Spaced { InterestProgressCard(progress) } }
             }
             val open: (TriageItem) -> Unit = { item ->
                 viewModel.opened(item)
@@ -154,7 +157,7 @@ fun TriageScreen(
                 onKeep = viewModel::keep
             )
             state.stats?.takeUnless { it.isEmpty }?.let { stats ->
-                item(key = "stats") { StatsCard(stats) }
+                item(key = "stats") { Spaced { StatsCard(stats) } }
             }
         }
     }
@@ -170,7 +173,7 @@ private fun LazyListScope.section(
 ) {
     if (items.isEmpty()) return
     item(key = "$key-header") {
-        Column(modifier = Modifier.padding(top = 8.dp)) {
+        Column(modifier = Modifier.padding(top = 20.dp, bottom = 12.dp)) {
             Text(
                 text = "${stringResource(title)} · ${items.size}",
                 style = MaterialTheme.typography.titleSmall,
@@ -179,9 +182,13 @@ private fun LazyListScope.section(
             hint?.let { HintText(stringResource(it)) }
         }
     }
-    item(key = "$key-items") {
-        Card(modifier = Modifier.fillMaxWidth(), colors = sectionCardColors()) {
-            items.forEachIndexed { index, article ->
+    itemsIndexed(items, key = { _, article -> "$key-${article.entryId}" }) { index, article ->
+        Surface(
+            modifier = Modifier.fillMaxWidth(),
+            shape = segmentShape(first = index == 0, last = index == items.lastIndex),
+            color = MaterialTheme.colorScheme.surfaceContainer
+        ) {
+            Column {
                 if (index > 0) HorizontalDivider()
                 TriageRow(
                     item = article,
@@ -191,6 +198,22 @@ private fun LazyListScope.section(
             }
         }
     }
+}
+
+@Composable
+private fun segmentShape(first: Boolean, last: Boolean): Shape {
+    val corner = MaterialTheme.shapes.medium
+    return when {
+        first && last -> corner
+        first -> corner.copy(bottomStart = ZeroCornerSize, bottomEnd = ZeroCornerSize)
+        last -> corner.copy(topStart = ZeroCornerSize, topEnd = ZeroCornerSize)
+        else -> RectangleShape
+    }
+}
+
+@Composable
+private fun Spaced(content: @Composable () -> Unit) {
+    Box(modifier = Modifier.padding(top = 12.dp)) { content() }
 }
 
 @Composable
