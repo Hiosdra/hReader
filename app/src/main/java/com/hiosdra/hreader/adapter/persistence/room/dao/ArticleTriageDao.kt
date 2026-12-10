@@ -5,7 +5,6 @@ import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import com.hiosdra.hreader.adapter.persistence.room.entity.ArticleTriageEntity
-import com.hiosdra.hreader.adapter.persistence.room.entity.FeedNoiseRow
 import com.hiosdra.hreader.adapter.persistence.room.entity.TriageCandidateRow
 import com.hiosdra.hreader.adapter.persistence.room.entity.TriageFeedRow
 import com.hiosdra.hreader.adapter.persistence.room.entity.TriageItemRow
@@ -21,7 +20,7 @@ interface ArticleTriageDao {
     @Query(
         """
         SELECT a.id AS articleId, f.feedUrl AS feedUrl, f.title AS feedTitle, a.url AS url, a.title AS title,
-            a.preview AS preview, e.vector AS vector, t.label AS currentLabel, t.keptByUser AS kept,
+            a.preview AS preview, e.vector AS vector, t.label AS currentLabel, t.interestScore AS currentScore, t.keptByUser AS kept,
             EXISTS (
                 SELECT 1 FROM article_story_links mine
                 INNER JOIN article_story_links other ON other.storyId = mine.storyId AND other.entryId != mine.entryId
@@ -36,7 +35,7 @@ interface ArticleTriageDao {
             AND a.publishedAt >= :since
             AND (a.status IS NULL OR a.status != :readStatus)
             AND (:feedUrl IS NULL OR f.feedUrl = :feedUrl)
-        ORDER BY t.entryId IS NOT NULL, a.publishedAt DESC
+        ORDER BY t.entryId IS NOT NULL, t.classifiedAt, a.publishedAt DESC
         LIMIT :limit
         """
     )
@@ -71,20 +70,10 @@ interface ArticleTriageDao {
     ): Flow<List<TriageItemRow>>
 
     @Query(
-        """
-        SELECT f.id AS feedId, f.title AS title, COUNT(*) AS count
-        FROM article_triage t
-        INNER JOIN articles a ON a.id = CAST(t.entryId AS TEXT)
-        INNER JOIN feeds f ON f.id = a.feedId
-        WHERE t.label = :noiseLabel AND (a.status IS NULL OR a.status != :readStatus)
-        GROUP BY f.id
-        ORDER BY count DESC
-        """
+        "SELECT TRIM(a.url) FROM article_triage t INNER JOIN articles a ON a.id = CAST(t.entryId AS TEXT) " +
+            "WHERE t.keptByUser = 1"
     )
-    fun observeNoiseCounts(
-        noiseLabel: String = "NOISE",
-        readStatus: ArticleStatus = ArticleStatus.READ
-    ): Flow<List<FeedNoiseRow>>
+    suspend fun keptArticleUrls(): List<String>
 
     @Query("DELETE FROM article_triage WHERE CAST(entryId AS TEXT) NOT IN (SELECT id FROM articles)")
     suspend fun deleteOrphans(): Int

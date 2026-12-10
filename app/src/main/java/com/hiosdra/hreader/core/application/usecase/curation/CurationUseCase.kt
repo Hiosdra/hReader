@@ -57,7 +57,8 @@ class CurationUseCase(
         val since = now.minus(SUGGESTION_WINDOW)
         val samples = articles.titlesSince(since, MAX_TITLES_SCANNED)
         val opened = history.openedArticleUrls(since) +
-            history.interactedArticleUrls(ArticleInteraction.KEPT_FROM_NOISE, since)
+            history.interactedArticleUrls(ArticleInteraction.KEPT_FROM_NOISE, since) +
+            articles.keptArticleUrls()
         val busyFeeds = samples.groupBy { it.feedUrl }
             .filterValues { it.size >= MIN_FEED_TITLES_FOR_SUGGESTIONS }
             .entries

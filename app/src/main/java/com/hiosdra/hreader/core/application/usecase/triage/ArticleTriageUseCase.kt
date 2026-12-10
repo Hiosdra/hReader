@@ -15,7 +15,6 @@ import com.hiosdra.hreader.core.application.port.out.TriageArticleSource
 import com.hiosdra.hreader.core.application.story.storyText
 import com.hiosdra.hreader.core.application.story.truncateAndNormalize
 import com.hiosdra.hreader.core.application.triage.ArticleTriage
-import com.hiosdra.hreader.core.application.triage.FeedNoise
 import com.hiosdra.hreader.core.application.triage.InterestProgress
 import com.hiosdra.hreader.core.application.triage.MIN_INTEREST_SIGNALS
 import com.hiosdra.hreader.core.application.triage.NoiseReason
@@ -62,8 +61,6 @@ class ArticleTriageUseCase(
     private val clock: Clock = Clock.systemUTC()
 ) {
     fun observeFeed(feedId: Long): Flow<List<TriageItem>> = source.observeFeed(feedId)
-
-    fun observeNoiseBacklog(): Flow<List<FeedNoise>> = source.observeNoiseBacklog()
 
     suspend fun feed(feedId: Long): TriageFeed? = source.feed(feedId)
 
@@ -117,16 +114,19 @@ class ArticleTriageUseCase(
         val ignored = history.ignoredInList(checkable.map { it.url }, IGNORED_AFTER_IMPRESSIONS, IGNORED_MIN_SPAN)
         val rules = curation.current().rules.groupBy { it.feedUrl }
         val decided = mutableListOf<ArticleTriage>()
+        val rechecked = mutableListOf<ArticleTriage>()
         val toJudge = mutableListOf<Pair<TriageCandidate, Float?>>()
         candidates.forEach { candidate ->
             val score = vectors[candidate.entryId]?.let { interestScore(it, profile.signals) }
             val interesting = score != null && score >= profile.threshold
             val noise = if (candidate.kept) null else candidate.hardNoise(rules[candidate.feedUrl].orEmpty(), ignored)
-            if (candidate.currentLabel != null) {
+            val currentLabel = candidate.currentLabel
+            if (currentLabel != null) {
                 when {
                     noise != null -> decided += candidate.triage(TriageLabel.NOISE, noise, score, now)
-                    interesting && candidate.currentLabel == TriageLabel.VALUABLE ->
+                    interesting && currentLabel == TriageLabel.VALUABLE ->
                         decided += candidate.triage(TriageLabel.INTEREST, null, score, now)
+                    else -> rechecked += candidate.triage(currentLabel, null, score ?: candidate.currentScore, now)
                 }
                 return@forEach
             }
@@ -136,7 +136,7 @@ class ArticleTriageUseCase(
                 else -> toJudge += candidate to score
             }
         }
-        source.save(decided)
+        source.save(decided + rechecked)
         val judged = judge(toJudge, maxPrompts, now)
         val classified = decided.size + judged.count
         val error = judged.error

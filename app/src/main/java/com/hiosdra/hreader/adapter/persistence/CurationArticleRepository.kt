@@ -2,6 +2,7 @@ package com.hiosdra.hreader.adapter.persistence
 
 import com.hiosdra.hreader.adapter.persistence.room.dao.ArticleHistorySourceDao
 import com.hiosdra.hreader.adapter.persistence.room.dao.ArticleMutationDao
+import com.hiosdra.hreader.adapter.persistence.room.dao.ArticleTriageDao
 import com.hiosdra.hreader.core.application.curation.FeedTitleSample
 import com.hiosdra.hreader.core.application.curation.titleMatchesMuteKeywords
 import com.hiosdra.hreader.core.application.port.out.ArticleMutationStore
@@ -17,8 +18,11 @@ private const val ID_CHUNK = 500
 internal class CurationArticleRepository(
     private val articles: ArticleHistorySourceDao,
     private val exactMutations: ArticleMutationDao,
-    private val mutations: ArticleMutationStore
+    private val mutations: ArticleMutationStore,
+    private val triage: ArticleTriageDao
 ) : CurationArticleSource {
+    override suspend fun keptArticleUrls(): Set<String> = triage.keptArticleUrls().toSet()
+
     override suspend fun titlesSince(since: Instant, limit: Int): List<FeedTitleSample> =
         articles.getSourcesPublishedSince(since, limit).mapNotNull { source ->
             val entryId = source.articleId.toLongOrNull() ?: return@mapNotNull null

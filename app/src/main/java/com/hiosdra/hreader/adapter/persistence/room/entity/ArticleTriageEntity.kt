@@ -24,6 +24,7 @@ class TriageCandidateRow(
     val storyAlreadyRead: Boolean,
     val vector: ByteArray?,
     val currentLabel: String?,
+    val currentScore: Float?,
     val kept: Boolean?
 )
 
@@ -42,5 +43,3 @@ data class TriageFeedRow(
     val feedUrl: String,
     val title: String
 )
-
-class FeedNoiseRow(val feedId: Long, val title: String?, val count: Int)

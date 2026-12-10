@@ -5,7 +5,6 @@ import com.hiosdra.hreader.adapter.persistence.room.entity.ArticleTriageEntity
 import com.hiosdra.hreader.adapter.persistence.room.entity.TriageItemRow
 import com.hiosdra.hreader.core.application.port.out.TriageArticleSource
 import com.hiosdra.hreader.core.application.triage.ArticleTriage
-import com.hiosdra.hreader.core.application.triage.FeedNoise
 import com.hiosdra.hreader.core.application.triage.NoiseReason
 import com.hiosdra.hreader.core.application.triage.TriageCandidate
 import com.hiosdra.hreader.core.application.triage.TriageFeed
@@ -37,7 +36,8 @@ internal class TriageArticleRepository(private val dao: ArticleTriageDao) : Tria
             storyAlreadyRead = row.storyAlreadyRead,
             vector = row.vector?.toFloats(),
             currentLabel = row.currentLabel.toLabel(),
-            kept = row.kept == true
+            kept = row.kept == true,
+            currentScore = row.currentScore
         )
     }
 
@@ -52,10 +52,6 @@ internal class TriageArticleRepository(private val dao: ArticleTriageDao) : Tria
 
     override fun observeFeed(feedId: Long): Flow<List<TriageItem>> =
         dao.observeFeed(feedId, MAX_FEED_ITEMS).map { rows -> rows.mapNotNull { it.toItem() } }
-
-    override fun observeNoiseBacklog(): Flow<List<FeedNoise>> = dao.observeNoiseCounts().map { rows ->
-        rows.map { FeedNoise(it.feedId, it.title.orEmpty(), it.count) }
-    }
 
     override suspend fun deleteOrphans() {
         dao.deleteOrphans()

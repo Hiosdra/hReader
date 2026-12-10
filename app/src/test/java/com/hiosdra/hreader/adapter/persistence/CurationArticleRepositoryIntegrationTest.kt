@@ -4,6 +4,7 @@ import android.app.Application
 import androidx.room.Room
 import com.hiosdra.hreader.adapter.persistence.room.AppDatabase
 import com.hiosdra.hreader.adapter.persistence.room.entity.ArticleEntity
+import com.hiosdra.hreader.adapter.persistence.room.entity.ArticleTriageEntity
 import com.hiosdra.hreader.adapter.persistence.room.entity.FeedEntity
 import com.hiosdra.hreader.core.application.story.StoryLink
 import com.hiosdra.hreader.core.domain.model.ArticleStatus
@@ -30,7 +31,8 @@ class CurationArticleRepositoryIntegrationTest {
     private val repository = CurationArticleRepository(
         database.articleHistorySourceDao(),
         database.articleMutationDao(),
-        ArticleMutationRepository(database.articleMutationDao(), database.articleStoryDao())
+        ArticleMutationRepository(database.articleMutationDao(), database.articleStoryDao()),
+        database.articleTriageDao()
     )
 
     @Before
@@ -67,6 +69,18 @@ class CurationArticleRepositoryIntegrationTest {
         repository.markUnread(changed)
 
         assertEquals(setOf(1L, 2L, 3L), repository.observeUnread(listOf(1L, 2L, 3L, 4L)).first())
+    }
+
+    @Test
+    fun `articles the reader kept in triage are protected by url`() = runBlocking {
+        database.articleTriageDao().upsert(
+            listOf(
+                ArticleTriageEntity(1L, "VALUABLE", null, null, Instant.EPOCH, keptByUser = true),
+                ArticleTriageEntity(3L, "VALUABLE", null, null, Instant.EPOCH, keptByUser = false)
+            )
+        )
+
+        assertEquals(setOf("https://example.com/1"), repository.keptArticleUrls())
     }
 
     private fun article(

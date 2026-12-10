@@ -13,7 +13,8 @@ import java.time.Instant
 private val DEEP_READ_ACTIVE_TIME: Duration = Duration.ofSeconds(45)
 private val DEEP_READ_ACTIVE_TIME_WITH_PROGRESS: Duration = Duration.ofSeconds(15)
 private const val DEEP_READ_PROGRESS = 0.6f
-private const val MAX_CAPTURED_PER_RUN = 500
+private const val DEEP_READ_PAGE_SIZE = 500
+private const val MAX_DEEP_READ_PAGES = 20
 private const val MAX_SIGNALS = 1000
 private const val SQLITE_CHUNK = 500
 
@@ -56,11 +57,20 @@ class InterestProfileRepository(
 
     override suspend fun signalCount(modelId: String): Int = history.interestSignalCount(modelId)
 
-    private suspend fun deepReadsWithoutSignal(since: Instant): List<DeepReadRow> = history.deepReadsWithoutSignal(
-        since = since.toEpochMilli(),
-        minActiveMillis = DEEP_READ_ACTIVE_TIME.toMillis(),
-        minProgress = DEEP_READ_PROGRESS,
-        minActiveMillisWithProgress = DEEP_READ_ACTIVE_TIME_WITH_PROGRESS.toMillis(),
-        limit = MAX_CAPTURED_PER_RUN
-    )
+    private suspend fun deepReadsWithoutSignal(since: Instant): List<DeepReadRow> {
+        val reads = mutableListOf<DeepReadRow>()
+        repeat(MAX_DEEP_READ_PAGES) { page ->
+            val rows = history.deepReadsWithoutSignal(
+                since = since.toEpochMilli(),
+                minActiveMillis = DEEP_READ_ACTIVE_TIME.toMillis(),
+                minProgress = DEEP_READ_PROGRESS,
+                minActiveMillisWithProgress = DEEP_READ_ACTIVE_TIME_WITH_PROGRESS.toMillis(),
+                limit = DEEP_READ_PAGE_SIZE,
+                offset = page * DEEP_READ_PAGE_SIZE
+            )
+            reads += rows
+            if (rows.size < DEEP_READ_PAGE_SIZE) return reads
+        }
+        return reads
+    }
 }

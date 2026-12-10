@@ -32,8 +32,4 @@
     <string name="triage_stats_noise">Okundu olarak işaretlenen gürültü: %1$d, geri alınan: %2$d</string>
     <string name="triage_stats_kept">Gürültüden saklanan: %1$d</string>
     <string name="triage_stats_opened">İlgi alanlarınızdan açılan: %1$d, okumaya değer: %2$d, gürültü: %3$d</string>
-    <plurals name="triage_noise_backlog">
-        <item quantity="one">%2$s içindeki %1$d makale gürültü gibi görünüyor</item>
-        <item quantity="other">%2$s içindeki %1$d makale gürültü gibi görünüyor</item>
-    </plurals>
 </resources>

@@ -30,7 +30,4 @@
     <string name="triage_stats_noise">标为已读的噪音：%1$d，已撤销：%2$d</string>
     <string name="triage_stats_kept">从噪音中保留：%1$d</string>
     <string name="triage_stats_opened">从兴趣中打开：%1$d，值得阅读：%2$d，噪音：%3$d</string>
-    <plurals name="triage_noise_backlog">
-        <item quantity="other">%2$s 中有 %1$d 篇文章像是噪音</item>
-    </plurals>
 </resources>

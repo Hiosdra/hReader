@@ -32,8 +32,4 @@
     <string name="triage_stats_noise">Bruit marqué comme lu : %1$d, annulé : %2$d</string>
     <string name="triage_stats_kept">Gardés hors du bruit : %1$d</string>
     <string name="triage_stats_opened">Ouverts depuis vos centres d’intérêt : %1$d, à lire : %2$d, bruit : %3$d</string>
-    <plurals name="triage_noise_backlog">
-        <item quantity="one">%1$d article de %2$s ressemble à du bruit</item>
-        <item quantity="other">%1$d articles de %2$s ressemblent à du bruit</item>
-    </plurals>
 </resources>

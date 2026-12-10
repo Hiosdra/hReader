@@ -30,7 +30,4 @@
     <string name="triage_stats_noise">읽음으로 표시한 노이즈: %1$d, 실행 취소: %2$d</string>
     <string name="triage_stats_kept">노이즈에서 남긴 기사: %1$d</string>
     <string name="triage_stats_opened">관심사에서 연 기사: %1$d, 읽을 만함: %2$d, 노이즈: %3$d</string>
-    <plurals name="triage_noise_backlog">
-        <item quantity="other">%2$s의 기사 %1$d개가 노이즈로 보입니다</item>
-    </plurals>
 </resources>

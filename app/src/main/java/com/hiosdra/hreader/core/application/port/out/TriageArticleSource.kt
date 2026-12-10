@@ -1,7 +1,6 @@
 package com.hiosdra.hreader.core.application.port.out
 
 import com.hiosdra.hreader.core.application.triage.ArticleTriage
-import com.hiosdra.hreader.core.application.triage.FeedNoise
 import com.hiosdra.hreader.core.application.triage.TriageCandidate
 import com.hiosdra.hreader.core.application.triage.TriageFeed
 import com.hiosdra.hreader.core.application.triage.TriageItem
@@ -18,6 +17,5 @@ interface TriageArticleSource {
     ): List<TriageCandidate>
     suspend fun save(results: List<ArticleTriage>)
     fun observeFeed(feedId: Long): Flow<List<TriageItem>>
-    fun observeNoiseBacklog(): Flow<List<FeedNoise>>
     suspend fun deleteOrphans()
 }

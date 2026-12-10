@@ -17,9 +17,6 @@ import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.foundation.layout.Column
-import com.hiosdra.hreader.core.application.triage.FeedNoise
-import com.hiosdra.hreader.presentation.triage.TriageHintCard
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -53,10 +50,7 @@ internal fun MainScreen(
     onLeaveFeed: () -> Unit = {},
     onFeedMarkedRead: (Long) -> Unit = {},
     feedId: Long? = null,
-    viewModel: MainViewModel,
-    triageHint: FeedNoise? = null,
-    onReviewFeed: (Long) -> Unit = {},
-    onDismissTriageHint: (FeedNoise) -> Unit = {}
+    viewModel: MainViewModel
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val articles = viewModel.articles.collectAsLazyPagingItems()
@@ -242,18 +236,9 @@ internal fun MainScreen(
                         .fillMaxSize()
                         .padding(paddingValues)
                 ) {
-                    Column(Modifier.fillMaxSize()) {
-                    triageHint?.takeUnless { isSearching }?.let { hint ->
-                        TriageHintCard(
-                            hint = hint,
-                            onReview = { onReviewFeed(hint.feedId) },
-                            onDismiss = { onDismissTriageHint(hint) },
-                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
-                        )
-                    }
                     ArticleListGrouped(
                         items = articles,
-                        modifier = Modifier.weight(1f),
+                        modifier = Modifier.fillMaxSize(),
                         listState = listState,
                         onOpen = { articleId ->
                             val query = viewModel.currentQuery().withFeed(feedId, Instant.now())
@@ -272,7 +257,6 @@ internal fun MainScreen(
                         contentPadding = PaddingValues(bottom = dockHeight + 32.dp),
                         onImpressions = viewModel::recordImpressions
                     )
-                    }
                 }
             }
         }

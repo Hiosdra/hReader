@@ -32,8 +32,4 @@
     <string name="triage_stats_noise">Noise marked read: %1$d, undone: %2$d</string>
     <string name="triage_stats_kept">Kept from noise: %1$d</string>
     <string name="triage_stats_opened">Opened from your interests: %1$d, worth reading: %2$d, noise: %3$d</string>
-    <plurals name="triage_noise_backlog">
-        <item quantity="one">%1$d article in %2$s looks like noise</item>
-        <item quantity="other">%1$d articles in %2$s look like noise</item>
-    </plurals>
 </resources>

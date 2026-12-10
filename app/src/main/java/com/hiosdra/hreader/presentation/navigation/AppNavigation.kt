@@ -29,7 +29,6 @@ import androidx.navigation.navArgument
 import coil3.ImageLoader as CoilImageLoader
 import com.hiosdra.hreader.presentation.article.ArticleScreen
 import com.hiosdra.hreader.presentation.curation.CurationScreen
-import com.hiosdra.hreader.presentation.triage.TriageHintViewModel
 import com.hiosdra.hreader.presentation.triage.TriageScreen
 import com.hiosdra.hreader.core.application.port.out.ArticleImageDownloader
 import com.hiosdra.hreader.core.application.port.out.ArticleImageLoader
@@ -191,7 +190,6 @@ fun AppNavigation(
                 navController = navController,
                 mainViewModel = koinViewModel(),
                 feedsViewModel = koinViewModel(),
-                triageHintViewModel = koinViewModel(),
                 networkStatus = networkStatus
             )
         }
@@ -331,10 +329,8 @@ private fun MainWithSubscriptions(
     navController: NavHostController,
     mainViewModel: MainViewModel,
     feedsViewModel: FeedsViewModel,
-    triageHintViewModel: TriageHintViewModel,
     networkStatus: NetworkStatus
 ) {
-    val triageHints by triageHintViewModel.state.collectAsStateWithLifecycle()
     val drawerState = rememberSubscriptionsDrawerState()
     val scope = rememberCoroutineScope()
     var selectedFeedId by rememberSaveable { mutableStateOf<Long?>(null) }
@@ -364,10 +360,7 @@ private fun MainWithSubscriptions(
             feedId = selectedFeedId,
             viewModel = mainViewModel,
             onLeaveFeed = { selectedFeedId = null },
-            onFeedMarkedRead = onFeedMarkedRead,
-            triageHint = triageHints.hintFor(selectedFeedId),
-            onReviewFeed = { navController.navigate(Routes.triage(it)) },
-            onDismissTriageHint = triageHintViewModel::dismiss
+            onFeedMarkedRead = onFeedMarkedRead
         )
     }
 }

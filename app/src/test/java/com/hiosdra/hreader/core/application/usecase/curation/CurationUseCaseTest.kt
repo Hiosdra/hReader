@@ -23,7 +23,9 @@ class CurationUseCaseTest {
     private val now = Instant.parse("2026-12-02T06:00:00Z")
     private val feedUrl = "https://tech.example/feed"
     private val store = InMemoryCurationStore()
-    private val articles = mockk<CurationArticleSource>(relaxed = true)
+    private val articles = mockk<CurationArticleSource>(relaxed = true) {
+        coEvery { keptArticleUrls() } returns emptySet()
+    }
     private val assistant = mockk<CurationAssistant>()
     private val history = mockk<ReadingHistoryStore>(relaxed = true)
     private val useCase = CurationUseCase(store, articles, assistant, history, Clock.fixed(now, ZoneOffset.UTC))
@@ -71,6 +73,19 @@ class CurationUseCaseTest {
         coEvery {
             history.interactedArticleUrls(ArticleInteraction.KEPT_FROM_NOISE, any())
         } returns setOf(samples.last().url)
+        coEvery { assistant.suggestMuteRules(any(), any()) } returns Result.success(
+            listOf(SuggestedMuteRule("Deals", listOf("record low"), ""))
+        )
+
+        useCase.suggestMuteRules()
+
+        assertTrue(store.current().proposals.isEmpty())
+    }
+
+    @Test
+    fun `suggestions matching an article kept in triage are dropped even without reading history`() = runBlocking {
+        coEvery { articles.titlesSince(any(), any()) } returns samples
+        coEvery { articles.keptArticleUrls() } returns setOf(samples.last().url)
         coEvery { assistant.suggestMuteRules(any(), any()) } returns Result.success(
             listOf(SuggestedMuteRule("Deals", listOf("record low"), ""))
         )

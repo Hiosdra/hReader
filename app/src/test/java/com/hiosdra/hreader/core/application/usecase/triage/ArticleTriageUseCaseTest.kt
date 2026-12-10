@@ -124,8 +124,8 @@ class ArticleTriageUseCaseTest {
         val result = useCase.classifyPending()
 
         assertEquals(TriageRunResult.Classified(count = 1, pendingModel = 0), result)
-        assertEquals(setOf(1L), savedById.keys)
         assertEquals(TriageLabel.INTEREST, savedById.getValue(1).label)
+        assertEquals(TriageLabel.VALUABLE, savedById.getValue(2).label)
         coVerify(exactly = 0) { assistant.findNoise(any(), any(), any()) }
     }
 
@@ -142,12 +142,23 @@ class ArticleTriageUseCaseTest {
 
             useCase.classifyPending()
 
-            assertEquals(setOf(1L, 3L), savedById.keys)
             assertEquals(NoiseReason.STORY_ALREADY_READ, savedById.getValue(1).noiseReason)
             assertEquals(NoiseReason.IGNORED_IN_LIST, savedById.getValue(3).noiseReason)
+            assertEquals(ArticleTriage(2, TriageLabel.VALUABLE, null, null, now, kept = true), savedById.getValue(2))
+            assertEquals(ArticleTriage(4, TriageLabel.VALUABLE, null, null, now, kept = true), savedById.getValue(4))
             coVerify { history.ignoredInList(listOf(url(1), url(3)), any(), any()) }
             coVerify(exactly = 0) { assistant.findNoise(any(), any(), any()) }
         }
+
+    @Test
+    fun `unchanged classified articles are stamped again so the next run reaches older ones`() = runBlocking {
+        pending(candidate(1, "Kernel notes", currentLabel = TriageLabel.INTEREST, currentScore = 0.8f))
+
+        val result = useCase.classifyPending()
+
+        assertEquals(TriageRunResult.Classified(count = 0, pendingModel = 0), result)
+        assertEquals(listOf(ArticleTriage(1, TriageLabel.INTEREST, null, 0.8f, now)), saved.flatten())
+    }
 
     @Test
     fun `a kept article keeps its mark when it is promoted to an interest`() = runBlocking {
@@ -297,6 +308,9 @@ class ArticleTriageUseCaseTest {
         storyAlreadyRead: Boolean = false,
         vector: FloatArray? = null,
         currentLabel: TriageLabel? = null,
-        kept: Boolean = false
-    ) = TriageCandidate(id, feedUrl, "Tech", url(id), title, "Preview $id", storyAlreadyRead, vector, currentLabel, kept)
+        kept: Boolean = false,
+        currentScore: Float? = null
+    ) = TriageCandidate(
+        id, feedUrl, "Tech", url(id), title, "Preview $id", storyAlreadyRead, vector, currentLabel, kept, currentScore
+    )
 }

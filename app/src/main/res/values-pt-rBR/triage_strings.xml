@@ -32,8 +32,4 @@
     <string name="triage_stats_noise">Ruído marcado como lido: %1$d, desfeito: %2$d</string>
     <string name="triage_stats_kept">Mantidos do ruído: %1$d</string>
     <string name="triage_stats_opened">Abertos dos seus interesses: %1$d, vale a pena: %2$d, ruído: %3$d</string>
-    <plurals name="triage_noise_backlog">
-        <item quantity="one">%1$d artigo de %2$s parece ruído</item>
-        <item quantity="other">%1$d artigos de %2$s parecem ruído</item>
-    </plurals>
 </resources>

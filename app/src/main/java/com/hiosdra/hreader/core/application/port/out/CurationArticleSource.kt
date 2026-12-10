@@ -10,4 +10,5 @@ interface CurationArticleSource {
     fun observeUnread(entryIds: Collection<Long>): Flow<Set<Long>>
     suspend fun markRead(entryIds: Collection<Long>): Set<Long>
     suspend fun markUnread(entryIds: Collection<Long>)
+    suspend fun keptArticleUrls(): Set<String>
 }

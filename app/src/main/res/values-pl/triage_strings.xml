@@ -36,10 +36,4 @@
     <string name="triage_stats_noise">Szum oznaczony jako przeczytany: %1$d, cofnięty: %2$d</string>
     <string name="triage_stats_kept">Zostawione z szumu: %1$d</string>
     <string name="triage_stats_opened">Otwarte z zainteresowań: %1$d, z wartościowych: %2$d, z szumu: %3$d</string>
-    <plurals name="triage_noise_backlog">
-        <item quantity="one">%1$d artykuł w %2$s wygląda na szum</item>
-        <item quantity="few">%1$d artykuły w %2$s wyglądają na szum</item>
-        <item quantity="many">%1$d artykułów w %2$s wygląda na szum</item>
-        <item quantity="other">%1$d artykułu w %2$s wygląda na szum</item>
-    </plurals>
 </resources>

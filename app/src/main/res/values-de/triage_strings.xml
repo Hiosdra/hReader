@@ -32,8 +32,4 @@
     <string name="triage_stats_noise">Rauschen als gelesen markiert: %1$d, rückgängig: %2$d</string>
     <string name="triage_stats_kept">Aus dem Rauschen behalten: %1$d</string>
     <string name="triage_stats_opened">Geöffnet aus Interessen: %1$d, Lesenswert: %2$d, Rauschen: %3$d</string>
-    <plurals name="triage_noise_backlog">
-        <item quantity="one">%1$d Artikel in %2$s wirkt wie Rauschen</item>
-        <item quantity="other">%1$d Artikel in %2$s wirken wie Rauschen</item>
-    </plurals>
 </resources>

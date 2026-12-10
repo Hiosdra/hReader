@@ -30,7 +30,4 @@
     <string name="triage_stats_noise">既読にしたノイズ：%1$d、取り消し：%2$d</string>
     <string name="triage_stats_kept">ノイズから残した記事：%1$d</string>
     <string name="triage_stats_opened">興味から開いた記事：%1$d、読む価値あり：%2$d、ノイズ：%3$d</string>
-    <plurals name="triage_noise_backlog">
-        <item quantity="other">%2$s の %1$d 件の記事はノイズのようです</item>
-    </plurals>
 </resources>

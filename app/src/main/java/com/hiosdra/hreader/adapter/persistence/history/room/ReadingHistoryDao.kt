@@ -118,8 +118,8 @@ abstract class ReadingHistoryDao {
         GROUP BY s.articleKey
         HAVING SUM(s.activeMillis) >= :minActiveMillis
             OR (MAX(s.maxProgress) >= :minProgress AND SUM(s.activeMillis) >= :minActiveMillisWithProgress)
-        ORDER BY readAt DESC
-        LIMIT :limit
+        ORDER BY readAt DESC, s.articleKey
+        LIMIT :limit OFFSET :offset
         """
     )
     abstract suspend fun deepReadsWithoutSignal(
@@ -127,7 +127,8 @@ abstract class ReadingHistoryDao {
         minActiveMillis: Long,
         minProgress: Float,
         minActiveMillisWithProgress: Long,
-        limit: Int
+        limit: Int,
+        offset: Int
     ): List<DeepReadRow>
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
