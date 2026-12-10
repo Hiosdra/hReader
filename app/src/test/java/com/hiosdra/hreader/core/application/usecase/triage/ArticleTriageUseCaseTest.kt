@@ -38,6 +38,7 @@ class ArticleTriageUseCaseTest {
     private val saved = mutableListOf<List<ArticleTriage>>()
     private val source = mockk<TriageArticleSource>(relaxed = true) {
         coEvery { save(any()) } answers { saved += firstArg<List<ArticleTriage>>() }
+        coEvery { saveClassified(any()) } answers { saved += firstArg<List<ArticleTriage>>() }
     }
     private val interests = mockk<InterestProfileStore>(relaxed = true)
     private val history = mockk<ReadingHistoryStore>(relaxed = true)

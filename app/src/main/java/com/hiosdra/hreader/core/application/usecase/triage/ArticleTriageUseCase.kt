@@ -143,7 +143,7 @@ class ArticleTriageUseCase(
                 else -> toJudge += candidate to score
             }
         }
-        source.save(decided + rechecked)
+        source.saveClassified(decided + rechecked)
         val judged = judge(toJudge, maxPrompts, now)
         val classified = decided.size + judged.count
         val error = judged.error
@@ -205,7 +205,7 @@ class ArticleTriageUseCase(
                     candidate.triage(TriageLabel.VALUABLE, null, score, now)
                 }
             }
-            source.save(results)
+            source.saveClassified(results)
             count += results.size
         }
         return Judgement(count, null)

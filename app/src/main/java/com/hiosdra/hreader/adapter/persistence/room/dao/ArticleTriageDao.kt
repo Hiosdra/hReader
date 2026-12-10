@@ -4,6 +4,7 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import androidx.room.Transaction
 import com.hiosdra.hreader.adapter.persistence.room.entity.ArticleTriageEntity
 import com.hiosdra.hreader.adapter.persistence.room.entity.TriageCandidateRow
 import com.hiosdra.hreader.adapter.persistence.room.entity.TriageFeedRow
@@ -13,9 +14,9 @@ import kotlinx.coroutines.flow.Flow
 import java.time.Instant
 
 @Dao
-interface ArticleTriageDao {
+abstract class ArticleTriageDao {
     @Query("SELECT id, feedUrl, title FROM feeds WHERE id = :feedId")
-    suspend fun getFeed(feedId: Long): TriageFeedRow?
+    abstract suspend fun getFeed(feedId: Long): TriageFeedRow?
 
     @Query(
         """
@@ -29,8 +30,8 @@ interface ArticleTriageDao {
             ) AS storyAlreadyRead
         FROM articles a
         INNER JOIN feeds f ON f.id = a.feedId
-        LEFT JOIN article_embeddings e ON a.id = CAST(e.entryId AS TEXT) AND e.modelId = :modelId
-        LEFT JOIN article_triage t ON a.id = CAST(t.entryId AS TEXT)
+        LEFT JOIN article_embeddings e ON e.entryId = CAST(a.id AS INTEGER) AND e.modelId = :modelId
+        LEFT JOIN article_triage t ON t.entryId = CAST(a.id AS INTEGER)
         WHERE (t.entryId IS NULL OR t.label != :noiseLabel)
             AND a.publishedAt >= :since
             AND (a.status IS NULL OR a.status != :readStatus)
@@ -39,7 +40,7 @@ interface ArticleTriageDao {
         LIMIT :limit
         """
     )
-    suspend fun getPendingCandidates(
+    abstract suspend fun getPendingCandidates(
         since: Instant,
         modelId: String,
         limit: Int,
@@ -49,7 +50,17 @@ interface ArticleTriageDao {
     ): List<TriageCandidateRow>
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun upsert(results: List<ArticleTriageEntity>)
+    abstract suspend fun upsert(results: List<ArticleTriageEntity>)
+
+    @Query("SELECT entryId FROM article_triage WHERE keptByUser = 1 AND entryId IN (:entryIds)")
+    protected abstract suspend fun keptAmong(entryIds: List<Long>): List<Long>
+
+    @Transaction
+    open suspend fun upsertClassified(results: List<ArticleTriageEntity>) {
+        val kept = results.map { it.entryId }.chunked(SQLITE_CHUNK).flatMap { keptAmong(it) }.toSet()
+        val fresh = results.filterNot { it.entryId in kept }
+        if (fresh.isNotEmpty()) upsert(fresh)
+    }
 
     @Query(
         """
@@ -57,39 +68,43 @@ interface ArticleTriageDao {
             t.label AS label, t.noiseReason AS noiseReason, t.interestScore AS interestScore,
             t.keptByUser AS keptByUser
         FROM articles a
-        LEFT JOIN article_triage t ON a.id = CAST(t.entryId AS TEXT)
+        LEFT JOIN article_triage t ON t.entryId = CAST(a.id AS INTEGER)
         WHERE a.feedId = :feedId AND (a.status IS NULL OR a.status != :readStatus)
         ORDER BY a.publishedAt DESC
         LIMIT :limit
         """
     )
-    fun observeFeed(
+    abstract fun observeFeed(
         feedId: Long,
         limit: Int,
         readStatus: ArticleStatus = ArticleStatus.READ
     ): Flow<List<TriageItemRow>>
 
     @Query(
-        "SELECT TRIM(a.url) FROM article_triage t INNER JOIN articles a ON a.id = CAST(t.entryId AS TEXT) " +
+        "SELECT TRIM(a.url) FROM article_triage t INNER JOIN articles a ON t.entryId = CAST(a.id AS INTEGER) " +
             "WHERE t.keptByUser = 1"
     )
-    suspend fun keptArticleUrls(): List<String>
+    abstract suspend fun keptArticleUrls(): List<String>
 
     @Query(
         """
         SELECT a.title FROM article_triage t
-        INNER JOIN articles a ON a.id = CAST(t.entryId AS TEXT)
+        INNER JOIN articles a ON t.entryId = CAST(a.id AS INTEGER)
         INNER JOIN feeds f ON f.id = a.feedId
         WHERE t.keptByUser = 1 AND f.feedUrl = :feedUrl
         ORDER BY t.classifiedAt DESC
         LIMIT :limit
         """
     )
-    suspend fun keptTitles(feedUrl: String, limit: Int): List<String>
+    abstract suspend fun keptTitles(feedUrl: String, limit: Int): List<String>
 
     @Query("DELETE FROM article_triage WHERE CAST(entryId AS TEXT) NOT IN (SELECT id FROM articles)")
-    suspend fun deleteOrphans(): Int
+    abstract suspend fun deleteOrphans(): Int
 
     @Query("DELETE FROM article_triage")
-    suspend fun clearAll()
+    abstract suspend fun clearAll()
+
+    private companion object {
+        const val SQLITE_CHUNK = 500
+    }
 }

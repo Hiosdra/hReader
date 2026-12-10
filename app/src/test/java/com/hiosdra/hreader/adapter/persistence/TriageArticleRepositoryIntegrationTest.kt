@@ -133,6 +133,23 @@ class TriageArticleRepositoryIntegrationTest {
         assertEquals(listOf("Article 3", "Article 1"), repository.keptTitles("https://verge.example/feed", limit = 5))
     }
 
+    @Test
+    fun `classifier results never overwrite an explicit keep`() = runBlocking {
+        repository.save(listOf(ArticleTriage(1L, TriageLabel.VALUABLE, null, null, since, kept = true)))
+
+        repository.saveClassified(
+            listOf(
+                ArticleTriage(1L, TriageLabel.NOISE, NoiseReason.MODEL, null, since.plusSeconds(60)),
+                ArticleTriage(3L, TriageLabel.NOISE, NoiseReason.MODEL, null, since.plusSeconds(60))
+            )
+        )
+
+        val items = repository.observeFeed(1L).first().associateBy { it.entryId }
+        assertEquals(TriageLabel.VALUABLE, items.getValue(1L).label)
+        assertTrue(items.getValue(1L).kept)
+        assertEquals(TriageLabel.NOISE, items.getValue(3L).label)
+    }
+
     private fun article(
         id: String,
         feedId: Long,

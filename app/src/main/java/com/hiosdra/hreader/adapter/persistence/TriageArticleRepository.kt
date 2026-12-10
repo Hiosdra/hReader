@@ -44,12 +44,11 @@ internal class TriageArticleRepository(private val dao: ArticleTriageDao) : Tria
     }
 
     override suspend fun save(results: List<ArticleTriage>) {
-        if (results.isEmpty()) return
-        dao.upsert(
-            results.map {
-                ArticleTriageEntity(it.entryId, it.label.name, it.noiseReason?.name, it.interestScore, it.classifiedAt, it.kept)
-            }
-        )
+        if (results.isNotEmpty()) dao.upsert(results.map { it.toEntity() })
+    }
+
+    override suspend fun saveClassified(results: List<ArticleTriage>) {
+        if (results.isNotEmpty()) dao.upsertClassified(results.map { it.toEntity() })
     }
 
     override fun observeFeed(feedId: Long): Flow<List<TriageItem>> =
@@ -59,6 +58,9 @@ internal class TriageArticleRepository(private val dao: ArticleTriageDao) : Tria
         dao.deleteOrphans()
     }
 }
+
+private fun ArticleTriage.toEntity() =
+    ArticleTriageEntity(entryId, label.name, noiseReason?.name, interestScore, classifiedAt, kept)
 
 private fun TriageItemRow.toItem(): TriageItem? = TriageItem(
     entryId = articleId.toLongOrNull() ?: return null,
