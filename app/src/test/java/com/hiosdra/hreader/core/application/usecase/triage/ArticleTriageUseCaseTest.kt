@@ -222,6 +222,20 @@ class ArticleTriageUseCaseTest {
     }
 
     @Test
+    fun `kept flags steer the model even without reading history`() = runBlocking {
+        pending(candidate(4, "Deep dive into kernels"))
+        coEvery { source.keptTitles(feedUrl, KEPT_EXAMPLES_PER_PROMPT) } returns listOf("Compiler internals", "Kernel release notes")
+        coEvery {
+            history.recentInteractionTitles(feedUrl, ArticleInteraction.KEPT_FROM_NOISE, KEPT_EXAMPLES_PER_PROMPT)
+        } returns listOf("Kernel release notes")
+        coEvery { assistant.findNoise(any(), any(), any()) } returns Result.success(emptySet())
+
+        useCase.classifyPending()
+
+        coVerify { assistant.findNoise("Tech", any(), listOf("Compiler internals", "Kernel release notes")) }
+    }
+
+    @Test
     fun `a missing model keeps the undecided articles pending`() = runBlocking {
         pending(candidate(1, "Best deal today"), candidate(2, "Deep dive into kernels"))
         coEvery { assistant.findNoise(any(), any(), any()) } returns Result.failure(GemmaModelNotInstalledException())

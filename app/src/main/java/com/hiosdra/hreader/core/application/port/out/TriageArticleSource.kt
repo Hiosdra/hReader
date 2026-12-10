@@ -15,6 +15,7 @@ interface TriageArticleSource {
         limit: Int,
         feedUrl: String? = null
     ): List<TriageCandidate>
+    suspend fun keptTitles(feedUrl: String, limit: Int): List<String>
     suspend fun save(results: List<ArticleTriage>)
     fun observeFeed(feedId: Long): Flow<List<TriageItem>>
     suspend fun deleteOrphans()

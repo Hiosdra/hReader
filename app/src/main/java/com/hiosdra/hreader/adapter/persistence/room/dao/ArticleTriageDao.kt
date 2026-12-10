@@ -75,6 +75,18 @@ interface ArticleTriageDao {
     )
     suspend fun keptArticleUrls(): List<String>
 
+    @Query(
+        """
+        SELECT a.title FROM article_triage t
+        INNER JOIN articles a ON a.id = CAST(t.entryId AS TEXT)
+        INNER JOIN feeds f ON f.id = a.feedId
+        WHERE t.keptByUser = 1 AND f.feedUrl = :feedUrl
+        ORDER BY t.classifiedAt DESC
+        LIMIT :limit
+        """
+    )
+    suspend fun keptTitles(feedUrl: String, limit: Int): List<String>
+
     @Query("DELETE FROM article_triage WHERE CAST(entryId AS TEXT) NOT IN (SELECT id FROM articles)")
     suspend fun deleteOrphans(): Int
 

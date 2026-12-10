@@ -26,7 +26,10 @@ import com.hiosdra.hreader.core.application.triage.TriageStats
 import com.hiosdra.hreader.core.application.triage.calibratedInterestThreshold
 import com.hiosdra.hreader.core.application.usecase.history.ReadingHistoryUseCase
 import com.hiosdra.hreader.core.application.triage.interestScore
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.withContext
 import java.time.Clock
 import java.time.Duration
 import java.time.Instant
@@ -58,7 +61,8 @@ class ArticleTriageUseCase(
     private val embedder: TextEmbedder,
     private val stories: StoryStore,
     private val historyWrites: ReadingHistoryUseCase,
-    private val clock: Clock = Clock.systemUTC()
+    private val clock: Clock = Clock.systemUTC(),
+    private val computation: CoroutineDispatcher = Dispatchers.Default
 ) {
     fun observeFeed(feedId: Long): Flow<List<TriageItem>> = source.observeFeed(feedId)
 
@@ -116,8 +120,11 @@ class ArticleTriageUseCase(
         val decided = mutableListOf<ArticleTriage>()
         val rechecked = mutableListOf<ArticleTriage>()
         val toJudge = mutableListOf<Pair<TriageCandidate, Float?>>()
+        val scores = withContext(computation) {
+            vectors.mapValues { (_, vector) -> interestScore(vector, profile.signals) }
+        }
         candidates.forEach { candidate ->
-            val score = vectors[candidate.entryId]?.let { interestScore(it, profile.signals) }
+            val score = scores[candidate.entryId]
             val interesting = score != null && score >= profile.threshold
             val noise = if (candidate.kept) null else candidate.hardNoise(rules[candidate.feedUrl].orEmpty(), ignored)
             val currentLabel = candidate.currentLabel
@@ -154,7 +161,7 @@ class ArticleTriageUseCase(
         historyWrites.captureInterestSignals { interests.captureDeepReads(since, embedder.modelId) }
         val signals = interests.signals(embedder.modelId)
         if (signals.size < MIN_INTEREST_SIGNALS) return InterestProfile(signals, 1f)
-        return InterestProfile(signals, calibratedInterestThreshold(signals))
+        return InterestProfile(signals, withContext(computation) { calibratedInterestThreshold(signals) })
     }
 
     private suspend fun backfillDeepReadEmbeddings(since: Instant, now: Instant) {
@@ -188,9 +195,7 @@ class ArticleTriageUseCase(
         val keptByFeed = mutableMapOf<String, List<String>>()
         for (batch in batches.take(maxPrompts)) {
             val feed = batch.first().first
-            val kept = keptByFeed.getOrPut(feed.feedUrl) {
-                history.recentInteractionTitles(feed.feedUrl, ArticleInteraction.KEPT_FROM_NOISE, KEPT_EXAMPLES_PER_PROMPT)
-            }
+            val kept = keptByFeed.getOrPut(feed.feedUrl) { keptTitles(feed.feedUrl) }
             val lines = batch.mapIndexed { index, (candidate, _) -> candidate.promptLine(index + 1) }
             val noise = assistant.findNoise(feed.feedTitle, lines, kept).getOrElse { return Judgement(count, it) }
             val results = batch.mapIndexed { index, (candidate, score) ->
@@ -204,6 +209,12 @@ class ArticleTriageUseCase(
             count += results.size
         }
         return Judgement(count, null)
+    }
+
+    private suspend fun keptTitles(feedUrl: String): List<String> {
+        val stored = source.keptTitles(feedUrl, KEPT_EXAMPLES_PER_PROMPT)
+        val remembered = history.recentInteractionTitles(feedUrl, ArticleInteraction.KEPT_FROM_NOISE, KEPT_EXAMPLES_PER_PROMPT)
+        return (stored + remembered).distinct().take(KEPT_EXAMPLES_PER_PROMPT)
     }
 
     private class Judgement(val count: Int, val error: Throwable?)

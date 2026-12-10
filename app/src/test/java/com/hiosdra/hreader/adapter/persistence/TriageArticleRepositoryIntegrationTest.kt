@@ -119,6 +119,20 @@ class TriageArticleRepositoryIntegrationTest {
         assertTrue(repository.observeFeed(1L).first().single { it.entryId == 3L }.kept)
     }
 
+    @Test
+    fun `kept titles come from the triage rows of that feed, newest first`() = runBlocking {
+        repository.save(
+            listOf(
+                ArticleTriage(1L, TriageLabel.VALUABLE, null, null, since, kept = true),
+                ArticleTriage(3L, TriageLabel.VALUABLE, null, null, since.plusSeconds(60), kept = true),
+                ArticleTriage(4L, TriageLabel.VALUABLE, null, null, since),
+                ArticleTriage(2L, TriageLabel.VALUABLE, null, null, since, kept = true)
+            )
+        )
+
+        assertEquals(listOf("Article 3", "Article 1"), repository.keptTitles("https://verge.example/feed", limit = 5))
+    }
+
     private fun article(
         id: String,
         feedId: Long,

@@ -20,6 +20,8 @@ internal class TriageArticleRepository(private val dao: ArticleTriageDao) : Tria
     override suspend fun feed(feedId: Long): TriageFeed? =
         dao.getFeed(feedId)?.let { TriageFeed(it.id, it.feedUrl, it.title) }
 
+    override suspend fun keptTitles(feedUrl: String, limit: Int): List<String> = dao.keptTitles(feedUrl, limit)
+
     override suspend fun pendingCandidates(
         since: Instant,
         modelId: String,
