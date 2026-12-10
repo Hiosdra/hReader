@@ -51,8 +51,8 @@ abstract class ReadingHistoryDao {
         }
     }
 
-    @Query("DELETE FROM interaction_events WHERE entryId = :entryId AND type = :type")
-    abstract suspend fun deleteInteractions(entryId: Long, type: String)
+    @Query("DELETE FROM interaction_events WHERE articleKey = :articleKey AND type = :type")
+    abstract suspend fun deleteInteractions(articleKey: String, type: String)
 
     @Query("DELETE FROM interaction_events WHERE occurredAt = :occurredAt AND type IN (:types)")
     abstract suspend fun deleteInteractionsAt(occurredAt: Long, types: List<String>)

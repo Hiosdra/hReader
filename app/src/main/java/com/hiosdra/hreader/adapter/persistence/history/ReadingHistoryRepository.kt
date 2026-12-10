@@ -102,7 +102,8 @@ class ReadingHistoryRepository(
     }
 
     override suspend fun forgetInteraction(entryId: Long, interaction: ArticleInteraction) {
-        history.deleteInteractions(entryId, interaction.name)
+        val articleKey = sourcesFor(listOf(entryId)).firstOrNull()?.articleKey() ?: entryKey(entryId)
+        history.deleteInteractions(articleKey, interaction.name)
     }
 
     override fun observeSummary(): Flow<ReadingHistorySummary> = history.observeSummary().map { it.toSummary() }

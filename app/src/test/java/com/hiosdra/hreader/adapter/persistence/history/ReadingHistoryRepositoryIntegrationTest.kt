@@ -2,6 +2,7 @@ package com.hiosdra.hreader.adapter.persistence.history
 
 import android.app.Application
 import androidx.room.Room
+import com.hiosdra.hreader.adapter.persistence.history.room.InteractionEventEntity
 import com.hiosdra.hreader.adapter.persistence.history.room.ReadingHistoryDatabase
 import com.hiosdra.hreader.adapter.persistence.StoryRepository
 import com.hiosdra.hreader.adapter.persistence.room.AppDatabase
@@ -148,13 +149,30 @@ class ReadingHistoryRepositoryIntegrationTest {
     }
 
     @Test
-    fun `forgetting an interaction removes only that type for that article`() = runBlocking {
+    fun `forgetting an interaction removes only that type for that article identity`() = runBlocking {
         repository.recordInteraction(1L, ArticleInteraction.KEPT_FROM_NOISE, Instant.parse("2026-12-01T00:00:00Z"))
         repository.recordInteraction(1L, ArticleInteraction.SHARED, Instant.parse("2026-12-01T00:00:00Z"))
+        history.insertInteractions(
+            listOf(
+                InteractionEventEntity(
+                    articleKey = "https://old.example/feed|https://old.example/1",
+                    entryId = 1L,
+                    articleUrl = "https://old.example/1",
+                    title = "Previous backend",
+                    feedUrl = "https://old.example/feed",
+                    feedTitle = "Old",
+                    type = ArticleInteraction.KEPT_FROM_NOISE.name,
+                    occurredAt = 0L
+                )
+            )
+        )
 
         repository.forgetInteraction(1L, ArticleInteraction.KEPT_FROM_NOISE)
 
-        assertEquals(listOf(ArticleInteraction.SHARED.name), history.allInteractions().map { it.type })
+        assertEquals(
+            listOf(ArticleInteraction.KEPT_FROM_NOISE.name to "Previous backend", ArticleInteraction.SHARED.name to "First"),
+            history.allInteractions().map { it.type to it.title }
+        )
     }
 
     @Test
