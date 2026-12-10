@@ -78,6 +78,7 @@ internal data class MainTopBarBindings(
     val onShowReadArticles: (Boolean) -> Unit,
     val onPrepareOffline: () -> Boolean,
     val onLeaveFeed: () -> Unit,
+    val onReviewFeed: (Long) -> Unit,
     val snackbarHostState: SnackbarHostState,
     val snackbarScope: CoroutineScope,
     val offlineStartedMessage: String
@@ -343,7 +344,8 @@ internal fun MainTopBar(bindings: MainTopBarBindings) {
             showReadArticles = uiState.showReadArticles,
             onShowReadArticles = bindings.onShowReadArticles,
             onClearSearch = { bindings.onSearchQueryChange("") },
-            onLeaveFeed = bindings.onLeaveFeed
+            onLeaveFeed = bindings.onLeaveFeed,
+            onReviewFeed = bindings.onReviewFeed
         )
     }
 }

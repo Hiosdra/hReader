@@ -9,11 +9,9 @@ import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -71,7 +69,6 @@ import java.io.IOException
 import java.io.OutputStream
 import kotlin.text.Charsets.UTF_8
 
-private const val REVIEW_MIN_UNREAD = 8
 private const val OPML_MIME_TYPE = "text/x-opml"
 private const val MAX_OPML_BYTES = 100L * 1024L * 1024L
 
@@ -415,15 +412,6 @@ private fun PanelRow(
                         MaterialTheme.colorScheme.onSurface
                     }
                 )
-                if (onReview != null && unreadCount >= REVIEW_MIN_UNREAD) {
-                    TextButton(
-                        onClick = onReview,
-                        contentPadding = PaddingValues(horizontal = 8.dp),
-                        modifier = Modifier.heightIn(min = 32.dp)
-                    ) {
-                        Text(stringResource(R.string.triage_review_feed), style = MaterialTheme.typography.labelMedium)
-                    }
-                }
                 if (unreadCount > 0) {
                     Text(
                         text = stringResource(R.string.feeds_unread_count, unreadCount),

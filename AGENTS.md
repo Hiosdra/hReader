@@ -97,7 +97,7 @@ network belongs.
 - Labels live in the `article_triage` cache table and are wiped with the cache. The reader's deep-read
   vectors live in `interest_signals` in the history database so the profile survives cache eviction
   and backend switches.
-- Noise is only proposed: the triage screen, opened from the drawer or a feed's details, marks it
+- Noise is only proposed: the triage screen, opened from a chip on the feed's article list, its drawer menu or its details, marks it
   read on one tap with undo and never expands to story siblings. Classified articles are rechecked for
   hard noise on every run. Keeping an article is stored on its triage row: it moves to valuable for good
   and protects it from mute rule suggestions. Nothing is marked read automatically except by accepted

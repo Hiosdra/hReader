@@ -193,6 +193,7 @@ internal fun MainScreen(
                         onShowReadArticles = viewModel::setShowReadArticles,
                         onPrepareOffline = viewModel::prepareForOffline,
                         onLeaveFeed = onLeaveFeed,
+                        onReviewFeed = { navController.navigate(Routes.triage(it)) },
                         snackbarHostState = snackbarHostState,
                         snackbarScope = snackbarScope,
                         offlineStartedMessage = offlineStartedMessage

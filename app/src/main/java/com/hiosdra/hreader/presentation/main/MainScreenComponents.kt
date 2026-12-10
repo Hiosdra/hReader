@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Done
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
@@ -244,7 +245,8 @@ internal fun ArticleScopeBar(
     showReadArticles: Boolean,
     onShowReadArticles: (Boolean) -> Unit,
     onClearSearch: () -> Unit,
-    onLeaveFeed: () -> Unit
+    onLeaveFeed: () -> Unit,
+    onReviewFeed: (Long) -> Unit
 ) {
     Surface(
         color = MaterialTheme.colorScheme.surface,
@@ -279,6 +281,11 @@ internal fun ArticleScopeBar(
                             overflow = TextOverflow.Ellipsis
                         )
                     }
+                )
+                AssistChip(
+                    onClick = { onReviewFeed(feedId) },
+                    label = { Text(stringResource(R.string.triage_review_feed)) },
+                    leadingIcon = { Icon(Icons.Filled.Check, contentDescription = null) }
                 )
             }
             if (searchQuery.isNotBlank()) {
