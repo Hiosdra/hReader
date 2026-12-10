@@ -155,7 +155,10 @@ class TriageViewModel(
                     triage.markUnread(undo.entryIds)
                     undo.entryIds.forEach { history.recordInteraction(it, ArticleInteraction.NOISE_READ_UNDONE) }
                 }
-                is TriageUndo.Kept -> triage.restore(undo.item)
+                is TriageUndo.Kept -> {
+                    triage.restore(undo.item)
+                    history.forgetInteraction(undo.item.entryId, ArticleInteraction.KEPT_FROM_NOISE)
+                }
             }
             refreshInsights()
         }
@@ -170,6 +173,7 @@ class TriageViewModel(
     }
 
     private suspend fun refreshInsights() {
+        runCatchingCancellable { history.awaitPendingWrites() }
         val progress = runCatchingCancellable { triage.interestProgress() }.getOrNull()
         val stats = runCatchingCancellable { triage.stats() }.getOrNull()
         local.update { it.copy(interestProgress = progress, stats = stats) }

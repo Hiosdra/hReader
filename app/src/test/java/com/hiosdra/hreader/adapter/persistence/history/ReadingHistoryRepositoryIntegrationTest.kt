@@ -148,6 +148,16 @@ class ReadingHistoryRepositoryIntegrationTest {
     }
 
     @Test
+    fun `forgetting an interaction removes only that type for that article`() = runBlocking {
+        repository.recordInteraction(1L, ArticleInteraction.KEPT_FROM_NOISE, Instant.parse("2026-12-01T00:00:00Z"))
+        repository.recordInteraction(1L, ArticleInteraction.SHARED, Instant.parse("2026-12-01T00:00:00Z"))
+
+        repository.forgetInteraction(1L, ArticleInteraction.KEPT_FROM_NOISE)
+
+        assertEquals(listOf(ArticleInteraction.SHARED.name), history.allInteractions().map { it.type })
+    }
+
+    @Test
     fun `summary counts every table and reports the oldest record`() = runBlocking {
         repository.recordImpressions(listOf(1L), Instant.parse("2026-11-01T00:00:00Z"))
         repository.recordSession(session(entryId = 1L))

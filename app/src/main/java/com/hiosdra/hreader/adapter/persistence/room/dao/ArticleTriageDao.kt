@@ -32,7 +32,7 @@ abstract class ArticleTriageDao {
         INNER JOIN feeds f ON f.id = a.feedId
         LEFT JOIN article_embeddings e ON e.entryId = CAST(a.id AS INTEGER) AND e.modelId = :modelId
         LEFT JOIN article_triage t ON t.entryId = CAST(a.id AS INTEGER)
-        WHERE (t.entryId IS NULL OR t.label != :noiseLabel)
+        WHERE (t.entryId IS NULL OR (t.label != :noiseLabel AND t.keptByUser = 0))
             AND a.publishedAt >= :since
             AND (a.status IS NULL OR a.status != :readStatus)
             AND (:feedUrl IS NULL OR f.feedUrl = :feedUrl)

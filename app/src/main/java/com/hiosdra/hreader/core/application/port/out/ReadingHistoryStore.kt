@@ -13,6 +13,7 @@ interface ReadingHistoryStore {
     suspend fun recordInteraction(entryId: Long, interaction: ArticleInteraction, occurredAt: Instant)
     suspend fun recordBulkRead(markedAt: Instant, interaction: ArticleInteraction)
     suspend fun forgetBulkRead(markedAt: Instant)
+    suspend fun forgetInteraction(entryId: Long, interaction: ArticleInteraction)
     fun observeSummary(): Flow<ReadingHistorySummary>
     suspend fun exportJson(exportedAt: Instant): String
     suspend fun clear()

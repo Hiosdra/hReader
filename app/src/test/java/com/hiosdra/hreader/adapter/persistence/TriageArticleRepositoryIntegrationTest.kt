@@ -102,20 +102,21 @@ class TriageArticleRepositoryIntegrationTest {
     }
 
     @Test
-    fun `classified articles other than noise come back after the unlabeled ones, with their kept mark`() = runBlocking {
-        repository.save(
-            listOf(
-                ArticleTriage(3L, TriageLabel.VALUABLE, null, null, since, kept = true),
-                ArticleTriage(4L, TriageLabel.NOISE, NoiseReason.MODEL, null, since)
-            )
-        )
+    fun `classified articles other than noise come back after the unlabeled ones`() = runBlocking {
+        repository.save(listOf(ArticleTriage(3L, TriageLabel.VALUABLE, null, null, since)))
 
         val candidates = repository.pendingCandidates(since, "model", limit = 10)
 
         assertEquals(listOf(1L, 3L), candidates.map { it.entryId })
         assertEquals(TriageLabel.VALUABLE, candidates.last().currentLabel)
-        assertTrue(candidates.last().kept)
         assertNull(candidates.first().currentLabel)
+    }
+
+    @Test
+    fun `kept articles are no longer candidates but stay marked in the feed`() = runBlocking {
+        repository.save(listOf(ArticleTriage(3L, TriageLabel.VALUABLE, null, null, since, kept = true)))
+
+        assertEquals(listOf(1L), repository.pendingCandidates(since, "model", limit = 10).map { it.entryId })
         assertTrue(repository.observeFeed(1L).first().single { it.entryId == 3L }.kept)
     }
 

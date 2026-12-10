@@ -63,6 +63,12 @@ class ReadingHistoryUseCase(
         enqueue { store.forgetBulkRead(markedAt) }
     }
 
+    fun forgetInteraction(entryId: Long, interaction: ArticleInteraction) {
+        enqueue { store.forgetInteraction(entryId, interaction) }
+    }
+
+    suspend fun awaitPendingWrites() = awaitInOrder {}
+
     suspend fun exportJson(): String = awaitInOrder { store.exportJson(clock.instant()) }
 
     suspend fun clear() = awaitInOrder { store.clear() }

@@ -101,6 +101,10 @@ class ReadingHistoryRepository(
         history.deleteInteractionsAt(markedAt.toEpochMilli(), BULK_READ_INTERACTIONS)
     }
 
+    override suspend fun forgetInteraction(entryId: Long, interaction: ArticleInteraction) {
+        history.deleteInteractions(entryId, interaction.name)
+    }
+
     override fun observeSummary(): Flow<ReadingHistorySummary> = history.observeSummary().map { it.toSummary() }
 
     override suspend fun exportJson(exportedAt: Instant): String = exporter.export(
