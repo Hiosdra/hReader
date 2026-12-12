@@ -26,6 +26,7 @@ import com.hiosdra.hreader.adapter.persistence.FeedBoilerplateRepository
 import com.hiosdra.hreader.adapter.persistence.FeedBoilerplateSource
 import com.hiosdra.hreader.adapter.persistence.history.room.READING_HISTORY_DATABASE_NAME
 import com.hiosdra.hreader.adapter.persistence.history.room.ReadingHistoryDatabase
+import com.hiosdra.hreader.adapter.persistence.history.room.READING_HISTORY_MIGRATION_1_2
 import com.hiosdra.hreader.adapter.preferences.ReadingHistoryPreferencesStore
 import com.hiosdra.hreader.core.application.port.out.ReadingHistoryPreferences
 import com.hiosdra.hreader.core.application.port.out.ReadingHistoryStore
@@ -198,7 +199,7 @@ val appModule = module {
             androidApplication(),
             ReadingHistoryDatabase::class.java,
             READING_HISTORY_DATABASE_NAME
-        ).build()
+        ).addMigrations(READING_HISTORY_MIGRATION_1_2).build()
     }
     single { get<ReadingHistoryDatabase>().readingHistoryDao() }
     single { get<AppDatabase>().articleHistorySourceDao() }

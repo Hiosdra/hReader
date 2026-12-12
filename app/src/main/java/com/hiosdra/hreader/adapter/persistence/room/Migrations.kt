@@ -337,20 +337,44 @@ val MIGRATION_25_26 = object : Migration(25, 26) {
 
 val MIGRATION_26_27 = object : Migration(26, 27) {
     override fun migrate(db: SupportSQLiteDatabase) {
-        db.execSQL("DROP TABLE full_sync_seen")
-        db.execSQL("CREATE TABLE sync_run (slot INTEGER NOT NULL PRIMARY KEY, runId TEXT NOT NULL)")
+        migrateSyncTables(db)
+    }
+}
+
+val MIGRATION_27_28 = object : Migration(27, 28) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        migrateSyncTables(db)
         db.execSQL(
             """
-            CREATE TABLE staged_articles (
-                id TEXT NOT NULL PRIMARY KEY, title TEXT NOT NULL, author TEXT, url TEXT NOT NULL,
-                publishedAt INTEGER NOT NULL, content TEXT, fullContent TEXT, preview TEXT,
-                feedId INTEGER NOT NULL, readingTime INTEGER, enclosures TEXT NOT NULL, leadImageUrl TEXT,
-                status TEXT, pendingSync INTEGER NOT NULL, readAt INTEGER, backlogFetchedAt INTEGER,
-                muted INTEGER NOT NULL
+            CREATE TABLE IF NOT EXISTS article_triage (
+                entryId INTEGER NOT NULL PRIMARY KEY, label TEXT NOT NULL, noiseReason TEXT,
+                interestScore REAL, classifiedAt INTEGER NOT NULL, keptByUser INTEGER NOT NULL
             )
             """.trimIndent()
         )
+        val hasKeptFlag = db.query("SELECT * FROM article_triage LIMIT 0").use {
+            it.getColumnIndex("keptByUser") >= 0
+        }
+        if (!hasKeptFlag) {
+            db.execSQL("ALTER TABLE article_triage ADD COLUMN keptByUser INTEGER NOT NULL DEFAULT 0")
+        }
     }
+}
+
+private fun migrateSyncTables(db: SupportSQLiteDatabase) {
+    db.execSQL("DROP TABLE IF EXISTS full_sync_seen")
+    db.execSQL("CREATE TABLE IF NOT EXISTS sync_run (slot INTEGER NOT NULL PRIMARY KEY, runId TEXT NOT NULL)")
+    db.execSQL(
+        """
+        CREATE TABLE IF NOT EXISTS staged_articles (
+            id TEXT NOT NULL PRIMARY KEY, title TEXT NOT NULL, author TEXT, url TEXT NOT NULL,
+            publishedAt INTEGER NOT NULL, content TEXT, fullContent TEXT, preview TEXT,
+            feedId INTEGER NOT NULL, readingTime INTEGER, enclosures TEXT NOT NULL, leadImageUrl TEXT,
+            status TEXT, pendingSync INTEGER NOT NULL, readAt INTEGER, backlogFetchedAt INTEGER,
+            muted INTEGER NOT NULL
+        )
+        """.trimIndent()
+    )
 }
 
 val APP_MIGRATIONS = arrayOf(
@@ -365,7 +389,8 @@ val APP_MIGRATIONS = arrayOf(
     MIGRATION_23_24,
     MIGRATION_24_25,
     MIGRATION_25_26,
-    MIGRATION_26_27
+    MIGRATION_26_27,
+    MIGRATION_27_28
 )
 
 private const val ENCLOSURE_RECORD_SEPARATOR = "\u001e"

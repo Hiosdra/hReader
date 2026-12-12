@@ -76,6 +76,9 @@ abstract class ArticleStoryDao {
     @Query("DELETE FROM article_embeddings")
     abstract suspend fun clearEmbeddings()
 
+    @Query("DELETE FROM article_triage")
+    abstract suspend fun clearTriage()
+
     @Query("DELETE FROM article_story_links")
     abstract suspend fun clearLinks()
 

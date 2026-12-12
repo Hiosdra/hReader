@@ -37,6 +37,7 @@ import com.hiosdra.hreader.adapter.persistence.room.entity.ArticlePageSnapshot
 import com.hiosdra.hreader.adapter.persistence.room.entity.ArticleReadingPosition
 import com.hiosdra.hreader.adapter.persistence.room.entity.StagedArticle
 import com.hiosdra.hreader.adapter.persistence.room.entity.SyncRun
+import com.hiosdra.hreader.adapter.persistence.room.entity.ArticleTriageEntity
 
 @Database(
     entities = [
@@ -53,10 +54,11 @@ import com.hiosdra.hreader.adapter.persistence.room.entity.SyncRun
         ArticleReadingPosition::class,
         StagedArticle::class,
         SyncRun::class,
+        ArticleTriageEntity::class,
         ArticleEmbedding::class,
         ArticleStoryLink::class
     ],
-    version = 27
+    version = 28
 )
 @TypeConverters(Converters::class)
 abstract class AppDatabase : RoomDatabase() {

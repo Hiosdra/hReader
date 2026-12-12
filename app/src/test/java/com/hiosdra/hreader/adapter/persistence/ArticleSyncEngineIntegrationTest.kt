@@ -50,6 +50,29 @@ import org.robolectric.annotation.Config
 class ArticleSyncEngineIntegrationTest {
     private val fixture = EngineFixture(RuntimeEnvironment.getApplication())
 
+    @Test
+    fun `full refresh recovers missing unread pages even with recent timestamps`() = runBlocking {
+        val feed = Feed(1L, "Feed", "https://example.com", "https://example.com/feed.xml")
+        val dao = fixture.database.articleRecordDao()
+        fixture.database.feedDao().insertFeeds(listOf(feed.toArticleFeedEntity()))
+        dao.insertArticles((1095..1100).map { article(it.toString(), ArticleStatus.UNREAD) })
+        fixture.backend.feeds = listOf(feed)
+        fixture.backend.unreadCounts = mapOf(1L to 1100)
+        fixture.backend.unreadPage = { cursor ->
+            val start = cursor?.toLong() ?: 1L
+            val end = minOf(start + 199, 1100L)
+            EntriesPage((start..end).map { entry(it, feed) }, if (end < 1100) (end + 1).toString() else null)
+        }
+        fixture.backend.statusUpdater = { _, _ -> error("Recovery must not upload read statuses") }
+        val previous = System.currentTimeMillis() - 60000
+        fixture.preferences.setLastSyncTimestamp(previous)
+        fixture.preferences.setLastFullSyncTimestamp(previous)
+
+        fixture.engine.refreshArticles(forceFullSync = true)
+
+        assertEquals((1..1100).map { it.toString() }.toSet(), dao.getSyncedUnreadIds().toSet())
+    }
+
     @After
     fun tearDown() {
         fixture.database.close()

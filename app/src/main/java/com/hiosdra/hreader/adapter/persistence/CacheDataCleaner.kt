@@ -36,6 +36,7 @@ internal class CacheDataCleaner(
             db.feedDao().clearAll()
             db.stagingDao().deleteAll()
             db.articleStoryDao().clearEmbeddings()
+            db.articleStoryDao().clearTriage()
             db.articleStoryDao().clearLinks()
         }
         curation?.update { it.copy(digests = emptyList()) }
