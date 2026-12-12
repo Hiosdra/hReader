@@ -47,8 +47,8 @@ class MigrationsTest {
 
     @Test
     fun migrationsFormAContinuousChainToTheCurrentSchema() {
-        assertEquals(listOf(15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25), APP_MIGRATIONS.map { it.startVersion })
-        assertEquals(listOf(16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26), APP_MIGRATIONS.map { it.endVersion })
+        assertEquals(listOf(15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26), APP_MIGRATIONS.map { it.startVersion })
+        assertEquals(listOf(16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27), APP_MIGRATIONS.map { it.endVersion })
         APP_MIGRATIONS.asList().zipWithNext().forEach { (current, next) ->
             assertEquals(current.endVersion, next.startVersion)
         }
@@ -56,14 +56,14 @@ class MigrationsTest {
 
     @Test
     fun everySupportedSchemaVersionMigratesToTheCurrentSchema() {
-        (15..25).forEach { startVersion ->
+        (15..26).forEach { startVersion ->
             val databaseName = "migration-$startVersion-${System.nanoTime()}"
             migrationHelper.createDatabase(databaseName, startVersion).also { database ->
                 seedDatabase(database, startVersion)
                 database.close()
             }
 
-            migrationHelper.runMigrationsAndValidate(databaseName, 26, true, *APP_MIGRATIONS).also {
+            migrationHelper.runMigrationsAndValidate(databaseName, 27, true, *APP_MIGRATIONS).also {
                 assertMigratedData(it, startVersion)
                 it.close()
             }
@@ -238,10 +238,8 @@ class MigrationsTest {
         assertEquals(0, scalarInt(database, "SELECT COUNT(*) FROM article_ai_summaries"))
         assertEquals(0, scalarInt(database, "SELECT COUNT(*) FROM article_embeddings"))
         assertEquals(0, scalarInt(database, "SELECT COUNT(*) FROM article_story_links"))
-        assertEquals(
-            if (startVersion >= 22) 1 else 0,
-            scalarInt(database, "SELECT COUNT(*) FROM full_sync_seen")
-        )
+        assertEquals(0, scalarInt(database, "SELECT COUNT(*) FROM staged_articles"))
+        assertEquals(0, scalarInt(database, "SELECT COUNT(*) FROM sync_run"))
         assertEquals(
             1,
             scalarInt(database, "SELECT COUNT(*) FROM articles_fts WHERE articles_fts MATCH 'Legacy'")

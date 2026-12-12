@@ -120,7 +120,7 @@ class ArticleSyncCoordinatorTest {
                 startedAt = clock.millis(),
                 changedAfter = null,
                 cursor = null,
-                fullSyncRunId = "run"
+                runId = "run"
             )
         )
         val api = mockk<FeedBackend>()
@@ -149,7 +149,7 @@ class ArticleSyncCoordinatorTest {
                 startedAt = clock.millis(),
                 changedAfter = null,
                 cursor = "expired",
-                fullSyncRunId = "run"
+                runId = "run"
             )
         )
         val api = mockk<FeedBackend>()
@@ -164,7 +164,7 @@ class ArticleSyncCoordinatorTest {
         val coordinator = ArticleSyncCoordinator(
             api = api,
             preferences = preferences,
-            onNewFullSync = { fullSyncResets++ },
+            onNewRun = { fullSyncResets++ },
             clock = clock
         )
 

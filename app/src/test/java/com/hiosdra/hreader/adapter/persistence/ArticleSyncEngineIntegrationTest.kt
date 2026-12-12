@@ -7,6 +7,7 @@ import androidx.room.withTransaction
 import com.hiosdra.hreader.adapter.persistence.room.AppDatabase
 import com.hiosdra.hreader.adapter.persistence.room.entity.ArticleEntity
 import com.hiosdra.hreader.adapter.persistence.room.entity.FeedEntity
+import com.hiosdra.hreader.adapter.persistence.room.entity.SyncRun
 import com.hiosdra.hreader.core.application.curation.CurationState
 import com.hiosdra.hreader.core.application.curation.InMemoryCurationStore
 import com.hiosdra.hreader.core.application.curation.MuteRule
@@ -103,7 +104,7 @@ class ArticleSyncEngineIntegrationTest {
         assertEquals(listOf("2", "3", "4"), fixture.database.articleRecordDao().getAllIds().sorted())
         assertEquals(2, result.newArticles)
         assertEquals(setOf(1L), result.activeFeedIds)
-        assertEquals(0, fullSyncSeenCount())
+        assertEquals(0, stagedCount())
         assertTrue(fixture.preferences.getLastFullSyncTimestamp() > 0L)
         assertNull(fixture.preferences.getSyncCheckpoint())
     }
@@ -155,7 +156,7 @@ class ArticleSyncEngineIntegrationTest {
     }
 
     @Test
-    fun `cancellation leaves the persisted page and cursor for the next run`() = runBlocking {
+    fun `cancellation keeps staged pages hidden and resume publishes all pages together`() = runBlocking {
         val feed = Feed(1L, "Feed", "https://example.com", "https://example.com/feed.xml")
         fixture.backend.unreadPage = { cursor ->
             if (cursor == null) {
@@ -170,10 +171,120 @@ class ArticleSyncEngineIntegrationTest {
         }.exceptionOrNull()
 
         assertTrue(failure is CancellationException)
-        assertEquals(listOf("7"), fixture.database.articleRecordDao().getAllIds())
+        assertTrue(fixture.database.articleRecordDao().getAllIds().isEmpty())
         assertEquals("page-2", fixture.preferences.getSyncCheckpoint()?.cursor)
-        assertEquals(1, fullSyncSeenCount())
+        assertEquals(1, stagedCount())
         assertEquals(0L, fixture.preferences.getLastSyncTimestamp())
+
+        fixture.backend.feeds = listOf(feed)
+        fixture.backend.unreadPage = { cursor ->
+            assertEquals("page-2", cursor)
+            EntriesPage(listOf(entry(8L, feed)), null)
+        }
+        val result = fixture.engine.refreshArticles(forceFullSync = false)
+        assertEquals(2, result.newArticles)
+        assertEquals(listOf("7", "8"), fixture.database.articleRecordDao().getAllIds().sorted())
+        assertEquals(0, stagedCount())
+    }
+
+    @Test
+    fun `a failed feed fetch leaves incremental changes invisible`() = runBlocking {
+        val feed = Feed(1L, "Old", null, "https://example.com/feed")
+        val dao = fixture.database.articleRecordDao()
+        fixture.database.feedDao().insertFeeds(listOf(feed.toArticleFeedEntity()))
+        dao.insertArticles(listOf(article("1", ArticleStatus.UNREAD)))
+        val previous = System.currentTimeMillis() - 60000
+        fixture.preferences.setLastSyncTimestamp(previous)
+        fixture.preferences.setLastFullSyncTimestamp(previous)
+        fixture.backend.incrementalPage = EntriesPage(
+            listOf(entry(1L, feed).copy(status = ArticleStatus.READ), entry(2L, feed)), null
+        )
+        fixture.backend.failFeeds = true
+        val error = runCatching { fixture.engine.refreshArticles(forceFullSync = false) }.exceptionOrNull()
+        assertTrue(error is java.io.IOException)
+        assertEquals(listOf("1"), dao.getAllIds())
+        assertEquals(listOf("1"), dao.getSyncedUnreadIds())
+        assertEquals(previous, fixture.preferences.getLastSyncTimestamp())
+    }
+
+    @Test
+    fun `local read while downloading wins over staged unread`() = runBlocking {
+        val feed = Feed(1L, "Feed", null, "https://example.com/feed")
+        val dao = fixture.database.articleRecordDao()
+        fixture.database.feedDao().insertFeeds(listOf(feed.toArticleFeedEntity()))
+        dao.insertArticles(listOf(article("1", ArticleStatus.UNREAD)))
+        fixture.backend.feeds = listOf(feed)
+        fixture.backend.unreadPage = { cursor ->
+            if (cursor == null) {
+                EntriesPage(listOf(entry(1L, feed), entry(2L, feed)), "next")
+            } else {
+                assertEquals(listOf("1"), dao.getAllIds())
+                fixture.database.articleMutationDao().updateStatusForIds(listOf("1"), ArticleStatus.READ, Instant.now())
+                EntriesPage(listOf(entry(3L, feed)), null)
+            }
+        }
+        fixture.engine.refreshArticles(forceFullSync = true)
+        val local = dao.getArticlesImmediate(listOf("1")).single()
+        assertTrue(local.pendingSync)
+        assertEquals(ArticleStatus.READ, local.status)
+        assertEquals(listOf("2", "3"), dao.getSyncedUnreadIds().sorted())
+    }
+
+    @Test
+    fun `superseded run cannot publish or remove another runs staging data`() = runBlocking {
+        val feed = Feed(1L, "Feed", null, "https://example.com/feed")
+        fixture.backend.feeds = listOf(feed)
+        fixture.backend.unreadPage = { EntriesPage(listOf(entry(1L, feed)), null) }
+        fixture.backend.beforeFeeds = {
+            fixture.database.stagingDao().start(SyncRun("new"))
+        }
+        val error = runCatching { fixture.engine.refreshArticles(forceFullSync = true) }.exceptionOrNull()
+        assertTrue(error is CancellationException)
+        assertTrue(fixture.database.stagingDao().isCurrent("new"))
+        assertTrue(fixture.database.articleRecordDao().getAllIds().isEmpty())
+    }
+
+    @Test
+    fun `a write failure in the second batch rolls back feeds and articles without uploading pending changes`() = runBlocking {
+        val feed = Feed(1L, "Old", null, "https://example.com/feed")
+        val dao = fixture.database.articleRecordDao()
+        fixture.database.feedDao().insertFeeds(listOf(feed.toArticleFeedEntity()))
+        dao.insertArticles(listOf(article("1", ArticleStatus.READ).copy(pendingSync = true)))
+        fixture.database.openHelper.writableDatabase.execSQL(
+            "CREATE TRIGGER fail_publish BEFORE INSERT ON articles WHEN NEW.id = '139' " +
+                "BEGIN SELECT RAISE(ABORT, 'publish interrupted'); END"
+        )
+        fixture.backend.feeds = listOf(feed.copy(title = "New"))
+        fixture.backend.unreadPage = { EntriesPage((100L..139L).map { entry(it, feed) }, null) }
+        var uploads = 0
+        fixture.backend.statusUpdater = { _, _ -> uploads++ }
+
+        val error = runCatching { fixture.engine.refreshArticles(forceFullSync = true) }.exceptionOrNull()
+        assertTrue(error != null)
+        assertEquals(40, stagedCount())
+        assertEquals(listOf("1"), dao.getAllIds())
+        assertEquals("Old", fixture.database.feedDao().getFeedById(1L)?.title)
+        assertTrue(dao.getArticlesImmediate(listOf("1")).single().pendingSync)
+        assertEquals(0, uploads)
+        assertEquals(0L, fixture.preferences.getLastSyncTimestamp())
+    }
+
+    @Test
+    fun `a pending status reversed during the download never uploads its obsolete value`() = runBlocking {
+        val feed = Feed(1L, "Feed", null, "https://example.com/feed")
+        val dao = fixture.database.articleRecordDao()
+        fixture.database.feedDao().insertFeeds(listOf(feed.toArticleFeedEntity()))
+        dao.insertArticles(listOf(article("1", ArticleStatus.READ).copy(pendingSync = true)))
+        fixture.backend.feeds = listOf(feed)
+        fixture.backend.unreadPage = {
+            fixture.database.articleMutationDao().updateStatusForIds(listOf("1"), ArticleStatus.UNREAD, null)
+            EntriesPage(emptyList(), null)
+        }
+        var uploads = 0
+        fixture.backend.statusUpdater = { _, _ -> uploads++ }
+        fixture.engine.refreshArticles(forceFullSync = true)
+        assertEquals(0, uploads)
+        assertEquals(ArticleStatus.UNREAD, fixture.database.pendingChangeDao().getPendingStatuses().single().status)
     }
 
     @Test
@@ -206,8 +317,8 @@ class ArticleSyncEngineIntegrationTest {
         assertEquals(ArticleStatus.READ, pending.single().status)
     }
 
-    private suspend fun fullSyncSeenCount(): Int = fixture.database.openHelper.readableDatabase
-        .query("SELECT COUNT(*) FROM full_sync_seen")
+    private suspend fun stagedCount(): Int = fixture.database.openHelper.readableDatabase
+        .query("SELECT COUNT(*) FROM staged_articles")
         .use { cursor ->
             check(cursor.moveToFirst())
             cursor.getInt(0)
@@ -264,7 +375,7 @@ private class EngineFixture(context: Context) {
         articleRecordDao = database.articleRecordDao(),
         articleContentDao = database.articleContentDao(),
         feedDao = database.feedDao(),
-        fullSyncSeenDao = database.fullSyncSeenDao(),
+        stagingDao = database.stagingDao(),
         db = database,
         imageStore = images,
         credibilityStore = credibility,
@@ -317,7 +428,14 @@ private class TestFeedBackend : FeedBackend {
 
     override suspend fun getRecentEntries(limit: Int, cursor: String?): EntriesPage = EntriesPage(emptyList(), null)
 
-    override suspend fun getFeeds(): List<Feed> = feeds
+    var failFeeds = false
+    var beforeFeeds: suspend () -> Unit = {}
+
+    override suspend fun getFeeds(): List<Feed> {
+        beforeFeeds()
+        if (failFeeds) throw java.io.IOException("Feed request failed")
+        return feeds
+    }
 
     var unreadCounts: Map<Long, Int> = emptyMap()
     override suspend fun getUnreadCounts(): Map<Long, Int> = unreadCounts

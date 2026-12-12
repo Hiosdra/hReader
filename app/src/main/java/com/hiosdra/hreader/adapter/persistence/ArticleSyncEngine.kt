@@ -28,7 +28,8 @@ internal class ArticleSyncEngine(
     private val syncCoordinator = ArticleSyncCoordinator(
         api = api,
         preferences = preferences,
-        onNewFullSync = { persistence.clearFullSyncSeenState() }
+        onNewRun = persistence::startRun,
+        canResume = persistence::canResume
     )
 
     override suspend fun refreshArticles(forceFullSync: Boolean): ArticleSyncResult = syncMutex.withLock {
@@ -38,59 +39,50 @@ internal class ArticleSyncEngine(
     private suspend fun refreshArticlesInternal(forceFullSync: Boolean): ArticleSyncResult {
         val currentOwner = backendIdentity.cacheOwnerKey()
         checkSession(currentOwner)
-        pendingStatusUploader.push(currentOwner)
+        val pending = pendingStatusUploader.snapshot()
 
         val run = performance.measureSyncTime(SyncPerformanceOperation.ARTICLE_PAGES) {
-            syncCoordinator.run(forceFullSync, currentOwner) { entries, fullSyncRunId ->
-                persistence.persistPage(entries, fullSyncRunId)
+            syncCoordinator.run(forceFullSync, currentOwner) { entries, runId ->
+                checkSession(currentOwner)
+                persistence.stagePage(entries, runId)
             }
         }
         val useIncremental = run.isIncremental
 
         checkSession(currentOwner)
-        if (!useIncremental) {
-            verifyUnreadCoverage(checkNotNull(run.checkpoint.fullSyncRunId), currentOwner)
+        val feeds = api.getFeeds().map { it.toArticleFeedEntity() }
+        checkSession(currentOwner)
+        val unreadCounts = if (useIncremental) null else api.getUnreadCounts()
+        val published = try {
+            persistence.publish(checkNotNull(run.checkpoint.runId), feeds, unreadCounts) {
+                checkSession(currentOwner)
+            }
+        } catch (error: IncompleteSyncException) {
+            checkSession(currentOwner)
+            preferences.setLastFullSyncTimestamp(0L)
+            throw error
         }
-        val activeFeedIds = reconcileFeeds(currentOwner)
-        if (!useIncremental) {
-            val fullSyncRunId = checkNotNull(run.checkpoint.fullSyncRunId)
-            persistence.finishFullSync(fullSyncRunId)
-            preferences.setLastFullSyncTimestamp(run.checkpoint.startedAt)
-        }
+        checkSession(currentOwner)
+        pendingStatusUploader.push(currentOwner, pending)
+        checkSession(currentOwner)
+        val activeFeedIds = published.activeFeedIds
+        if (!useIncremental) preferences.setLastFullSyncTimestamp(run.checkpoint.startedAt)
         retentionCoordinator.pruneExpiredReadArticles()
         offlineBacklogTopUp.run(currentOwner)
 
-        performance.logBatchInfo(ENTRIES_PAGE_LIMIT, run.stats.fetched)
-        performance.logArticleSyncStats(run.stats)
+        performance.logBatchInfo(ENTRIES_PAGE_LIMIT, published.stats.fetched)
+        performance.logArticleSyncStats(published.stats)
         preferences.setLastSyncTimestamp(run.checkpoint.startedAt)
-        val updatedFeedIds = run.fetchedFeedIds.intersect(activeFeedIds)
+        val updatedFeedIds = published.latestByFeed.keys
         val successfulFeedIds = if (useIncremental) updatedFeedIds else activeFeedIds
         return ArticleSyncResult(
             activeFeedIds = activeFeedIds,
             successfulFeedIds = successfulFeedIds,
             updatedFeedIds = updatedFeedIds,
             skippedFeedIds = activeFeedIds - updatedFeedIds,
-            newArticles = run.stats.inserted,
-            latestPublishedAtByFeed = run.latestPublishedAtByFeed
+            newArticles = published.stats.inserted,
+            latestPublishedAtByFeed = published.latestByFeed
         )
-    }
-
-    private suspend fun verifyUnreadCoverage(runId: String, ownerKey: String) {
-        val affected = persistence.countsForFeedsWithMissingUnread(runId)
-        if (affected.isEmpty()) return
-        val remote = api.getUnreadCounts()
-        checkSession(ownerKey)
-        if (affected.any { (feedId, seen) -> (remote[feedId] ?: 0) > seen }) {
-            preferences.setLastFullSyncTimestamp(0L)
-            throw IncompleteSyncException("Unread feed counts exceed the entries received during full sync")
-        }
-    }
-
-    private suspend fun reconcileFeeds(ownerKey: String): Set<Long> {
-        checkSession(ownerKey)
-        val fetchedFeeds = api.getFeeds().map { it.toArticleFeedEntity() }
-        checkSession(ownerKey)
-        return persistence.reconcileFeeds(fetchedFeeds)
     }
 
     private fun checkSession(ownerKey: String) {

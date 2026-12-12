@@ -335,6 +335,24 @@ val MIGRATION_25_26 = object : Migration(25, 26) {
     }
 }
 
+val MIGRATION_26_27 = object : Migration(26, 27) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("DROP TABLE full_sync_seen")
+        db.execSQL("CREATE TABLE sync_run (slot INTEGER NOT NULL PRIMARY KEY, runId TEXT NOT NULL)")
+        db.execSQL(
+            """
+            CREATE TABLE staged_articles (
+                id TEXT NOT NULL PRIMARY KEY, title TEXT NOT NULL, author TEXT, url TEXT NOT NULL,
+                publishedAt INTEGER NOT NULL, content TEXT, fullContent TEXT, preview TEXT,
+                feedId INTEGER NOT NULL, readingTime INTEGER, enclosures TEXT NOT NULL, leadImageUrl TEXT,
+                status TEXT, pendingSync INTEGER NOT NULL, readAt INTEGER, backlogFetchedAt INTEGER,
+                muted INTEGER NOT NULL
+            )
+            """.trimIndent()
+        )
+    }
+}
+
 val APP_MIGRATIONS = arrayOf(
     MIGRATION_15_16,
     MIGRATION_16_17,
@@ -346,7 +364,8 @@ val APP_MIGRATIONS = arrayOf(
     MIGRATION_22_23,
     MIGRATION_23_24,
     MIGRATION_24_25,
-    MIGRATION_25_26
+    MIGRATION_25_26,
+    MIGRATION_26_27
 )
 
 private const val ENCLOSURE_RECORD_SEPARATOR = "\u001e"
