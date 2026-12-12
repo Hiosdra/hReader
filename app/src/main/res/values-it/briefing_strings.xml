@@ -1,0 +1,28 @@
+<resources>
+    <string name="brief_title">Per te</string>
+    <string name="brief_later">Salvati sul dispositivo</string>
+    <string name="brief_save">Leggi dopo</string>
+    <string name="brief_remove">Rimuovi dai salvati</string>
+    <string name="brief_listen">Ascolta il riepilogo</string>
+    <string name="brief_write">Riassumi sul dispositivo</string>
+    <string name="brief_fallback">Alcuni riassunti non sono disponibili. Vengono mostrati estratti.</string>
+    <string name="brief_empty">Nessun altro suggerimento degli ultimi 7 giorni. Tutti gli articoli restano in elenco.</string>
+    <string name="brief_failed">Impossibile caricare il riepilogo.</string>
+    <string name="brief_more">Più contenuti simili</string>
+    <string name="brief_less">Meno contenuti simili</string>
+    <string name="brief_known">Conosco già la storia</string>
+    <string name="brief_sources">Tutti gli articoli · %1$d</string>
+    <string name="brief_finish">Termina senza segnare come letto</string>
+    <string name="brief_update">Possibile aggiornamento</string>
+    <string name="brief_interest">Simile alle tue letture</string>
+    <string name="brief_coverage">Ne parlano più fonti</string>
+    <string name="brief_familiar">Una fonte che leggi</string>
+    <string name="brief_fresh">Pubblicato di recente</string>
+    <string name="brief_discovery">Scopri una nuova fonte</string>
+    <string name="brief_previous">In precedenza · %1$s</string>
+    <string name="brief_ai">Riassunto IA</string>
+    <string name="brief_hidden">Nascosto dai suggerimenti</string>
+    <string name="brief_history">Attiva la cronologia di lettura per suggerimenti personalizzati.</string>
+    <string name="brief_count">Ultimi 7 giorni · Suggerimenti: %1$d</string>
+    <string name="brief_finish_hint">Questi suggerimenti verranno nascosti per 24 ore. La lista dei non letti resterà invariata.</string>
+</resources>

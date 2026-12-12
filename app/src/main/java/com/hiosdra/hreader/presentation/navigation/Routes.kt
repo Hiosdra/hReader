@@ -24,6 +24,10 @@ object Routes {
         "&includeRead={includeRead}&session={session}"
     const val SETTINGS = "settings"
     const val CURATION = "curation"
+    const val BRIEFING = "briefing/{feedId}"
+
+    fun briefing(feedId: Long?) = "briefing/${feedId ?: FEED_ID_NONE}"
+
     const val DIGEST = "digest/{date}"
     const val SYNC_HEALTH = "settings/sync-health"
     const val TTS_SETTINGS = "settings/tts"

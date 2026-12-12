@@ -28,6 +28,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import coil3.ImageLoader as CoilImageLoader
 import com.hiosdra.hreader.presentation.article.ArticleScreen
+import com.hiosdra.hreader.presentation.briefing.BriefingScreen
 import com.hiosdra.hreader.presentation.curation.CurationScreen
 import com.hiosdra.hreader.presentation.digest.DayDigestBadgesViewModel
 import com.hiosdra.hreader.presentation.digest.DigestScreen
@@ -295,6 +296,26 @@ fun AppNavigation(
             SyncHealthScreen(
                 navController = navController,
                 viewModel = koinViewModel()
+            )
+        }
+        composable(
+            route = Routes.BRIEFING,
+            arguments = listOf(navArgument("feedId") { type = NavType.LongType })
+        ) { entry ->
+            val feedId = entry.arguments?.getLong("feedId") ?: Routes.FEED_ID_NONE
+            BriefingScreen(
+                viewModel = koinViewModel { parametersOf(feedId) },
+                onBack = { navController.popBackStack() },
+                onOpen = { id ->
+                    navController.navigate(
+                        Routes.article(
+                            feedId = null,
+                            startArticleId = id,
+                            includeRead = true,
+                            sessionStartMillis = System.currentTimeMillis()
+                        )
+                    )
+                }
             )
         }
         composable(Routes.CURATION) {

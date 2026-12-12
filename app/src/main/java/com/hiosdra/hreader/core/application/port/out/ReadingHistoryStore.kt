@@ -10,6 +10,9 @@ interface ReadingHistoryStore {
     suspend fun recordImpressions(entryIds: Collection<Long>, seenAt: Instant)
     suspend fun recordSession(session: ReadingSession)
     suspend fun recordInteraction(entryId: Long, interaction: ArticleInteraction, occurredAt: Instant)
+    suspend fun recordInteractions(entryIds: Set<Long>, interaction: ArticleInteraction, occurredAt: Instant) {
+        entryIds.forEach { recordInteraction(it, interaction, occurredAt) }
+    }
     suspend fun recordBulkRead(markedAt: Instant, interaction: ArticleInteraction)
     suspend fun forgetBulkRead(markedAt: Instant)
     fun observeSummary(): Flow<ReadingHistorySummary>

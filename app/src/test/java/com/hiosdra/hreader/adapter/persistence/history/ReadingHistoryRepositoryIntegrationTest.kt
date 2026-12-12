@@ -2,6 +2,12 @@ package com.hiosdra.hreader.adapter.persistence.history
 
 import android.app.Application
 import androidx.room.Room
+import com.hiosdra.hreader.adapter.persistence.BriefingRepository
+import com.hiosdra.hreader.adapter.preferences.PreferenceStorage
+import com.hiosdra.hreader.core.application.briefing.Response
+import com.hiosdra.hreader.core.application.port.out.TextEmbedder
+import io.mockk.every
+import io.mockk.mockk
 import com.hiosdra.hreader.adapter.persistence.history.room.ReadingHistoryDatabase
 import com.hiosdra.hreader.adapter.persistence.room.AppDatabase
 import com.hiosdra.hreader.adapter.persistence.room.entity.ArticleContent
@@ -188,6 +194,47 @@ class ReadingHistoryRepositoryIntegrationTest {
         repository.clear()
 
         assertTrue(repository.observeSummary().first().isEmpty)
+    }
+
+    @Test
+    fun briefingScopesUnreadAndKeepsFeedbackSeparateFromReadStatus() = runBlocking {
+        val storage = PreferenceStorage(RuntimeEnvironment.getApplication())
+        try {
+            val embedder = mockk<TextEmbedder>()
+            every { embedder.modelId } returns "test"
+            val source = BriefingRepository(cache.articleHistorySourceDao(), history, embedder, storage)
+            val item = source.candidates(Instant.EPOCH, null).single()
+            assertEquals(1L, item.id)
+            assertEquals(item, source.candidates(Instant.EPOCH, 7L).single())
+            assertTrue(source.candidates(Instant.EPOCH, 8L).isEmpty())
+            assertTrue(source.candidates(item.published.plusSeconds(1), null).isEmpty())
+
+            repository.recordSession(session(2))
+            repository.recordSession(session(3).copy(activeDuration = Duration.ofSeconds(2)))
+            repository.recordInteraction(1, ArticleInteraction.BRIEF_LESS, item.published)
+            repository.recordInteraction(1, ArticleInteraction.BRIEF_RESET, item.published)
+            assertEquals("Second", source.signals(Instant.EPOCH).single().title)
+            repository.recordInteraction(1, ArticleInteraction.BRIEF_KNOWN, item.published)
+            assertEquals(Response.KNOWN, source.signals(Instant.EPOCH).first().response)
+            repository.recordInteraction(1, ArticleInteraction.BRIEF_REVIEWED, item.published)
+            assertEquals(setOf(item.key), source.reviewed(Instant.EPOCH))
+            assertTrue(source.reviewed(item.published.plusSeconds(1)).isEmpty())
+            repository.clear()
+            assertTrue(source.signals(Instant.EPOCH).isEmpty())
+            assertTrue(source.reviewed(Instant.EPOCH).isEmpty())
+            assertEquals(item, source.candidates(Instant.EPOCH, null).single())
+
+            storage.awaitReady()
+            source.save(item, true)
+            storage.awaitWrites()
+            assertEquals(item, source.saved().single())
+            cache.articleRecordDao().insertArticles(listOf(article("1", "https://other.example/", "Different")))
+            assertTrue(source.saved().isEmpty())
+            source.save(item, false)
+            storage.awaitWrites()
+        } finally {
+            storage.close()
+        }
     }
 
     private fun article(id: String, url: String, title: String, readAt: Instant? = null) = ArticleEntity(

@@ -1,5 +1,11 @@
 package com.hiosdra.hreader.bootstrap.di
 
+import com.hiosdra.hreader.adapter.ai.gemma.GemmaBriefWriter
+import com.hiosdra.hreader.adapter.persistence.BriefingRepository
+import com.hiosdra.hreader.core.application.port.out.BriefWriter
+import com.hiosdra.hreader.core.application.port.out.BriefingSource
+import com.hiosdra.hreader.core.application.usecase.briefing.BriefingUseCase
+import com.hiosdra.hreader.presentation.briefing.BriefingViewModel
 import androidx.room.Room
 import com.hiosdra.hreader.R
 import com.hiosdra.hreader.adapter.persistence.room.AppDatabase
@@ -380,6 +386,10 @@ val appModule = module {
     }
     single<SentryPreferences> { SentryPreferencesStore(get()) }
     single<PerformancePreferences> { PerformancePreferencesStore(get(), get()) }
+    single<BriefingSource> { BriefingRepository(get(), get(), get(), get()) }
+    single<BriefWriter> { GemmaBriefWriter(get()) }
+    single { BriefingUseCase(get(), get(), get(), get(), get()) }
+    viewModel { params -> BriefingViewModel(params.get(), get()) }
     single<CurationStore> { CurationPreferencesStore(get(), get()) }
     single<CurationArticleSource> { CurationArticleRepository(get(), get(), get()) }
     single {
