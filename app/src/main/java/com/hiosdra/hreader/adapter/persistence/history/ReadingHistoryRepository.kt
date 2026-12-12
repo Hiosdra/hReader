@@ -91,6 +91,14 @@ class ReadingHistoryRepository(
         )
     }
 
+    override suspend fun recordInteractions(
+        entryIds: Set<Long>,
+        interaction: ArticleInteraction,
+        occurredAt: Instant
+    ) {
+        history.insertInteractions(sourcesFor(entryIds).map { it.toInteraction(interaction, occurredAt) })
+    }
+
     override suspend fun recordBulkRead(markedAt: Instant, interaction: ArticleInteraction) {
         val events = articles.getSourcesReadAt(markedAt).map { it.toInteraction(interaction, markedAt) }
         if (events.isNotEmpty()) history.insertInteractions(events)

@@ -60,6 +60,8 @@ data class InteractionEventEntity(
     val occurredAt: Long
 )
 
+data class InteractionIdentity(val feedUrl: String, val articleUrl: String)
+
 data class ReadingHistorySummaryRow(
     val sessionCount: Int,
     val impressionCount: Int,

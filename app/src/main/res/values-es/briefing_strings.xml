@@ -1,0 +1,28 @@
+<resources>
+    <string name="brief_title">Para ti</string>
+    <string name="brief_later">Guardados en el dispositivo</string>
+    <string name="brief_save">Leer después</string>
+    <string name="brief_remove">Quitar de guardados</string>
+    <string name="brief_listen">Escuchar el boletín</string>
+    <string name="brief_write">Resumir en el dispositivo</string>
+    <string name="brief_fallback">Faltan algunos resúmenes. Se muestran extractos.</string>
+    <string name="brief_empty">No hay más sugerencias de los últimos 7 días. Todos los artículos siguen en la lista.</string>
+    <string name="brief_failed">No se pudo cargar el boletín.</string>
+    <string name="brief_more">Más como este</string>
+    <string name="brief_less">Menos como este</string>
+    <string name="brief_known">Ya conozco el tema</string>
+    <string name="brief_sources">Todos los artículos · %1$d</string>
+    <string name="brief_finish">Terminar sin marcar como leído</string>
+    <string name="brief_update">Posible novedad</string>
+    <string name="brief_interest">Similar a tus lecturas</string>
+    <string name="brief_coverage">Varias fuentes informan</string>
+    <string name="brief_familiar">Una fuente que lees</string>
+    <string name="brief_fresh">Publicación reciente</string>
+    <string name="brief_discovery">Descubre otra fuente</string>
+    <string name="brief_previous">Antes · %1$s</string>
+    <string name="brief_ai">Resumen de IA</string>
+    <string name="brief_hidden">Oculto en sugerencias</string>
+    <string name="brief_history">Activa el historial de lectura para recibir sugerencias personalizadas.</string>
+    <string name="brief_count">Últimos 7 días · Sugerencias: %1$d</string>
+    <string name="brief_finish_hint">Estas sugerencias se ocultarán durante 24 horas. La lista de artículos sin leer no cambiará.</string>
+</resources>

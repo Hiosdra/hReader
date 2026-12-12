@@ -1,10 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="curation_title">Özet ve sessize alma kuralları</string>
-    <string name="curation_intro">hReader, günlük bir özet yazmak ve yoğun akışlar için sessize alma kuralları önermek için cihazdaki Gemma modelini kullanır. Her ikisi de telefon şarj olurken günde bir kez çalışır ve buradan başlatabilirsiniz. Hiçbir şey cihazdan çıkmaz.</string>
-    <string name="curation_digest_title">Günlük özet</string>
-    <string name="curation_digest_open_today">Bugün</string>
-    <string name="curation_digest_empty">Henüz özet yok.</string>
+    <string name="curation_title">Sessize alma kuralları</string>
+    <string name="curation_intro">hReader, yoğun akışlar için sessize alma kuralları önermek üzere cihazdaki Gemma modelini kullanır. Telefon şarj olurken birkaç saatte bir çalışır, buradan da başlatabilirsin. Hiçbir veri cihazdan çıkmaz.</string>
     <string name="curation_proposals_title">Önerilen sessize alma kuralları</string>
     <string name="curation_proposals_suggest">Şimdi öner</string>
     <string name="curation_proposals_empty">Bekleyen öneri yok.</string>

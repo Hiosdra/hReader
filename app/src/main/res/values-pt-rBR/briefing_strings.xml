@@ -1,0 +1,28 @@
+<resources>
+    <string name="brief_title">Para você</string>
+    <string name="brief_later">Salvos no dispositivo</string>
+    <string name="brief_save">Ler depois</string>
+    <string name="brief_remove">Remover dos salvos</string>
+    <string name="brief_listen">Ouvir o boletim</string>
+    <string name="brief_write">Resumir no dispositivo</string>
+    <string name="brief_fallback">Alguns resumos estão indisponíveis. Mostrando trechos.</string>
+    <string name="brief_empty">Sem outras sugestões dos últimos 7 dias. Todos os artigos continuam na lista.</string>
+    <string name="brief_failed">Não foi possível carregar o boletim.</string>
+    <string name="brief_more">Mais como este</string>
+    <string name="brief_less">Menos como este</string>
+    <string name="brief_known">Já conheço o assunto</string>
+    <string name="brief_sources">Todos os artigos · %1$d</string>
+    <string name="brief_finish">Concluir sem marcar como lido</string>
+    <string name="brief_update">Possível atualização</string>
+    <string name="brief_interest">Semelhante às suas leituras</string>
+    <string name="brief_coverage">Várias fontes cobrem o assunto</string>
+    <string name="brief_familiar">Uma fonte que você lê</string>
+    <string name="brief_fresh">Publicado recentemente</string>
+    <string name="brief_discovery">Descubra outra fonte</string>
+    <string name="brief_previous">Antes · %1$s</string>
+    <string name="brief_ai">Resumo de IA</string>
+    <string name="brief_hidden">Oculto das sugestões</string>
+    <string name="brief_history">Ative o histórico de leitura para sugestões personalizadas.</string>
+    <string name="brief_count">Últimos 7 dias · Sugestões: %1$d</string>
+    <string name="brief_finish_hint">Estas sugestões ficarão ocultas por 24 horas. A lista de não lidos ficará intacta.</string>
+</resources>
