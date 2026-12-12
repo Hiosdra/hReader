@@ -37,8 +37,7 @@ data class FeedTitleSample(
     val feedTitle: String,
     val url: String,
     val title: String,
-    val publishedAt: Instant,
-    val storyId: Long? = null
+    val publishedAt: Instant
 )
 
 data class TitleForSuggestion(

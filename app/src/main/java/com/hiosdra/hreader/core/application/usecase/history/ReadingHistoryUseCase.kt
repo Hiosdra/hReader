@@ -55,6 +55,12 @@ class ReadingHistoryUseCase(
         record { store.recordInteraction(entryId, interaction, occurredAt) }
     }
 
+    fun recordInteractions(entryIds: Set<Long>, interaction: ArticleInteraction) {
+        if (entryIds.isEmpty()) return
+        val now = clock.instant()
+        record { store.recordInteractions(entryIds, interaction, now) }
+    }
+
     fun recordBulkRead(markedAt: Instant, interaction: ArticleInteraction) {
         record { store.recordBulkRead(markedAt, interaction) }
     }
@@ -63,20 +69,11 @@ class ReadingHistoryUseCase(
         enqueue { store.forgetBulkRead(markedAt) }
     }
 
-    fun forgetInteraction(entryId: Long, interaction: ArticleInteraction) {
-        enqueue { store.forgetInteraction(entryId, interaction) }
-    }
-
-    suspend fun awaitPendingWrites() = awaitInOrder {}
+    suspend fun awaitPendingWrites() = awaitInOrder { Unit }
 
     suspend fun exportJson(): String = awaitInOrder { store.exportJson(clock.instant()) }
 
     suspend fun clear() = awaitInOrder { store.clear() }
-
-    suspend fun captureInterestSignals(capture: suspend () -> Int): Int {
-        if (!isEnabled()) return 0
-        return awaitInOrder(capture)
-    }
 
     private fun record(write: suspend () -> Unit) {
         if (!isEnabled()) return

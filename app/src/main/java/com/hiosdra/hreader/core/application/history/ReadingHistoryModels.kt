@@ -21,12 +21,13 @@ enum class ArticleInteraction {
     AI_OVERVIEW_REQUESTED,
     AI_SUMMARY_REQUESTED,
     CREDIBILITY_REQUESTED,
-    MARKED_READ_AS_NOISE,
-    NOISE_READ_UNDONE,
-    KEPT_FROM_NOISE,
-    OPENED_FROM_TRIAGE_INTEREST,
-    OPENED_FROM_TRIAGE_VALUABLE,
-    OPENED_FROM_TRIAGE_NOISE
+    BRIEF_MORE,
+    BRIEF_LESS,
+    BRIEF_KNOWN,
+    BRIEF_RESET,
+    BRIEF_REVIEWED,
+    BRIEF_OPENED,
+    BRIEF_SAVED
 }
 
 data class ReadingSession(
@@ -44,11 +45,10 @@ data class ReadingHistorySummary(
     val sessionCount: Int = 0,
     val impressionCount: Int = 0,
     val interactionCount: Int = 0,
-    val interestSignalCount: Int = 0,
     val since: Instant? = null
 ) {
     val isEmpty: Boolean
-        get() = sessionCount == 0 && impressionCount == 0 && interactionCount == 0 && interestSignalCount == 0
+        get() = sessionCount == 0 && impressionCount == 0 && interactionCount == 0
 }
 
 val READING_HISTORY_RETENTION: Duration = Duration.ofDays(365)

@@ -4,11 +4,9 @@ import android.app.Application
 import androidx.room.Room
 import com.hiosdra.hreader.adapter.persistence.room.AppDatabase
 import com.hiosdra.hreader.adapter.persistence.room.entity.ArticleEntity
-import com.hiosdra.hreader.adapter.persistence.room.entity.ArticleTriageEntity
 import com.hiosdra.hreader.adapter.persistence.room.entity.FeedEntity
 import com.hiosdra.hreader.core.application.story.StoryLink
 import com.hiosdra.hreader.core.domain.model.ArticleStatus
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -30,9 +28,7 @@ class CurationArticleRepositoryIntegrationTest {
     private val stories = StoryRepository(database.articleStoryDao())
     private val repository = CurationArticleRepository(
         database.articleHistorySourceDao(),
-        database.articleMutationDao(),
-        ArticleMutationRepository(database.articleMutationDao(), database.articleStoryDao()),
-        database.articleTriageDao()
+        ArticleMutationRepository(database.articleMutationDao(), database.articleStoryDao())
     )
 
     @Before
@@ -60,27 +56,20 @@ class CurationArticleRepositoryIntegrationTest {
     }
 
     @Test
-    fun `marking read changes only the unread targets, not their story siblings`() = runBlocking {
-        val changed = repository.markRead(listOf(1L, 4L))
+    fun `briefing candidates retain story links and exclude read articles`() = runBlocking {
+        val rows = database.articleHistorySourceDao().briefCandidates(Instant.EPOCH, null, "model")
 
-        assertEquals(setOf(1L), changed)
-        assertEquals(setOf(2L, 3L), repository.observeUnread(listOf(1L, 2L, 3L, 4L)).first())
-
-        repository.markUnread(changed)
-
-        assertEquals(setOf(1L, 2L, 3L), repository.observeUnread(listOf(1L, 2L, 3L, 4L)).first())
+        assertEquals(listOf("3" to null, "2" to 1L, "1" to 1L), rows.map { it.id to it.storyId })
     }
 
     @Test
-    fun `articles the reader kept in triage are protected by url`() = runBlocking {
-        database.articleTriageDao().upsert(
-            listOf(
-                ArticleTriageEntity(1L, "VALUABLE", null, null, Instant.EPOCH, keptByUser = true),
-                ArticleTriageEntity(3L, "VALUABLE", null, null, Instant.EPOCH, keptByUser = false)
-            )
-        )
-
-        assertEquals(setOf("https://example.com/1"), repository.keptArticleUrls())
+    fun `mute rules still mark matching unread titles in the selected feed`() = runBlocking {
+        val feed = "https://verge.example/feed"
+        assertEquals(0, repository.markMatchingUnreadAsRead(feed, listOf("article 2")))
+        assertEquals(1, repository.markMatchingUnreadAsRead(feed, listOf("article 3")))
+        assertEquals(0, repository.markMatchingUnreadAsRead(feed, listOf("article 3")))
+        assertEquals(listOf("2", "1"), database.articleHistorySourceDao()
+            .briefCandidates(Instant.EPOCH, null, "model").map { it.id })
     }
 
     private fun article(

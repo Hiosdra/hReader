@@ -34,18 +34,3 @@ class StoredEmbeddingRow(
     val publishedAt: Instant,
     val feedUrl: String
 )
-
-class UrlEmbeddingRow(
-    val url: String,
-    val feedUrl: String,
-    val vector: ByteArray
-)
-
-class UrlStoryCandidateRow(
-    val articleId: String,
-    val url: String,
-    val feedUrl: String,
-    val title: String,
-    val preview: String?,
-    val publishedAt: Instant
-)

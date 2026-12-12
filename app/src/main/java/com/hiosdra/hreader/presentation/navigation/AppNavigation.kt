@@ -19,7 +19,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -28,8 +27,8 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import coil3.ImageLoader as CoilImageLoader
 import com.hiosdra.hreader.presentation.article.ArticleScreen
+import com.hiosdra.hreader.presentation.briefing.BriefingScreen
 import com.hiosdra.hreader.presentation.curation.CurationScreen
-import com.hiosdra.hreader.presentation.triage.TriageScreen
 import com.hiosdra.hreader.core.application.port.out.ArticleImageDownloader
 import com.hiosdra.hreader.core.application.port.out.ArticleImageLoader
 import com.hiosdra.hreader.core.application.port.out.ArticleImageSharer
@@ -295,30 +294,30 @@ fun AppNavigation(
                 viewModel = koinViewModel()
             )
         }
-        composable(Routes.CURATION) {
-            CurationScreen(
-                viewModel = koinViewModel(),
-                onBack = { navController.popBackStack() }
-            )
-        }
         composable(
-            route = Routes.TRIAGE,
+            route = Routes.BRIEFING,
             arguments = listOf(navArgument("feedId") { type = NavType.LongType })
-        ) { backStackEntry ->
-            val feedId = backStackEntry.arguments?.getLong("feedId") ?: return@composable
-            TriageScreen(
-                viewModel = koinViewModel(key = "triage-$feedId") { parametersOf(feedId) },
+        ) { entry ->
+            val feedId = entry.arguments?.getLong("feedId") ?: Routes.FEED_ID_NONE
+            BriefingScreen(
+                viewModel = koinViewModel { parametersOf(feedId) },
                 onBack = { navController.popBackStack() },
-                onOpenArticle = { articleId ->
+                onOpen = { id ->
                     navController.navigate(
                         Routes.article(
-                            feedId = feedId,
-                            startArticleId = articleId,
+                            feedId = null,
+                            startArticleId = id,
                             includeRead = true,
                             sessionStartMillis = System.currentTimeMillis()
                         )
                     )
                 }
+            )
+        }
+        composable(Routes.CURATION) {
+            CurationScreen(
+                viewModel = koinViewModel(),
+                onBack = { navController.popBackStack() },
             )
         }
     }
@@ -329,7 +328,7 @@ private fun MainWithSubscriptions(
     navController: NavHostController,
     mainViewModel: MainViewModel,
     feedsViewModel: FeedsViewModel,
-    networkStatus: NetworkStatus
+    networkStatus: NetworkStatus,
 ) {
     val drawerState = rememberSubscriptionsDrawerState()
     val scope = rememberCoroutineScope()
@@ -348,7 +347,6 @@ private fun MainWithSubscriptions(
         selectedFeedId = selectedFeedId,
         onSelectFeed = { selected -> selectedFeedId = selected },
         onFeedDetails = { navController.navigate(Routes.feed(it)) },
-        onReviewFeed = { navController.navigate(Routes.triage(it)) },
         onAddFeed = { navController.navigate(Routes.addFeed()) },
         viewModel = feedsViewModel,
         networkStatus = networkStatus,
@@ -360,7 +358,7 @@ private fun MainWithSubscriptions(
             feedId = selectedFeedId,
             viewModel = mainViewModel,
             onLeaveFeed = { selectedFeedId = null },
-            onFeedMarkedRead = onFeedMarkedRead
+            onFeedMarkedRead = onFeedMarkedRead,
         )
     }
 }

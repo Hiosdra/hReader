@@ -12,7 +12,6 @@ import java.util.Locale
 
 private const val MAX_JSON_CANDIDATES = 3
 private const val MUTE_RULES_MAX_OUTPUT_TOKENS = 500
-private const val NOISE_MAX_OUTPUT_TOKENS = 200
 private const val CURATION_TEMPERATURE = 0.2
 private const val OPENED_MARKER = "[OPENED] "
 private const val CURATION_TAG = "GemmaCuration"
@@ -43,18 +42,6 @@ class GemmaCurationAssistant(
         temperature = CURATION_TEMPERATURE
     ).mapCatching(::parseMuteRules)
 
-    override suspend fun findNoise(
-        feedTitle: String,
-        numberedArticles: List<String>,
-        keptTitles: List<String>
-    ): Result<Set<Int>> =
-        engine.generate(
-            systemPrompt = SYSTEM_PROMPT,
-            userPrompt = noisePrompt(feedTitle, numberedArticles, keptTitles),
-            maxOutputTokens = NOISE_MAX_OUTPUT_TOKENS,
-            temperature = CURATION_TEMPERATURE
-        ).mapCatching(::parseNoise)
-
     internal fun muteRulesPrompt(feedTitle: String, titles: List<TitleForSuggestion>): String = buildString {
         appendLine("Feed: $feedTitle")
         appendLine(
@@ -79,27 +66,6 @@ class GemmaCurationAssistant(
         }
     }
 
-    internal fun noisePrompt(
-        feedTitle: String,
-        numberedArticles: List<String>,
-        keptTitles: List<String> = emptyList()
-    ): String = buildString {
-        appendLine("Feed: $feedTitle")
-        appendLine("Below are numbered unread articles from this feed, each a title and the start of its text.")
-        appendLine(
-            "Pick the ones that are noise: deals and discounts, sponsored or promotional posts, giveaways, " +
-                "clickbait, thin listicles, minor rumours and repeated announcements. Everything else, such as " +
-                "news, analysis, reviews and guides, is valuable and must not be picked. When unsure, do not pick."
-        )
-        if (keptTitles.isNotEmpty()) {
-            appendLine("The person rescued these earlier picks from this feed, so similar articles are not noise:")
-            keptTitles.forEach { appendLine("- $it") }
-        }
-        appendLine("Answer with JSON only: {\"noise\":[2,5]}. Use an empty list when nothing is noise.")
-        appendLine("Articles:")
-        numberedArticles.forEach(::appendLine)
-    }
-
     internal fun parseMuteRules(raw: String): List<SuggestedMuteRule> =
         items(raw, "rules", identifyingKeys = RULE_NAME_KEYS).mapNotNull { rule ->
             val name = rule.text(RULE_NAME_KEYS)
@@ -107,18 +73,6 @@ class GemmaCurationAssistant(
             if (name.isEmpty() || keywords.isEmpty()) return@mapNotNull null
             SuggestedMuteRule(name, keywords, rule.text(REASON_KEYS))
         }.also { if (it.isEmpty()) logUnusable("mute rules", raw) }
-
-    internal fun parseNoise(raw: String): Set<Int> {
-        val noise = jsonObjectCandidates(raw, MAX_JSON_CANDIDATES).firstNotNullOfOrNull { candidate ->
-            val root = parse(candidate)?.lowercaseKeys() ?: return@firstNotNullOfOrNull null
-            if (NOISE_KEYS.none(root::containsKey)) null else root.list(NOISE_KEYS)
-        }
-        if (noise == null) {
-            logUnusable("noise", raw)
-            throw CurationParseException("The model answer has no \"noise\" list.")
-        }
-        return noise.flatMap(::articleNumbers).toSet()
-    }
 
     private fun items(raw: String, field: String, identifyingKeys: List<String>): List<Map<*, *>> {
         val complete = jsonObjectCandidates(raw, MAX_JSON_CANDIDATES).firstNotNullOfOrNull { candidate ->
@@ -153,12 +107,6 @@ class GemmaCurationAssistant(
         }
     }.orEmpty()
 
-    private fun articleNumbers(value: Any?): List<Int> = when (value) {
-        is Number -> listOf(value.toInt())
-        is String -> NUMBER.findAll(value).mapNotNull { it.value.toIntOrNull() }.toList()
-        else -> emptyList()
-    }
-
     private fun logUnusable(what: String, raw: String) {
         logWarning("Unusable $what from Gemma (${raw.length} chars): ${raw.take(LOGGED_ANSWER_CHARACTERS)}")
     }
@@ -166,10 +114,8 @@ class GemmaCurationAssistant(
     private companion object {
         const val MAX_SALVAGED_OBJECTS = 64
         const val LOGGED_ANSWER_CHARACTERS = 800
-        val NUMBER = Regex("\\d+")
         val RULE_NAME_KEYS = listOf("name", "label", "title")
         val KEYWORD_KEYS = listOf("keywords", "phrases", "keyword")
         val REASON_KEYS = listOf("reason", "why", "description")
-        val NOISE_KEYS = listOf("noise", "articles", "numbers", "ids", "items")
     }
 }

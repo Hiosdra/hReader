@@ -50,7 +50,7 @@ internal fun MainScreen(
     onLeaveFeed: () -> Unit = {},
     onFeedMarkedRead: (Long) -> Unit = {},
     feedId: Long? = null,
-    viewModel: MainViewModel
+    viewModel: MainViewModel,
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val articles = viewModel.articles.collectAsLazyPagingItems()
@@ -186,6 +186,7 @@ internal fun MainScreen(
                         onDismissOfflineBanner = { offlineBannerDismissed = true },
                         onOpenSubscriptions = onOpenSubscriptions,
                         onOpenSettings = { navController.navigate(Routes.SETTINGS) },
+                        onOpenBriefing = { navController.navigate(Routes.briefing(feedId)) },
                         onOpenCuration = { navController.navigate(Routes.CURATION) },
                         onDismissAiModelWarning = viewModel::dismissAiModelWarning,
                         onRefresh = viewModel::refreshFromNetwork,
@@ -193,7 +194,6 @@ internal fun MainScreen(
                         onShowReadArticles = viewModel::setShowReadArticles,
                         onPrepareOffline = viewModel::prepareForOffline,
                         onLeaveFeed = onLeaveFeed,
-                        onReviewFeed = { navController.navigate(Routes.triage(it)) },
                         snackbarHostState = snackbarHostState,
                         snackbarScope = snackbarScope,
                         offlineStartedMessage = offlineStartedMessage
@@ -256,7 +256,7 @@ internal fun MainScreen(
                         readStateAnimationEnabled = !uiState.isBulkReadStateUpdating &&
                             uiState.syncState != com.hiosdra.hreader.core.application.sync.SyncOperationState.RUNNING,
                         contentPadding = PaddingValues(bottom = dockHeight + 32.dp),
-                        onImpressions = viewModel::recordImpressions
+                        onImpressions = viewModel::recordImpressions,
                     )
                 }
             }

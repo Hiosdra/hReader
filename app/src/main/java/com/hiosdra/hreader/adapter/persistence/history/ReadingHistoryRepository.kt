@@ -14,7 +14,6 @@ import com.hiosdra.hreader.core.application.history.ReadingSession
 import com.hiosdra.hreader.core.application.port.out.ReadingHistoryStore
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
-import java.time.Duration
 import java.time.Instant
 
 private val BULK_READ_INTERACTIONS = listOf(
@@ -92,6 +91,14 @@ class ReadingHistoryRepository(
         )
     }
 
+    override suspend fun recordInteractions(
+        entryIds: Set<Long>,
+        interaction: ArticleInteraction,
+        occurredAt: Instant
+    ) {
+        history.insertInteractions(sourcesFor(entryIds).map { it.toInteraction(interaction, occurredAt) })
+    }
+
     override suspend fun recordBulkRead(markedAt: Instant, interaction: ArticleInteraction) {
         val events = articles.getSourcesReadAt(markedAt).map { it.toInteraction(interaction, markedAt) }
         if (events.isNotEmpty()) history.insertInteractions(events)
@@ -99,11 +106,6 @@ class ReadingHistoryRepository(
 
     override suspend fun forgetBulkRead(markedAt: Instant) {
         history.deleteInteractionsAt(markedAt.toEpochMilli(), BULK_READ_INTERACTIONS)
-    }
-
-    override suspend fun forgetInteraction(entryId: Long, interaction: ArticleInteraction) {
-        val articleKey = sourcesFor(listOf(entryId)).firstOrNull()?.articleKey() ?: entryKey(entryId)
-        history.deleteInteractions(articleKey, interaction.name)
     }
 
     override fun observeSummary(): Flow<ReadingHistorySummary> = history.observeSummary().map { it.toSummary() }
@@ -121,31 +123,6 @@ class ReadingHistoryRepository(
 
     override suspend fun openedArticleUrls(since: Instant): Set<String> =
         history.openedArticleUrls(since.toEpochMilli()).toSet()
-
-    override suspend fun ignoredInList(articleUrls: Collection<String>, minImpressions: Int, minSpan: Duration): Set<String> =
-        articleUrls.map(String::trim).filter(String::isNotEmpty).distinct()
-            .chunked(SQLITE_VARIABLE_CHUNK)
-            .flatMap { history.ignoredInList(it, minImpressions, minSpan.toMillis()) }
-            .toSet()
-
-    override suspend fun interactedArticleUrls(interaction: ArticleInteraction, since: Instant): Set<String> =
-        history.interactedArticleUrls(interaction.name, since.toEpochMilli()).toSet()
-
-    override suspend fun recentInteractionTitles(
-        feedUrl: String,
-        interaction: ArticleInteraction,
-        limit: Int
-    ): List<String> = history.recentInteractionTitles(feedUrl, interaction.name, limit)
-
-    override suspend fun interactionCounts(
-        interactions: Collection<ArticleInteraction>,
-        since: Instant
-    ): Map<ArticleInteraction, Int> {
-        if (interactions.isEmpty()) return emptyMap()
-        val counts = history.interactionCounts(interactions.map { it.name }, since.toEpochMilli())
-            .associate { it.type to it.count }
-        return interactions.associateWith { counts[it.name] ?: 0 }
-    }
 
     private suspend fun sourcesFor(entryIds: Collection<Long>): List<ArticleHistorySource> =
         entryIds.map(Long::toString).chunked(SQLITE_VARIABLE_CHUNK).flatMap { articles.getSources(it) }
@@ -179,7 +156,6 @@ class ReadingHistoryRepository(
         sessionCount = sessionCount,
         impressionCount = impressionCount,
         interactionCount = interactionCount,
-        interestSignalCount = interestSignalCount,
         since = since?.let(Instant::ofEpochMilli)
     )
 

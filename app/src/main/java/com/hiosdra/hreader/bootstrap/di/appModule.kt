@@ -1,5 +1,11 @@
 package com.hiosdra.hreader.bootstrap.di
 
+import com.hiosdra.hreader.adapter.ai.gemma.GemmaBriefWriter
+import com.hiosdra.hreader.adapter.persistence.BriefingRepository
+import com.hiosdra.hreader.core.application.port.out.BriefWriter
+import com.hiosdra.hreader.core.application.port.out.BriefingSource
+import com.hiosdra.hreader.core.application.usecase.briefing.BriefingUseCase
+import com.hiosdra.hreader.presentation.briefing.BriefingViewModel
 import androidx.room.Room
 import com.hiosdra.hreader.R
 import com.hiosdra.hreader.adapter.persistence.room.AppDatabase
@@ -17,19 +23,12 @@ import com.hiosdra.hreader.core.application.port.out.CurationArticleSource
 import com.hiosdra.hreader.core.application.port.out.CurationAssistant
 import com.hiosdra.hreader.core.application.port.out.CurationStore
 import com.hiosdra.hreader.core.application.usecase.curation.CurationUseCase
-import com.hiosdra.hreader.core.application.usecase.triage.ArticleTriageUseCase
-import com.hiosdra.hreader.core.application.port.out.TriageArticleSource
-import com.hiosdra.hreader.core.application.port.out.InterestProfileStore
-import com.hiosdra.hreader.adapter.persistence.TriageArticleRepository
-import com.hiosdra.hreader.adapter.persistence.history.InterestProfileRepository
 import com.hiosdra.hreader.entrypoint.worker.FeedCurationWorker
 import com.hiosdra.hreader.presentation.curation.CurationViewModel
-import com.hiosdra.hreader.presentation.triage.TriageViewModel
 import com.hiosdra.hreader.adapter.persistence.FeedBoilerplateRepository
 import com.hiosdra.hreader.adapter.persistence.FeedBoilerplateSource
 import com.hiosdra.hreader.adapter.persistence.history.room.READING_HISTORY_DATABASE_NAME
 import com.hiosdra.hreader.adapter.persistence.history.room.ReadingHistoryDatabase
-import com.hiosdra.hreader.adapter.persistence.history.room.READING_HISTORY_MIGRATION_1_2
 import com.hiosdra.hreader.adapter.preferences.ReadingHistoryPreferencesStore
 import com.hiosdra.hreader.core.application.port.out.ReadingHistoryPreferences
 import com.hiosdra.hreader.core.application.port.out.ReadingHistoryStore
@@ -202,8 +201,7 @@ val appModule = module {
             androidApplication(),
             ReadingHistoryDatabase::class.java,
             READING_HISTORY_DATABASE_NAME
-        ).addMigrations(READING_HISTORY_MIGRATION_1_2)
-            .build()
+        ).build()
     }
     single { get<ReadingHistoryDatabase>().readingHistoryDao() }
     single { get<AppDatabase>().articleHistorySourceDao() }
@@ -384,24 +382,12 @@ val appModule = module {
     }
     single<SentryPreferences> { SentryPreferencesStore(get()) }
     single<PerformancePreferences> { PerformancePreferencesStore(get(), get()) }
+    single<BriefingSource> { BriefingRepository(get(), get(), get(), get()) }
+    single<BriefWriter> { GemmaBriefWriter(get()) }
+    single { BriefingUseCase(get(), get(), get(), get(), get()) }
+    viewModel { params -> BriefingViewModel(params.get(), get()) }
     single<CurationStore> { CurationPreferencesStore(get(), get()) }
-    single<CurationArticleSource> { CurationArticleRepository(get(), get(), get(), get()) }
-    single { get<AppDatabase>().articleTriageDao() }
-    single<TriageArticleSource> { TriageArticleRepository(get()) }
-    single<InterestProfileStore> { InterestProfileRepository(get(), get()) }
-    single {
-        ArticleTriageUseCase(
-            source = get<TriageArticleSource>(),
-            interests = get<InterestProfileStore>(),
-            history = get<ReadingHistoryStore>(),
-            curation = get<CurationStore>(),
-            articles = get<CurationArticleSource>(),
-            assistant = get<CurationAssistant>(),
-            embedder = get<TextEmbedder>(),
-            stories = get<StoryStore>(),
-            historyWrites = get<ReadingHistoryUseCase>()
-        )
-    }
+    single<CurationArticleSource> { CurationArticleRepository(get(), get()) }
     single {
         CurationUseCase(
             store = get<CurationStore>(),
@@ -552,10 +538,9 @@ val appModule = module {
     worker { FullPageSyncWorker(get(), get(), get(), get(), get(), get(), get(), get()) }
     worker { TtsModelDownloadWorker(get(), get(), get(), get()) }
     worker { GemmaModelDownloadWorker(get(), get(), get(), get()) }
-    worker { FeedCurationWorker(get(), get(), get(), get()) }
+    worker { FeedCurationWorker(get(), get(), get()) }
     worker { StoryGroupingWorker(get(), get(), get()) }
     viewModel { CurationViewModel(get()) }
-    viewModel { params -> TriageViewModel(params.get(), get(), get()) }
     viewModel { MainViewModel(get(), get(), get(), get()) }
     viewModel { FeedsViewModel(get(), get<SyncHealthUseCase>().observeSyncActivity()) }
     viewModel { ArticleViewModel(get(), get(), get()) }

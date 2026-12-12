@@ -28,21 +28,8 @@ class GemmaCurationAssistantTest {
     }
 
     @Test
-    fun `noise numbers are read as numbers or strings from json surrounded by prose`() {
-        val raw = "Here you go: {\"noise\":[1,\"#4\",\"x\"]}"
-
-        assertEquals(setOf(1, 4), assistant.parseNoise(raw))
-    }
-
-    @Test
-    fun `an empty noise list means everything is valuable`() {
-        assertEquals(emptySet<Int>(), assistant.parseNoise("{\"noise\":[]}"))
-    }
-
-    @Test
     fun `answers without the expected list are rejected`() {
-        assertThrows(CurationParseException::class.java) { assistant.parseNoise("no json here") }
-        assertThrows(CurationParseException::class.java) { assistant.parseNoise("{\"other\":[1]}") }
+        assertThrows(CurationParseException::class.java) { assistant.parseMuteRules("no json here") }
     }
 
     @Test
@@ -55,22 +42,5 @@ class GemmaCurationAssistantTest {
         assertTrue(prompt.contains("- [OPENED] Read me"))
         assertTrue(prompt.contains("- Skip me"))
         assertTrue(prompt.contains("in Polish"))
-    }
-
-    @Test
-    fun `the noise prompt lists the numbered articles of one feed`() {
-        val prompt = assistant.noisePrompt("Tech", listOf("1. Phone review — Hands on", "2. 30% off chargers"))
-
-        assertTrue(prompt.contains("Feed: Tech"))
-        assertTrue(prompt.contains("2. 30% off chargers"))
-    }
-
-    @Test
-    fun `the noise prompt names what the reader rescued before`() {
-        val withKept = assistant.noisePrompt("Tech", listOf("1. Phone review"), listOf("Kernel release notes"))
-        val withoutKept = assistant.noisePrompt("Tech", listOf("1. Phone review"))
-
-        assertTrue(withKept.contains("- Kernel release notes"))
-        assertTrue(!withoutKept.contains("rescued"))
     }
 }

@@ -1,0 +1,19 @@
+package com.hiosdra.hreader.core.application.port.out
+
+import com.hiosdra.hreader.core.application.briefing.BriefArticle
+import com.hiosdra.hreader.core.application.briefing.ItemKey
+import com.hiosdra.hreader.core.application.briefing.Pick
+import com.hiosdra.hreader.core.application.briefing.Signal
+import java.time.Instant
+
+internal interface BriefingSource {
+    suspend fun candidates(since: Instant, feedId: Long?): List<BriefArticle>
+    suspend fun signals(since: Instant): List<Signal>
+    suspend fun reviewed(since: Instant): Set<ItemKey>
+    suspend fun saved(): List<BriefArticle>
+    fun save(article: BriefArticle, keep: Boolean)
+}
+
+internal fun interface BriefWriter {
+    suspend fun summarize(pick: Pick): Result<String>
+}

@@ -24,7 +24,6 @@ fun SubscriptionsDrawer(
     selectedFeedId: Long?,
     onSelectFeed: (Long?) -> Unit,
     onFeedDetails: (Long) -> Unit,
-    onReviewFeed: (Long) -> Unit,
     onAddFeed: () -> Unit,
     viewModel: FeedsViewModel,
     networkStatus: NetworkStatus,
@@ -50,7 +49,6 @@ fun SubscriptionsDrawer(
                     visible = drawerState.isOpen,
                     onSelectFeed = { feedId -> closeThen { onSelectFeed(feedId) } },
                     onFeedDetails = { feedId -> closeThen { onFeedDetails(feedId) } },
-                    onReviewFeed = { feedId -> closeThen { onReviewFeed(feedId) } },
                     onAddFeed = { closeThen(onAddFeed) },
                     viewModel = viewModel,
                     networkStatus = networkStatus

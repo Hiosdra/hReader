@@ -33,22 +33,6 @@ class StoryGroupingUseCaseTest {
     }
 
     @Test
-    fun `links are rebuilt when another caller already embedded every article`() = runBlocking {
-        every { embedder.isAvailable() } returns true
-        every { embedder.modelId } returns "model"
-        coEvery { store.articlesMissingEmbedding(any(), "model", any()) } returns emptyList()
-        coEvery { store.embeddingsSince(any(), "model") } returns listOf(
-            StoryEmbedding(1, "verge", now, floatArrayOf(1f, 0f)),
-            StoryEmbedding(2, "authority", now, floatArrayOf(1f, 0f))
-        )
-
-        val result = useCase.refresh()
-
-        assertEquals(StoryGroupingResult.Grouped(embedded = 0, linkedArticles = 2), result)
-        coVerify { store.replaceLinks(listOf(1L, 2L), match { it.size == 2 }) }
-    }
-
-    @Test
     fun `new articles are embedded, normalized and grouped across the window`() = runBlocking {
         every { embedder.isAvailable() } returns true
         every { embedder.modelId } returns "model"

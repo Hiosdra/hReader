@@ -83,27 +83,9 @@ network belongs.
 - Per-feed boilerplate (text blocks repeated across most of a feed's latest articles) is learned in
   memory by `FeedBoilerplateRepository`, refreshed on sync, and stripped only from the start and end
   of previews and reader content.
-- `FeedCurationWorker` runs every few hours while charging. It triages recent unread articles and,
-  weekly, suggests mute rules from skipped titles with the on-device Gemma model. Suggestions are
-  checked in code before they are shown: a rule that matches an article the reader opened is dropped.
-- Triage is per source and labels each article as interest, valuable or noise. Noise comes first from
-  hard signals (a mute rule, a story already read elsewhere, shown at least four times over twelve
-  hours in the list and never opened), then from Gemma, whose prompt lists the titles the reader kept
-  from that feed's noise. Hard decisions and each Gemma batch are saved as they are made.
-- Interest compares EmbeddingGemma vectors with the reader's deep reads in code, never with the model.
-  It needs twenty deep reads; deep reads still in the cache are embedded on demand to reach them. The
-  threshold is calibrated per reader from how close their deep reads are to each other, floored at 0.5,
-  and valuable articles are rescored as the profile grows.
-- Labels live in the `article_triage` cache table and are wiped with the cache. The reader's deep-read
-  vectors live in `interest_signals` in the history database so the profile survives cache eviction
-  and backend switches.
-- Noise is only proposed: the triage screen, opened from a chip on the feed's article list, its drawer menu or its details, marks it
-  read on one tap with undo and never expands to story siblings. Classified articles are rechecked for
-  hard noise on every run. Keeping an article is stored on its triage row: it moves to valuable for good
-  and protects it from mute rule suggestions. Nothing is marked read automatically except by accepted
-  mute rules.
-- Triage outcomes (noise marked read or undone, articles kept, articles opened per section) are
-  recorded as reading history interactions and shown on the triage screen for the last 30 days.
+- `FeedCurationWorker` checks every few hours while charging whether weekly mute rule suggestions
+  are due. On-device Gemma suggests rules from skipped titles. A rule matching an article the
+  reader opened is dropped.
 - Accepted mute rules match titles with plain keywords, never with the model, and mark matching new
   articles read during sync. Rules and proposals live in `hreader_prefs` as JSON.
 

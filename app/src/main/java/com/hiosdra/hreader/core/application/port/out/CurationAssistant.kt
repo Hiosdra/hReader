@@ -8,10 +8,4 @@ interface CurationAssistant {
         feedTitle: String,
         titles: List<TitleForSuggestion>
     ): Result<List<SuggestedMuteRule>>
-
-    suspend fun findNoise(
-        feedTitle: String,
-        numberedArticles: List<String>,
-        keptTitles: List<String> = emptyList()
-    ): Result<Set<Int>>
 }

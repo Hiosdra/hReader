@@ -35,7 +35,6 @@ internal class CacheDataCleaner(
             db.fullSyncSeenDao().deleteAll()
             db.articleStoryDao().clearEmbeddings()
             db.articleStoryDao().clearLinks()
-            db.articleTriageDao().clearAll()
         }
     }
 

@@ -9,6 +9,18 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 abstract class ReadingHistoryDao {
+    @Query("""
+        SELECT * FROM reading_sessions WHERE endedAt >= :since AND maxProgress >= 0.65
+        AND activeMillis >= 20000 ORDER BY endedAt DESC LIMIT 100
+    """)
+    abstract suspend fun recentDeepReads(since: Long): List<ReadingSessionEntity>
+
+    @Query("""
+        SELECT * FROM interaction_events WHERE type IN (:types) AND occurredAt >= :since
+        ORDER BY occurredAt DESC, id DESC LIMIT :limit
+    """)
+    abstract suspend fun recentChoices(types: List<String>, since: Long, limit: Int = 400): List<InteractionEventEntity>
+
     @Insert
     abstract suspend fun insertSession(session: ReadingSessionEntity)
 
@@ -51,9 +63,6 @@ abstract class ReadingHistoryDao {
         }
     }
 
-    @Query("DELETE FROM interaction_events WHERE articleKey = :articleKey AND type = :type")
-    abstract suspend fun deleteInteractions(articleKey: String, type: String)
-
     @Query("DELETE FROM interaction_events WHERE occurredAt = :occurredAt AND type IN (:types)")
     abstract suspend fun deleteInteractionsAt(occurredAt: Long, types: List<String>)
 
@@ -63,13 +72,11 @@ abstract class ReadingHistoryDao {
             (SELECT COUNT(*) FROM reading_sessions) AS sessionCount,
             (SELECT COUNT(*) FROM list_impressions) AS impressionCount,
             (SELECT COUNT(*) FROM interaction_events) AS interactionCount,
-            (SELECT COUNT(*) FROM interest_signals) AS interestSignalCount,
             (
                 SELECT MIN(oldest) FROM (
                     SELECT MIN(startedAt) AS oldest FROM reading_sessions
                     UNION ALL SELECT MIN(firstSeenAt) FROM list_impressions
                     UNION ALL SELECT MIN(occurredAt) FROM interaction_events
-                    UNION ALL SELECT MIN(readAt) FROM interest_signals
                 )
             ) AS since
         """
@@ -78,76 +85,6 @@ abstract class ReadingHistoryDao {
 
     @Query("SELECT DISTINCT articleUrl FROM reading_sessions WHERE startedAt >= :since AND articleUrl IS NOT NULL")
     abstract suspend fun openedArticleUrls(since: Long): List<String>
-
-    @Query(
-        """
-        SELECT DISTINCT i.articleUrl FROM list_impressions i
-        WHERE i.articleUrl IN (:articleUrls) AND i.seenCount >= :minImpressions
-            AND i.lastSeenAt - i.firstSeenAt >= :minSpanMillis
-            AND NOT EXISTS (SELECT 1 FROM reading_sessions s WHERE s.articleUrl = i.articleUrl)
-        """
-    )
-    abstract suspend fun ignoredInList(articleUrls: List<String>, minImpressions: Int, minSpanMillis: Long): List<String>
-
-    @Query(
-        "SELECT DISTINCT articleUrl FROM interaction_events " +
-            "WHERE type = :type AND occurredAt >= :since AND articleUrl IS NOT NULL"
-    )
-    abstract suspend fun interactedArticleUrls(type: String, since: Long): List<String>
-
-    @Query(
-        """
-        SELECT title FROM interaction_events
-        WHERE feedUrl = :feedUrl AND type = :type AND title IS NOT NULL
-        GROUP BY articleKey
-        ORDER BY MAX(occurredAt) DESC
-        LIMIT :limit
-        """
-    )
-    abstract suspend fun recentInteractionTitles(feedUrl: String, type: String, limit: Int): List<String>
-
-    @Query(
-        "SELECT type, COUNT(*) AS count FROM interaction_events " +
-            "WHERE occurredAt >= :since AND type IN (:types) GROUP BY type"
-    )
-    abstract suspend fun interactionCounts(types: List<String>, since: Long): List<InteractionCountRow>
-
-    @Query(
-        """
-        SELECT s.articleKey AS articleKey, s.articleUrl AS articleUrl, s.feedUrl AS feedUrl, MAX(s.endedAt) AS readAt
-        FROM reading_sessions s
-        WHERE s.articleUrl IS NOT NULL AND s.startedAt >= :since
-            AND NOT EXISTS (SELECT 1 FROM interest_signals i WHERE i.articleKey = s.articleKey)
-        GROUP BY s.articleKey
-        HAVING SUM(s.activeMillis) >= :minActiveMillis
-            OR (MAX(s.maxProgress) >= :minProgress AND SUM(s.activeMillis) >= :minActiveMillisWithProgress)
-        ORDER BY readAt DESC, s.articleKey
-        LIMIT :limit OFFSET :offset
-        """
-    )
-    abstract suspend fun deepReadsWithoutSignal(
-        since: Long,
-        minActiveMillis: Long,
-        minProgress: Float,
-        minActiveMillisWithProgress: Long,
-        limit: Int,
-        offset: Int
-    ): List<DeepReadRow>
-
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
-    abstract suspend fun insertInterestSignals(signals: List<InterestSignalEntity>)
-
-    @Query("SELECT vector FROM interest_signals WHERE modelId = :modelId ORDER BY readAt DESC LIMIT :limit")
-    abstract suspend fun interestVectors(modelId: String, limit: Int): List<ByteArray>
-
-    @Query("SELECT COUNT(*) FROM interest_signals WHERE modelId = :modelId")
-    abstract suspend fun interestSignalCount(modelId: String): Int
-
-    @Query("DELETE FROM interest_signals WHERE readAt < :cutoff")
-    abstract suspend fun deleteInterestSignalsBefore(cutoff: Long): Int
-
-    @Query("DELETE FROM interest_signals")
-    abstract suspend fun clearInterestSignals()
 
     @Query("SELECT * FROM reading_sessions ORDER BY startedAt")
     abstract suspend fun allSessions(): List<ReadingSessionEntity>
@@ -169,8 +106,7 @@ abstract class ReadingHistoryDao {
 
     @Transaction
     open suspend fun pruneBefore(cutoff: Long): Int =
-        deleteSessionsBefore(cutoff) + deleteImpressionsBefore(cutoff) + deleteInteractionsBefore(cutoff) +
-            deleteInterestSignalsBefore(cutoff)
+        deleteSessionsBefore(cutoff) + deleteImpressionsBefore(cutoff) + deleteInteractionsBefore(cutoff)
 
     @Query("DELETE FROM reading_sessions")
     abstract suspend fun clearSessions()
@@ -186,6 +122,5 @@ abstract class ReadingHistoryDao {
         clearSessions()
         clearImpressions()
         clearInteractions()
-        clearInterestSignals()
     }
 }

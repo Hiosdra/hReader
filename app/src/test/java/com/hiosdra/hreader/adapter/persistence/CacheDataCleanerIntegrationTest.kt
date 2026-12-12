@@ -12,7 +12,6 @@ import com.hiosdra.hreader.adapter.persistence.room.entity.ArticleImage
 import com.hiosdra.hreader.adapter.persistence.room.entity.ArticleImageManifest
 import com.hiosdra.hreader.adapter.persistence.room.entity.ArticlePageSnapshot
 import com.hiosdra.hreader.adapter.persistence.room.entity.ArticleReadingPosition
-import com.hiosdra.hreader.adapter.persistence.room.entity.ArticleTriageEntity
 import com.hiosdra.hreader.adapter.persistence.room.entity.FeedEntity
 import com.hiosdra.hreader.adapter.persistence.room.entity.FullSyncSeenEntity
 import com.hiosdra.hreader.core.domain.model.ArticleStatus
@@ -40,21 +39,6 @@ class CacheDataCleanerIntegrationTest {
         AppDatabase::class.java
     ).allowMainThreadQueries().build()
     private val cleaner = CacheDataCleaner(database, imagesDir, pagesDir)
-
-    @Test
-    fun `clearAll forgets triage labels of the previous backend's articles`() = kotlinx.coroutines.runBlocking {
-        seedCache()
-        database.articleTriageDao().upsert(
-            listOf(ArticleTriageEntity(1L, "NOISE", "MODEL", null, Instant.EPOCH, keptByUser = false))
-        )
-
-        cleaner.clearAll()
-
-        database.query("SELECT COUNT(*) FROM article_triage", null).use { cursor ->
-            cursor.moveToFirst()
-            assertEquals(0, cursor.getInt(0))
-        }
-    }
 
     @After
     fun tearDown() {

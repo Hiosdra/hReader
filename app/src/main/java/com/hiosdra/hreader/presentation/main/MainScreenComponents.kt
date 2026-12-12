@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Done
-import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
@@ -239,14 +238,14 @@ internal fun InitialSyncState(modifier: Modifier) {
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun ArticleScopeBar(
+    onOpenBriefing: () -> Unit,
     feedId: Long?,
     feedTitle: String?,
     searchQuery: String,
     showReadArticles: Boolean,
     onShowReadArticles: (Boolean) -> Unit,
     onClearSearch: () -> Unit,
-    onLeaveFeed: () -> Unit,
-    onReviewFeed: (Long) -> Unit
+    onLeaveFeed: () -> Unit
 ) {
     Surface(
         color = MaterialTheme.colorScheme.surface,
@@ -271,6 +270,9 @@ internal fun ArticleScopeBar(
                 onClick = { onShowReadArticles(true) },
                 label = { Text(stringResource(R.string.main_scope_all)) }
             )
+            if (searchQuery.isBlank()) {
+                AssistChip(onClick = onOpenBriefing, label = { Text(stringResource(R.string.brief_title)) })
+            }
             if (feedId != null) {
                 AssistChip(
                     onClick = onLeaveFeed,
@@ -281,11 +283,6 @@ internal fun ArticleScopeBar(
                             overflow = TextOverflow.Ellipsis
                         )
                     }
-                )
-                AssistChip(
-                    onClick = { onReviewFeed(feedId) },
-                    label = { Text(stringResource(R.string.triage_review_feed)) },
-                    leadingIcon = { Icon(Icons.Filled.Check, contentDescription = null) }
                 )
             }
             if (searchQuery.isNotBlank()) {

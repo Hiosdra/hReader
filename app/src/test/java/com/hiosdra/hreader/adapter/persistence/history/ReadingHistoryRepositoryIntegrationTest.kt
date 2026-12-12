@@ -2,9 +2,13 @@ package com.hiosdra.hreader.adapter.persistence.history
 
 import android.app.Application
 import androidx.room.Room
-import com.hiosdra.hreader.adapter.persistence.history.room.InteractionEventEntity
+import com.hiosdra.hreader.adapter.persistence.BriefingRepository
+import com.hiosdra.hreader.adapter.preferences.PreferenceStorage
+import com.hiosdra.hreader.core.application.briefing.Response
+import com.hiosdra.hreader.core.application.port.out.TextEmbedder
+import io.mockk.every
+import io.mockk.mockk
 import com.hiosdra.hreader.adapter.persistence.history.room.ReadingHistoryDatabase
-import com.hiosdra.hreader.adapter.persistence.StoryRepository
 import com.hiosdra.hreader.adapter.persistence.room.AppDatabase
 import com.hiosdra.hreader.adapter.persistence.room.entity.ArticleContent
 import com.hiosdra.hreader.adapter.persistence.room.entity.ArticleEntity
@@ -149,33 +153,6 @@ class ReadingHistoryRepositoryIntegrationTest {
     }
 
     @Test
-    fun `forgetting an interaction removes only that type for that article identity`() = runBlocking {
-        repository.recordInteraction(1L, ArticleInteraction.KEPT_FROM_NOISE, Instant.parse("2026-12-01T00:00:00Z"))
-        repository.recordInteraction(1L, ArticleInteraction.SHARED, Instant.parse("2026-12-01T00:00:00Z"))
-        history.insertInteractions(
-            listOf(
-                InteractionEventEntity(
-                    articleKey = "https://old.example/feed|https://old.example/1",
-                    entryId = 1L,
-                    articleUrl = "https://old.example/1",
-                    title = "Previous backend",
-                    feedUrl = "https://old.example/feed",
-                    feedTitle = "Old",
-                    type = ArticleInteraction.KEPT_FROM_NOISE.name,
-                    occurredAt = 0L
-                )
-            )
-        )
-
-        repository.forgetInteraction(1L, ArticleInteraction.KEPT_FROM_NOISE)
-
-        assertEquals(
-            listOf(ArticleInteraction.KEPT_FROM_NOISE.name to "Previous backend", ArticleInteraction.SHARED.name to "First"),
-            history.allInteractions().map { it.type to it.title }
-        )
-    }
-
-    @Test
     fun `summary counts every table and reports the oldest record`() = runBlocking {
         repository.recordImpressions(listOf(1L), Instant.parse("2026-11-01T00:00:00Z"))
         repository.recordSession(session(entryId = 1L))
@@ -219,6 +196,47 @@ class ReadingHistoryRepositoryIntegrationTest {
         assertTrue(repository.observeSummary().first().isEmpty)
     }
 
+    @Test
+    fun briefingScopesUnreadAndKeepsFeedbackSeparateFromReadStatus() = runBlocking {
+        val storage = PreferenceStorage(RuntimeEnvironment.getApplication())
+        try {
+            val embedder = mockk<TextEmbedder>()
+            every { embedder.modelId } returns "test"
+            val source = BriefingRepository(cache.articleHistorySourceDao(), history, embedder, storage)
+            val item = source.candidates(Instant.EPOCH, null).single()
+            assertEquals(1L, item.id)
+            assertEquals(item, source.candidates(Instant.EPOCH, 7L).single())
+            assertTrue(source.candidates(Instant.EPOCH, 8L).isEmpty())
+            assertTrue(source.candidates(item.published.plusSeconds(1), null).isEmpty())
+
+            repository.recordSession(session(2))
+            repository.recordSession(session(3).copy(activeDuration = Duration.ofSeconds(2)))
+            repository.recordInteraction(1, ArticleInteraction.BRIEF_LESS, item.published)
+            repository.recordInteraction(1, ArticleInteraction.BRIEF_RESET, item.published)
+            assertEquals("Second", source.signals(Instant.EPOCH).single().title)
+            repository.recordInteraction(1, ArticleInteraction.BRIEF_KNOWN, item.published)
+            assertEquals(Response.KNOWN, source.signals(Instant.EPOCH).first().response)
+            repository.recordInteraction(1, ArticleInteraction.BRIEF_REVIEWED, item.published)
+            assertEquals(setOf(item.key), source.reviewed(Instant.EPOCH))
+            assertTrue(source.reviewed(item.published.plusSeconds(1)).isEmpty())
+            repository.clear()
+            assertTrue(source.signals(Instant.EPOCH).isEmpty())
+            assertTrue(source.reviewed(Instant.EPOCH).isEmpty())
+            assertEquals(item, source.candidates(Instant.EPOCH, null).single())
+
+            storage.awaitReady()
+            source.save(item, true)
+            storage.awaitWrites()
+            assertEquals(item, source.saved().single())
+            cache.articleRecordDao().insertArticles(listOf(article("1", "https://other.example/", "Different")))
+            assertTrue(source.saved().isEmpty())
+            source.save(item, false)
+            storage.awaitWrites()
+        } finally {
+            storage.close()
+        }
+    }
+
     private fun article(id: String, url: String, title: String, readAt: Instant? = null) = ArticleEntity(
         id = id,
         title = title,
@@ -232,76 +250,6 @@ class ReadingHistoryRepositoryIntegrationTest {
         status = if (readAt == null) ArticleStatus.UNREAD else ArticleStatus.READ,
         readAt = readAt
     )
-
-    @Test
-    fun `deep reads with an embedding become interest signals once`() = runBlocking {
-        repository.recordSession(session(entryId = 1L))
-        StoryRepository(cache.articleStoryDao()).saveEmbeddings(
-            mapOf(1L to floatArrayOf(0.6f, 0.8f)),
-            "model",
-            Instant.parse("2026-12-01T12:00:00Z")
-        )
-        val profile = InterestProfileRepository(history, cache.articleStoryDao())
-
-        assertEquals(1, profile.captureDeepReads(Instant.parse("2026-11-01T00:00:00Z"), "model"))
-        assertEquals(0, profile.captureDeepReads(Instant.parse("2026-11-01T00:00:00Z"), "model"))
-        cache.articleRecordDao().clearAll()
-
-        assertEquals(listOf(0.6f, 0.8f), profile.signals("model").single().toList())
-        assertTrue(profile.signals("other").isEmpty())
-    }
-
-    @Test
-    fun `articles shown often across a day but never opened count as ignored`() = runBlocking {
-        repeat(4) { day ->
-            repository.recordImpressions(listOf(1L, 2L), Instant.parse("2026-12-0${day + 1}T10:00:00Z"))
-        }
-        repeat(4) { minute ->
-            repository.recordImpressions(listOf(3L), Instant.parse("2026-12-01T10:0$minute:00Z"))
-        }
-        repository.recordSession(session(entryId = 1L))
-        val urls = listOf("https://example.com/one", "https://example.com/two", "https://example.com/three")
-
-        val ignored = repository.ignoredInList(urls, 4, Duration.ofHours(12))
-
-        assertEquals(setOf("https://example.com/two"), ignored)
-    }
-
-    @Test
-    fun `triage interactions are counted, listed by feed and found by url`() = runBlocking {
-        val at = Instant.parse("2026-12-01T12:00:00Z")
-        repository.recordInteraction(1L, ArticleInteraction.KEPT_FROM_NOISE, at)
-        repository.recordInteraction(2L, ArticleInteraction.KEPT_FROM_NOISE, at.plusSeconds(60))
-        repository.recordInteraction(2L, ArticleInteraction.MARKED_READ_AS_NOISE, at)
-
-        val counts = repository.interactionCounts(
-            listOf(ArticleInteraction.KEPT_FROM_NOISE, ArticleInteraction.MARKED_READ_AS_NOISE, ArticleInteraction.SHARED),
-            at.minusSeconds(1)
-        )
-
-        assertEquals(2, counts[ArticleInteraction.KEPT_FROM_NOISE])
-        assertEquals(1, counts[ArticleInteraction.MARKED_READ_AS_NOISE])
-        assertEquals(0, counts[ArticleInteraction.SHARED])
-        assertEquals(
-            listOf("Second", "First"),
-            repository.recentInteractionTitles("https://example.com/feed.xml", ArticleInteraction.KEPT_FROM_NOISE, 5)
-        )
-        assertEquals(
-            setOf("https://example.com/one", "https://example.com/two"),
-            repository.interactedArticleUrls(ArticleInteraction.KEPT_FROM_NOISE, at.minusSeconds(1))
-        )
-    }
-
-    @Test
-    fun `deep reads still in the cache without an embedding are offered for backfill`() = runBlocking {
-        repository.recordSession(session(entryId = 1L))
-        val profile = InterestProfileRepository(history, cache.articleStoryDao())
-
-        val missing = profile.deepReadsMissingEmbedding(Instant.parse("2026-11-01T00:00:00Z"), "model", 10)
-
-        assertEquals(listOf(1L), missing.map { it.entryId })
-        assertEquals("First", missing.single().title)
-    }
 
     private fun session(entryId: Long) = ReadingSession(
         entryId = entryId,

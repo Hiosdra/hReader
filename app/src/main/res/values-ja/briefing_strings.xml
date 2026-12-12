@@ -1,0 +1,28 @@
+<resources>
+    <string name="brief_title">おすすめ</string>
+    <string name="brief_later">端末に保存済み</string>
+    <string name="brief_save">後で読む</string>
+    <string name="brief_remove">保存を解除</string>
+    <string name="brief_listen">ニュースを聴く</string>
+    <string name="brief_write">端末で要約</string>
+    <string name="brief_fallback">一部の要約を生成できないため抜粋を表示します。</string>
+    <string name="brief_empty">過去7日間のおすすめは以上です。すべての記事は一覧から読めます。</string>
+    <string name="brief_failed">ニュースを読み込めませんでした。</string>
+    <string name="brief_more">似た記事を増やす</string>
+    <string name="brief_less">似た記事を減らす</string>
+    <string name="brief_known">知っている話題</string>
+    <string name="brief_sources">すべての記事 · %1$d</string>
+    <string name="brief_finish">既読にせず終了</string>
+    <string name="brief_update">続報の可能性</string>
+    <string name="brief_interest">読んだ記事に関連</string>
+    <string name="brief_coverage">複数の配信元が報道</string>
+    <string name="brief_familiar">よく読む配信元</string>
+    <string name="brief_fresh">最近の投稿</string>
+    <string name="brief_discovery">新しい配信元を発見</string>
+    <string name="brief_previous">以前の記事 · %1$s</string>
+    <string name="brief_ai">AI による要約</string>
+    <string name="brief_hidden">おすすめから非表示にしました</string>
+    <string name="brief_history">閲覧履歴を有効にするとおすすめが最適化されます。</string>
+    <string name="brief_count">過去7日間 · おすすめ %1$d 件</string>
+    <string name="brief_finish_hint">このおすすめは24時間表示されません。未読一覧は変わりません。</string>
+</resources>

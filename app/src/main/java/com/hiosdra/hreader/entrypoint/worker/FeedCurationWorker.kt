@@ -7,25 +7,18 @@ import androidx.work.WorkerParameters
 import com.hiosdra.hreader.core.application.ai.GemmaModelNotInstalledException
 import com.hiosdra.hreader.core.application.usecase.curation.CurationRunResult
 import com.hiosdra.hreader.core.application.usecase.curation.CurationUseCase
-import com.hiosdra.hreader.core.application.usecase.triage.ArticleTriageUseCase
-import com.hiosdra.hreader.core.application.usecase.triage.TriageRunResult
 import kotlinx.coroutines.CancellationException
 
 class FeedCurationWorker(
     appContext: Context,
     params: WorkerParameters,
-    private val curation: CurationUseCase,
-    private val triage: ArticleTriageUseCase
+    private val curation: CurationUseCase
 ) : CoroutineWorker(appContext, params) {
     override suspend fun doWork(): Result = try {
-        val triageResult = triage.classifyPending()
-        if (triageResult is TriageRunResult.Failed && triageResult.error !is GemmaModelNotInstalledException) {
-            Log.w(TAG, "Article triage failed", triageResult.error)
-        }
         if (curation.suggestionsAreDue()) {
-            val suggestion = curation.suggestMuteRules()
-            if (suggestion is CurationRunResult.Failed && suggestion.error !is GemmaModelNotInstalledException) {
-                Log.w(TAG, "Mute rule suggestion failed", suggestion.error)
+            val result = curation.suggestMuteRules()
+            if (result is CurationRunResult.Failed && result.error !is GemmaModelNotInstalledException) {
+                Log.w(TAG, "Mute rule suggestion failed", result.error)
             }
         }
         Result.success()

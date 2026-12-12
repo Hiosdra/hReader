@@ -3,7 +3,6 @@ package com.hiosdra.hreader.core.application.usecase.curation
 import com.hiosdra.hreader.core.application.curation.FeedTitleSample
 import com.hiosdra.hreader.core.application.curation.InMemoryCurationStore
 import com.hiosdra.hreader.core.application.curation.SuggestedMuteRule
-import com.hiosdra.hreader.core.application.history.ArticleInteraction
 import com.hiosdra.hreader.core.application.port.out.CurationArticleSource
 import com.hiosdra.hreader.core.application.port.out.CurationAssistant
 import com.hiosdra.hreader.core.application.port.out.ReadingHistoryStore
@@ -23,9 +22,7 @@ class CurationUseCaseTest {
     private val now = Instant.parse("2026-12-02T06:00:00Z")
     private val feedUrl = "https://tech.example/feed"
     private val store = InMemoryCurationStore()
-    private val articles = mockk<CurationArticleSource>(relaxed = true) {
-        coEvery { keptArticleUrls() } returns emptySet()
-    }
+    private val articles = mockk<CurationArticleSource>(relaxed = true)
     private val assistant = mockk<CurationAssistant>()
     private val history = mockk<ReadingHistoryStore>(relaxed = true)
     private val useCase = CurationUseCase(store, articles, assistant, history, Clock.fixed(now, ZoneOffset.UTC))
@@ -60,34 +57,6 @@ class CurationUseCaseTest {
                 SuggestedMuteRule("Reviews", listOf("review"), ""),
                 SuggestedMuteRule("Rare", listOf("record low 1"), "")
             )
-        )
-
-        useCase.suggestMuteRules()
-
-        assertTrue(store.current().proposals.isEmpty())
-    }
-
-    @Test
-    fun `suggestions matching an article kept from noise are dropped`() = runBlocking {
-        coEvery { articles.titlesSince(any(), any()) } returns samples
-        coEvery {
-            history.interactedArticleUrls(ArticleInteraction.KEPT_FROM_NOISE, any())
-        } returns setOf(samples.last().url)
-        coEvery { assistant.suggestMuteRules(any(), any()) } returns Result.success(
-            listOf(SuggestedMuteRule("Deals", listOf("record low"), ""))
-        )
-
-        useCase.suggestMuteRules()
-
-        assertTrue(store.current().proposals.isEmpty())
-    }
-
-    @Test
-    fun `suggestions matching an article kept in triage are dropped even without reading history`() = runBlocking {
-        coEvery { articles.titlesSince(any(), any()) } returns samples
-        coEvery { articles.keptArticleUrls() } returns setOf(samples.last().url)
-        coEvery { assistant.suggestMuteRules(any(), any()) } returns Result.success(
-            listOf(SuggestedMuteRule("Deals", listOf("record low"), ""))
         )
 
         useCase.suggestMuteRules()

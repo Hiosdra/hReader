@@ -18,7 +18,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
@@ -79,7 +78,6 @@ fun SubscriptionsPanel(
     onSelectFeed: (Long?) -> Unit,
     onFeedDetails: (Long) -> Unit,
     onAddFeed: () -> Unit,
-    onReviewFeed: (Long) -> Unit = {},
     modifier: Modifier = Modifier,
     viewModel: FeedsViewModel,
     networkStatus: NetworkStatus
@@ -277,7 +275,6 @@ fun SubscriptionsPanel(
                             selected = feed.id == selectedFeedId,
                             onClick = { onSelectFeed(feed.id) },
                             onDetailsClick = { onFeedDetails(feed.id) },
-                            onReview = { onReviewFeed(feed.id) },
                             onRename = { feedPendingRename = feed },
                             onUnsubscribe = { feedPendingDeletion = feed }
                         )
@@ -377,7 +374,6 @@ private fun PanelRow(
     subtitle: String? = null,
     unreadCount: Int = 0,
     onDetailsClick: (() -> Unit)? = null,
-    onReview: (() -> Unit)? = null,
     onRename: (() -> Unit)? = null,
     onUnsubscribe: (() -> Unit)? = null
 ) {
@@ -451,16 +447,6 @@ private fun PanelRow(
                         onClick = {
                             menuOpen = false
                             details()
-                        }
-                    )
-                }
-                onReview?.let { review ->
-                    DropdownMenuItem(
-                        text = { Text(stringResource(R.string.triage_review_feed)) },
-                        leadingIcon = { Icon(Icons.Filled.Check, contentDescription = null) },
-                        onClick = {
-                            menuOpen = false
-                            review()
                         }
                     )
                 }

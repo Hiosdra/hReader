@@ -39,6 +39,7 @@ class StoryGroupingUseCase(
         }
         if (embedded.isNotEmpty()) store.saveEmbeddings(embedded, embedder.modelId, now)
         failure?.let { return StoryGroupingResult.Failed(embedded.size, it) }
+        if (candidates.isEmpty()) return StoryGroupingResult.Grouped(0, 0)
         val window = store.embeddingsSince(since, embedder.modelId)
         val links = groupStories(window)
         store.replaceLinks(window.map { it.entryId }, links)

@@ -1,28 +1,17 @@
 package com.hiosdra.hreader.adapter.persistence
 
 import com.hiosdra.hreader.adapter.persistence.room.dao.ArticleHistorySourceDao
-import com.hiosdra.hreader.adapter.persistence.room.dao.ArticleMutationDao
-import com.hiosdra.hreader.adapter.persistence.room.dao.ArticleTriageDao
 import com.hiosdra.hreader.core.application.curation.FeedTitleSample
 import com.hiosdra.hreader.core.application.curation.titleMatchesMuteKeywords
 import com.hiosdra.hreader.core.application.port.out.ArticleMutationStore
 import com.hiosdra.hreader.core.application.port.out.CurationArticleSource
 import com.hiosdra.hreader.core.domain.model.ArticleStatus
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.flowOf
 import java.time.Instant
-
-private const val ID_CHUNK = 500
 
 internal class CurationArticleRepository(
     private val articles: ArticleHistorySourceDao,
-    private val exactMutations: ArticleMutationDao,
-    private val mutations: ArticleMutationStore,
-    private val triage: ArticleTriageDao
+    private val mutations: ArticleMutationStore
 ) : CurationArticleSource {
-    override suspend fun keptArticleUrls(): Set<String> = triage.keptArticleUrls().toSet()
-
     override suspend fun titlesSince(since: Instant, limit: Int): List<FeedTitleSample> =
         articles.getSourcesPublishedSince(since, limit).mapNotNull { source ->
             val entryId = source.articleId.toLongOrNull() ?: return@mapNotNull null
@@ -43,29 +32,5 @@ internal class CurationArticleRepository(
             .map { it.id }
         if (matching.isNotEmpty()) mutations.updateReadStatus(matching, ArticleStatus.READ)
         return matching.size
-    }
-
-    override fun observeUnread(entryIds: Collection<Long>): Flow<Set<Long>> {
-        val chunks = entryIds.distinct().map(Long::toString).chunked(ID_CHUNK)
-        if (chunks.isEmpty()) return flowOf(emptySet())
-        return combine(chunks.map(articles::observeUnreadIds)) { results ->
-            results.flatMap { it.mapNotNull(String::toLongOrNull) }.toSet()
-        }
-    }
-
-    override suspend fun markRead(entryIds: Collection<Long>): Set<Long> {
-        val unreadTargets = entryIds.distinct().map(Long::toString)
-            .chunked(ID_CHUNK)
-            .flatMap { articles.getUnreadIds(it) }
-        unreadTargets.chunked(ID_CHUNK).forEach {
-            exactMutations.updateStatusForIds(it, ArticleStatus.READ, Instant.now())
-        }
-        return unreadTargets.mapNotNull(String::toLongOrNull).toSet()
-    }
-
-    override suspend fun markUnread(entryIds: Collection<Long>) {
-        entryIds.distinct().map(Long::toString).chunked(ID_CHUNK).forEach {
-            exactMutations.updateStatusForIds(it, ArticleStatus.UNREAD, null)
-        }
     }
 }

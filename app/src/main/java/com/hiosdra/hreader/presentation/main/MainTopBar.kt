@@ -71,6 +71,7 @@ internal data class MainTopBarBindings(
     val onDismissOfflineBanner: () -> Unit,
     val onOpenSubscriptions: () -> Unit,
     val onOpenSettings: () -> Unit,
+    val onOpenBriefing: () -> Unit,
     val onOpenCuration: () -> Unit,
     val onDismissAiModelWarning: () -> Unit,
     val onRefresh: () -> Unit,
@@ -78,7 +79,6 @@ internal data class MainTopBarBindings(
     val onShowReadArticles: (Boolean) -> Unit,
     val onPrepareOffline: () -> Boolean,
     val onLeaveFeed: () -> Unit,
-    val onReviewFeed: (Long) -> Unit,
     val snackbarHostState: SnackbarHostState,
     val snackbarScope: CoroutineScope,
     val offlineStartedMessage: String
@@ -338,14 +338,14 @@ internal fun MainTopBar(bindings: MainTopBarBindings) {
             }
         }
         ArticleScopeBar(
+            onOpenBriefing = bindings.onOpenBriefing,
             feedId = bindings.feedId,
             feedTitle = uiState.feedTitle,
             searchQuery = uiState.searchQuery,
             showReadArticles = uiState.showReadArticles,
             onShowReadArticles = bindings.onShowReadArticles,
             onClearSearch = { bindings.onSearchQueryChange("") },
-            onLeaveFeed = bindings.onLeaveFeed,
-            onReviewFeed = bindings.onReviewFeed
+            onLeaveFeed = bindings.onLeaveFeed
         )
     }
 }
