@@ -9,6 +9,18 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 abstract class ReadingHistoryDao {
+    @Query("""
+        SELECT * FROM reading_sessions WHERE endedAt >= :since AND maxProgress >= 0.65
+        AND activeMillis >= 20000 ORDER BY endedAt DESC LIMIT 100
+    """)
+    abstract suspend fun recentDeepReads(since: Long): List<ReadingSessionEntity>
+
+    @Query("""
+        SELECT * FROM interaction_events WHERE type IN (:types) AND occurredAt >= :since
+        ORDER BY occurredAt DESC, id DESC LIMIT :limit
+    """)
+    abstract suspend fun recentChoices(types: List<String>, since: Long, limit: Int = 400): List<InteractionEventEntity>
+
     @Insert
     abstract suspend fun insertSession(session: ReadingSessionEntity)
 

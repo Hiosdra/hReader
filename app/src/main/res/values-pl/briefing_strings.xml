@@ -1,0 +1,28 @@
+<resources>
+    <string name="brief_title">Dla Ciebie</string>
+    <string name="brief_later">Zapisane na urządzeniu</string>
+    <string name="brief_save">Na później</string>
+    <string name="brief_remove">Usuń z zapisanych</string>
+    <string name="brief_listen">Posłuchaj przeglądu</string>
+    <string name="brief_write">Podsumuj na urządzeniu</string>
+    <string name="brief_fallback">Część podsumowań jest niedostępna. Pokazujemy fragmenty artykułów.</string>
+    <string name="brief_empty">Brak kolejnych propozycji z ostatnich 7 dni. Wszystkie artykuły znajdziesz na liście.</string>
+    <string name="brief_failed">Nie udało się wczytać przeglądu.</string>
+    <string name="brief_more">Więcej takich</string>
+    <string name="brief_less">Mniej takich</string>
+    <string name="brief_known">Znam już temat</string>
+    <string name="brief_sources">Wszystkie artykuły · %1$d</string>
+    <string name="brief_finish">Zakończ bez oznaczania jako przeczytane</string>
+    <string name="brief_update">Możliwa aktualizacja</string>
+    <string name="brief_interest">Podobne do tego, co czytasz</string>
+    <string name="brief_coverage">Pisze o tym kilka źródeł</string>
+    <string name="brief_familiar">Źródło, które czytasz</string>
+    <string name="brief_fresh">Ostatnio opublikowane</string>
+    <string name="brief_discovery">Odkryj nowe źródło</string>
+    <string name="brief_previous">Wcześniej · %1$s</string>
+    <string name="brief_ai">Podsumowanie AI</string>
+    <string name="brief_hidden">Ukryto w propozycjach</string>
+    <string name="brief_history">Włącz historię czytania, aby dostawać spersonalizowane propozycje.</string>
+    <string name="brief_count">Ostatnie 7 dni · Propozycje: %1$d</string>
+    <string name="brief_finish_hint">Te propozycje znikną z przeglądu na 24 godziny. Lista nieprzeczytanych pozostanie bez zmian.</string>
+</resources>

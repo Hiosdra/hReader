@@ -1,0 +1,28 @@
+<resources>
+    <string name="brief_title">Für dich</string>
+    <string name="brief_later">Auf dem Gerät gespeichert</string>
+    <string name="brief_save">Später lesen</string>
+    <string name="brief_remove">Aus Merkliste entfernen</string>
+    <string name="brief_listen">Überblick anhören</string>
+    <string name="brief_write">Auf dem Gerät zusammenfassen</string>
+    <string name="brief_fallback">Einige Zusammenfassungen fehlen. Stattdessen werden Auszüge angezeigt.</string>
+    <string name="brief_empty">Keine weiteren Empfehlungen der letzten 7 Tage. Alle Artikel bleiben in der Liste.</string>
+    <string name="brief_failed">Überblick konnte nicht geladen werden.</string>
+    <string name="brief_more">Mehr davon</string>
+    <string name="brief_less">Weniger davon</string>
+    <string name="brief_known">Thema ist mir bekannt</string>
+    <string name="brief_sources">Alle Artikel · %1$d</string>
+    <string name="brief_finish">Beenden, ohne als gelesen zu markieren</string>
+    <string name="brief_update">Mögliche Neuigkeit</string>
+    <string name="brief_interest">Ähnelt deinen gelesenen Artikeln</string>
+    <string name="brief_coverage">Mehrere Quellen berichten</string>
+    <string name="brief_familiar">Eine von dir gelesene Quelle</string>
+    <string name="brief_fresh">Kürzlich veröffentlicht</string>
+    <string name="brief_discovery">Neue Quelle entdecken</string>
+    <string name="brief_previous">Zuvor · %1$s</string>
+    <string name="brief_ai">KI-Zusammenfassung</string>
+    <string name="brief_hidden">Aus Empfehlungen ausgeblendet</string>
+    <string name="brief_history">Aktiviere den Leseverlauf für persönliche Empfehlungen.</string>
+    <string name="brief_count">Letzte 7 Tage · Empfehlungen: %1$d</string>
+    <string name="brief_finish_hint">Diese Empfehlungen werden 24 Stunden ausgeblendet. Die Liste ungelesener Artikel bleibt unverändert.</string>
+</resources>

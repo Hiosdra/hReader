@@ -31,3 +31,16 @@ data class FeedVolumeRow(
     val articleCount: Int,
     val firstPublishedAt: Instant
 )
+
+data class BriefRow(
+    val id: String,
+    val url: String,
+    val feedUrl: String,
+    val feedTitle: String,
+    val title: String,
+    val preview: String?,
+    val publishedAt: Instant,
+    val readingTime: Int?,
+    val storyId: Long?,
+    val vector: ByteArray?
+)

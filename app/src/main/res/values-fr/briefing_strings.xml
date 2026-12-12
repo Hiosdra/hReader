@@ -1,0 +1,28 @@
+<resources>
+    <string name="brief_title">Pour vous</string>
+    <string name="brief_later">Enregistrés sur cet appareil</string>
+    <string name="brief_save">Lire plus tard</string>
+    <string name="brief_remove">Retirer de la sélection</string>
+    <string name="brief_listen">Écouter le bulletin</string>
+    <string name="brief_write">Résumer sur cet appareil</string>
+    <string name="brief_fallback">Certains résumés sont indisponibles. Des extraits sont affichés.</string>
+    <string name="brief_empty">Aucune autre suggestion sur les 7 derniers jours. Tous les articles restent dans la liste.</string>
+    <string name="brief_failed">Impossible de charger le bulletin.</string>
+    <string name="brief_more">Plus de contenus similaires</string>
+    <string name="brief_less">Moins de contenus similaires</string>
+    <string name="brief_known">Je connais ce sujet</string>
+    <string name="brief_sources">Tous les articles · %1$d</string>
+    <string name="brief_finish">Terminer sans marquer comme lu</string>
+    <string name="brief_update">Mise à jour possible</string>
+    <string name="brief_interest">Proche de vos lectures</string>
+    <string name="brief_coverage">Plusieurs sources en parlent</string>
+    <string name="brief_familiar">Une source que vous lisez</string>
+    <string name="brief_fresh">Publication récente</string>
+    <string name="brief_discovery">Découvrir une source</string>
+    <string name="brief_previous">Auparavant · %1$s</string>
+    <string name="brief_ai">Résumé par IA</string>
+    <string name="brief_hidden">Masqué des suggestions</string>
+    <string name="brief_history">Activez l’historique de lecture pour personnaliser les suggestions.</string>
+    <string name="brief_count">7 derniers jours · Suggestions : %1$d</string>
+    <string name="brief_finish_hint">Ces suggestions disparaîtront pendant 24 h. La liste des articles non lus restera intacte.</string>
+</resources>

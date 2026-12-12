@@ -1,0 +1,28 @@
+<resources>
+    <string name="brief_title">为你推荐</string>
+    <string name="brief_later">已保存在设备上</string>
+    <string name="brief_save">稍后阅读</string>
+    <string name="brief_remove">取消保存</string>
+    <string name="brief_listen">收听简报</string>
+    <string name="brief_write">在设备上生成摘要</string>
+    <string name="brief_fallback">部分摘要不可用，已改为显示摘录。</string>
+    <string name="brief_empty">最近七天没有更多推荐。所有文章仍在列表中。</string>
+    <string name="brief_failed">无法加载简报。</string>
+    <string name="brief_more">多推荐类似内容</string>
+    <string name="brief_less">少推荐类似内容</string>
+    <string name="brief_known">已了解此事</string>
+    <string name="brief_sources">全部文章 · %1$d</string>
+    <string name="brief_finish">结束且不标为已读</string>
+    <string name="brief_update">可能有新进展</string>
+    <string name="brief_interest">与你读过的文章相似</string>
+    <string name="brief_coverage">多家媒体报道</string>
+    <string name="brief_familiar">读过的来源</string>
+    <string name="brief_fresh">最近发布</string>
+    <string name="brief_discovery">发现新来源</string>
+    <string name="brief_previous">此前 · %1$s</string>
+    <string name="brief_ai">AI 摘要</string>
+    <string name="brief_hidden">已从推荐中隐藏</string>
+    <string name="brief_history">启用阅读历史以获得个性化推荐。</string>
+    <string name="brief_count">最近七天 · %1$d 条推荐</string>
+    <string name="brief_finish_hint">这些推荐将隐藏24小时，未读列表保持不变。</string>
+</resources>

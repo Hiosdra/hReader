@@ -1,0 +1,76 @@
+package com.hiosdra.hreader.core.application.briefing
+
+import com.hiosdra.hreader.core.application.ai.GemmaModelStatus
+import com.hiosdra.hreader.core.application.history.ArticleInteraction
+import com.hiosdra.hreader.core.application.port.out.ArticleTtsPlayer
+import com.hiosdra.hreader.core.application.port.out.ArticleTtsState
+import com.hiosdra.hreader.core.application.port.out.BriefingSource
+import com.hiosdra.hreader.core.application.port.out.GemmaModelGateway
+import com.hiosdra.hreader.core.application.usecase.briefing.BriefingUseCase
+import com.hiosdra.hreader.core.application.usecase.history.ReadingHistoryUseCase
+import io.mockk.coEvery
+import io.mockk.coVerify
+import io.mockk.every
+import io.mockk.mockk
+import io.mockk.verify
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Test
+import java.time.Clock
+import java.time.Instant
+import java.time.ZoneOffset
+
+class BriefingUseCaseTest {
+    private val now = Instant.parse("2026-12-10T09:00:00Z")
+    private val lead = BriefArticle(1, ItemKey("feed", "url"), "Science", "A discovery", now)
+    private val source = mockk<BriefingSource>()
+    private val history = mockk<ReadingHistoryUseCase>(relaxed = true)
+    private val player = mockk<ArticleTtsPlayer>(relaxed = true)
+    private val gateway = mockk<GemmaModelGateway>()
+    private val useCase: BriefingUseCase
+
+    init {
+        every { player.state } returns MutableStateFlow(ArticleTtsState(articleId = 32, isPlaying = true))
+        every { gateway.status } returns MutableStateFlow(GemmaModelStatus.Available)
+        coEvery { source.saved() } returns emptyList()
+        coEvery { source.candidates(any(), 4L) } returns listOf(lead)
+        useCase = BriefingUseCase(source, history, mockk(), gateway, player, Clock.fixed(now, ZoneOffset.UTC))
+    }
+
+    @Test
+    fun historyOffDoesNotLoadPersonalData() = runBlocking {
+        every { history.isEnabled() } returns false
+        val edition = useCase.edition(4)
+        assertFalse(edition.personalized)
+        assertEquals(lead, edition.picks.single().lead)
+        coVerify(exactly = 0) { source.signals(any()) }
+        coVerify(exactly = 0) { source.reviewed(any()) }
+    }
+
+    @Test
+    fun finishedEditionOnlySuppressesReviewedArticlesForOneDay() = runBlocking {
+        every { history.isEnabled() } returns true
+        coEvery { source.signals(any()) } returns emptyList()
+        coEvery { source.reviewed(now.minusSeconds(86400)) } returns setOf(lead.key)
+        assertEquals(emptyList<Pick>(), useCase.edition(4).picks)
+        val sibling = lead.copy(id = 2)
+        useCase.finish(listOf(Pick(lead, listOf(lead, sibling), Reason.COVERAGE)))
+        verify { history.recordInteractions(setOf(1L, 2L), ArticleInteraction.BRIEF_REVIEWED) }
+    }
+
+    @Test
+    fun briefingDoesNotStopOrPauseArticlePlayback() {
+        useCase.togglePause()
+        useCase.stop()
+        verify(exactly = 0) { player.pause() }
+        verify(exactly = 0) { player.stop() }
+    }
+
+    @Test
+    fun speechReceivesEscapedParagraphs() {
+        useCase.play("News", listOf("A & B", "<script>"))
+        verify { player.play(Long.MIN_VALUE, "News", "<p>A &amp; B</p><p>&lt;script&gt;</p>", null, null) }
+    }
+}
