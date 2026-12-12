@@ -27,8 +27,7 @@ enum class ArticleInteraction {
     BRIEF_RESET,
     BRIEF_REVIEWED,
     BRIEF_OPENED,
-    BRIEF_SAVED,
-    MARKED_READ_FROM_DIGEST
+    BRIEF_SAVED
 }
 
 data class ReadingSession(

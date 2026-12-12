@@ -1,10 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="curation_title">Resumen y reglas de silencio</string>
-    <string name="curation_intro">hReader usa el modelo Gemma del dispositivo para escribir un resumen diario y sugerir reglas de silencio para los feeds con mucha actividad. Ambos se ejecutan una vez al día mientras el teléfono se carga, y puedes iniciarlos aquí. Nada sale del dispositivo.</string>
-    <string name="curation_digest_title">Resumen del día</string>
-    <string name="curation_digest_open_today">Hoy</string>
-    <string name="curation_digest_empty">Todavía no hay resumen.</string>
+    <string name="curation_title">Reglas de silencio</string>
+    <string name="curation_intro">hReader usa el modelo Gemma del dispositivo para sugerir reglas de silencio para fuentes muy activas. Se ejecuta cada pocas horas mientras el teléfono se carga y puedes iniciarlo aquí. Nada sale del dispositivo.</string>
     <string name="curation_proposals_title">Reglas de silencio sugeridas</string>
     <string name="curation_proposals_suggest">Sugerir ahora</string>
     <string name="curation_proposals_empty">No hay sugerencias pendientes.</string>

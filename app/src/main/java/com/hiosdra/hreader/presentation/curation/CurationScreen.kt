@@ -30,30 +30,23 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.hiosdra.hreader.R
-import com.hiosdra.hreader.core.application.curation.DailyDigest
 import com.hiosdra.hreader.core.application.curation.MuteRule
 import com.hiosdra.hreader.core.application.curation.MuteRuleProposal
 import com.hiosdra.hreader.presentation.theme.sectionCardColors
-import java.time.LocalDate
-import java.time.format.DateTimeFormatter
-import java.time.format.FormatStyle
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CurationScreen(
     viewModel: CurationViewModel,
-    onBack: () -> Unit,
-    onOpenDigest: (LocalDate) -> Unit
+    onBack: () -> Unit
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     Scaffold(
@@ -88,7 +81,6 @@ fun CurationScreen(
             state.message?.let { message ->
                 item(key = "message") { CurationMessageCard(message, onDismiss = viewModel::dismissMessage) }
             }
-            digestSection(digests = state.curation.digests, onOpenDigest = onOpenDigest)
             proposalSection(
                 proposals = state.curation.proposals,
                 running = state.runningTask == CurationTask.SUGGESTIONS,
@@ -100,26 +92,6 @@ fun CurationScreen(
             ruleSection(rules = state.curation.rules, onRemove = viewModel::removeRule)
         }
     }
-}
-
-private fun LazyListScope.digestSection(
-    digests: List<DailyDigest>,
-    onOpenDigest: (LocalDate) -> Unit
-) {
-    item(key = "digest-header") {
-        SectionHeader(
-            title = stringResource(R.string.curation_digest_title),
-            actionLabel = stringResource(R.string.curation_digest_open_today),
-            running = false,
-            enabled = true,
-            onAction = { onOpenDigest(LocalDate.now()) }
-        )
-    }
-    if (digests.isEmpty()) {
-        item(key = "digest-empty") { EmptyText(stringResource(R.string.curation_digest_empty)) }
-        return
-    }
-    items(digests, key = { "digest-${it.date}" }) { digest -> DigestDayRow(digest, onOpen = { onOpenDigest(digest.date) }) }
 }
 
 private fun LazyListScope.proposalSection(
@@ -189,27 +161,6 @@ private fun SectionHeader(
 @Composable
 private fun EmptyText(text: String) {
     Text(text = text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun DigestDayRow(digest: DailyDigest, onOpen: () -> Unit) {
-    val locale = LocalLocale.current.platformLocale
-    val formatter = remember(locale) { DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL).withLocale(locale) }
-    Card(modifier = Modifier.fillMaxWidth(), colors = sectionCardColors(), onClick = onOpen) {
-        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(text = formatter.format(digest.date), style = MaterialTheme.typography.titleSmall)
-            Text(
-                text = pluralStringResource(
-                    R.plurals.digest_day_topics,
-                    digest.topics.size,
-                    digest.topics.size
-                ) + if (digest.reviewedAt != null) " · " + stringResource(R.string.digest_reviewed) else "",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
-    }
 }
 
 @Composable

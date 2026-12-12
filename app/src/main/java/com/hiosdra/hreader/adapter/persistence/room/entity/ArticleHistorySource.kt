@@ -16,22 +16,6 @@ data class ArticleTitleRow(
     val title: String
 )
 
-data class CurationArticleRow(
-    val articleId: String,
-    val url: String,
-    val title: String,
-    val publishedAt: Instant,
-    val feedUrl: String,
-    val feedTitle: String?,
-    val storyId: Long?
-)
-
-data class FeedVolumeRow(
-    val feedUrl: String,
-    val articleCount: Int,
-    val firstPublishedAt: Instant
-)
-
 data class BriefRow(
     val id: String,
     val url: String,

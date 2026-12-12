@@ -7,23 +7,20 @@ import androidx.work.WorkerParameters
 import com.hiosdra.hreader.core.application.ai.GemmaModelNotInstalledException
 import com.hiosdra.hreader.core.application.usecase.curation.CurationRunResult
 import com.hiosdra.hreader.core.application.usecase.curation.CurationUseCase
-import com.hiosdra.hreader.core.application.usecase.curation.DailyDigestUseCase
 import kotlinx.coroutines.CancellationException
 
 class FeedCurationWorker(
     appContext: Context,
     params: WorkerParameters,
-    private val curation: CurationUseCase,
-    private val digests: DailyDigestUseCase
+    private val curation: CurationUseCase
 ) : CoroutineWorker(appContext, params) {
     override suspend fun doWork(): Result = try {
-        val outcomes = buildList {
-            addAll(digests.refreshDueDigests())
-            if (curation.suggestionsAreDue()) add(curation.suggestMuteRules())
+        if (curation.suggestionsAreDue()) {
+            val result = curation.suggestMuteRules()
+            if (result is CurationRunResult.Failed && result.error !is GemmaModelNotInstalledException) {
+                Log.w(TAG, "Mute rule suggestion failed", result.error)
+            }
         }
-        outcomes.filterIsInstance<CurationRunResult.Failed>()
-            .filterNot { it.error is GemmaModelNotInstalledException }
-            .forEach { Log.w(TAG, "Feed curation step failed", it.error) }
         Result.success()
     } catch (e: CancellationException) {
         throw e

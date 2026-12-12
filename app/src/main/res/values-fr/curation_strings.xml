@@ -1,10 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="curation_title">Synthèse et règles de masquage</string>
-    <string name="curation_intro">hReader utilise le modèle Gemma de l\'appareil pour rédiger une synthèse quotidienne et proposer des règles de masquage pour les flux très actifs. Les deux s\'exécutent une fois par jour pendant la charge du téléphone, et vous pouvez les lancer ici. Rien ne quitte l\'appareil.</string>
-    <string name="curation_digest_title">Synthèse du jour</string>
-    <string name="curation_digest_open_today">Aujourd\'hui</string>
-    <string name="curation_digest_empty">Pas encore de synthèse.</string>
+    <string name="curation_title">Règles de masquage</string>
+    <string name="curation_intro">hReader utilise le modèle Gemma sur l’appareil pour proposer des règles de masquage pour les flux très actifs. Il s’exécute toutes les quelques heures pendant la charge et vous pouvez le lancer ici. Rien ne quitte l’appareil.</string>
     <string name="curation_proposals_title">Règles de masquage proposées</string>
     <string name="curation_proposals_suggest">Proposer maintenant</string>
     <string name="curation_proposals_empty">Aucune proposition en attente.</string>

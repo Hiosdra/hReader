@@ -1,10 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="curation_title">ダイジェストとミュートルール</string>
-    <string name="curation_intro">hReader は端末上の Gemma モデルを使って、毎日のダイジェストを作成し、更新の多いフィードのミュートルールを提案します。どちらも充電中に 1 日 1 回実行され、ここから手動で開始することもできます。データが端末の外に出ることはありません。</string>
-    <string name="curation_digest_title">今日のダイジェスト</string>
-    <string name="curation_digest_open_today">今日</string>
-    <string name="curation_digest_empty">まだダイジェストはありません。</string>
+    <string name="curation_title">ミュートルール</string>
+    <string name="curation_intro">hReader は端末上の Gemma モデルで、更新の多いフィードのミュートルールを提案します。充電中に数時間ごとに実行され、ここから開始することもできます。データは端末から出ません。</string>
     <string name="curation_proposals_title">提案されたミュートルール</string>
     <string name="curation_proposals_suggest">今すぐ提案</string>
     <string name="curation_proposals_empty">保留中の提案はありません。</string>
