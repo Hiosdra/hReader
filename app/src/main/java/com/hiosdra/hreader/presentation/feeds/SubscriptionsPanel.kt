@@ -6,6 +6,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -46,6 +47,8 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
@@ -97,9 +100,13 @@ fun SubscriptionsPanel(
         if (!visible || isOnline) offlineMessageDismissed = false
     }
 
+    val titleFocus = remember { FocusRequester() }
     LaunchedEffect(visible) {
         viewModel.setDrawerVisible(visible)
-        if (visible) viewModel.reload()
+        if (visible) {
+            titleFocus.requestFocus()
+            viewModel.reload()
+        }
     }
 
     val importLauncher = rememberLauncherForActivityResult(
@@ -131,7 +138,11 @@ fun SubscriptionsPanel(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
-            Text(stringResource(R.string.feeds_title), style = MaterialTheme.typography.titleLarge)
+            Text(
+                stringResource(R.string.feeds_title),
+                style = MaterialTheme.typography.titleLarge,
+                modifier = Modifier.focusRequester(titleFocus).focusable()
+            )
             Row {
                 IconButton(onClick = onAddFeed, enabled = isOnline) {
                     Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.feeds_add_subscription))
