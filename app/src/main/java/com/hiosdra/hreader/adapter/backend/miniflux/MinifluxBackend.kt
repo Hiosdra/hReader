@@ -1,5 +1,6 @@
 package com.hiosdra.hreader.adapter.backend.miniflux
 
+import com.hiosdra.hreader.core.application.exception.IncompleteSyncException
 import com.hiosdra.hreader.core.domain.model.ArticleStatus
 import com.hiosdra.hreader.core.domain.model.DiscoveredFeed
 import com.hiosdra.hreader.core.domain.model.Enclosure
@@ -117,10 +118,15 @@ private fun String?.toArticleStatus(): ArticleStatus =
 
 internal fun String?.toEntryIdCursor(): Long? = this?.toLongOrNull()
 
-internal fun MinifluxEntriesResponse.toEntriesPage(limit: Int): EntriesPage = EntriesPage(
-    entries = entries.map { it.toDomain() },
-    cursor = entries.lastOrNull()?.id?.toString()?.takeIf { entries.size >= limit }
-)
+internal fun MinifluxEntriesResponse.toEntriesPage(limit: Int): EntriesPage {
+    if (entries.isEmpty() && total > 0) {
+        throw IncompleteSyncException("Miniflux returned an empty page with outstanding entries")
+    }
+    return EntriesPage(
+        entries = entries.map { it.toDomain() },
+        cursor = entries.lastOrNull()?.id?.toString()?.takeIf { entries.size >= limit || entries.size < total }
+    )
+}
 
 internal fun MinifluxEntry.toDomain(): Entry = Entry(
     id = id,

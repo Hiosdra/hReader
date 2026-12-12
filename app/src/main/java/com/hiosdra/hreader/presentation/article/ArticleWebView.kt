@@ -227,6 +227,7 @@ private fun articleHtml(
             h2 { font-size:1.3em; }
             h3 { font-size:1.15em; }
             p, li { margin:0 0 1em; }
+            figure img:not([height]), body > img:first-child:not([height]) { width:100%; aspect-ratio:auto 16/9; object-fit:contain; }
             img, video, figure { max-width:100%; height:auto; border-radius:12px; display:block; margin:16px auto; }
             pre { overflow:auto; padding:12px; background:var(--code); border-radius:10px; font-size:.85em; }
             code { background:var(--code); padding:2px 5px; border-radius:6px; }

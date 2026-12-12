@@ -11,6 +11,8 @@ import androidx.room.testing.MigrationTestHelper
 import androidx.sqlite.db.SupportSQLiteDatabase
 import androidx.sqlite.db.SupportSQLiteOpenHelper
 import androidx.sqlite.db.framework.FrameworkSQLiteOpenHelperFactory
+import com.hiosdra.hreader.adapter.persistence.history.room.READING_HISTORY_MIGRATION_1_2
+import com.hiosdra.hreader.adapter.persistence.history.room.ReadingHistoryDatabase
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.After
@@ -40,6 +42,14 @@ class MigrationsTest {
         ResolvedDatabasePathOpenHelperFactory()
     )
 
+    @get:Rule
+    val historyHelper = MigrationTestHelper(
+        TestInstrumentation(schemaContext),
+        ReadingHistoryDatabase::class.java,
+        emptyList(),
+        ResolvedDatabasePathOpenHelperFactory()
+    )
+
     @After
     fun tearDown() {
         schemaArchive.delete()
@@ -47,8 +57,8 @@ class MigrationsTest {
 
     @Test
     fun migrationsFormAContinuousChainToTheCurrentSchema() {
-        assertEquals(listOf(15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25), APP_MIGRATIONS.map { it.startVersion })
-        assertEquals(listOf(16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26), APP_MIGRATIONS.map { it.endVersion })
+        assertEquals((15..27).toList(), APP_MIGRATIONS.map { it.startVersion })
+        assertEquals((16..28).toList(), APP_MIGRATIONS.map { it.endVersion })
         APP_MIGRATIONS.asList().zipWithNext().forEach { (current, next) ->
             assertEquals(current.endVersion, next.startVersion)
         }
@@ -56,16 +66,54 @@ class MigrationsTest {
 
     @Test
     fun everySupportedSchemaVersionMigratesToTheCurrentSchema() {
-        (15..25).forEach { startVersion ->
+        (15..27).forEach { startVersion ->
             val databaseName = "migration-$startVersion-${System.nanoTime()}"
             migrationHelper.createDatabase(databaseName, startVersion).also { database ->
                 seedDatabase(database, startVersion)
                 database.close()
             }
 
-            migrationHelper.runMigrationsAndValidate(databaseName, 26, true, *APP_MIGRATIONS).also {
+            migrationHelper.runMigrationsAndValidate(databaseName, 28, true, *APP_MIGRATIONS).also {
                 assertMigratedData(it, startVersion)
                 it.close()
+            }
+        }
+    }
+
+    @Test
+    fun historyMigratesWithoutLosingEventsAndMatchesThePreviouslyShippedSchema() {
+        val name = "history-${System.nanoTime()}"
+        historyHelper.createDatabase(name, 1).use {
+            it.execSQL("INSERT INTO interaction_events(articleKey, entryId, type, occurredAt) VALUES ('a', 42, 'open', 1)")
+        }
+        historyHelper.runMigrationsAndValidate(name, 2, true, READING_HISTORY_MIGRATION_1_2).use {
+            assertEquals(42, scalarInt(it, "SELECT entryId FROM interaction_events"))
+            assertEquals(0, scalarInt(it, "SELECT COUNT(*) FROM interest_signals"))
+            assertEquals(
+                "5add8454966c7e1ab3ffb3a33d1c96bd",
+                scalarString(it, "SELECT identity_hash FROM room_master_table WHERE id = 42")
+            )
+        }
+    }
+
+    @Test
+    fun alternativeVersion27KeepsArticlesPendingChangesAndTriage() {
+        for (hasFlag in listOf(false, true)) {
+            val name = "triage-${System.nanoTime()}"
+            migrationHelper.createDatabase(name, 26).use {
+                seedDatabase(it, 26)
+                val flagColumn = if (hasFlag) ", keptByUser INTEGER NOT NULL" else ""
+                it.execSQL(
+                    "CREATE TABLE article_triage (entryId INTEGER NOT NULL PRIMARY KEY, label TEXT NOT NULL, " +
+                        "noiseReason TEXT, interestScore REAL, classifiedAt INTEGER NOT NULL$flagColumn)"
+                )
+                val flag = if (hasFlag) ", 1" else ""
+                it.execSQL("INSERT INTO article_triage VALUES (42, 'keep', NULL, NULL, 1$flag)")
+                it.version = 27
+            }
+            migrationHelper.runMigrationsAndValidate(name, 28, true, *APP_MIGRATIONS).use {
+                assertMigratedData(it, 27)
+                assertEquals(if (hasFlag) 1 else 0, scalarInt(it, "SELECT keptByUser FROM article_triage WHERE entryId = 42"))
             }
         }
     }
@@ -195,7 +243,7 @@ class MigrationsTest {
                 put("progress", 0.5)
             }
         )
-        if (version >= 22) {
+        if (version in 22..26) {
             database.insert(
                 "full_sync_seen",
                 SQLiteDatabase.CONFLICT_REPLACE,
@@ -238,10 +286,8 @@ class MigrationsTest {
         assertEquals(0, scalarInt(database, "SELECT COUNT(*) FROM article_ai_summaries"))
         assertEquals(0, scalarInt(database, "SELECT COUNT(*) FROM article_embeddings"))
         assertEquals(0, scalarInt(database, "SELECT COUNT(*) FROM article_story_links"))
-        assertEquals(
-            if (startVersion >= 22) 1 else 0,
-            scalarInt(database, "SELECT COUNT(*) FROM full_sync_seen")
-        )
+        assertEquals(0, scalarInt(database, "SELECT COUNT(*) FROM staged_articles"))
+        assertEquals(0, scalarInt(database, "SELECT COUNT(*) FROM sync_run"))
         assertEquals(
             1,
             scalarInt(database, "SELECT COUNT(*) FROM articles_fts WHERE articles_fts MATCH 'Legacy'")

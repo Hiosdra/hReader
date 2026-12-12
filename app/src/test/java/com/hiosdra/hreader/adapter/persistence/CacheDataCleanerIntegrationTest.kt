@@ -13,7 +13,7 @@ import com.hiosdra.hreader.adapter.persistence.room.entity.ArticleImageManifest
 import com.hiosdra.hreader.adapter.persistence.room.entity.ArticlePageSnapshot
 import com.hiosdra.hreader.adapter.persistence.room.entity.ArticleReadingPosition
 import com.hiosdra.hreader.adapter.persistence.room.entity.FeedEntity
-import com.hiosdra.hreader.adapter.persistence.room.entity.FullSyncSeenEntity
+import com.hiosdra.hreader.adapter.persistence.room.entity.StagedArticle
 import com.hiosdra.hreader.core.application.curation.CurationState
 import com.hiosdra.hreader.core.application.curation.DailyDigest
 import com.hiosdra.hreader.core.application.curation.InMemoryCurationStore
@@ -103,7 +103,7 @@ class CacheDataCleanerIntegrationTest {
                 cursor.getInt(0)
             })
         assertEquals(0, database.openHelper.readableDatabase
-            .query("SELECT COUNT(*) FROM full_sync_seen")
+            .query("SELECT COUNT(*) FROM staged_articles")
             .use { cursor ->
                 check(cursor.moveToFirst())
                 cursor.getInt(0)
@@ -199,7 +199,7 @@ class CacheDataCleanerIntegrationTest {
                     generatedAt = Instant.now()
                 )
             )
-            database.fullSyncSeenDao().insertAll(listOf(FullSyncSeenEntity("run", "1")))
+            database.stagingDao().insertAll(listOf(StagedArticle(article, false)))
         }
     }
 }

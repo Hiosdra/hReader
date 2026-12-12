@@ -79,7 +79,7 @@ interface ArticleHistorySourceDao {
             f.feedUrl AS feedUrl, f.title AS feedTitle, l.storyId AS storyId
         FROM articles a
         INNER JOIN feeds f ON f.id = a.feedId
-        LEFT JOIN article_story_links l ON a.id = CAST(l.entryId AS TEXT)
+        LEFT JOIN article_story_links l ON l.entryId = CAST(a.id AS INTEGER)
         WHERE a.publishedAt >= :start AND a.publishedAt < :end
         ORDER BY a.publishedAt DESC
         LIMIT :limit
