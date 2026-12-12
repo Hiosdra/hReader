@@ -1,5 +1,6 @@
 package com.hiosdra.hreader.adapter.persistence
 
+import com.hiosdra.hreader.core.application.exception.IncompleteSyncException
 import com.hiosdra.hreader.core.application.exception.StaleSyncSessionException
 import com.hiosdra.hreader.core.application.observability.SyncPerformanceOperation
 import com.hiosdra.hreader.core.application.port.out.BackendIdentity
@@ -47,6 +48,9 @@ internal class ArticleSyncEngine(
         val useIncremental = run.isIncremental
 
         checkSession(currentOwner)
+        if (!useIncremental) {
+            verifyUnreadCoverage(checkNotNull(run.checkpoint.fullSyncRunId), currentOwner)
+        }
         val activeFeedIds = reconcileFeeds(currentOwner)
         if (!useIncremental) {
             val fullSyncRunId = checkNotNull(run.checkpoint.fullSyncRunId)
@@ -69,6 +73,17 @@ internal class ArticleSyncEngine(
             newArticles = run.stats.inserted,
             latestPublishedAtByFeed = run.latestPublishedAtByFeed
         )
+    }
+
+    private suspend fun verifyUnreadCoverage(runId: String, ownerKey: String) {
+        val affected = persistence.countsForFeedsWithMissingUnread(runId)
+        if (affected.isEmpty()) return
+        val remote = api.getUnreadCounts()
+        checkSession(ownerKey)
+        if (affected.any { (feedId, seen) -> (remote[feedId] ?: 0) > seen }) {
+            preferences.setLastFullSyncTimestamp(0L)
+            throw IncompleteSyncException("Unread feed counts exceed the entries received during full sync")
+        }
     }
 
     private suspend fun reconcileFeeds(ownerKey: String): Set<Long> {

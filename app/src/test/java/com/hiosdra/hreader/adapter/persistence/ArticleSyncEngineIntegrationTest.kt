@@ -10,6 +10,7 @@ import com.hiosdra.hreader.adapter.persistence.room.entity.FeedEntity
 import com.hiosdra.hreader.core.application.curation.CurationState
 import com.hiosdra.hreader.core.application.curation.InMemoryCurationStore
 import com.hiosdra.hreader.core.application.curation.MuteRule
+import com.hiosdra.hreader.core.application.exception.IncompleteSyncException
 import com.hiosdra.hreader.core.application.observability.ArticleSyncStats
 import com.hiosdra.hreader.core.application.observability.SyncPerformanceOperation
 import com.hiosdra.hreader.core.application.port.out.ArticleImageStore
@@ -51,6 +52,31 @@ class ArticleSyncEngineIntegrationTest {
     @After
     fun tearDown() {
         fixture.database.close()
+    }
+
+    @Test
+    fun `six results cannot evict an inbox when the server still reports 1100 unread`() = runBlocking {
+        val feed = Feed(1L, "Feed", "https://example.com", "https://example.com/feed.xml")
+        val dao = fixture.database.articleRecordDao()
+        fixture.database.feedDao().insertFeeds(listOf(feed.toArticleFeedEntity()))
+        dao.insertArticles((1..1100).map { article(it.toString(), ArticleStatus.UNREAD) })
+        fixture.backend.feeds = listOf(feed)
+        fixture.backend.unreadCounts = mapOf(1L to 1100)
+        fixture.backend.unreadPage = { EntriesPage((1L..6L).map { entry(it, feed) }, null) }
+        val previous = System.currentTimeMillis() - 60000
+        fixture.preferences.setLastSyncTimestamp(previous)
+        fixture.preferences.setLastFullSyncTimestamp(previous)
+
+        val failure = runCatching { fixture.engine.refreshArticles(forceFullSync = true) }.exceptionOrNull()
+
+        assertTrue(failure is IncompleteSyncException)
+        assertEquals(1100, dao.getSyncedUnreadIds().size)
+        assertEquals(previous, fixture.preferences.getLastSyncTimestamp())
+        assertNull(fixture.preferences.getSyncCheckpoint())
+        fixture.backend.unreadCounts = mapOf(1L to 6)
+        fixture.engine.refreshArticles(forceFullSync = false)
+        assertTrue(fixture.backend.incrementalCalls.isEmpty())
+        assertEquals(6, dao.getSyncedUnreadIds().size)
     }
 
     @Test
@@ -293,7 +319,8 @@ private class TestFeedBackend : FeedBackend {
 
     override suspend fun getFeeds(): List<Feed> = feeds
 
-    override suspend fun getUnreadCounts(): Map<Long, Int> = emptyMap()
+    var unreadCounts: Map<Long, Int> = emptyMap()
+    override suspend fun getUnreadCounts(): Map<Long, Int> = unreadCounts
 
     override suspend fun createFeed(feedUrl: String) = Unit
 

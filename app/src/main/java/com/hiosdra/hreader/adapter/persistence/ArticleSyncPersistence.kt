@@ -112,7 +112,10 @@ internal class ArticleSyncPersistence(
         return fetchedFeeds.mapTo(hashSetOf()) { it.id }
     }
 
-    suspend fun finishFullSync(runId: String) {
+    suspend fun countsForFeedsWithMissingUnread(runId: String): Map<Long, Int> =
+        fullSyncSeenDao.countsForFeedsWithMissingUnread(runId).associate { it.feedId to it.seenCount }
+
+    suspend fun finishFullSync(runId: String) = db.withTransaction {
         val stale = fullSyncSeenDao.getSyncedUnreadIdsMissingFrom(runId)
         if (stale.isNotEmpty()) {
             Log.d(TAG, "Dropping ${stale.size} locally unread articles the backend no longer returns")
