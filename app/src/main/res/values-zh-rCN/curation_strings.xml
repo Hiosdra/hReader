@@ -1,10 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="curation_title">摘要与屏蔽规则</string>
-    <string name="curation_intro">hReader 使用设备上的 Gemma 模型撰写每日摘要，并为更新频繁的订阅源建议屏蔽规则。两者都会在手机充电时每天运行一次，你也可以在这里手动开始。数据不会离开设备。</string>
-    <string name="curation_digest_title">今日摘要</string>
-    <string name="curation_digest_open_today">今天</string>
-    <string name="curation_digest_empty">还没有摘要。</string>
+    <string name="curation_title">静音规则</string>
+    <string name="curation_intro">hReader 使用设备端 Gemma 模型为更新频繁的订阅源推荐静音规则。手机充电时每隔几小时运行一次，也可以在这里手动开始。数据不会离开设备。</string>
     <string name="curation_proposals_title">建议的屏蔽规则</string>
     <string name="curation_proposals_suggest">立即建议</string>
     <string name="curation_proposals_empty">没有待处理的建议。</string>

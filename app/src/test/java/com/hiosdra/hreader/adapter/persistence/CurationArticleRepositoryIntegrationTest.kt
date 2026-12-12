@@ -7,7 +7,6 @@ import com.hiosdra.hreader.adapter.persistence.room.entity.ArticleEntity
 import com.hiosdra.hreader.adapter.persistence.room.entity.FeedEntity
 import com.hiosdra.hreader.core.application.story.StoryLink
 import com.hiosdra.hreader.core.domain.model.ArticleStatus
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -29,7 +28,6 @@ class CurationArticleRepositoryIntegrationTest {
     private val stories = StoryRepository(database.articleStoryDao())
     private val repository = CurationArticleRepository(
         database.articleHistorySourceDao(),
-        database.articleMutationDao(),
         ArticleMutationRepository(database.articleMutationDao(), database.articleStoryDao())
     )
 
@@ -58,35 +56,20 @@ class CurationArticleRepositoryIntegrationTest {
     }
 
     @Test
-    fun `titles of one day carry their story`() = runBlocking {
-        val titles = repository.titlesPublishedBetween(
-            Instant.parse("2026-12-01T00:00:00Z"),
-            Instant.parse("2026-12-02T00:00:00Z"),
-            limit = 10
-        )
+    fun `briefing candidates retain story links and exclude read articles`() = runBlocking {
+        val rows = database.articleHistorySourceDao().briefCandidates(Instant.EPOCH, null, "model")
 
-        assertEquals(listOf(2L to 1L, 1L to 1L), titles.map { it.entryId to it.storyId })
+        assertEquals(listOf("3" to null, "2" to 1L, "1" to 1L), rows.map { it.id to it.storyId })
     }
 
     @Test
-    fun `feed volumes count articles and the first publication in the window`() = runBlocking {
-        val volumes = repository.feedVolumesSince(Instant.parse("2026-12-01T00:00:00Z")).associateBy { it.feedUrl }
-
-        assertEquals(2, volumes.getValue("https://verge.example/feed").articleCount)
-        assertEquals(Instant.parse("2026-12-01T08:00:00Z"), volumes.getValue("https://verge.example/feed").firstPublishedAt)
-        assertEquals(1, volumes.getValue("https://authority.example/feed").articleCount)
-    }
-
-    @Test
-    fun `marking read changes only the unread targets, not their story siblings`() = runBlocking {
-        val changed = repository.markRead(listOf(1L, 4L))
-
-        assertEquals(setOf(1L), changed)
-        assertEquals(setOf(2L, 3L), repository.observeUnread(listOf(1L, 2L, 3L, 4L)).first())
-
-        repository.markUnread(changed)
-
-        assertEquals(setOf(1L, 2L, 3L), repository.observeUnread(listOf(1L, 2L, 3L, 4L)).first())
+    fun `mute rules still mark matching unread titles in the selected feed`() = runBlocking {
+        val feed = "https://verge.example/feed"
+        assertEquals(0, repository.markMatchingUnreadAsRead(feed, listOf("article 2")))
+        assertEquals(1, repository.markMatchingUnreadAsRead(feed, listOf("article 3")))
+        assertEquals(0, repository.markMatchingUnreadAsRead(feed, listOf("article 3")))
+        assertEquals(listOf("2", "1"), database.articleHistorySourceDao()
+            .briefCandidates(Instant.EPOCH, null, "model").map { it.id })
     }
 
     private fun article(

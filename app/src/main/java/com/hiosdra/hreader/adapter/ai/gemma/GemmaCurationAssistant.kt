@@ -3,7 +3,6 @@ package com.hiosdra.hreader.adapter.ai.gemma
 import android.util.Log
 import com.hiosdra.hreader.adapter.ai.common.jsonObjectCandidates
 import com.hiosdra.hreader.adapter.ai.common.nestedJsonObjects
-import com.hiosdra.hreader.core.application.curation.DigestTopicDraft
 import com.hiosdra.hreader.core.application.curation.SuggestedMuteRule
 import com.hiosdra.hreader.core.application.curation.TitleForSuggestion
 import com.hiosdra.hreader.core.application.port.out.CurationAssistant
@@ -13,7 +12,6 @@ import java.util.Locale
 
 private const val MAX_JSON_CANDIDATES = 3
 private const val MUTE_RULES_MAX_OUTPUT_TOKENS = 500
-private const val DIGEST_MAX_OUTPUT_TOKENS = 900
 private const val CURATION_TEMPERATURE = 0.2
 private const val OPENED_MARKER = "[OPENED] "
 private const val CURATION_TAG = "GemmaCuration"
@@ -44,14 +42,6 @@ class GemmaCurationAssistant(
         temperature = CURATION_TEMPERATURE
     ).mapCatching(::parseMuteRules)
 
-    override suspend fun groupIntoTopics(numberedTitles: List<String>): Result<List<DigestTopicDraft>> =
-        engine.generate(
-            systemPrompt = SYSTEM_PROMPT,
-            userPrompt = digestPrompt(numberedTitles),
-            maxOutputTokens = DIGEST_MAX_OUTPUT_TOKENS,
-            temperature = CURATION_TEMPERATURE
-        ).mapCatching(::parseTopics)
-
     internal fun muteRulesPrompt(feedTitle: String, titles: List<TitleForSuggestion>): String = buildString {
         appendLine("Feed: $feedTitle")
         appendLine(
@@ -76,24 +66,6 @@ class GemmaCurationAssistant(
         }
     }
 
-    internal fun digestPrompt(numberedTitles: List<String>): String = buildString {
-        appendLine(
-            "Below are numbered article titles published in the last 24 hours, each with its feed in brackets."
-        )
-        appendLine(
-            "Group them into at most 6 topics that tell the person what happened. Put titles about the same " +
-                "story or theme together. Leave out deals and promotions unless they are major news. For each " +
-                "topic write a short title, a one-sentence summary based only on the titles, and the numbers of " +
-                "its titles. Do not copy the titles into the answer."
-        )
-        appendLine(
-            "Answer with JSON only: {\"topics\":[{\"title\":\"...\",\"summary\":\"...\",\"articles\":[1,4]}]}. " +
-                "Write titles and summaries in ${language()}."
-        )
-        appendLine("Titles:")
-        numberedTitles.forEach(::appendLine)
-    }
-
     internal fun parseMuteRules(raw: String): List<SuggestedMuteRule> =
         items(raw, "rules", identifyingKeys = RULE_NAME_KEYS).mapNotNull { rule ->
             val name = rule.text(RULE_NAME_KEYS)
@@ -101,14 +73,6 @@ class GemmaCurationAssistant(
             if (name.isEmpty() || keywords.isEmpty()) return@mapNotNull null
             SuggestedMuteRule(name, keywords, rule.text(REASON_KEYS))
         }.also { if (it.isEmpty()) logUnusable("mute rules", raw) }
-
-    internal fun parseTopics(raw: String): List<DigestTopicDraft> =
-        items(raw, "topics", identifyingKeys = TOPIC_TITLE_KEYS).mapNotNull { topic ->
-            val title = topic.text(TOPIC_TITLE_KEYS)
-            val numbers = topic.list(ARTICLE_NUMBER_KEYS).flatMap(::articleNumbers).distinct()
-            if (title.isEmpty() || numbers.isEmpty()) return@mapNotNull null
-            DigestTopicDraft(title, topic.text(SUMMARY_KEYS), numbers)
-        }.also { if (it.isEmpty()) logUnusable("digest topics", raw) }
 
     private fun items(raw: String, field: String, identifyingKeys: List<String>): List<Map<*, *>> {
         val complete = jsonObjectCandidates(raw, MAX_JSON_CANDIDATES).firstNotNullOfOrNull { candidate ->
@@ -143,12 +107,6 @@ class GemmaCurationAssistant(
         }
     }.orEmpty()
 
-    private fun articleNumbers(value: Any?): List<Int> = when (value) {
-        is Number -> listOf(value.toInt())
-        is String -> NUMBER.findAll(value).mapNotNull { it.value.toIntOrNull() }.toList()
-        else -> emptyList()
-    }
-
     private fun logUnusable(what: String, raw: String) {
         logWarning("Unusable $what from Gemma (${raw.length} chars): ${raw.take(LOGGED_ANSWER_CHARACTERS)}")
     }
@@ -156,12 +114,8 @@ class GemmaCurationAssistant(
     private companion object {
         const val MAX_SALVAGED_OBJECTS = 64
         const val LOGGED_ANSWER_CHARACTERS = 800
-        val NUMBER = Regex("\\d+")
         val RULE_NAME_KEYS = listOf("name", "label", "title")
         val KEYWORD_KEYS = listOf("keywords", "phrases", "keyword")
         val REASON_KEYS = listOf("reason", "why", "description")
-        val TOPIC_TITLE_KEYS = listOf("title", "topic", "name", "headline")
-        val SUMMARY_KEYS = listOf("summary", "description", "text")
-        val ARTICLE_NUMBER_KEYS = listOf("articles", "article_numbers", "numbers", "ids", "items")
     }
 }

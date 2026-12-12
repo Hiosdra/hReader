@@ -28,29 +28,8 @@ class GemmaCurationAssistantTest {
     }
 
     @Test
-    fun `topics accept article numbers written as numbers or strings`() {
-        val raw = "{\"topics\":[{\"title\":\"Phones\",\"summary\":\"S\",\"articles\":[1,\"#4\",\"x\"]}]}"
-
-        val topics = assistant.parseTopics(raw)
-
-        assertEquals(listOf(1, 4), topics.single().articleNumbers)
-    }
-
-    @Test
-    fun `complete topics are recovered from an answer cut off mid-way`() {
-        val raw = "{\"topics\":[{\"title\":\"Phones\",\"summary\":\"S\",\"articles\":[1,2]}," +
-            "{\"Topic\":\"Deals\",\"Description\":\"D\",\"ids\":\"3, 5\"},{\"title\":\"Cut"
-
-        val topics = assistant.parseTopics(raw)
-
-        assertEquals(listOf("Phones", "Deals"), topics.map { it.title })
-        assertEquals(listOf(3, 5), topics[1].articleNumbers)
-        assertEquals("D", topics[1].summary)
-    }
-
-    @Test
     fun `answers without the expected list are rejected`() {
-        assertThrows(CurationParseException::class.java) { assistant.parseTopics("no json here") }
+        assertThrows(CurationParseException::class.java) { assistant.parseMuteRules("no json here") }
     }
 
     @Test
