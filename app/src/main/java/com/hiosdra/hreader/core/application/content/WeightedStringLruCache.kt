@@ -44,5 +44,5 @@ internal fun contentFingerprint(vararg values: String?): String {
         digest.update(0.toByte())
         if (bytes != null) digest.update(bytes)
     }
-    return digest.digest().joinToString(separator = "") { byte -> "%02x".format(byte) }
+    return digest.digest().toHexString()
 }

@@ -12,6 +12,13 @@ class FeedBoilerplateTest {
     private val newsletter = "<p>Sign up for the Example Tech newsletter.</p>"
 
     @Test
+    fun `nested blocks keep the article and ignore empty siblings when removing promotions`() {
+        val boilerplate = learnFeedBoilerplate(articles(6))
+        val html = "<div><div> </div>$promotion<p>Body</p>$newsletter<p>&nbsp;</p></div>"
+        assertEquals("Body", extractArticlePreview(html, boilerplate))
+    }
+
+    @Test
     fun `blocks repeated in most articles of a feed are learned as boilerplate`() {
         val boilerplate = learnFeedBoilerplate(articles(6))
 
