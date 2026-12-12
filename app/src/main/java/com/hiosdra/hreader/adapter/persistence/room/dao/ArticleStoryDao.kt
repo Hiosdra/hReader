@@ -20,7 +20,7 @@ abstract class ArticleStoryDao {
             f.feedUrl AS feedUrl
         FROM articles a
         INNER JOIN feeds f ON f.id = a.feedId
-        LEFT JOIN article_embeddings e ON a.id = CAST(e.entryId AS TEXT) AND e.modelId = :modelId
+        LEFT JOIN article_embeddings e ON e.entryId = CAST(a.id AS INTEGER) AND e.modelId = :modelId
         WHERE a.publishedAt >= :since AND e.entryId IS NULL
         ORDER BY a.publishedAt DESC
         LIMIT :limit

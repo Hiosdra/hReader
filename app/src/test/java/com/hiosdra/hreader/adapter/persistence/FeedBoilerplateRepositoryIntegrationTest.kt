@@ -5,7 +5,9 @@ import androidx.room.Room
 import com.hiosdra.hreader.adapter.persistence.room.AppDatabase
 import com.hiosdra.hreader.adapter.persistence.room.entity.ArticleEntity
 import com.hiosdra.hreader.adapter.persistence.room.entity.FeedEntity
+import com.hiosdra.hreader.core.domain.model.ArticleListQuery
 import com.hiosdra.hreader.core.domain.model.ArticleStatus
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -29,6 +31,27 @@ class FeedBoilerplateRepositoryIntegrationTest {
     @After
     fun tearDown() {
         database.close()
+    }
+
+    @Test
+    fun `large unread inbox refreshes previews and opens the selected article in a bounded window`() = runBlocking {
+        seed(1L, 381, numericIds = true)
+        seed(2L, 719, numericIds = true)
+        repository.relearn(mapOf(1L to listOf("10021"), 2L to (20000..20718).map { it.toString() }))
+
+        val queries = ArticleQueryRepository(database.articleQueryDao(), database.feedDao())
+        val all = queries.listWindow(ArticleListQuery(), 20250L, 50)
+        assertEquals(1100, all.totalCount)
+        assertEquals(101, all.ids.size)
+        assertEquals(20250L, all.ids[all.currentIndex])
+        val feed = queries.listWindow(ArticleListQuery(feedId = 1L), 10021L, 50)
+        assertEquals(381, feed.totalCount)
+        assertEquals(21, feed.currentIndex)
+        assertEquals(10021L, feed.ids[feed.currentIndex])
+        assertEquals(feed.ids, queries.getArticlesByIds(feed.ids).first().map { it.id })
+        val probes = listOf("10000", "10021", "10380", "20000", "20718")
+        val previews = database.articleRecordDao().getArticlesImmediate(probes).associate { it.id to it.preview }
+        for (id in probes) assertEquals("Story ${id.toInt() % 10000}", previews[id])
     }
 
     @Test
@@ -63,7 +86,7 @@ class FeedBoilerplateRepositoryIntegrationTest {
         assertTrue(preview!!.startsWith("Follow Example Tech"))
     }
 
-    private suspend fun seed(feedId: Long, count: Int) {
+    private suspend fun seed(feedId: Long, count: Int, numericIds: Boolean = false) {
         database.feedDao().insertFeeds(
             listOf(FeedEntity(feedId, "Feed $feedId", "https://example.com", "https://example.com/$feedId.xml"))
         )
@@ -71,7 +94,7 @@ class FeedBoilerplateRepositoryIntegrationTest {
             List(count) { index ->
                 val content = "<p>Follow Example Tech on Google</p><p>Story $index</p><p>Subscribe to our newsletter</p>"
                 ArticleEntity(
-                    id = "$feedId-$index",
+                    id = if (numericIds) (feedId * 10000 + index).toString() else "$feedId-$index",
                     title = "Story $index",
                     author = null,
                     url = "https://example.com/$feedId/$index",

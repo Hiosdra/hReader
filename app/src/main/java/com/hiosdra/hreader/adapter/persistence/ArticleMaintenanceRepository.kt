@@ -6,19 +6,26 @@ import com.hiosdra.hreader.core.application.content.extractArticlePreview
 import com.hiosdra.hreader.core.application.port.out.ArticleMaintenanceStore
 import com.hiosdra.hreader.core.application.sync.PrefetchTarget
 
+private const val PREVIEW_BATCH_SIZE = 16
 private const val TAG = "ArticleMaintenanceRepository"
 
 internal class ArticleMaintenanceRepository(
     private val articleMaintenanceDao: ArticleMaintenanceDao
 ) : ArticleMaintenanceStore {
     override suspend fun backfillMissingPreviews(limit: Int): Int {
-        val stale = articleMaintenanceDao.getArticlesMissingPreview(limit)
-        if (stale.isEmpty()) return 0
-        stale.forEach { article ->
-            articleMaintenanceDao.setPreview(article.id, extractArticlePreview(article.content).orEmpty())
+        var processed = 0
+        while (processed < limit) {
+            val size = minOf(PREVIEW_BATCH_SIZE, limit - processed)
+            val stale = articleMaintenanceDao.getArticlesMissingPreview(size)
+            if (stale.isEmpty()) break
+            articleMaintenanceDao.setMissingPreviews(
+                stale.associate { it.id to extractArticlePreview(it.content).orEmpty() }
+            )
+            processed += stale.size
+            if (stale.size < size) break
         }
-        Log.d(TAG, "Backfilled ${stale.size} article previews")
-        return stale.size
+        if (processed > 0) Log.d(TAG, "Backfilled $processed article previews")
+        return processed
     }
 
     override suspend fun getPrefetchTargets(): List<PrefetchTarget> = articleMaintenanceDao

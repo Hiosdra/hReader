@@ -14,7 +14,7 @@ import java.util.concurrent.ConcurrentHashMap
 
 private val LEARNED_BOILERPLATE_LIFETIME: Duration = Duration.ofHours(6)
 private const val UNREAD_PREVIEW_REFRESH_LIMIT = 500
-private const val PREVIEW_ID_CHUNK = 500
+private const val PREVIEW_ID_CHUNK = 16
 
 internal interface FeedBoilerplateSource {
     suspend fun forFeed(feedId: Long): FeedBoilerplate
@@ -44,15 +44,21 @@ internal class FeedBoilerplateRepository(
     override suspend fun relearn(articleIdsByFeed: Map<Long, List<String>>) {
         articleIdsByFeed.forEach { (feedId, articleIds) ->
             val current = learn(feedId)
-            val targets = if (previewsBuiltWith[feedId] != current.boilerplate) {
-                dao.getUnreadBodies(feedId, UNREAD_PREVIEW_REFRESH_LIMIT) + current.sample
-            } else {
-                current.sample.filter { it.id in articleIds }
+            val ids = articleIds.toMutableSet()
+            if (previewsBuiltWith[feedId] != current.boilerplate) {
+                ids.addAll(dao.getUnreadBodyIds(feedId, UNREAD_PREVIEW_REFRESH_LIMIT))
+                current.sample.mapTo(ids) { it.id }
             }
-            val targetIds = targets.mapTo(hashSetOf()) { it.id }
-            val extra = articleIds.filterNot(targetIds::contains)
-            val bodies = targets + extra.chunked(PREVIEW_ID_CHUNK).flatMap { dao.getBodies(it) }
-            refreshPreviews(bodies.distinctBy { it.id }, current.boilerplate)
+            val previews = withContext(Dispatchers.Default) {
+                val result = mutableMapOf<String, String>()
+                val sample = current.sample.filter { ids.remove(it.id) }
+                addPreviews(result, sample, current.boilerplate)
+                for (batch in ids.chunked(PREVIEW_ID_CHUNK)) {
+                    addPreviews(result, dao.getBodies(batch), current.boilerplate)
+                }
+                result
+            }
+            if (previews.isNotEmpty()) dao.setPreviews(previews)
             previewsBuiltWith[feedId] = current.boilerplate
         }
     }
@@ -66,12 +72,14 @@ internal class FeedBoilerplateRepository(
         return LearnedSample(boilerplate, sample)
     }
 
-    private suspend fun refreshPreviews(bodies: List<ArticleBody>, boilerplate: FeedBoilerplate) {
-        if (bodies.isEmpty()) return
-        val previews = withContext(Dispatchers.Default) {
-            bodies.associate { body -> body.id to extractArticlePreview(body.content, boilerplate).orEmpty() }
+    private fun addPreviews(
+        previews: MutableMap<String, String>,
+        bodies: List<ArticleBody>,
+        boilerplate: FeedBoilerplate
+    ) {
+        for (body in bodies) {
+            previews[body.id] = extractArticlePreview(body.content, boilerplate).orEmpty()
         }
-        dao.setPreviews(previews)
     }
 
     private data class LearnedBoilerplate(val boilerplate: FeedBoilerplate, val learnedAt: Instant)

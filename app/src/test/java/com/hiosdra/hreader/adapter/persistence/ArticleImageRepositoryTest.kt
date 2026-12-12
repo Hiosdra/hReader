@@ -52,6 +52,20 @@ class ArticleImageRepositoryTest {
     )
 
     @Test
+    fun `large image lookups and cleanup stay within SQLite parameter limits`() = runBlocking {
+        val ids = (1L..1100L).toList()
+        coEvery { articleImageDao.getImagesForArticles(any()) } returns emptyList()
+
+        imageIndex.getImagesForArticles(ids)
+        imageIndex.deleteByIds(ids.map(Long::toString))
+
+        for (batch in ids.chunked(400)) {
+            coVerify(exactly = 1) { articleImageDao.getImagesForArticles(batch) }
+            coVerify(exactly = 1) { articleImageDao.deleteByIds(batch.map(Long::toString)) }
+        }
+    }
+
+    @Test
     fun getLocalImagePath_returnsPath_whenImageExists() = runBlocking {
         val entryId = 1L
         val imageUrl = "https://example.com/image.jpg"

@@ -19,6 +19,7 @@ import com.hiosdra.hreader.core.domain.model.ArticleStatus
 import com.hiosdra.hreader.core.domain.model.Entry
 import kotlinx.coroutines.CancellationException
 
+private const val RECONCILE_BATCH_SIZE = 32
 private const val DELETE_CHUNK = 500
 private const val TAG = "ArticleSyncPersistence"
 
@@ -130,6 +131,22 @@ internal class ArticleSyncPersistence(
     }
 
     private suspend fun insertArticlesPreservingPendingStatus(
+        fetchedArticles: List<ArticleEntity>,
+        mutedIds: Set<String>
+    ): PagePersistenceResult {
+        val invalidated = mutableListOf<Long>()
+        val changed = mutableListOf<ArticleEntity>()
+        var stats = ArticleSyncStats()
+        for (batch in fetchedArticles.chunked(RECONCILE_BATCH_SIZE)) {
+            val result = reconcileBatch(batch, mutedIds)
+            stats += result.stats
+            invalidated.addAll(result.invalidatedEntryIds)
+            changed.addAll(result.changedArticles)
+        }
+        return PagePersistenceResult(stats, invalidated, changed)
+    }
+
+    private suspend fun reconcileBatch(
         fetchedArticles: List<ArticleEntity>,
         mutedIds: Set<String>
     ): PagePersistenceResult {
