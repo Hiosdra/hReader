@@ -38,11 +38,10 @@ internal class ArticleSyncPersistence(
 
     suspend fun persistPage(entries: List<Entry>, fullSyncRunId: String?): ArticleSyncStats {
         val feeds = entries.associate { it.feed.id to it.feed.toArticleFeedEntity() }.values.toList()
-        val articles = entries.map { it.toEntity() }
         val mutedIds = mutedArticleIds(entries)
         val result = db.withTransaction {
             feedDao.insertFeeds(feeds.preservingFeedSettings())
-            insertArticlesPreservingPendingStatus(articles, mutedIds).also { persistenceResult ->
+            insertArticlesPreservingPendingStatus(entries, mutedIds).also { persistenceResult ->
                 if (fullSyncRunId != null) {
                     fullSyncSeenDao.insertAll(
                         entries.map { entry ->
@@ -131,7 +130,7 @@ internal class ArticleSyncPersistence(
     }
 
     private suspend fun insertArticlesPreservingPendingStatus(
-        fetchedArticles: List<ArticleEntity>,
+        fetchedArticles: List<Entry>,
         mutedIds: Set<String>
     ): PagePersistenceResult {
         val invalidated = mutableListOf<Long>()
@@ -147,15 +146,16 @@ internal class ArticleSyncPersistence(
     }
 
     private suspend fun reconcileBatch(
-        fetchedArticles: List<ArticleEntity>,
+        fetchedArticles: List<Entry>,
         mutedIds: Set<String>
     ): PagePersistenceResult {
         val existingArticles = articleRecordDao
-            .getArticlesImmediate(fetchedArticles.map { it.id })
+            .getArticlesImmediate(fetchedArticles.map { it.id.toString() })
             .associateBy { it.id }
         val now = java.time.Instant.now()
-        val reconciled = fetchedArticles.map { fetched ->
-            val local = existingArticles[fetched.id]
+        val reconciled = fetchedArticles.map { entry ->
+            val local = existingArticles[entry.id.toString()]
+            val fetched = entry.toEntity(local)
             val merged = fetched.reconciledWith(local, now)
             fetched to if (local == null && fetched.id in mutedIds) merged.mutedAt(now) else merged
         }
