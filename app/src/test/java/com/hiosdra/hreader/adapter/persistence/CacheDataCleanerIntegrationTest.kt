@@ -14,15 +14,10 @@ import com.hiosdra.hreader.adapter.persistence.room.entity.ArticlePageSnapshot
 import com.hiosdra.hreader.adapter.persistence.room.entity.ArticleReadingPosition
 import com.hiosdra.hreader.adapter.persistence.room.entity.FeedEntity
 import com.hiosdra.hreader.adapter.persistence.room.entity.FullSyncSeenEntity
-import com.hiosdra.hreader.core.application.curation.CurationState
-import com.hiosdra.hreader.core.application.curation.DailyDigest
-import com.hiosdra.hreader.core.application.curation.InMemoryCurationStore
-import com.hiosdra.hreader.core.application.curation.MuteRule
 import com.hiosdra.hreader.core.domain.model.ArticleStatus
 import java.io.File
 import java.nio.file.Files
 import java.time.Instant
-import java.time.LocalDate
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -44,22 +39,6 @@ class CacheDataCleanerIntegrationTest {
         AppDatabase::class.java
     ).allowMainThreadQueries().build()
     private val cleaner = CacheDataCleaner(database, imagesDir, pagesDir)
-
-    @Test
-    fun `clearAll forgets digests that point at the previous backend's articles but keeps mute rules`() = kotlinx.coroutines.runBlocking {
-        val rule = MuteRule("r", "https://feed.example", "Feed", "Deals", listOf("deal"), Instant.EPOCH)
-        val curation = InMemoryCurationStore(
-            CurationState(
-                rules = listOf(rule),
-                digests = listOf(DailyDigest(LocalDate.of(2026, 12, 2), Instant.EPOCH, 8, emptyList()))
-            )
-        )
-
-        CacheDataCleaner(database, imagesDir, pagesDir, curation = curation).clearAll()
-
-        assertTrue(curation.current().digests.isEmpty())
-        assertEquals(listOf(rule), curation.current().rules)
-    }
 
     @After
     fun tearDown() {

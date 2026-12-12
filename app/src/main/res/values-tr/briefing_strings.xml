@@ -1,0 +1,28 @@
+<resources>
+    <string name="brief_title">Sizin için</string>
+    <string name="brief_later">Cihaza kaydedilenler</string>
+    <string name="brief_save">Daha sonra oku</string>
+    <string name="brief_remove">Kayıtlardan kaldır</string>
+    <string name="brief_listen">Bülteni dinle</string>
+    <string name="brief_write">Cihazda özetle</string>
+    <string name="brief_fallback">Bazı özetler yerine alıntılar gösteriliyor.</string>
+    <string name="brief_empty">Son 7 gün için başka öneri yok. Tüm yazılar listede duruyor.</string>
+    <string name="brief_failed">Bülten yüklenemedi.</string>
+    <string name="brief_more">Buna benzer daha fazla</string>
+    <string name="brief_less">Buna benzer daha az</string>
+    <string name="brief_known">Bu konuyu biliyorum</string>
+    <string name="brief_sources">Tüm yazılar · %1$d</string>
+    <string name="brief_finish">Okundu olarak işaretlemeden bitir</string>
+    <string name="brief_update">Olası gelişme</string>
+    <string name="brief_interest">Okuduklarınıza benziyor</string>
+    <string name="brief_coverage">Birden fazla kaynakta</string>
+    <string name="brief_familiar">Okuduğunuz bir kaynak</string>
+    <string name="brief_fresh">Yeni yayınlandı</string>
+    <string name="brief_discovery">Yeni bir kaynak keşfedin</string>
+    <string name="brief_previous">Önceki · %1$s</string>
+    <string name="brief_ai">Yapay zekâ özeti</string>
+    <string name="brief_hidden">Önerilerden gizlendi</string>
+    <string name="brief_history">Kişisel öneriler için okuma geçmişini açın.</string>
+    <string name="brief_count">Son 7 gün · Öneriler: %1$d</string>
+    <string name="brief_finish_hint">Bu öneriler 24 saat gizlenir. Okunmamış yazı listeniz değişmez.</string>
+</resources>

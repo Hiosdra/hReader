@@ -1,9 +1,6 @@
 package com.hiosdra.hreader.adapter.preferences
 
 import com.hiosdra.hreader.core.application.curation.CurationState
-import com.hiosdra.hreader.core.application.curation.DailyDigest
-import com.hiosdra.hreader.core.application.curation.DigestArticle
-import com.hiosdra.hreader.core.application.curation.DigestTopic
 import com.hiosdra.hreader.core.application.curation.MuteRule
 import com.hiosdra.hreader.core.application.curation.MuteRuleProposal
 import com.hiosdra.hreader.core.application.port.out.CurationStore
@@ -12,7 +9,6 @@ import com.squareup.moshi.Moshi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import java.time.Instant
-import java.time.LocalDate
 
 internal class CurationPreferencesStore(
     private val storage: PreferenceStorage,
@@ -46,8 +42,7 @@ internal data class CurationStateJson(
     val rules: List<MuteRuleJson> = emptyList(),
     val proposals: List<MuteRuleProposalJson> = emptyList(),
     val rejectedRuleKeys: List<String> = emptyList(),
-    val lastSuggestionRunAt: Long? = null,
-    val digests: List<DailyDigestJson> = emptyList()
+    val lastSuggestionRunAt: Long? = null
 )
 
 @JsonClass(generateAdapter = true)
@@ -74,31 +69,6 @@ internal data class MuteRuleProposalJson(
     val proposedAt: Long
 )
 
-@JsonClass(generateAdapter = true)
-internal data class DailyDigestJson(
-    val date: String,
-    val generatedAt: Long,
-    val articleCount: Int,
-    val topics: List<DigestTopicJson>,
-    val otherArticles: List<DigestArticleJson> = emptyList(),
-    val reviewedAt: Long? = null
-)
-
-@JsonClass(generateAdapter = true)
-internal data class DigestTopicJson(
-    val title: String,
-    val summary: String,
-    val articles: List<DigestArticleJson>
-)
-
-@JsonClass(generateAdapter = true)
-internal data class DigestArticleJson(
-    val entryId: Long,
-    val title: String,
-    val feedTitle: String,
-    val url: String
-)
-
 private fun CurationState.toJson() = CurationStateJson(
     rules = rules.map { MuteRuleJson(it.id, it.feedUrl, it.feedTitle, it.name, it.keywords, it.createdAt.toEpochMilli()) },
     proposals = proposals.map {
@@ -108,23 +78,7 @@ private fun CurationState.toJson() = CurationStateJson(
         )
     },
     rejectedRuleKeys = rejectedRuleKeys.sorted(),
-    lastSuggestionRunAt = lastSuggestionRunAt?.toEpochMilli(),
-    digests = digests.map { digest ->
-        DailyDigestJson(
-            date = digest.date.toString(),
-            generatedAt = digest.generatedAt.toEpochMilli(),
-            articleCount = digest.articleCount,
-            topics = digest.topics.map { topic ->
-                DigestTopicJson(
-                    title = topic.title,
-                    summary = topic.summary,
-                    articles = topic.articles.map { it.toJson() }
-                )
-            },
-            otherArticles = digest.otherArticles.map { it.toJson() },
-            reviewedAt = digest.reviewedAt?.toEpochMilli()
-        )
-    }
+    lastSuggestionRunAt = lastSuggestionRunAt?.toEpochMilli()
 )
 
 private fun CurationStateJson.toState() = CurationState(
@@ -136,25 +90,5 @@ private fun CurationStateJson.toState() = CurationState(
         )
     },
     rejectedRuleKeys = rejectedRuleKeys.toSet(),
-    lastSuggestionRunAt = lastSuggestionRunAt?.let(Instant::ofEpochMilli),
-    digests = digests.map { digest ->
-        DailyDigest(
-            date = LocalDate.parse(digest.date),
-            generatedAt = Instant.ofEpochMilli(digest.generatedAt),
-            articleCount = digest.articleCount,
-            topics = digest.topics.map { topic ->
-                DigestTopic(
-                    title = topic.title,
-                    summary = topic.summary,
-                    articles = topic.articles.map { it.toArticle() }
-                )
-            },
-            otherArticles = digest.otherArticles.map { it.toArticle() },
-            reviewedAt = digest.reviewedAt?.let(Instant::ofEpochMilli)
-        )
-    }
+    lastSuggestionRunAt = lastSuggestionRunAt?.let(Instant::ofEpochMilli)
 )
-
-private fun DigestArticle.toJson() = DigestArticleJson(entryId, title, feedTitle, url)
-
-private fun DigestArticleJson.toArticle() = DigestArticle(entryId, title, feedTitle, url)

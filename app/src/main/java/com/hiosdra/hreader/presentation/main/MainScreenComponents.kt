@@ -238,6 +238,7 @@ internal fun InitialSyncState(modifier: Modifier) {
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun ArticleScopeBar(
+    onOpenBriefing: () -> Unit,
     feedId: Long?,
     feedTitle: String?,
     searchQuery: String,
@@ -269,6 +270,9 @@ internal fun ArticleScopeBar(
                 onClick = { onShowReadArticles(true) },
                 label = { Text(stringResource(R.string.main_scope_all)) }
             )
+            if (searchQuery.isBlank()) {
+                AssistChip(onClick = onOpenBriefing, label = { Text(stringResource(R.string.brief_title)) })
+            }
             if (feedId != null) {
                 AssistChip(
                     onClick = onLeaveFeed,

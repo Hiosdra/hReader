@@ -21,7 +21,13 @@ enum class ArticleInteraction {
     AI_OVERVIEW_REQUESTED,
     AI_SUMMARY_REQUESTED,
     CREDIBILITY_REQUESTED,
-    MARKED_READ_FROM_DIGEST
+    BRIEF_MORE,
+    BRIEF_LESS,
+    BRIEF_KNOWN,
+    BRIEF_RESET,
+    BRIEF_REVIEWED,
+    BRIEF_OPENED,
+    BRIEF_SAVED
 }
 
 data class ReadingSession(

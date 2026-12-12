@@ -1,10 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="curation_title">Überblick &amp; Stummregeln</string>
-    <string name="curation_intro">hReader nutzt das Gemma-Modell auf dem Gerät, um einen täglichen Überblick zu schreiben und Stummregeln für viel beschäftigte Feeds vorzuschlagen. Beides läuft einmal täglich, während das Telefon lädt, und du kannst es hier starten. Nichts verlässt das Gerät.</string>
-    <string name="curation_digest_title">Tagesüberblick</string>
-    <string name="curation_digest_open_today">Heute</string>
-    <string name="curation_digest_empty">Noch kein Überblick.</string>
+    <string name="curation_title">Stummschaltregeln</string>
+    <string name="curation_intro">hReader nutzt das Gemma-Modell auf dem Gerät, um Stummschaltregeln für aktive Feeds vorzuschlagen. Es läuft alle paar Stunden, während das Telefon lädt, und du kannst es hier starten. Nichts verlässt das Gerät.</string>
     <string name="curation_proposals_title">Vorgeschlagene Stummregeln</string>
     <string name="curation_proposals_suggest">Jetzt vorschlagen</string>
     <string name="curation_proposals_empty">Keine offenen Vorschläge.</string>
