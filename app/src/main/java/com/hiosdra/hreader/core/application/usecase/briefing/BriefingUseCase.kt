@@ -5,6 +5,7 @@ import com.hiosdra.hreader.core.application.briefing.BriefArticle
 import com.hiosdra.hreader.core.application.briefing.Pick
 import com.hiosdra.hreader.core.application.briefing.Response
 import com.hiosdra.hreader.core.application.briefing.Signal
+import com.hiosdra.hreader.core.application.briefing.hiddenKeys
 import com.hiosdra.hreader.core.application.briefing.selectBriefing
 import com.hiosdra.hreader.core.application.content.articlePreviewHtml
 import com.hiosdra.hreader.core.application.history.ArticleInteraction
@@ -41,17 +42,17 @@ internal class BriefingUseCase(
     suspend fun edition(feedId: Long?): Edition = withContext(Dispatchers.Default) {
         history.awaitPendingWrites()
         val now = clock.instant()
-        val articles = source.candidates(now.minus(Duration.ofDays(7)), feedId)
         val enabled = history.isEnabled()
         val signals = if (enabled) source.signals(now.minus(Duration.ofDays(180))) else emptyList()
         val saved = source.saved()
-        val later = saved.mapTo(hashSetOf()) { it.key }
-        if (enabled) later += source.reviewed(now.minus(Duration.ofHours(24)))
+        val excluded = saved.mapTo(signals.hiddenKeys()) { it.key }
+        if (enabled) excluded += source.reviewed(now.minus(Duration.ofHours(24)))
+        val articles = source.candidates(now.minus(Duration.ofDays(7)), feedId, excluded)
         val savedSignals = if (enabled) saved.take(50).map {
             Signal(it.key, it.title, it.published, Response.MORE, it.vector)
         } else emptyList()
         Edition(
-            selectBriefing(articles.filterNot { it.key in later }, (signals + savedSignals).distinctBy { it.key }, now),
+            selectBriefing(articles, (signals + savedSignals).distinctBy { it.key }, now),
             saved, enabled, model.status.value == GemmaModelStatus.Available
         )
     }

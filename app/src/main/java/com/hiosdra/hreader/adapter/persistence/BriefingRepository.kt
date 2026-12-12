@@ -15,6 +15,8 @@ import com.hiosdra.hreader.core.application.port.out.TextEmbedder
 import java.security.MessageDigest
 import java.time.Instant
 
+private const val CANDIDATE_LIMIT = 500
+
 private val responses = mapOf(
     ArticleInteraction.BRIEF_MORE.name to Response.MORE,
     ArticleInteraction.BRIEF_LESS.name to Response.LESS,
@@ -30,8 +32,25 @@ internal class BriefingRepository(
 ) : BriefingSource {
     private val bookmarks = stringSetPreferencesKey("brief_saved")
 
-    override suspend fun candidates(since: Instant, feedId: Long?) =
-        articles.briefCandidates(since, feedId, embedder.modelId).mapNotNull { it.article() }
+    override suspend fun candidates(since: Instant, feedId: Long?, excluded: Set<ItemKey>): List<BriefArticle> {
+        val result = ArrayList<BriefArticle>(CANDIDATE_LIMIT)
+        var before: Instant? = null
+        var beforeId: String? = null
+        while (result.size < CANDIDATE_LIMIT) {
+            val page = articles.briefCandidates(
+                since, feedId, embedder.modelId, before = before, beforeId = beforeId, pageSize = CANDIDATE_LIMIT
+            )
+            for (row in page) {
+                if (row.title.isBlank() || row.key() in excluded) continue
+                result.add(row.article() ?: continue)
+                if (result.size == CANDIDATE_LIMIT) return result
+            }
+            if (page.size < CANDIDATE_LIMIT) break
+            before = page.last().publishedAt
+            beforeId = page.last().id
+        }
+        return result
+    }
 
     override suspend fun signals(since: Instant): List<Signal> {
         val reads = history.recentDeepReads(since.toEpochMilli()).distinctBy { it.articleKey }
@@ -57,9 +76,8 @@ internal class BriefingRepository(
     }
 
     override suspend fun reviewed(since: Instant): Set<ItemKey> =
-        history.recentChoices(listOf(ArticleInteraction.BRIEF_REVIEWED.name), since.toEpochMilli(), 500)
-            .mapNotNull { ItemKey(it.feedUrl ?: return@mapNotNull null, it.articleUrl ?: return@mapNotNull null) }
-            .toSet()
+        history.interactionIdentities(ArticleInteraction.BRIEF_REVIEWED.name, since.toEpochMilli())
+            .mapTo(hashSetOf()) { ItemKey(it.feedUrl, it.articleUrl.trim()) }
 
     override suspend fun saved(): List<BriefArticle> {
         preferences.awaitReady()
@@ -85,10 +103,12 @@ internal class BriefingRepository(
         articles.briefByIds(batch.map(Long::toString), embedder.modelId).mapNotNull { it.article() }
     }
 
+    private fun BriefRow.key() = ItemKey(feedUrl, url.trim())
+
     private fun BriefRow.article(): BriefArticle? {
         val entry = id.toLongOrNull() ?: return null
         return BriefArticle(
-            entry, ItemKey(feedUrl, url.trim()), feedTitle, title, publishedAt,
+            entry, key(), feedTitle, title, publishedAt,
             preview.orEmpty(), storyId, vector?.toFloats(), readingTime
         )
     }

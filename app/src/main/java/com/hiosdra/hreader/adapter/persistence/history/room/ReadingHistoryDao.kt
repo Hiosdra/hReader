@@ -21,6 +21,12 @@ abstract class ReadingHistoryDao {
     """)
     abstract suspend fun recentChoices(types: List<String>, since: Long, limit: Int = 400): List<InteractionEventEntity>
 
+    @Query("""
+        SELECT DISTINCT feedUrl, articleUrl FROM interaction_events
+        WHERE type = :type AND occurredAt >= :since AND feedUrl IS NOT NULL AND articleUrl IS NOT NULL
+    """)
+    abstract suspend fun interactionIdentities(type: String, since: Long): List<InteractionIdentity>
+
     @Insert
     abstract suspend fun insertSession(session: ReadingSessionEntity)
 

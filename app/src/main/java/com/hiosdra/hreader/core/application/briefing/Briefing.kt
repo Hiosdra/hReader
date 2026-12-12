@@ -121,13 +121,15 @@ private fun rank(article: BriefArticle, signals: List<Signal>, now: Instant): Ca
     return Candidate(Pick(article, listOf(article), reason, update?.title), score, interest)
 }
 
+internal fun List<Signal>.hiddenKeys() = filter { it.response == Response.KNOWN || it.response == Response.LESS }
+    .mapTo(hashSetOf()) { it.key }
+
 internal fun selectBriefing(
     articles: List<BriefArticle>,
     signals: List<Signal>,
     now: Instant
 ): List<Pick> {
-    val hidden = signals.filter { it.response == Response.KNOWN || it.response == Response.LESS }
-        .mapTo(hashSetOf()) { it.key }
+    val hidden = signals.hiddenKeys()
     val groups = mutableListOf<MutableList<Candidate>>()
     articles.asSequence().filter { it.key !in hidden && it.title.isNotBlank() }
         .map { rank(it, signals, now) }

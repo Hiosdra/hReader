@@ -83,4 +83,4 @@ if __name__ == "__main__":
     connection = fixture()
     reader(connection)
     compare_join(connection, "ArticleStoryDao", "getArticlesMissingEmbedding", ("model", 0, 150), "e")
-    compare_join(connection, "ArticleHistorySourceDao", "briefCandidates", ("model", 0, "READ", None, None), "l")
+    compare_join(connection, "ArticleHistorySourceDao", "briefCandidates", ("model", 0, "READ", None, None, None, None, None, None, 500), "l")

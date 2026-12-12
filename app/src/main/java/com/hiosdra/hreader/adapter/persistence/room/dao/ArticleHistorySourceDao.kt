@@ -22,13 +22,17 @@ interface ArticleHistorySourceDao {
     @Query(BRIEF_ROWS + """
         WHERE a.publishedAt >= :since AND (a.status IS NULL OR a.status != :read)
           AND (:feedId IS NULL OR a.feedId = :feedId)
-        ORDER BY a.publishedAt DESC, a.id DESC LIMIT 500
+          AND (:before IS NULL OR a.publishedAt < :before OR (a.publishedAt = :before AND a.id < :beforeId))
+        ORDER BY a.publishedAt DESC, a.id DESC LIMIT :pageSize
     """)
     suspend fun briefCandidates(
         since: Instant,
         feedId: Long?,
         modelId: String,
-        read: ArticleStatus = ArticleStatus.READ
+        read: ArticleStatus = ArticleStatus.READ,
+        before: Instant? = null,
+        beforeId: String? = null,
+        pageSize: Int = 500
     ): List<BriefRow>
 
     @Query(BRIEF_ROWS + " WHERE a.id IN (:ids) ORDER BY a.publishedAt DESC")

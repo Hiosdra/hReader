@@ -197,6 +197,31 @@ class ReadingHistoryRepositoryIntegrationTest {
     }
 
     @Test
+    fun briefingPagesPastReviewedItemsWithEqualTimestampsAndRespectsExpiry() = runBlocking {
+        val storage = PreferenceStorage(RuntimeEnvironment.getApplication())
+        try {
+            val embedder = mockk<TextEmbedder>()
+            every { embedder.modelId } returns "test"
+            val source = BriefingRepository(cache.articleHistorySourceDao(), history, embedder, storage)
+            val oldest = source.candidates(Instant.EPOCH, 7L).single()
+            val ids = (1000L..2000L).toSet()
+            cache.articleRecordDao().insertArticles(ids.map {
+                article(it.toString(), "https://example.com/$it", "Story $it")
+            })
+            assertEquals(500, source.candidates(Instant.EPOCH, 7L).size)
+            repository.recordInteractions(ids, ArticleInteraction.BRIEF_REVIEWED, oldest.published)
+            repository.recordInteraction(2000L, ArticleInteraction.BRIEF_REVIEWED, oldest.published.plusSeconds(1))
+            val reviewed = source.reviewed(oldest.published)
+            assertEquals(1001, reviewed.size)
+            assertEquals(listOf(oldest), source.candidates(Instant.EPOCH, 7L, reviewed))
+            assertEquals(1, source.reviewed(oldest.published.plusSeconds(1)).size)
+            assertTrue(source.reviewed(oldest.published.plusSeconds(2)).isEmpty())
+        } finally {
+            storage.close()
+        }
+    }
+
+    @Test
     fun briefingScopesUnreadAndKeepsFeedbackSeparateFromReadStatus() = runBlocking {
         val storage = PreferenceStorage(RuntimeEnvironment.getApplication())
         try {

@@ -35,7 +35,10 @@ class BriefingUseCaseTest {
         every { player.state } returns MutableStateFlow(ArticleTtsState(articleId = 32, isPlaying = true))
         every { gateway.status } returns MutableStateFlow(GemmaModelStatus.Available)
         coEvery { source.saved() } returns emptyList()
-        coEvery { source.candidates(any(), 4L) } returns listOf(lead)
+        coEvery { source.candidates(any(), 4L, any()) } answers {
+            val excluded = thirdArg<Set<ItemKey>>()
+            listOf(lead).filterNot { it.key in excluded }
+        }
         useCase = BriefingUseCase(source, history, mockk(), gateway, player, Clock.fixed(now, ZoneOffset.UTC))
     }
 
@@ -58,6 +61,22 @@ class BriefingUseCaseTest {
         val sibling = lead.copy(id = 2)
         useCase.finish(listOf(Pick(lead, listOf(lead, sibling), Reason.COVERAGE)))
         verify { history.recordInteractions(setOf(1L, 2L), ArticleInteraction.BRIEF_REVIEWED) }
+    }
+
+    @Test
+    fun filtersSavedReviewedAndHiddenBeforeCollectingCandidates() = runBlocking {
+        every { history.isEnabled() } returns true
+        val known = ItemKey("feed", "known")
+        val less = ItemKey("feed", "less")
+        val reviewed = ItemKey("other", "reviewed")
+        coEvery { source.saved() } returns listOf(lead)
+        coEvery { source.reviewed(any()) } returns setOf(reviewed)
+        coEvery { source.signals(any()) } returns listOf(
+            Signal(known, "Known", now, Response.KNOWN),
+            Signal(less, "Less", now, Response.LESS)
+        )
+        useCase.edition(4)
+        coVerify { source.candidates(now.minusSeconds(7 * 86400L), 4L, setOf(lead.key, known, less, reviewed)) }
     }
 
     @Test
