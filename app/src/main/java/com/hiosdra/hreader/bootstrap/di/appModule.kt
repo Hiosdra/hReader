@@ -26,6 +26,7 @@ import com.hiosdra.hreader.adapter.persistence.FeedBoilerplateRepository
 import com.hiosdra.hreader.adapter.persistence.FeedBoilerplateSource
 import com.hiosdra.hreader.adapter.persistence.history.room.READING_HISTORY_DATABASE_NAME
 import com.hiosdra.hreader.adapter.persistence.history.room.ReadingHistoryDatabase
+import com.hiosdra.hreader.adapter.persistence.history.room.READING_HISTORY_MIGRATION_1_2
 import com.hiosdra.hreader.adapter.preferences.ReadingHistoryPreferencesStore
 import com.hiosdra.hreader.core.application.port.out.ReadingHistoryPreferences
 import com.hiosdra.hreader.core.application.port.out.ReadingHistoryStore
@@ -198,7 +199,7 @@ val appModule = module {
             androidApplication(),
             ReadingHistoryDatabase::class.java,
             READING_HISTORY_DATABASE_NAME
-        ).build()
+        ).addMigrations(READING_HISTORY_MIGRATION_1_2).build()
     }
     single { get<ReadingHistoryDatabase>().readingHistoryDao() }
     single { get<AppDatabase>().articleHistorySourceDao() }
@@ -223,7 +224,7 @@ val appModule = module {
     single { get<AppDatabase>().articleAiOverviewDao() }
     single { get<AppDatabase>().articleAiSummaryDao() }
     single { get<AppDatabase>().articlePageSnapshotDao() }
-    single { get<AppDatabase>().fullSyncSeenDao() }
+    single { get<AppDatabase>().stagingDao() }
     single { RemoteResourcePolicyAdapter(get<BackendPreferences>()) }
     single<RemoteResourcePolicy> { get<RemoteResourcePolicyAdapter>() }
     single { get<AppDatabase>().articleReadingPositionDao() }
@@ -232,7 +233,7 @@ val appModule = module {
             articleRecordDao = get(),
             articleContentDao = get(),
             feedDao = get(),
-            fullSyncSeenDao = get(),
+            stagingDao = get(),
             db = get(),
             imageStore = get(),
             credibilityStore = get(),

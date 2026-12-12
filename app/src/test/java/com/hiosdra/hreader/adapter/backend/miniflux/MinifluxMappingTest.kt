@@ -5,6 +5,7 @@ import com.hiosdra.hreader.adapter.backend.miniflux.dto.MinifluxEnclosure
 import com.hiosdra.hreader.adapter.backend.miniflux.dto.MinifluxEntriesResponse
 import com.hiosdra.hreader.adapter.backend.miniflux.dto.MinifluxEntry
 import com.hiosdra.hreader.adapter.backend.miniflux.dto.MinifluxFeed
+import com.hiosdra.hreader.core.application.exception.IncompleteSyncException
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -32,6 +33,17 @@ class MinifluxMappingTest {
         val page = responseWith(entryCount = 50).toEntriesPage(limit = 50)
 
         assertEquals("50", page.cursor)
+    }
+
+    @Test
+    fun `a short page with remaining results continues after the last returned id`() {
+        val response = responseWith(6).copy(total = 1100)
+        assertEquals("6", response.toEntriesPage(limit = 200).cursor)
+    }
+
+    @Test(expected = IncompleteSyncException::class)
+    fun `an empty page reporting more entries cannot finish a sync`() {
+        responseWith(0).copy(total = 1100).toEntriesPage(limit = 200)
     }
 
     @Test

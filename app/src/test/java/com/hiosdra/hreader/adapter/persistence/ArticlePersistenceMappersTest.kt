@@ -17,6 +17,20 @@ import org.junit.Test
 class ArticlePersistenceMappersTest {
 
     @Test
+    fun `sync keeps cleaned previews only while feed and body match`() {
+        val feed = Feed(1L, "Feed", null, "https://example.com/feed")
+        val entry = Entry(
+            7L, "Title", null, "https://example.com/story", Instant.EPOCH,
+            "<p>Promotion</p><p>Story</p>", feed = feed, readingTime = null
+        )
+        val local = entry.toEntity().copy(preview = "Story")
+        assertEquals(local, entry.toEntity(local))
+        assertEquals("Edited", entry.copy(content = "<p>Edited</p>").toEntity(local).preview)
+        assertEquals("Promotion Story", entry.copy(feed = feed.copy(id = 2L)).toEntity(local).preview)
+        assertEquals("Promotion Story", entry.toEntity(local.copy(preview = null)).preview)
+    }
+
+    @Test
     fun articleListProjectionMapsFeedAndFirstImage() {
         val entry = ArticleListItem(
             id = "42",

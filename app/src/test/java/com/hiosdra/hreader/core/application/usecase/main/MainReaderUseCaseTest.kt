@@ -11,6 +11,7 @@ import com.hiosdra.hreader.core.application.sync.SyncHealthSnapshot
 import com.hiosdra.hreader.core.application.sync.SyncOperationId
 import com.hiosdra.hreader.core.application.sync.SyncOperationState
 import com.hiosdra.hreader.core.application.sync.SyncOperationStatus
+import com.hiosdra.hreader.core.application.sync.SyncIntent
 import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -27,6 +28,18 @@ import org.junit.Test
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class MainReaderUseCaseTest {
+    @Test
+    fun `manual refresh requests all unread pages`() {
+        val network = mockk<NetworkStatus>()
+        every { network.isOnline } returns MutableStateFlow(true)
+        val sync = mockk<SyncRequester>()
+        val operation = SyncOperationId("manual")
+        every { sync.request(SyncIntent.User(forceFullSync = true, userVisible = true)) } returns operation
+        val reader = MainReaderUseCase(mockk(), mockk(), mockk(), mockk(), mockk(), sync, network)
+
+        assertEquals(operation, reader.requestRefresh())
+    }
+
     @Test
     fun `completed sync follows the persisted successful timestamp`() = runTest {
         val snapshots = MutableStateFlow(SyncHealthSnapshot())

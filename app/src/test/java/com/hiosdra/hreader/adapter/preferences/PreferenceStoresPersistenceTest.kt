@@ -97,7 +97,7 @@ class PreferenceStoresPersistenceTest {
             startedAt = 1_000L,
             changedAfter = 900L,
             cursor = "cursor.with.separators",
-            fullSyncRunId = "full-run"
+            runId = "full-run"
         )
         val firstStorage = newStorage(context)
         try {

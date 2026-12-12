@@ -262,7 +262,9 @@ internal fun ArticleContent(
                 webViewRestoreScrollY = articleScrollOffset(progress, webViewMaxScrollPx)
             } else {
                 val maxValue = snapshotFlow { articleScrollState.maxValue }.first { it > 0 }
-                articleScrollState.scrollTo(articleScrollOffset(progress, maxValue))
+                if (articleScrollState.value == 0 && !articleScrollState.isScrollInProgress) {
+                    articleScrollState.scrollTo(articleScrollOffset(progress, maxValue))
+                }
             }
         },
         onReadingProgressChanged = onReadingProgressChanged,
@@ -270,7 +272,7 @@ internal fun ArticleContent(
     )
     val onWebContentHeightChanged: (Int, Int, Boolean) -> Unit = { height, topInset, settled ->
         val previousMax = articleScrollState.maxValue
-        val wasAtEnd = !webViewNeedsInternalScroll &&
+        val wasAtEnd = webContentHeightSettled && !webViewNeedsInternalScroll &&
             previousMax > 0 &&
             articleScrollState.value >= previousMax - ARTICLE_SCROLL_END_TOLERANCE_PX
         if (wasAtEnd && height > webContentHeightPx) keepArticleScrollAtEnd = true

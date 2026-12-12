@@ -1,6 +1,7 @@
 package com.hiosdra.hreader.presentation.article
 
 import android.content.Context
+import android.graphics.Canvas
 import android.os.SystemClock
 import android.view.ActionMode
 import android.view.MotionEvent
@@ -91,9 +92,12 @@ internal class ContentHeightStabilityTracker(
     private var reportedHeightPx = 0
     private var reportedSettled = false
 
-    fun update(candidateHeightPx: Int): ContentHeightUpdate? {
+    fun update(candidateHeightPx: Int, loading: Boolean = false): ContentHeightUpdate? {
         if (candidateHeightPx <= 0) return null
-        if (candidateHeightPx == lastHeightPx) {
+        if (loading) {
+            lastHeightPx = candidateHeightPx
+            stableSamples = 0
+        } else if (candidateHeightPx == lastHeightPx) {
             stableSamples += 1
         } else {
             lastHeightPx = candidateHeightPx
@@ -348,6 +352,25 @@ internal class ReaderWebView(context: Context) : WebView(context) {
         }
     }
 
+    private var loadingHeightCallback: ((Int) -> Unit)? = null
+
+    fun observeLoadingHeight(callback: (Int) -> Unit) {
+        val tracker = ContentHeightStabilityTracker()
+        loadingHeightCallback = { height ->
+            tracker.update(height, loading = true)?.let { update ->
+                val observer = loadingHeightCallback
+                postIfActive {
+                    if (observer === loadingHeightCallback) callback(update.heightPx)
+                }
+            }
+        }
+    }
+
+    override fun onDraw(canvas: Canvas) {
+        super.onDraw(canvas)
+        loadingHeightCallback?.invoke((contentHeight * resources.displayMetrics.density).roundToInt())
+    }
+
     fun scheduleContentHeightUpdates(onHeightChanged: (Int) -> Unit) {
         scheduleContentHeightUpdatesWithSettled { height, settled ->
             if (settled) onHeightChanged(height)
@@ -388,6 +411,7 @@ internal class ReaderWebView(context: Context) : WebView(context) {
     }
 
     fun cancelContentHeightUpdates() {
+        loadingHeightCallback = null
         contentHeightUpdateRunnable?.let(::removeCallbacks)
         contentHeightUpdateRunnable = null
     }

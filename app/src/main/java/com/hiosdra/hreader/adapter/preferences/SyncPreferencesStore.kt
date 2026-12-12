@@ -156,7 +156,7 @@ internal class SyncPreferencesStore(
             checkpoint.startedAt.toString(),
             checkpoint.changedAfter?.toString().orEmpty(),
             checkpoint.cursor?.let(::encode).orEmpty(),
-            checkpoint.fullSyncRunId?.let(::encode).orEmpty()
+            checkpoint.runId?.let(::encode).orEmpty()
         ).joinToString(".")
     }
 
@@ -172,7 +172,7 @@ internal class SyncPreferencesStore(
             startedAt = parts[2].toLong(),
             changedAfter = parts[3].takeIf(String::isNotEmpty)?.toLong(),
             cursor = parts[4].takeIf(String::isNotEmpty)?.let(::decode),
-            fullSyncRunId = parts.getOrNull(5)?.takeIf(String::isNotEmpty)?.let(::decode)
+            runId = parts.getOrNull(5)?.takeIf(String::isNotEmpty)?.let(::decode)
         )
     }.getOrNull()
 

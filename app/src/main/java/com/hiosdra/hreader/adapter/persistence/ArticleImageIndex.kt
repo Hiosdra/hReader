@@ -6,6 +6,8 @@ import com.hiosdra.hreader.adapter.persistence.room.entity.ArticleImageFile
 import com.hiosdra.hreader.adapter.persistence.room.entity.ArticleImageManifest
 import kotlinx.coroutines.flow.Flow
 
+private const val IMAGE_ID_BATCH_SIZE = 400
+
 internal class ArticleImageIndex(
     private val dao: ArticleImageDao
 ) {
@@ -16,7 +18,7 @@ internal class ArticleImageIndex(
         dao.getImagesForArticle(entryId)
 
     suspend fun getImagesForArticles(entryIds: List<Long>): List<ArticleImage> =
-        dao.getImagesForArticles(entryIds)
+        entryIds.chunked(IMAGE_ID_BATCH_SIZE).flatMap { dao.getImagesForArticles(it) }
 
     fun observeImagesForArticle(entryId: Long): Flow<List<ArticleImage>> =
         dao.observeImagesForArticle(entryId)
@@ -30,7 +32,7 @@ internal class ArticleImageIndex(
     }
 
     suspend fun deleteByIds(ids: List<String>) {
-        dao.deleteByIds(ids)
+        ids.chunked(IMAGE_ID_BATCH_SIZE).forEach { dao.deleteByIds(it) }
     }
 
     suspend fun setExpectedImages(entryId: Long, imageUrls: List<String>) {

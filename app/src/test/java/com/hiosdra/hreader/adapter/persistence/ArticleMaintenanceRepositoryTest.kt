@@ -29,7 +29,7 @@ class ArticleMaintenanceRepositoryTest {
 
         assertEquals(1, repository.backfillMissingPreviews(limit = 10))
 
-        coVerify { articleMaintenanceDao.setPreview("1", "Stored body") }
+        coVerify { articleMaintenanceDao.setMissingPreviews(mapOf("1" to "Stored body")) }
     }
 
     @Test

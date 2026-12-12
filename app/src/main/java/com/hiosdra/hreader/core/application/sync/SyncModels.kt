@@ -42,7 +42,7 @@ data class SyncCheckpoint(
     val startedAt: Long,
     val changedAfter: Long?,
     val cursor: String?,
-    val fullSyncRunId: String? = null
+    val runId: String? = null
 )
 
 class SyncCoordinator {

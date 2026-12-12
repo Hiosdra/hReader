@@ -73,14 +73,18 @@ internal fun FeedEntity.toArticleFeed(): Feed = Feed(
     preloadAiArticleSummary = preloadAiArticleSummary
 )
 
-internal fun Entry.toEntity(): ArticleEntity = ArticleEntity(
+internal fun Entry.toEntity(local: ArticleEntity? = null): ArticleEntity = ArticleEntity(
     id = id.toString(),
     title = title,
     author = author,
     url = url,
     publishedAt = publishedAt,
     content = content,
-    preview = content?.let { extractArticlePreview(it).orEmpty() },
+    preview = if (local != null && local.feedId == feed.id && local.content == content && local.preview != null) {
+        local.preview
+    } else {
+        content?.let { extractArticlePreview(it).orEmpty() }
+    },
     feedId = feed.id,
     readingTime = readingTime,
     enclosures = enclosures,

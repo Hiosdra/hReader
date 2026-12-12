@@ -2,6 +2,7 @@ package com.hiosdra.hreader.adapter.persistence.room.dao
 
 import androidx.room.Dao
 import androidx.room.Query
+import androidx.room.Transaction
 import com.hiosdra.hreader.adapter.persistence.room.entity.AiOverviewPrefetchTarget
 import com.hiosdra.hreader.adapter.persistence.room.entity.ArticleBody
 import com.hiosdra.hreader.adapter.persistence.room.entity.PrefetchTarget
@@ -12,8 +13,13 @@ interface ArticleMaintenanceDao {
     @Query("SELECT id, content FROM articles WHERE preview IS NULL AND content IS NOT NULL LIMIT :limit")
     suspend fun getArticlesMissingPreview(limit: Int): List<ArticleBody>
 
-    @Query("UPDATE articles SET preview = :preview WHERE id = :id")
+    @Query("UPDATE articles SET preview = :preview WHERE id = :id AND preview IS NULL")
     suspend fun setPreview(id: String, preview: String)
+
+    @Transaction
+    suspend fun setMissingPreviews(previews: Map<String, String>) {
+        previews.forEach { (id, preview) -> setPreview(id, preview) }
+    }
 
     @Query(
         "SELECT id, url, enclosures FROM articles " +

@@ -17,7 +17,10 @@ import com.hiosdra.hreader.core.domain.model.ArticleListQuery
 import com.hiosdra.hreader.core.domain.model.ArticleStatusCounts
 import com.hiosdra.hreader.core.domain.model.Entry
 import com.hiosdra.hreader.core.domain.model.Feed
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import java.time.ZoneId
 
@@ -157,9 +160,10 @@ internal class ArticleQueryRepository(
             .map(ArticleCountsRow::toDomain)
 
     override fun getArticlesByIds(ids: List<Long>): Flow<List<Entry>> =
-        articleQueryDao.getArticlesWithFeedByIds(ids.map { it.toString() }).map { rows ->
-            rows.map { it.toEntry() }
-        }
+        articleQueryDao.getArticlesWithFeedByIds(ids.map { it.toString() })
+            .distinctUntilChanged()
+            .map { rows -> rows.map { it.toEntry() } }
+            .flowOn(Dispatchers.Default)
 
     override suspend fun getFeed(feedId: Long): Feed? = feedDao.getFeedById(feedId)?.toArticleFeed()
 }

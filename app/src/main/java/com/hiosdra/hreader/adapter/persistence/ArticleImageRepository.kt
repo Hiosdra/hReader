@@ -10,6 +10,8 @@ import com.hiosdra.hreader.core.application.port.out.SyncPreferences
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -113,8 +115,9 @@ internal class ArticleImageRepository(
         val missingImageIds = images.filterNot { image -> files.exists(image.localFilePath) }
             .map { it.id }
         if (missingImageIds.isNotEmpty()) index.deleteByIds(missingImageIds)
+        val missing = missingImageIds.toHashSet()
         return images.asSequence()
-            .filter { it.id !in missingImageIds }
+            .filter { it.id !in missing }
             .groupBy { it.entryId }
             .mapValues { (_, articleImages) ->
                 articleImages.associate { image -> image.originalUrl to image.localFilePath }
@@ -122,12 +125,12 @@ internal class ArticleImageRepository(
     }
 
     override fun observeLocalImagePaths(entryId: Long): Flow<Map<String, String>> =
-        index.observeImagesForArticle(entryId).map { images ->
+        index.observeImagesForArticle(entryId).distinctUntilChanged().map { images ->
             images.mapNotNull { image ->
                 val path = image.localFilePath.takeIf(files::exists) ?: return@mapNotNull null
                 image.originalUrl to path
             }.toMap()
-        }
+        }.flowOn(Dispatchers.IO)
 
     override suspend fun setExpectedImages(entryId: Long, imageUrls: List<String>) {
         index.setExpectedImages(entryId, imageUrls)

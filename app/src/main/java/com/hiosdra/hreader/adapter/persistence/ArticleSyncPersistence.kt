@@ -6,10 +6,13 @@ import com.hiosdra.hreader.adapter.persistence.room.AppDatabase
 import com.hiosdra.hreader.adapter.persistence.room.dao.ArticleContentDao
 import com.hiosdra.hreader.adapter.persistence.room.dao.ArticleRecordDao
 import com.hiosdra.hreader.adapter.persistence.room.dao.FeedDao
-import com.hiosdra.hreader.adapter.persistence.room.dao.FullSyncSeenDao
+import com.hiosdra.hreader.adapter.persistence.room.dao.SyncStagingDao
 import com.hiosdra.hreader.adapter.persistence.room.entity.ArticleEntity
 import com.hiosdra.hreader.adapter.persistence.room.entity.FeedEntity
-import com.hiosdra.hreader.adapter.persistence.room.entity.FullSyncSeenEntity
+import com.hiosdra.hreader.adapter.persistence.room.entity.StagedArticle
+import com.hiosdra.hreader.adapter.persistence.room.entity.SyncRun
+import com.hiosdra.hreader.core.application.exception.IncompleteSyncException
+import com.hiosdra.hreader.core.application.exception.StaleSyncSessionException
 import com.hiosdra.hreader.core.application.observability.ArticleSyncStats
 import com.hiosdra.hreader.core.application.port.out.ArticleImageStore
 import com.hiosdra.hreader.core.application.curation.mutes
@@ -19,6 +22,7 @@ import com.hiosdra.hreader.core.domain.model.ArticleStatus
 import com.hiosdra.hreader.core.domain.model.Entry
 import kotlinx.coroutines.CancellationException
 
+private const val RECONCILE_BATCH_SIZE = 32
 private const val DELETE_CHUNK = 500
 private const val TAG = "ArticleSyncPersistence"
 
@@ -26,35 +30,84 @@ internal class ArticleSyncPersistence(
     private val articleRecordDao: ArticleRecordDao,
     private val articleContentDao: ArticleContentDao,
     private val feedDao: FeedDao,
-    private val fullSyncSeenDao: FullSyncSeenDao,
+    private val stagingDao: SyncStagingDao,
     private val db: AppDatabase,
     private val imageStore: ArticleImageStore,
     private val credibilityStore: CredibilityStore,
     private val boilerplate: FeedBoilerplateSource,
     private val curation: CurationStore
 ) {
-    suspend fun clearFullSyncSeenState() = fullSyncSeenDao.deleteAll()
+    suspend fun startRun(runId: String) = db.withTransaction {
+        stagingDao.clearArticles()
+        stagingDao.start(SyncRun(runId))
+    }
 
-    suspend fun persistPage(entries: List<Entry>, fullSyncRunId: String?): ArticleSyncStats {
-        val feeds = entries.associate { it.feed.id to it.feed.toArticleFeedEntity() }.values.toList()
-        val articles = entries.map { it.toEntity() }
+    suspend fun canResume(runId: String) = stagingDao.isCurrent(runId)
+
+    private suspend fun requireCurrent(runId: String) {
+        if (!stagingDao.isCurrent(runId)) throw StaleSyncSessionException()
+    }
+
+    suspend fun stagePage(entries: List<Entry>, runId: String): ArticleSyncStats {
         val mutedIds = mutedArticleIds(entries)
-        val result = db.withTransaction {
-            feedDao.insertFeeds(feeds.preservingFeedSettings())
-            insertArticlesPreservingPendingStatus(articles, mutedIds).also { persistenceResult ->
-                if (fullSyncRunId != null) {
-                    fullSyncSeenDao.insertAll(
-                        entries.map { entry ->
-                            FullSyncSeenEntity(fullSyncRunId, entry.id.toString())
-                        }
-                    )
-                }
-                persistenceResult.invalidatedEntryIds
-                    .chunked(DELETE_CHUNK)
-                    .forEach { entryIds -> articleContentDao.deleteArticlesContent(entryIds) }
+        val rows = entries.chunked(RECONCILE_BATCH_SIZE).flatMap { batch ->
+            val local = articleRecordDao.getArticlesImmediate(batch.map { it.id.toString() }).associateBy { it.id }
+            batch.map { entry ->
+                val id = entry.id.toString()
+                StagedArticle(entry.toEntity(local[id]), id in mutedIds)
             }
         }
-        for (entryId in result.invalidatedEntryIds) {
+        db.withTransaction {
+            requireCurrent(runId)
+            stagingDao.insertAll(rows)
+        }
+        return ArticleSyncStats(fetched = entries.size)
+    }
+
+    suspend fun publish(
+        runId: String,
+        feeds: List<FeedEntity>,
+        unreadCounts: Map<Long, Int>?,
+        checkSession: () -> Unit
+    ): PublishedSync {
+        val invalidated = mutableListOf<Long>()
+        val changed = mutableMapOf<Long, MutableList<String>>()
+        val published = db.withTransaction {
+            requireCurrent(runId)
+            checkSession()
+            val counts = stagingDao.counts().associateBy { it.feedId }
+            val active = feeds.mapTo(hashSetOf()) { it.id }
+            if (!active.containsAll(counts.keys)) {
+                throw IncompleteSyncException("Synced articles refer to missing subscriptions")
+            }
+            if (unreadCounts != null && unreadCounts.any { (id, count) -> count > (counts[id]?.seenCount ?: 0) }) {
+                throw IncompleteSyncException("Unread feed counts exceed the entries received during full sync")
+            }
+            feedDao.insertFeeds(feeds.preservingFeedSettings())
+            val removed = feedDao.getAllIds().toSet() - active - stagingDao.pendingFeedIds().toSet()
+            for (ids in removed.chunked(DELETE_CHUNK)) {
+                articleRecordDao.deleteByFeedIds(ids)
+                feedDao.deleteByIds(ids)
+            }
+            var stats = ArticleSyncStats()
+            var after = ""
+            while (true) {
+                val batch = stagingDao.batch(after, RECONCILE_BATCH_SIZE)
+                if (batch.isEmpty()) break
+                val result = reconcileBatch(batch)
+                stats += result.stats
+                invalidated.addAll(result.invalidatedEntryIds)
+                result.changedArticles.forEach { changed.getOrPut(it.feedId) { mutableListOf() }.add(it.id) }
+                after = batch.last().article.id
+            }
+            invalidated.chunked(DELETE_CHUNK).forEach { articleContentDao.deleteArticlesContent(it) }
+            if (unreadCounts != null) stagingDao.pruneMissingUnread()
+            stagingDao.deleteAll()
+            checkSession()
+            PublishedSync(stats, active, counts.mapValues { it.value.latest })
+        }
+        for (entryId in invalidated) {
+            checkSession()
             try {
                 imageStore.invalidateArticleImages(entryId)
             } catch (error: CancellationException) {
@@ -63,12 +116,25 @@ internal class ArticleSyncPersistence(
                 Log.w(TAG, "Could not invalidate cached assets for entry $entryId: ${error.message}")
             }
         }
-        if (result.invalidatedEntryIds.isNotEmpty()) {
-            credibilityStore.invalidateForEntries(result.invalidatedEntryIds)
+        checkSession()
+        if (invalidated.isNotEmpty()) {
+            try {
+                credibilityStore.invalidateForEntries(invalidated)
+            } catch (error: CancellationException) {
+                throw error
+            } catch (error: Exception) {
+                Log.w(TAG, "Could not invalidate cached credibility: ${error.message}")
+            }
         }
-        relearnBoilerplate(result.changedArticles)
-        return result.stats
+        relearnBoilerplate(changed)
+        return published
     }
+
+    data class PublishedSync(
+        val stats: ArticleSyncStats,
+        val activeFeedIds: Set<Long>,
+        val latestByFeed: Map<Long, Long>
+    )
 
     suspend fun persistBacklogPage(entries: List<Entry>) {
         val now = java.time.Instant.now()
@@ -83,12 +149,11 @@ internal class ArticleSyncPersistence(
             feedDao.insertFeeds(feeds.preservingFeedSettings())
             articleRecordDao.insertArticles(articles)
         }
-        relearnBoilerplate(articles)
+        relearnBoilerplate(articles.groupBy({ it.feedId }, { it.id }))
     }
 
-    private suspend fun relearnBoilerplate(articles: List<ArticleEntity>) {
-        if (articles.isEmpty()) return
-        val articleIdsByFeed = articles.groupBy({ it.feedId }, { it.id })
+    private suspend fun relearnBoilerplate(articleIdsByFeed: Map<Long, List<String>>) {
+        if (articleIdsByFeed.isEmpty()) return
         try {
             boilerplate.relearn(articleIdsByFeed)
         } catch (error: CancellationException) {
@@ -96,29 +161,6 @@ internal class ArticleSyncPersistence(
         } catch (error: Exception) {
             Log.w(TAG, "Could not refresh feed boilerplate: ${error.message}")
         }
-    }
-
-    suspend fun reconcileFeeds(fetchedFeeds: List<FeedEntity>): Set<Long> {
-        db.withTransaction {
-            val incoming = fetchedFeeds.preservingFeedSettings()
-            val incomingIds = incoming.mapTo(hashSetOf()) { it.id }
-            val staleIds = feedDao.getAllIds().filterNot(incomingIds::contains)
-            if (incoming.isNotEmpty()) feedDao.insertFeeds(incoming)
-            staleIds.chunked(DELETE_CHUNK).forEach { feedIds ->
-                articleRecordDao.deleteByFeedIds(feedIds)
-                feedDao.deleteByIds(feedIds)
-            }
-        }
-        return fetchedFeeds.mapTo(hashSetOf()) { it.id }
-    }
-
-    suspend fun finishFullSync(runId: String) {
-        val stale = fullSyncSeenDao.getSyncedUnreadIdsMissingFrom(runId)
-        if (stale.isNotEmpty()) {
-            Log.d(TAG, "Dropping ${stale.size} locally unread articles the backend no longer returns")
-            stale.chunked(DELETE_CHUNK).forEach { articleRecordDao.deleteByIds(it) }
-        }
-        fullSyncSeenDao.deleteRun(runId)
     }
 
     private fun mutedArticleIds(entries: List<Entry>): Set<String> {
@@ -129,18 +171,15 @@ internal class ArticleSyncPersistence(
             .mapTo(hashSetOf()) { it.id.toString() }
     }
 
-    private suspend fun insertArticlesPreservingPendingStatus(
-        fetchedArticles: List<ArticleEntity>,
-        mutedIds: Set<String>
-    ): PagePersistenceResult {
+    private suspend fun reconcileBatch(fetchedArticles: List<StagedArticle>): PagePersistenceResult {
         val existingArticles = articleRecordDao
-            .getArticlesImmediate(fetchedArticles.map { it.id })
+            .getArticlesImmediate(fetchedArticles.map { it.article.id })
             .associateBy { it.id }
         val now = java.time.Instant.now()
-        val reconciled = fetchedArticles.map { fetched ->
+        val reconciled = fetchedArticles.map { (fetched, muted) ->
             val local = existingArticles[fetched.id]
             val merged = fetched.reconciledWith(local, now)
-            fetched to if (local == null && fetched.id in mutedIds) merged.mutedAt(now) else merged
+            fetched to if (local == null && muted) merged.mutedAt(now) else merged
         }
         val changed = reconciled.filter { (fetched, merged) -> existingArticles[fetched.id] != merged }
         val invalidatedEntryIds = reconciled.mapNotNull { (fetched, _) ->

@@ -3,6 +3,8 @@ package com.hiosdra.hreader.core.application.content
 import org.jsoup.Jsoup
 import org.jsoup.nodes.Document
 import org.jsoup.nodes.Element
+import org.jsoup.nodes.Node
+import org.jsoup.select.NodeVisitor
 import java.security.MessageDigest
 
 const val FEED_BOILERPLATE_SAMPLE_SIZE = 30
@@ -10,8 +12,9 @@ private const val MIN_ARTICLES_TO_LEARN = 5
 private const val MIN_SHARE_OF_ARTICLES = 0.6
 private const val FINGERPRINT_HEX_LENGTH = 16
 private const val FINGERPRINT_SEPARATOR = ","
-private const val TEXT_BLOCK_SELECTOR =
-    "p, li, h1, h2, h3, h4, h5, h6, blockquote, figcaption, dt, dd, td, th, div"
+private val TEXT_BLOCK_TAGS = setOf(
+    "p", "li", "h1", "h2", "h3", "h4", "h5", "h6", "blockquote", "figcaption", "dt", "dd", "td", "th", "div"
+)
 private val WHITESPACE = Regex("\\s+")
 
 data class FeedBoilerplate(val fingerprints: Set<String>) {
@@ -36,7 +39,7 @@ fun learnFeedBoilerplate(articleBodies: List<String>): FeedBoilerplate {
     val documents = articleBodies.filter { it.isNotBlank() }
     if (documents.size < MIN_ARTICLES_TO_LEARN) return FeedBoilerplate.NONE
     val articlesPerFingerprint = documents
-        .flatMap { body -> textBlocks(Jsoup.parse(body)).map(::blockFingerprint).toSet() }
+        .flatMap { body -> textBlocks(Jsoup.parse(body)).mapNotNull(::blockFingerprint).toSet() }
         .groupingBy { it }
         .eachCount()
     val threshold = documents.size * MIN_SHARE_OF_ARTICLES
@@ -53,23 +56,50 @@ fun stripFeedBoilerplate(html: String, boilerplate: FeedBoilerplate): String {
 fun stripFeedBoilerplate(document: Document, boilerplate: FeedBoilerplate): Boolean {
     if (boilerplate.isEmpty) return false
     val blocks = textBlocks(document)
-    val isBoilerplate = blocks.map { blockFingerprint(it) in boilerplate.fingerprints }
-    val leading = isBoilerplate.takeWhile { it }.size
-    if (leading == blocks.size) return false
-    val trailing = isBoilerplate.takeLastWhile { it }.size
-    val removed = blocks.take(leading) + blocks.takeLast(trailing)
-    if (removed.isEmpty()) return false
+    val removed = mutableListOf<Element>()
+    var firstContent = 0
+    while (firstContent < blocks.size) {
+        val block = blocks[firstContent]
+        val fingerprint = blockFingerprint(block)
+        if (fingerprint != null && fingerprint !in boilerplate.fingerprints) break
+        if (fingerprint != null) removed.add(block)
+        firstContent++
+    }
+    if (firstContent == blocks.size) return false
+    for (index in blocks.lastIndex downTo firstContent + 1) {
+        val block = blocks[index]
+        val fingerprint = blockFingerprint(block) ?: continue
+        if (fingerprint !in boilerplate.fingerprints) break
+        removed.add(block)
+    }
     removed.forEach(Element::remove)
-    return true
+    return removed.isNotEmpty()
 }
 
-internal fun textBlocks(document: Document): List<Element> = document.body()
-    .select(TEXT_BLOCK_SELECTOR)
-    .filter { block -> block.select(TEXT_BLOCK_SELECTOR).size == 1 && normalizedBlockText(block).isNotEmpty() }
+private fun textBlocks(document: Document): List<Element> {
+    val blocks = mutableListOf<Element>()
+    document.body().traverse(object : NodeVisitor {
+        private var leaf: Element? = null
 
-private fun blockFingerprint(block: Element): String {
-    val digest = MessageDigest.getInstance("SHA-256").digest(normalizedBlockText(block).toByteArray())
-    return digest.joinToString("") { "%02x".format(it) }.take(FINGERPRINT_HEX_LENGTH)
+        override fun head(node: Node, depth: Int) {
+            if (node is Element && node.normalName() in TEXT_BLOCK_TAGS) leaf = node
+        }
+
+        override fun tail(node: Node, depth: Int) {
+            if (node === leaf) {
+                blocks.add(node)
+                leaf = null
+            }
+        }
+    })
+    return blocks
+}
+
+private fun blockFingerprint(block: Element): String? {
+    val text = normalizedBlockText(block)
+    if (text.isEmpty()) return null
+    val digest = MessageDigest.getInstance("SHA-256").digest(text.toByteArray())
+    return digest.toHexString(0, FINGERPRINT_HEX_LENGTH / 2)
 }
 
 private fun normalizedBlockText(block: Element): String =

@@ -29,6 +29,8 @@ internal class ArticleContentCoordinator(
     private val requestedContentIds = mutableSetOf<Long>()
     private val requestedOfflinePageUrls = mutableMapOf<Long, String>()
     private val requestedReadingPositionIds = mutableSetOf<Long>()
+    private val textJobs = mutableMapOf<Long, Job>()
+    private val offlinePageJobs = mutableMapOf<Long, Job>()
     private val imagePathJobs = mutableMapOf<Long, Job>()
 
     fun retryPartialContent() {
@@ -50,10 +52,9 @@ internal class ArticleContentCoordinator(
         requestedOfflinePageUrls.keys.retainAll(nearbyIds)
         requestedContentIds.retainAll(nearbyIds)
         requestedReadingPositionIds.retainAll(nearbyIds)
-        imagePathJobs.keys
-            .filterNot(nearbyIds::contains)
-            .toList()
-            .forEach { imagePathJobs.remove(it)?.cancel() }
+        for (jobs in listOf(textJobs, offlinePageJobs, imagePathJobs)) {
+            jobs.keys.filterNot(nearbyIds::contains).forEach { jobs.remove(it)?.cancel() }
+        }
         uiState.update { it.trimReaderState(index) }
         loadReadingPositions(nearbyIds)
         observeLocalImagePaths(nearbyIds)
@@ -171,7 +172,8 @@ internal class ArticleContentCoordinator(
                 it.copy(content = it.content.copy(offlinePages = it.content.offlinePages - entryId))
             }
         }
-        scope.launch {
+        offlinePageJobs[entryId]?.cancel()
+        offlinePageJobs[entryId] = scope.launch {
             val offlinePage = runCatchingCancellable {
                 reader.getOfflinePage(entryId, url)
             }.getOrNull()
@@ -206,7 +208,8 @@ internal class ArticleContentCoordinator(
                 )
             }
         }
-        scope.launch {
+        textJobs[entryId]?.cancel()
+        textJobs[entryId] = scope.launch {
             val text = runCatchingCancellable {
                 reader.getArticleContent(entryId, url, uiState.value.content.isOnline)
             }.getOrElse {

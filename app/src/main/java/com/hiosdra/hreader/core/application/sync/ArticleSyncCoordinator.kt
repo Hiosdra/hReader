@@ -21,7 +21,8 @@ private val INCREMENTAL_SYNC_OVERLAP: Duration = Duration.ofMinutes(5)
 internal class ArticleSyncCoordinator(
     private val api: FeedBackend,
     private val preferences: SyncPreferences,
-    private val onNewFullSync: suspend () -> Unit = {},
+    private val onNewRun: suspend (String) -> Unit = {},
+    private val canResume: suspend (String) -> Boolean = { true },
     private val clock: Clock = Clock.systemUTC(),
     private val maxPages: Int = MAX_SYNC_PAGES
 ) {
@@ -32,9 +33,10 @@ internal class ArticleSyncCoordinator(
     suspend fun run(
         forceFullSync: Boolean,
         ownerKey: String,
-        onPage: suspend (entries: List<Entry>, fullSyncRunId: String?) -> ArticleSyncStats
+        onPage: suspend (entries: List<Entry>, runId: String) -> ArticleSyncStats
     ): ArticleSyncRunResult {
         val checkpoint = selectRun(forceFullSync, ownerKey)
+        val runId = checkNotNull(checkpoint.runId)
         val useIncremental = checkpoint.mode == SyncCheckpointMode.INCREMENTAL
         var stats = ArticleSyncStats()
         val fetchedFeedIds = mutableSetOf<Long>()
@@ -54,13 +56,16 @@ internal class ArticleSyncCoordinator(
                 cursorRestarted = true
                 cursor = null
                 seenCursors.clear()
-                if (checkpoint.mode == SyncCheckpointMode.FULL) onNewFullSync()
+                stats = ArticleSyncStats()
+                fetchedFeedIds.clear()
+                latestPublishedAtByFeed.clear()
+                onNewRun(runId)
                 storeCheckpoint(checkpoint.copy(cursor = null))
                 continue
             }
 
             if (page.entries.isNotEmpty()) {
-                stats += onPage(page.entries, checkpoint.fullSyncRunId)
+                stats += onPage(page.entries, runId)
                 fetchedFeedIds += page.entries.map { it.feed.id }
                 page.entries.groupBy { it.feed.id }.forEach { (feedId, entries) ->
                     latestPublishedAtByFeed[feedId] = entries.maxOf { it.publishedAt.toEpochMilli() }
@@ -107,7 +112,7 @@ internal class ArticleSyncCoordinator(
         if (!forceFullSync) {
             preferences.getSyncCheckpoint()
                 ?.takeIf { it.ownerKey == ownerKey }
-                ?.takeIf { it.mode != SyncCheckpointMode.FULL || it.fullSyncRunId != null }
+                ?.takeIf { it.runId != null && canResume(it.runId) }
                 ?.let { return it }
         }
 
@@ -125,9 +130,9 @@ internal class ArticleSyncCoordinator(
                 null
             },
             cursor = null,
-            fullSyncRunId = if (incremental) null else UUID.randomUUID().toString()
+            runId = UUID.randomUUID().toString()
         )
-        if (!incremental) onNewFullSync()
+        onNewRun(checkNotNull(checkpoint.runId))
         storeCheckpoint(checkpoint)
         return checkpoint
     }

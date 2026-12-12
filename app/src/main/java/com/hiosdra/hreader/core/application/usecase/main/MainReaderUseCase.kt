@@ -39,7 +39,7 @@ class MainReaderUseCase(
 
     suspend fun ensureCacheOwner() = cache.ensureCacheOwner()
 
-    fun requestRefresh(): SyncOperationId? = sync.request(SyncIntent.User(userVisible = true))
+    fun requestRefresh(): SyncOperationId? = sync.request(SyncIntent.User(forceFullSync = true, userVisible = true))
 
     fun observeSync(): Flow<SyncOperationStatus> = sync.observeRequestedSync()
 

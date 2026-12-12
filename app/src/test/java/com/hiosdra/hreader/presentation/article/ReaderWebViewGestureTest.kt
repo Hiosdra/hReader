@@ -7,6 +7,17 @@ import org.junit.Test
 class ReaderWebViewGestureTest {
 
     @Test
+    fun `slow images grow scroll range before page finish without settling reading progress`() {
+        val tracker = ContentHeightStabilityTracker(requiredStableSamples = 2)
+        assertNull(tracker.update(0, loading = true))
+        assertEquals(ContentHeightUpdate(1800, false), tracker.update(1800, loading = true))
+        repeat(100) { assertNull(tracker.update(1800, loading = true)) }
+        assertEquals(ContentHeightUpdate(2400, false), tracker.update(2400, loading = true))
+        assertNull(tracker.update(2400))
+        assertEquals(ContentHeightUpdate(2400, true), tracker.update(2400))
+    }
+
+    @Test
     fun `movement inside touch slop has no direction`() {
         assertNull(readerGestureDirection(deltaX = 4f, deltaY = 5f, touchSlop = 8f))
     }

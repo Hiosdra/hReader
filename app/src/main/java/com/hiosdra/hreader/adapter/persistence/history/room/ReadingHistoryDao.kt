@@ -92,9 +92,13 @@ abstract class ReadingHistoryDao {
     @Query("DELETE FROM interaction_events WHERE occurredAt < :cutoff")
     abstract suspend fun deleteInteractionsBefore(cutoff: Long): Int
 
+    @Query("DELETE FROM interest_signals WHERE readAt < :cutoff")
+    abstract suspend fun deleteSignalsBefore(cutoff: Long): Int
+
     @Transaction
     open suspend fun pruneBefore(cutoff: Long): Int =
-        deleteSessionsBefore(cutoff) + deleteImpressionsBefore(cutoff) + deleteInteractionsBefore(cutoff)
+        deleteSessionsBefore(cutoff) + deleteImpressionsBefore(cutoff) +
+            deleteInteractionsBefore(cutoff) + deleteSignalsBefore(cutoff)
 
     @Query("DELETE FROM reading_sessions")
     abstract suspend fun clearSessions()
@@ -105,10 +109,14 @@ abstract class ReadingHistoryDao {
     @Query("DELETE FROM interaction_events")
     abstract suspend fun clearInteractions()
 
+    @Query("DELETE FROM interest_signals")
+    abstract suspend fun clearSignals()
+
     @Transaction
     open suspend fun clearAll() {
         clearSessions()
         clearImpressions()
         clearInteractions()
+        clearSignals()
     }
 }

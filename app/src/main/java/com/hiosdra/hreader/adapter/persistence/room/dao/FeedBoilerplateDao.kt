@@ -15,15 +15,15 @@ abstract class FeedBoilerplateDao {
     abstract suspend fun getRecentBodies(feedId: Long, limit: Int): List<ArticleBody>
 
     @Query(
-        "SELECT id, content FROM articles WHERE feedId = :feedId AND content IS NOT NULL AND content != '' " +
+        "SELECT id FROM articles WHERE feedId = :feedId AND content IS NOT NULL AND content != '' " +
             "AND (status IS NULL OR status != :readStatus) " +
             "ORDER BY publishedAt DESC, id DESC LIMIT :limit"
     )
-    abstract suspend fun getUnreadBodies(
+    abstract suspend fun getUnreadBodyIds(
         feedId: Long,
         limit: Int,
         readStatus: ArticleStatus = ArticleStatus.READ
-    ): List<ArticleBody>
+    ): List<String>
 
     @Query("SELECT id, content FROM articles WHERE id IN (:ids) AND content IS NOT NULL AND content != ''")
     abstract suspend fun getBodies(ids: List<String>): List<ArticleBody>

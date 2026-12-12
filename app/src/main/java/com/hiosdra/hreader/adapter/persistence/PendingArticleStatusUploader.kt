@@ -4,6 +4,7 @@ import android.util.Log
 import com.hiosdra.hreader.core.application.exception.StaleSyncSessionException
 import com.hiosdra.hreader.core.application.port.out.BackendIdentity
 import com.hiosdra.hreader.core.application.port.out.FeedBackend
+import com.hiosdra.hreader.core.application.port.out.PendingArticleStatus
 import com.hiosdra.hreader.core.application.port.out.PendingChangeStore
 import com.hiosdra.hreader.core.domain.model.ArticleStatus
 import kotlinx.coroutines.CancellationException
@@ -15,8 +16,11 @@ internal class PendingArticleStatusUploader(
     private val backendIdentity: BackendIdentity,
     private val pendingChanges: PendingChangeStore
 ) {
-    suspend fun push(ownerKey: String) {
-        val pending = pendingChanges.getPendingStatuses()
+    suspend fun snapshot(): Set<PendingArticleStatus> = pendingChanges.getPendingStatuses().toSet()
+
+    suspend fun push(ownerKey: String, snapshot: Set<PendingArticleStatus>) {
+        if (snapshot.isEmpty()) return
+        val pending = pendingChanges.getPendingStatuses().filter(snapshot::contains)
         if (pending.isEmpty()) return
         Log.i(TAG, "Pushing ${pending.size} queued status changes")
         pending.groupBy { it.status ?: ArticleStatus.UNREAD }.forEach { (status, queued) ->

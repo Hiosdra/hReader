@@ -7,6 +7,8 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
@@ -47,6 +49,8 @@ import com.hiosdra.hreader.presentation.feedback.showFeedback
 import com.hiosdra.hreader.presentation.navigation.ArticleRouteArguments
 import com.hiosdra.hreader.presentation.text.resolve
 import kotlin.math.roundToInt
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
@@ -213,27 +217,16 @@ fun ArticleScreen(
     val contentLoadFinished = currentEntry?.let { entry ->
         viewModel.getContentStateForEntry(entry.id) != ArticleContentLoadState.LOADING
     } == true
-    val ttsContentState = if (currentEntry == null) {
-        null
-    } else {
-        remember(currentEntry.id, ttsContent, contentLoadFinished) {
-            articleTtsContentState(
-                content = ttsContent,
-                contentLoadFinished = contentLoadFinished
-            )
-        }
+    val ttsContentState = currentEntry?.let {
+        rememberTtsContentState(ttsContent, contentLoadFinished)
     }
-    val ttsPlayerContent = ttsState.articleId?.let(viewModel::getContentForEntry)
-    val ttsPlayerContentLoadFinished = ttsState.articleId?.let { articleId ->
-        viewModel.getContentStateForEntry(articleId) != ArticleContentLoadState.LOADING
-    } == true
-    val ttsPlayerContentState = if (ttsState.articleId == null) {
-        null
-    } else {
-        remember(ttsState.articleId, ttsPlayerContent, ttsPlayerContentLoadFinished) {
-            articleTtsContentState(
-                content = ttsPlayerContent,
-                contentLoadFinished = ttsPlayerContentLoadFinished
+    val ttsPlayerContentState = ttsState.articleId?.let { articleId ->
+        if (articleId == currentEntry?.id) {
+            ttsContentState
+        } else {
+            rememberTtsContentState(
+                viewModel.getContentForEntry(articleId),
+                viewModel.getContentStateForEntry(articleId) != ArticleContentLoadState.LOADING
             )
         }
     }
@@ -250,21 +243,19 @@ fun ArticleScreen(
         0.dp
     }
     val startArticleTts: (Entry, suspend () -> String?) -> Unit = { entry, startAnchor ->
-        requestNotificationPermission {
-            viewModel.getContentForEntry(entry.id)
-                ?.takeIf(::hasReadableArticleText)
-                ?.let { html ->
-                    viewModel.recordInteraction(entry.id, ArticleInteraction.LISTENED_ALOUD)
-                    ttsScope.launch {
-                        ttsController.play(
-                            articleId = entry.id,
-                            title = entry.title,
-                            html = html,
-                            modelOverride = temporaryTtsModel,
-                            startAnchorText = startAnchor()
-                        )
-                    }
-                }
+        requestNotificationPermission permission@{
+            val html = viewModel.getContentForEntry(entry.id) ?: return@permission
+            ttsScope.launch {
+                if (!withContext(Dispatchers.Default) { hasReadableArticleText(html) }) return@launch
+                viewModel.recordInteraction(entry.id, ArticleInteraction.LISTENED_ALOUD)
+                ttsController.play(
+                    articleId = entry.id,
+                    title = entry.title,
+                    html = html,
+                    modelOverride = temporaryTtsModel,
+                    startAnchorText = startAnchor()
+                )
+            }
         }
     }
     val playArticleTts: (Entry) -> Unit = { entry ->
@@ -277,7 +268,7 @@ fun ArticleScreen(
         ttsState.articleId
             ?.let { articleId -> navigation.entries.firstOrNull { it.id == articleId } }
             ?.let { entry ->
-                if (ttsPlayerContent?.let(::hasReadableArticleText) == true) {
+                if (ttsPlayerContentState == ArticleTtsContentState.AVAILABLE) {
                     playArticleTts(entry)
                 } else {
                     viewModel.retryContent(entry.id)
@@ -477,3 +468,11 @@ fun ArticleScreen(
         )
     )
 }
+
+@Composable
+private fun rememberTtsContentState(content: String?, loaded: Boolean): ArticleTtsContentState =
+    key(content, loaded) {
+        produceState(ArticleTtsContentState.LOADING) {
+            value = withContext(Dispatchers.Default) { articleTtsContentState(content, loaded) }
+        }.value
+    }
