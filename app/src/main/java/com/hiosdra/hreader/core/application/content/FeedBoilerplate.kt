@@ -16,6 +16,7 @@ private val TEXT_BLOCK_TAGS = setOf(
     "p", "li", "h1", "h2", "h3", "h4", "h5", "h6", "blockquote", "figcaption", "dt", "dd", "td", "th", "div"
 )
 private val WHITESPACE = Regex("\\s+")
+private val HEADING_TAGS = setOf("h1", "h2", "h3", "h4", "h5", "h6")
 private val CREDIT_LINE = Regex("(?:image |photo )?credits?: .{1,80}")
 private const val BYLINE_MAX_WORDS = 6
 
@@ -85,11 +86,13 @@ internal fun stripPreviewClutter(document: Document, boilerplate: FeedBoilerplat
     }
     if (clutter.size == blocks.size) return
     val first = blocks.first()
-    if (blocks.getOrNull(1) in clutter && first !in clutter && first.isByline()) clutter.add(first)
+    val learnedFollows = blocks.getOrNull(1)?.let(::blockFingerprint) in boilerplate.fingerprints
+    if (learnedFollows && first !in clutter && first.isByline()) clutter.add(first)
     if (clutter.size < blocks.size) clutter.forEach(Element::remove)
 }
 
 private fun Element.isByline(): Boolean {
+    if (normalName() in HEADING_TAGS) return false
     val text = normalizedBlockText(this)
     return text.split(' ').size <= BYLINE_MAX_WORDS && text.last().isLetterOrDigit()
 }
