@@ -61,6 +61,31 @@ class BriefingTest {
     }
 
     @Test
+    fun similarTopicReadLaterKeepsAnOlderArticleInTheBriefing() {
+        val vector = floatArrayOf(1f, 0f)
+        val read = signal("Kotlin compiler internals explained").copy(vector = vector)
+        val item = article(1, "Writing faster build plugins").copy(vector = vector, published = now.minusSeconds(3 * 86400L))
+        val pick = selectBriefing(listOf(item), listOf(read), now).single()
+        assertEquals(Reason.INTEREST, pick.reason)
+        assertEquals(null, pick.previous)
+    }
+
+    @Test
+    fun similarTopicPublishedLaterIsNotCalledAnUpdate() {
+        val vector = floatArrayOf(1f, 0f)
+        val read = signal("Kotlin compiler internals explained").copy(vector = vector)
+        val item = article(1, "Writing faster build plugins").copy(vector = vector)
+        assertEquals(Reason.INTEREST, selectBriefing(listOf(item), listOf(read), now).single().reason)
+    }
+
+    @Test
+    fun olderCoverageOfAReadStoryStaysHidden() {
+        val read = signal("Storm over mainland").copy(storyId = 5)
+        val item = article(1, "Ferries cancelled").copy(storyId = 5, published = now.minusSeconds(2 * 86400L))
+        assertTrue(selectBriefing(listOf(item), listOf(read), now).isEmpty())
+    }
+
+    @Test
     fun feedbackAffectsRelatedArticlesEvenWithoutAVector() {
         val choice = signal("Kotlin types", Response.MORE)
         val first = article(1, "Unrelated news")

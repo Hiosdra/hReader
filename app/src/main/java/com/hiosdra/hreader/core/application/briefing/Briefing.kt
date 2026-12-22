@@ -42,6 +42,8 @@ internal data class Pick(
     val previous: String? = null
 )
 
+private const val REPEATED_TITLE = 0.78
+private const val RELATED_TITLE = 0.52
 private val word = Regex("""[\p{L}\p{N}]+(?:\.\d+)*""")
 private val common = setOf("the", "and", "for", "from", "this", "with", "jak", "czy", "się", "dla", "jest", "nie")
 
@@ -57,9 +59,12 @@ private fun BriefArticle.matches(other: BriefArticle): Boolean {
     if (key.url.isNotBlank() && key.url == other.key.url) return true
     if (Duration.between(published, other.published).abs() > Duration.ofHours(48)) return false
     return (storyId != null && storyId == other.storyId) ||
-        title.equals(other.title, ignoreCase = true) ||
-        (words.size >= 4 && other.words.size >= 4 && overlap(words, other.words) >= 0.78)
+        sameTitle(title, words, other.title, other.words, REPEATED_TITLE)
 }
+
+private fun sameTitle(title: String, words: Set<String>, other: String, otherWords: Set<String>, threshold: Double) =
+    title.equals(other, ignoreCase = true) ||
+        (words.size >= 4 && otherWords.size >= 4 && overlap(words, otherWords) >= threshold)
 
 private fun BriefArticle.similarity(signal: Signal): Double {
     val lexical = overlap(words, signal.words)
@@ -90,8 +95,12 @@ private fun rank(article: BriefArticle, signals: List<Signal>, now: Instant): Ca
                     if (signal.key.feed == article.key.feed) affinity += weight
                 }
                 val linked = article.storyId != null && article.storyId == signal.storyId
-                val related = if (linked) maxOf(0.65, similarity) else similarity
-                if (days <= 14 && related > closest && related >= 0.52) {
+                val lexical = overlap(article.words, signal.words)
+                val related = if (linked) maxOf(0.65, lexical) else lexical
+                val sameStory = linked || sameTitle(article.title, article.words, signal.title, signal.words, RELATED_TITLE)
+                val followsUp = article.published > signal.at
+                val repeats = linked || sameTitle(article.title, article.words, signal.title, signal.words, REPEATED_TITLE)
+                if (days <= 14 && related > closest && sameStory && (followsUp || repeats)) {
                     previous = signal
                     closest = related
                 }
