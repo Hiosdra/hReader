@@ -82,6 +82,21 @@ class FeedBoilerplateTest {
     }
 
     @Test
+    fun `previews drop a changing byline placed before the learned boilerplate`() {
+        val boilerplate = learnFeedBoilerplate(articles(6))
+        val html = "<p>By Joe Example</p>${article("The story starts here.")}"
+
+        assertEquals("The story starts here.", extractArticlePreview(html, boilerplate))
+    }
+
+    @Test
+    fun `previews drop image credits`() {
+        val html = "<div><div><span>Credit:</span> <a href=\"https://example.com\">Maker</a></div></div><p>Story.</p>"
+
+        assertEquals("Story.", extractArticlePreview(html))
+    }
+
+    @Test
     fun `previews separate adjacent inline elements`() {
         val preview = extractArticlePreview(promotion + "<p>Story</p>")
 

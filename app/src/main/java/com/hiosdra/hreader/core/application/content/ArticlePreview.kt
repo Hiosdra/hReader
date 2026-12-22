@@ -38,7 +38,7 @@ fun articlePreviewHtml(preview: String?): String? {
 
 private fun plainText(html: String, boilerplate: FeedBoilerplate = FeedBoilerplate.NONE): String {
     val document = runCatching { Jsoup.parse(html) }.getOrNull() ?: return ""
-    stripFeedBoilerplate(document, boilerplate)
+    stripPreviewClutter(document, boilerplate)
     document.removeNonReadableElements()
     separateAdjacentInlineElements(document)
     return document.readableText()
