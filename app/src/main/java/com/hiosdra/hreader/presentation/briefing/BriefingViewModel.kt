@@ -77,6 +77,7 @@ internal class BriefingViewModel(
     }
 
     fun reload() {
+        if (marking?.isActive == true) return
         work?.cancel()
         mutable.value = BriefState()
         work = viewModelScope.launch {
