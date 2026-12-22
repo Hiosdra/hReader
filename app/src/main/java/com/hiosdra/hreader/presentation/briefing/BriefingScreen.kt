@@ -2,7 +2,6 @@ package com.hiosdra.hreader.presentation.briefing
 
 import android.text.format.DateUtils
 import androidx.annotation.StringRes
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -21,6 +20,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CornerSize
 import androidx.compose.material.icons.Icons
@@ -90,6 +90,7 @@ internal fun BriefingScreen(
     val edition = state.edition
     var showPromotions by rememberSaveable { mutableStateOf(false) }
     var showSaved by rememberSaveable { mutableStateOf(false) }
+    var expandedPicks by rememberSaveable { mutableStateOf(emptyList<Long>()) }
     val open: (Long) -> Unit = {
         viewModel.opened(it)
         onOpen(it)
@@ -134,23 +135,32 @@ internal fun BriefingScreen(
             if (edition.picks.isEmpty()) {
                 item("empty") { EmptyBriefing() }
             }
-            itemsIndexed(edition.picks, key = { _, pick -> pick.lead.id }) { index, pick ->
+            edition.picks.forEachIndexed { index, pick ->
                 val response = state.responses[pick.lead.id]
-                Column(Modifier.animateItem()) {
-                    if (index > 0) {
-                        HorizontalDivider(
-                            Modifier.padding(horizontal = HReaderSpacing.space4),
-                            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)
-                        )
+                val hidden = response == Response.LESS || response == Response.KNOWN
+                item(pick.lead.id) {
+                    Column(Modifier.animateItem()) {
+                        if (index > 0) {
+                            HorizontalDivider(
+                                Modifier.padding(horizontal = HReaderSpacing.space4),
+                                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)
+                            )
+                        }
+                        if (hidden) {
+                            HiddenPick { viewModel.respond(pick, Response.RESET) }
+                        } else {
+                            PickItem(
+                                pick, featured = index == 0, state.summary(pick), pick.lead.id in state.summaries,
+                                edition.saved.any { it.key == pick.lead.key }, edition.personalized, response, image,
+                                open, { viewModel.save(pick.lead) }, { viewModel.respond(pick, it) },
+                                { expandedPicks = expandedPicks.toggled(pick.lead.id) }
+                            )
+                        }
                     }
-                    if (response == Response.LESS || response == Response.KNOWN) {
-                        HiddenPick { viewModel.respond(pick, Response.RESET) }
-                    } else {
-                        PickItem(
-                            pick, featured = index == 0, state.summary(pick), pick.lead.id in state.summaries,
-                            edition.saved.any { it.key == pick.lead.key }, edition.personalized, response, image,
-                            open, { viewModel.save(pick.lead) }, { viewModel.respond(pick, it) }
-                        )
+                }
+                if (!hidden && pick.lead.id in expandedPicks) {
+                    items(pick.sources, key = { "source-${pick.lead.id}-${it.id}" }) { source ->
+                        Box(Modifier.animateItem().padding(horizontal = HReaderSpacing.space4)) { SourceRow(source, open) }
                     }
                 }
             }
@@ -214,6 +224,8 @@ private fun HiddenPick(undo: () -> Unit) {
         TextButton(onClick = undo) { Text(stringResource(R.string.action_undo)) }
     }
 }
+
+private fun List<Long>.toggled(id: Long) = if (id in this) this - id else this + id
 
 private fun LazyListScope.section(
     key: String,
@@ -418,9 +430,9 @@ private fun PickItem(
     image: ArticleImage,
     open: (Long) -> Unit,
     save: () -> Unit,
-    respond: (Response) -> Unit
+    respond: (Response) -> Unit,
+    toggleSources: () -> Unit
 ) {
-    var expanded by rememberSaveable { mutableStateOf(false) }
     val lead = pick.lead
     Column(
         Modifier.fillMaxWidth().clickable { open(lead.id) }
@@ -475,7 +487,7 @@ private fun PickItem(
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             if (pick.sources.size > 1) {
                 TextButton(
-                    onClick = { expanded = !expanded },
+                    onClick = toggleSources,
                     contentPadding = PaddingValues(end = HReaderSpacing.space3)
                 ) {
                     Text(stringResource(R.string.brief_sources, pick.sources.size))
@@ -484,9 +496,6 @@ private fun PickItem(
             Spacer(Modifier.weight(1f))
             SaveButton(saved, save)
             if (personalized) FeedbackMenu(response, respond)
-        }
-        AnimatedVisibility(expanded) {
-            Column { pick.sources.forEach { SourceRow(it, open) } }
         }
     }
 }
