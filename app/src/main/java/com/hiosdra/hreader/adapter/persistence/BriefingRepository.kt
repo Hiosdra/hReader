@@ -4,6 +4,7 @@ import androidx.datastore.preferences.core.stringSetPreferencesKey
 import com.hiosdra.hreader.adapter.persistence.history.room.ReadingHistoryDao
 import com.hiosdra.hreader.adapter.persistence.room.dao.ArticleHistorySourceDao
 import com.hiosdra.hreader.adapter.persistence.room.dao.ArticleMutationDao
+import com.hiosdra.hreader.adapter.persistence.room.dao.ArticleStoryDao
 import com.hiosdra.hreader.adapter.persistence.room.dao.SavedArticleDao
 import com.hiosdra.hreader.adapter.persistence.room.entity.BriefRow
 import com.hiosdra.hreader.adapter.persistence.room.entity.SavedArticle
@@ -39,7 +40,8 @@ internal class BriefingRepository(
     private val embedder: TextEmbedder,
     private val preferences: PreferenceStorage,
     private val savedArticles: SavedArticleDao,
-    private val mutations: ArticleMutationDao
+    private val mutations: ArticleMutationDao,
+    private val stories: ArticleStoryDao
 ) : BriefingSource {
     private val bookmarks = stringSetPreferencesKey("brief_saved")
     private val savedMutex = Mutex()
@@ -120,7 +122,8 @@ internal class BriefingRepository(
 
     override suspend fun markRead(ids: Set<Long>): Set<Long> = withContext(NonCancellable) {
         val readAt = Instant.now()
-        ids.map(Long::toString).chunked(STATUS_CHUNK).flatMapTo(mutableSetOf()) { chunk ->
+        val siblings = ids.chunked(STATUS_CHUNK).flatMap { stories.getUnreadStorySiblings(it) }
+        (ids.map(Long::toString) + siblings).distinct().chunked(STATUS_CHUNK).flatMapTo(mutableSetOf()) { chunk ->
             val unread = articles.unreadAmong(chunk)
             mutations.updateStatusForIds(unread, ArticleStatus.READ, readAt)
             unread.map(String::toLong)

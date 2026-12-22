@@ -14,6 +14,7 @@ import com.hiosdra.hreader.adapter.persistence.room.AppDatabase
 import com.hiosdra.hreader.adapter.persistence.room.entity.ArticleContent
 import com.hiosdra.hreader.adapter.persistence.room.entity.ArticleEntity
 import com.hiosdra.hreader.adapter.persistence.room.entity.FeedEntity
+import com.hiosdra.hreader.adapter.persistence.room.entity.ArticleStoryLink
 import com.hiosdra.hreader.adapter.persistence.room.entity.SavedArticle
 import com.hiosdra.hreader.core.application.history.ArticleInteraction
 import com.hiosdra.hreader.core.application.history.ArticleOpenSource
@@ -205,7 +206,7 @@ class ReadingHistoryRepositoryIntegrationTest {
         try {
             val embedder = mockk<TextEmbedder>()
             every { embedder.modelId } returns "test"
-            val source = BriefingRepository(cache.articleHistorySourceDao(), history, embedder, storage, cache.savedArticleDao(), cache.articleMutationDao())
+            val source = BriefingRepository(cache.articleHistorySourceDao(), history, embedder, storage, cache.savedArticleDao(), cache.articleMutationDao(), cache.articleStoryDao())
             val oldest = source.candidates(Instant.EPOCH, 7L).single()
             val ids = (1000L..2000L).toSet()
             cache.articleRecordDao().insertArticles(ids.map {
@@ -233,7 +234,7 @@ class ReadingHistoryRepositoryIntegrationTest {
         try {
             val embedder = mockk<TextEmbedder>()
             every { embedder.modelId } returns "test"
-            val source = BriefingRepository(cache.articleHistorySourceDao(), history, embedder, storage, cache.savedArticleDao(), cache.articleMutationDao())
+            val source = BriefingRepository(cache.articleHistorySourceDao(), history, embedder, storage, cache.savedArticleDao(), cache.articleMutationDao(), cache.articleStoryDao())
             val item = source.candidates(Instant.EPOCH, null).single()
             assertEquals(1L, item.id)
             assertEquals(item, source.candidates(Instant.EPOCH, 7L).single())
@@ -264,6 +265,11 @@ class ReadingHistoryRepositoryIntegrationTest {
             assertTrue(source.candidates(Instant.EPOCH, null).isEmpty())
             source.restoreUnread(setOf(1L))
             assertEquals(item, source.candidates(Instant.EPOCH, null).single())
+            cache.articleRecordDao().insertArticles(listOf(article("4", "https://example.com/four", "Fourth")))
+            cache.articleStoryDao().insertLinks(listOf(ArticleStoryLink(1L, 9L, 0.9f), ArticleStoryLink(4L, 9L, 0.9f)))
+            assertEquals(setOf(1L, 4L), source.markRead(setOf(1L)))
+            source.restoreUnread(setOf(1L, 4L))
+            assertEquals(setOf(1L, 4L), source.candidates(Instant.EPOCH, null).mapTo(mutableSetOf()) { it.id })
         } finally {
             storage.close()
         }
@@ -282,7 +288,7 @@ class ReadingHistoryRepositoryIntegrationTest {
             every { embedder.modelId } returns "test"
             val source = BriefingRepository(
                 cache.articleHistorySourceDao(), history, embedder, storage, cache.savedArticleDao(),
-                cache.articleMutationDao()
+                cache.articleMutationDao(), cache.articleStoryDao()
             )
             val item = source.saved().single()
             assertEquals(1L, item.id)
