@@ -21,7 +21,7 @@ private const val TAG = "GemmaArticleAi"
 private const val CREDIBILITY_MAX_OUTPUT_TOKENS = 1500
 
 class GemmaArticleAiService(
-    private val engine: GemmaInferenceEngine,
+    private val engine: LocalTextGenerator,
     private val credibilityPromptBuilder: CredibilityPromptBuilder,
     private val credibilityResponseParser: CredibilityResponseParser,
     private val credibilityReportFactory: CredibilityReportFactory

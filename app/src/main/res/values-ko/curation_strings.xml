@@ -1,10 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="curation_title">요약 및 음소거 규칙</string>
-    <string name="curation_intro">hReader는 기기 내 Gemma 모델을 사용해 매일 요약을 작성하고 활동이 많은 피드에 대한 음소거 규칙을 제안합니다. 둘 다 휴대폰을 충전하는 동안 하루에 한 번 실행되며, 여기에서 직접 시작할 수도 있습니다. 데이터는 기기를 떠나지 않습니다.</string>
-    <string name="curation_digest_title">오늘의 요약</string>
-    <string name="curation_digest_open_today">오늘</string>
-    <string name="curation_digest_empty">아직 요약이 없습니다.</string>
+    <string name="curation_title">음소거 규칙</string>
+    <string name="curation_intro">hReader는 기기 내 Gemma 모델로 활발한 피드의 음소거 규칙을 제안합니다. 휴대전화가 충전되는 동안 몇 시간마다 실행되며 여기서 직접 시작할 수도 있습니다. 데이터는 기기를 벗어나지 않습니다.</string>
     <string name="curation_proposals_title">제안된 음소거 규칙</string>
     <string name="curation_proposals_suggest">지금 제안</string>
     <string name="curation_proposals_empty">대기 중인 제안이 없습니다.</string>

@@ -10,6 +10,7 @@ import com.hiosdra.hreader.adapter.ai.gemma.GemmaArticleAiService
 import com.hiosdra.hreader.adapter.ai.gemma.GemmaCurationAssistant
 import com.hiosdra.hreader.core.application.port.out.CurationAssistant
 import com.hiosdra.hreader.adapter.ai.gemma.GemmaInferenceEngine
+import com.hiosdra.hreader.adapter.ai.gemma.LocalTextGenerator
 import com.hiosdra.hreader.adapter.ai.gemma.GemmaModelManager
 import com.hiosdra.hreader.adapter.ai.openrouter.ArticleAiService
 import com.hiosdra.hreader.adapter.ai.openrouter.AiModelRepository
@@ -161,6 +162,7 @@ val networkModule = module {
     single<GemmaModelGateway> { get<GemmaModelManager>() }
     single { GemmaInferenceEngine(androidApplication(), get(), get()) }
     single<GemmaModelLifecycle> { get<GemmaInferenceEngine>() }
+    single<LocalTextGenerator> { get<GemmaInferenceEngine>() }
     single { GemmaArticleAiService(get(), get(), get(), get()) }
     single<CurationAssistant> { GemmaCurationAssistant(get(), get()) }
     single<ArticleAiGateway> {

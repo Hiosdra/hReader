@@ -18,7 +18,7 @@ import org.junit.Test
 import java.time.Clock
 
 class GemmaArticleAiServiceTest {
-    private val engine = mockk<GemmaInferenceEngine>()
+    private val engine = mockk<LocalTextGenerator>()
     private val service = GemmaArticleAiService(
         engine = engine,
         credibilityPromptBuilder = CredibilityPromptBuilder(Clock.systemUTC()),

@@ -71,6 +71,7 @@ internal data class MainTopBarBindings(
     val onDismissOfflineBanner: () -> Unit,
     val onOpenSubscriptions: () -> Unit,
     val onOpenSettings: () -> Unit,
+    val onOpenBriefing: () -> Unit,
     val onOpenCuration: () -> Unit,
     val onDismissAiModelWarning: () -> Unit,
     val onRefresh: () -> Unit,
@@ -337,6 +338,7 @@ internal fun MainTopBar(bindings: MainTopBarBindings) {
             }
         }
         ArticleScopeBar(
+            onOpenBriefing = bindings.onOpenBriefing,
             feedId = bindings.feedId,
             feedTitle = uiState.feedTitle,
             searchQuery = uiState.searchQuery,

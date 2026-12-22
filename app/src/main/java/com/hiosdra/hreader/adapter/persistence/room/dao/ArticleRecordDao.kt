@@ -35,6 +35,9 @@ interface ArticleRecordDao {
     @Query("DELETE FROM articles_fts")
     suspend fun clearSearchIndex()
 
+    @Query("DELETE FROM saved_articles WHERE articleId NOT IN (SELECT id FROM articles)")
+    suspend fun deleteOrphanedSaves()
+
     @Query("DELETE FROM articles WHERE id IN (:ids)")
     suspend fun deleteByIds(ids: List<String>)
 

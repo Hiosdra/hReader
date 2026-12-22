@@ -361,6 +361,15 @@ val MIGRATION_27_28 = object : Migration(27, 28) {
     }
 }
 
+val MIGRATION_28_29 = object : Migration(28, 29) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS saved_articles " +
+                "(articleId TEXT NOT NULL PRIMARY KEY, savedAt INTEGER NOT NULL)"
+        )
+    }
+}
+
 private fun migrateSyncTables(db: SupportSQLiteDatabase) {
     db.execSQL("DROP TABLE IF EXISTS full_sync_seen")
     db.execSQL("CREATE TABLE IF NOT EXISTS sync_run (slot INTEGER NOT NULL PRIMARY KEY, runId TEXT NOT NULL)")
@@ -390,7 +399,8 @@ val APP_MIGRATIONS = arrayOf(
     MIGRATION_24_25,
     MIGRATION_25_26,
     MIGRATION_26_27,
-    MIGRATION_27_28
+    MIGRATION_27_28,
+    MIGRATION_28_29
 )
 
 private const val ENCLOSURE_RECORD_SEPARATOR = "\u001e"

@@ -33,19 +33,19 @@ class GemmaInferenceEngine(
     context: Context,
     private val modelManager: GemmaModelManager,
     private val preferences: AiPreferences
-) : GemmaModelLifecycle {
+) : GemmaModelLifecycle, LocalTextGenerator {
     private val appContext = context.applicationContext
     private val lock = Mutex()
     private var engine: Engine? = null
     private var enginePath: String? = null
     private var engineBackend: GemmaBackend? = null
 
-    suspend fun generate(
+    override suspend fun generate(
         systemPrompt: String,
         userPrompt: String,
         maxOutputTokens: Int,
         temperature: Double,
-        onDelta: suspend (String) -> Unit = {}
+        onDelta: suspend (String) -> Unit
     ): Result<String> = withContext(Dispatchers.Default) {
         lock.withLock {
             if (!modelManager.isInstalled()) {
