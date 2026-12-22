@@ -90,6 +90,7 @@ internal class ArticleSyncPersistence(
                 articleRecordDao.deleteByFeedIds(ids)
                 feedDao.deleteByIds(ids)
             }
+            if (removed.isNotEmpty()) articleRecordDao.deleteOrphanedSaves()
             var stats = ArticleSyncStats()
             var after = ""
             while (true) {

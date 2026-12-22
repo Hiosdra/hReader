@@ -152,6 +152,22 @@ class ArticleSyncEngineIntegrationTest {
     }
 
     @Test
+    fun `a feed unsubscribed elsewhere takes its saved articles with it`() = runBlocking {
+        val gone = Feed(1L, "Gone", "https://example.com", "https://example.com/feed.xml")
+        val kept = Feed(2L, "Kept", "https://example.org", "https://example.org/feed.xml")
+        fixture.database.feedDao().insertFeeds(listOf(gone.toArticleFeedEntity(), kept.toArticleFeedEntity()))
+        fixture.database.articleRecordDao().insertArticles(listOf(article("1", ArticleStatus.UNREAD)))
+        fixture.database.savedArticleDao().insertAll(listOf(SavedArticle("1", Instant.now())))
+        fixture.backend.feeds = listOf(kept)
+        fixture.backend.unreadPage = { EntriesPage(listOf(entry(3L, kept)), null) }
+
+        fixture.engine.refreshArticles(forceFullSync = true)
+
+        assertEquals(listOf("3"), fixture.database.articleRecordDao().getAllIds())
+        assertTrue(fixture.database.savedArticleDao().ids().isEmpty())
+    }
+
+    @Test
     fun `new articles matching an accepted mute rule arrive read and queued for the server`() = runBlocking {
         val feed = Feed(1L, "Feed", "https://example.com", "https://example.com/feed.xml")
         fixture.curation.update {
