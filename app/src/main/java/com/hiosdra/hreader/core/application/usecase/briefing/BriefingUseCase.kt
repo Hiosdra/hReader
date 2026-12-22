@@ -87,9 +87,14 @@ internal class BriefingUseCase(
     }
 
     suspend fun markRead(articles: List<BriefArticle>): Set<Long> =
-        source.markRead(articles.mapTo(mutableSetOf()) { it.id })
+        source.markRead(articles.mapTo(mutableSetOf()) { it.id }).also {
+            history.recordInteractions(it, ArticleInteraction.MARKED_READ_IN_BULK)
+        }
 
-    suspend fun restoreUnread(ids: Set<Long>) = source.restoreUnread(ids)
+    suspend fun restoreUnread(ids: Set<Long>) {
+        source.restoreUnread(ids)
+        history.recordInteractions(ids, ArticleInteraction.MARKED_UNREAD)
+    }
 
     suspend fun summarize(pick: Pick) = writer.summarize(pick).getOrNull()
 

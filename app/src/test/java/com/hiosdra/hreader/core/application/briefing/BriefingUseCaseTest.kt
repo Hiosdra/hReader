@@ -96,6 +96,16 @@ class BriefingUseCaseTest {
     }
 
     @Test
+    fun markingReadAndUndoingAreRecordedForEveryChangedArticle() = runBlocking {
+        coEvery { source.markRead(setOf(1L)) } returns setOf(1L, 2L)
+        coEvery { source.restoreUnread(any()) } returns Unit
+        val changed = useCase.markRead(listOf(lead))
+        verify { history.recordInteractions(setOf(1L, 2L), ArticleInteraction.MARKED_READ_IN_BULK) }
+        useCase.restoreUnread(changed)
+        verify { history.recordInteractions(setOf(1L, 2L), ArticleInteraction.MARKED_UNREAD) }
+    }
+
+    @Test
     fun briefingDoesNotStopOrPauseArticlePlayback() {
         useCase.togglePause()
         useCase.stop()
