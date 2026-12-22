@@ -7,7 +7,12 @@ import com.hiosdra.hreader.core.application.briefing.Signal
 import java.time.Instant
 
 internal interface BriefingSource {
-    suspend fun candidates(since: Instant, feedId: Long?, excluded: Set<ItemKey> = emptySet()): List<BriefArticle>
+    suspend fun candidates(
+        since: Instant,
+        feedId: Long?,
+        excluded: Set<ItemKey> = emptySet(),
+        setAside: (BriefArticle) -> Boolean = { false }
+    ): List<BriefArticle>
     suspend fun signals(since: Instant): List<Signal>
     suspend fun reviewed(since: Instant): Set<ItemKey>
     suspend fun saved(): List<BriefArticle>

@@ -50,9 +50,10 @@ internal class BriefingUseCase(
         val saved = source.saved()
         val excluded = saved.mapTo(signals.hiddenKeys()) { it.key }
         if (enabled) excluded += source.reviewed(now.minus(Duration.ofHours(24)))
-        val candidates = source.candidates(now.minus(Duration.ofDays(7)), feedId, excluded)
-        val (promotions, articles) = if (signals.welcomePromotions()) emptyList<BriefArticle>() to candidates
-        else candidates.partition { isPromotion(it.title, it.preview) }
+        val welcomePromotions = signals.welcomePromotions()
+        val setAside: (BriefArticle) -> Boolean = { !welcomePromotions && isPromotion(it.title, it.preview) }
+        val (promotions, articles) = source.candidates(now.minus(Duration.ofDays(7)), feedId, excluded, setAside)
+            .partition(setAside)
         val savedSignals = if (enabled) saved.take(50).map {
             Signal(it.key, it.title, it.published, Response.MORE, it.vector)
         } else emptyList()

@@ -35,7 +35,7 @@ class BriefingUseCaseTest {
         every { player.state } returns MutableStateFlow(ArticleTtsState(articleId = 32, isPlaying = true))
         every { gateway.status } returns MutableStateFlow(GemmaModelStatus.Available)
         coEvery { source.saved() } returns emptyList()
-        coEvery { source.candidates(any(), 4L, any()) } answers {
+        coEvery { source.candidates(any(), 4L, any(), any()) } answers {
             val excluded = thirdArg<Set<ItemKey>>()
             listOf(lead).filterNot { it.key in excluded }
         }
@@ -76,7 +76,7 @@ class BriefingUseCaseTest {
             Signal(less, "Less", now, Response.LESS)
         )
         useCase.edition(4)
-        coVerify { source.candidates(now.minusSeconds(7 * 86400L), 4L, setOf(lead.key, known, less, reviewed)) }
+        coVerify { source.candidates(now.minusSeconds(7 * 86400L), 4L, setOf(lead.key, known, less, reviewed), any()) }
     }
 
     @Test
@@ -85,7 +85,7 @@ class BriefingUseCaseTest {
         coEvery { source.reviewed(any()) } returns emptySet()
         coEvery { source.signals(any()) } returns emptyList()
         val promotion = lead.copy(id = 9, key = ItemKey("feed", "deal"), title = "Save $80 on a watch")
-        coEvery { source.candidates(any(), 4L, any()) } returns listOf(lead, promotion)
+        coEvery { source.candidates(any(), 4L, any(), any()) } returns listOf(lead, promotion)
         val edition = useCase.edition(4)
         assertEquals(listOf(lead), edition.picks.map { it.lead })
         assertEquals(listOf(promotion), edition.promotions)

@@ -44,8 +44,14 @@ internal class BriefingRepository(
     private val bookmarks = stringSetPreferencesKey("brief_saved")
     private val savedMutex = Mutex()
 
-    override suspend fun candidates(since: Instant, feedId: Long?, excluded: Set<ItemKey>): List<BriefArticle> {
+    override suspend fun candidates(
+        since: Instant,
+        feedId: Long?,
+        excluded: Set<ItemKey>,
+        setAside: (BriefArticle) -> Boolean
+    ): List<BriefArticle> {
         val result = ArrayList<BriefArticle>(CANDIDATE_LIMIT)
+        val aside = ArrayList<BriefArticle>()
         var before: Instant? = null
         var beforeId: String? = null
         while (result.size < CANDIDATE_LIMIT) {
@@ -54,14 +60,19 @@ internal class BriefingRepository(
             )
             for (row in page) {
                 if (row.title.isBlank() || row.key() in excluded) continue
-                result.add(row.article() ?: continue)
-                if (result.size == CANDIDATE_LIMIT) return result
+                val article = row.article() ?: continue
+                if (setAside(article)) {
+                    if (aside.size < CANDIDATE_LIMIT) aside.add(article)
+                    continue
+                }
+                result.add(article)
+                if (result.size == CANDIDATE_LIMIT) return result + aside
             }
             if (page.size < CANDIDATE_LIMIT) break
             before = page.last().publishedAt
             beforeId = page.last().id
         }
-        return result
+        return result + aside
     }
 
     override suspend fun signals(since: Instant): List<Signal> {

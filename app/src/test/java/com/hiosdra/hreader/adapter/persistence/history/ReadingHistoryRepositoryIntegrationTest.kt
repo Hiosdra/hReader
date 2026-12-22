@@ -212,6 +212,9 @@ class ReadingHistoryRepositoryIntegrationTest {
                 article(it.toString(), "https://example.com/$it", "Story $it")
             })
             assertEquals(500, source.candidates(Instant.EPOCH, 7L).size)
+            val besidesStories = source.candidates(Instant.EPOCH, 7L) { it.title.startsWith("Story") }
+            assertEquals(501, besidesStories.size)
+            assertTrue(oldest in besidesStories)
             repository.recordInteractions(ids, ArticleInteraction.BRIEF_REVIEWED, oldest.published)
             repository.recordInteraction(2000L, ArticleInteraction.BRIEF_REVIEWED, oldest.published.plusSeconds(1))
             val reviewed = source.reviewed(oldest.published)
