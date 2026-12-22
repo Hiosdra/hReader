@@ -16,6 +16,7 @@ import com.hiosdra.hreader.core.application.content.hasReadableArticleText
 import com.hiosdra.hreader.core.application.port.out.ArticleTtsPlayer
 import com.hiosdra.hreader.core.application.port.out.ArticleTtsPlaybackServiceControl
 import com.hiosdra.hreader.core.application.port.out.ArticleTtsState
+import com.hiosdra.hreader.core.application.port.out.SpokenSection
 import com.hiosdra.hreader.core.application.util.runCatchingCancellable
 import com.hiosdra.hreader.core.application.port.out.TtsPreferences
 import com.hiosdra.hreader.core.application.port.out.TtsModelGateway
@@ -75,14 +76,17 @@ class ArticleTtsController internal constructor(
     private var session: PlaybackSession? = null
     private val paragraphClock = ParagraphPlaybackClock(SystemClock::elapsedRealtime)
 
-    private data class PlaybackSession(
-        val model: TtsModel,
-        val language: String,
-        val sourceChunks: List<TtsChunk>,
-        val synthesisChunks: List<TtsChunk>
-    ) {
-        val activeChunks: List<TtsChunk>
-            get() = if (model == TtsModel.ANDROID) sourceChunks else synthesisChunks
+    private data class PlaybackSession(val parts: List<VoicePart>) {
+        val activeChunks: List<TtsChunk> = parts.flatMap(VoicePart::chunks)
+
+        fun chunkRange(part: Int): IntRange {
+            val start = parts.take(part).sumOf { it.chunks.size }
+            return start until start + parts[part].chunks.size
+        }
+
+        fun withSystemVoice(model: TtsModel) = PlaybackSession(
+            parts.map { if (it.model == model) VoicePart(TtsModel.ANDROID, it.sourceChunks) else it }
+        )
     }
 
     override fun play(
@@ -94,70 +98,73 @@ class ArticleTtsController internal constructor(
     ) {
         stopPlayback()
         if (!hasReadableArticleText(html)) {
-            _state.value = ArticleTtsState(error = appContext.getString(R.string.tts_no_article_text))
-            scheduleWarmRelease()
+            rejectPlayback(R.string.tts_no_article_text)
             return
         }
         val articleText = TtsTextProcessor.fromHtml(title, html)
-        val chunks = articleText.chunks
-        if (chunks.isEmpty()) {
-            _state.value = ArticleTtsState(error = appContext.getString(R.string.tts_no_article_text))
-            scheduleWarmRelease()
+        val startParagraph = TtsTextProcessor.paragraphIndexForAnchor(
+            articleText.paragraphs,
+            startAnchorText
+        ) ?: 0
+        startPlayback(articleId, title, modelOverride, articleText, startParagraph) {
+            val language = languageDetector.detect(articleText.languageSample)
+            articleText.chunks.map { it.copy(language = language) }
+        }
+    }
+
+    override fun playSections(articleId: Long, title: String, sections: List<SpokenSection>) {
+        stopPlayback()
+        val fallbackLanguage = Locale.getDefault().language
+        val outline = TtsTextProcessor.fromSections(sections) { fallbackLanguage }
+        startPlayback(articleId, title, null, outline, 0) {
+            TtsTextProcessor.fromSections(sections, languageDetector::detect).chunks
+        }
+    }
+
+    private fun rejectPlayback(message: Int) {
+        _state.value = ArticleTtsState(error = appContext.getString(message))
+        scheduleWarmRelease()
+    }
+
+    private fun startPlayback(
+        articleId: Long,
+        title: String,
+        modelOverride: TtsModel?,
+        text: TtsArticleText,
+        startParagraph: Int,
+        chunksWithLanguage: () -> List<TtsChunk>
+    ) {
+        if (text.chunks.isEmpty()) {
+            rejectPlayback(R.string.tts_no_article_text)
             return
         }
         if (!requestAudioFocus()) {
-            _state.value = ArticleTtsState(error = appContext.getString(R.string.tts_audio_focus_unavailable))
-            scheduleWarmRelease()
+            rejectPlayback(R.string.tts_audio_focus_unavailable)
             return
         }
         warmReleaseJob?.cancel()
         warmReleaseJob = null
         val version = playbackVersion
-        val startParagraph = TtsTextProcessor.paragraphIndexForAnchor(
-            articleText.paragraphs,
-            startAnchorText
-        ) ?: 0
         _state.value = ArticleTtsState(
             articleId = articleId,
             title = title,
             model = modelOverride ?: preferences.getTtsModel(),
             isPreparing = true,
-            currentChunk = TtsParagraphNavigation.firstChunkIndex(chunks, startParagraph) ?: 0,
-            totalChunks = chunks.size,
+            currentChunk = TtsParagraphNavigation.firstChunkIndex(text.chunks, startParagraph) ?: 0,
+            totalChunks = text.chunks.size,
             paragraphIndex = startParagraph,
-            paragraphCount = articleText.paragraphs.size
+            paragraphCount = text.paragraphs.size
         )
         if (!playbackService.start()) {
             abandonAudioFocus()
-            _state.value = ArticleTtsState(
-                error = appContext.getString(R.string.tts_background_playback_failed)
-            )
-            scheduleWarmRelease()
+            rejectPlayback(R.string.tts_background_playback_failed)
             return
         }
         playbackJob = scope.launch {
             try {
-                val language = withContext(Dispatchers.Default) {
-                    languageDetector.detect(articleText.languageSample)
+                val playbackSession = withContext(Dispatchers.Default) {
+                    PlaybackSession(voiceParts(chunksWithLanguage()) { modelFor(it, modelOverride) })
                 }
-                val model = resolveArticleTtsModel(
-                    modelOverride = modelOverride,
-                    settingsModel = preferences.getTtsModelForLanguage(language),
-                    language = language,
-                    statuses = modelManager.statuses.value,
-                    supportsArm64 = Build.SUPPORTED_64_BIT_ABIS.contains("arm64-v8a")
-                )
-                _state.value = _state.value.copy(
-                    model = model,
-                    isPreparing = true,
-                    error = null
-                )
-                val playbackSession = PlaybackSession(
-                    model = model,
-                    language = language,
-                    sourceChunks = chunks,
-                    synthesisChunks = TtsTextProcessor.forModel(model, chunks, language)
-                )
                 session = playbackSession
                 speakSession(version, playbackSession, startParagraph)
             } catch (e: CancellationException) {
@@ -171,6 +178,14 @@ class ArticleTtsController internal constructor(
             if (version == playbackVersion) scheduleWarmRelease()
         }
     }
+
+    private fun modelFor(language: String, modelOverride: TtsModel?): TtsModel = resolveArticleTtsModel(
+        modelOverride = modelOverride,
+        settingsModel = preferences.getTtsModelForLanguage(language),
+        language = language,
+        statuses = modelManager.statuses.value,
+        supportsArm64 = Build.SUPPORTED_64_BIT_ABIS.contains("arm64-v8a")
+    )
 
     override fun skipToNextParagraph() {
         val playbackSession = session ?: return
@@ -200,7 +215,7 @@ class ArticleTtsController internal constructor(
         audioTrack?.runCatching { stop() }
         androidTts?.runCatching { stop() }
         val paused = _state.value.isPaused
-        val engineReady = playbackSession.model == TtsModel.ANDROID && androidTts != null
+        val engineReady = androidTts != null && playbackSession.parts.all { it.model == TtsModel.ANDROID }
         _state.value = _state.value.copy(
             isPreparing = !paused && !engineReady,
             isPlaying = !paused && engineReady,
@@ -228,46 +243,47 @@ class ArticleTtsController internal constructor(
     }
 
     private suspend fun speakSession(version: Int, playbackSession: PlaybackSession, fromParagraph: Int) {
-        val model = playbackSession.model
-        runCatchingCancellable {
-            if (model == TtsModel.ANDROID) {
-                speakWithAndroid(playbackSession.sourceChunks, fromParagraph, playbackSession.language)
-            } else {
-                speakWithNeuralTts(model, playbackSession.synthesisChunks, fromParagraph, playbackSession.language)
-            }
-        }.onFailure failure@{
-            if (version != playbackVersion) return@failure
-            if (it !is CancellationException && model != TtsModel.ANDROID) {
-                Log.e(TAG, "Neural TTS failed for ${model.name}", it)
-                val fallbackSession = playbackSession.copy(model = TtsModel.ANDROID)
-                session = fallbackSession
-                _state.value = _state.value.copy(
-                    model = TtsModel.ANDROID,
-                    isPreparing = true,
-                    error = neuralFallbackMessage(model, it)
-                )
-                runCatchingCancellable {
-                    speakWithAndroid(
-                        fallbackSession.sourceChunks,
-                        _state.value.paragraphIndex,
-                        fallbackSession.language
-                    )
-                }
-                    .onFailure { androidFailure ->
-                        if (version == playbackVersion && androidFailure !is CancellationException) {
-                            finishPlaybackWithError(
-                                version,
-                                appContext.getString(R.string.tts_system_voice_failed)
-                            )
-                        }
-                    }
-            } else if (it !is CancellationException) {
-                finishPlaybackWithError(
-                    version,
-                    appContext.getString(R.string.tts_speech_playback_failed)
-                )
-            }
+        var current = playbackSession
+        for (part in playbackSession.parts.indices) {
+            if (playbackSession.parts[part].chunks.last().paragraphIndex < fromParagraph) continue
+            current = speakPart(version, current, part, fromParagraph) ?: return
         }
+        finishPlayback()
+    }
+
+    private suspend fun speakPart(
+        version: Int,
+        playbackSession: PlaybackSession,
+        part: Int,
+        fromParagraph: Int
+    ): PlaybackSession? {
+        val model = playbackSession.parts[part].model
+        _state.value = _state.value.copy(model = model)
+        val failure = runCatchingCancellable {
+            if (model == TtsModel.ANDROID) speakWithAndroid(playbackSession, part, fromParagraph)
+            else speakWithNeuralTts(playbackSession, part, fromParagraph)
+        }.exceptionOrNull() ?: return playbackSession
+        if (version != playbackVersion) return null
+        if (model == TtsModel.ANDROID) {
+            finishPlaybackWithError(version, appContext.getString(R.string.tts_speech_playback_failed))
+            return null
+        }
+        Log.e(TAG, "Neural TTS failed for ${model.name}", failure)
+        val fallbackSession = playbackSession.withSystemVoice(model)
+        session = fallbackSession
+        _state.value = _state.value.copy(
+            model = TtsModel.ANDROID,
+            isPreparing = true,
+            error = neuralFallbackMessage(model, failure)
+        )
+        val resumeParagraph = maxOf(
+            _state.value.paragraphIndex, fallbackSession.parts[part].chunks.first().paragraphIndex
+        )
+        runCatchingCancellable { speakWithAndroid(fallbackSession, part, resumeParagraph) }.onFailure {
+            finishPlaybackWithError(version, appContext.getString(R.string.tts_system_voice_failed))
+            return null
+        }
+        return fallbackSession
     }
 
     private fun releaseAndroidTts() {
@@ -371,26 +387,25 @@ class ArticleTtsController internal constructor(
         }
     }
 
-    private suspend fun speakWithNeuralTts(
-        model: TtsModel,
-        chunks: List<TtsChunk>,
-        fromParagraph: Int,
-        language: String
-    ) {
-        val startIndex = TtsParagraphNavigation.firstChunkIndex(chunks, fromParagraph)
-        if (startIndex == null) {
-            finishPlayback()
-            return
-        }
+    private fun PlaybackSession.startIndex(part: Int, fromParagraph: Int): Int? =
+        chunkRange(part).firstOrNull { activeChunks[it].paragraphIndex >= fromParagraph }
+
+    private suspend fun speakWithNeuralTts(playbackSession: PlaybackSession, part: Int, fromParagraph: Int) {
+        val startIndex = playbackSession.startIndex(part, fromParagraph) ?: return
+        val endIndex = playbackSession.chunkRange(part).last + 1
+        val model = playbackSession.parts[part].model
+        val chunks = playbackSession.activeChunks
         val settings = preferences.getTtsAdvancedSettings()
         val speed = preferences.getTtsSpeed()
         withContext(Dispatchers.Default) { neuralTts.prepare(model, settings) }
         coroutineScope {
             val generated = Channel<GeneratedSegment>(PREFETCH_SEGMENTS)
             launch(Dispatchers.Default) {
-                TtsSpeechSegmenter.segments(chunks, startIndex).forEach { segment ->
+                TtsSpeechSegmenter.segments(chunks, startIndex, endIndex).forEach { segment ->
                     ensureActive()
-                    val audio = neuralTts.generate(model, segment.text, speed, language, settings)
+                    val audio = neuralTts.generate(
+                        model, segment.text, speed, chunks[segment.chunkIndex].language, settings
+                    )
                     generated.send(
                         GeneratedSegment(
                             chunkIndex = segment.chunkIndex,
@@ -402,7 +417,6 @@ class ArticleTtsController internal constructor(
             }
             streamSegments(chunks, generated)
         }
-        finishPlayback()
     }
 
     private class GeneratedSegment(val chunkIndex: Int, val audio: TtsAudio)
@@ -464,32 +478,36 @@ class ArticleTtsController internal constructor(
         )
     }
 
-    private suspend fun speakWithAndroid(chunks: List<TtsChunk>, fromParagraph: Int, language: String) {
-        val startIndex = TtsParagraphNavigation.firstChunkIndex(chunks, fromParagraph)
-        if (startIndex == null) {
-            finishPlayback()
-            return
-        }
+    private suspend fun speakWithAndroid(playbackSession: PlaybackSession, part: Int, fromParagraph: Int) {
+        val startIndex = playbackSession.startIndex(part, fromParagraph) ?: return
+        val chunks = playbackSession.activeChunks
         val tts = initializeAndroidTts()
         tts.setSpeechRate(preferences.getTtsSpeed())
-        val languageResult = tts.setLanguage(Locale.forLanguageTag(language))
-        if (
-            languageResult == TextToSpeech.LANG_MISSING_DATA ||
-            languageResult == TextToSpeech.LANG_NOT_SUPPORTED
-        ) {
-            val fallbackResult = tts.setLanguage(Locale.getDefault())
-            check(
-                fallbackResult != TextToSpeech.LANG_MISSING_DATA &&
-                    fallbackResult != TextToSpeech.LANG_NOT_SUPPORTED
-            ) { appContext.getString(R.string.tts_system_voice_language_missing) }
-        }
-        for (index in startIndex until chunks.size) {
+        var language: String? = null
+        for (index in startIndex..playbackSession.chunkRange(part).last) {
+            val chunk = chunks[index]
+            if (index > startIndex && chunk.boundaryBefore == TtsChunkBoundary.SECTION) {
+                delay(chunk.boundaryBefore.pauseBeforeMillis.toLong())
+            }
+            if (chunk.language != language) {
+                tts.useLanguage(chunk.language)
+                language = chunk.language
+            }
             resumeSignal.await()
             markChunkStarted(chunks, index)
-            while (!speakChunk(tts, chunks[index].text)) resumeSignal.await()
+            while (!speakChunk(tts, chunk.text)) resumeSignal.await()
         }
-        finishPlayback()
     }
+
+    private fun TextToSpeech.useLanguage(language: String) {
+        if (setLanguage(Locale.forLanguageTag(language)).isSupportedLanguage()) return
+        check(setLanguage(Locale.getDefault()).isSupportedLanguage()) {
+            appContext.getString(R.string.tts_system_voice_language_missing)
+        }
+    }
+
+    private fun Int.isSupportedLanguage() =
+        this != TextToSpeech.LANG_MISSING_DATA && this != TextToSpeech.LANG_NOT_SUPPORTED
 
     private suspend fun speakChunk(tts: TextToSpeech, text: String): Boolean =
         suspendCancellableCoroutine { continuation ->

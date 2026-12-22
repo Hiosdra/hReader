@@ -6,6 +6,7 @@ import com.hiosdra.hreader.core.application.port.out.ArticleTtsPlayer
 import com.hiosdra.hreader.core.application.port.out.ArticleTtsState
 import com.hiosdra.hreader.core.application.port.out.BriefingSource
 import com.hiosdra.hreader.core.application.port.out.GemmaModelGateway
+import com.hiosdra.hreader.core.application.port.out.SpokenSection
 import com.hiosdra.hreader.core.application.usecase.briefing.BriefingUseCase
 import com.hiosdra.hreader.core.application.usecase.history.ReadingHistoryUseCase
 import io.mockk.coEvery
@@ -21,6 +22,7 @@ import org.junit.Test
 import java.time.Clock
 import java.time.Instant
 import java.time.ZoneOffset
+import java.util.Locale
 
 class BriefingUseCaseTest {
     private val now = Instant.parse("2026-12-10T09:00:00Z")
@@ -113,8 +115,20 @@ class BriefingUseCaseTest {
     }
 
     @Test
-    fun speechReceivesEscapedParagraphs() {
-        useCase.play("News", listOf("A & B", "<script>"))
-        verify { player.play(Long.MIN_VALUE, "News", "<p>A &amp; B</p><p>&lt;script&gt;</p>", null, null) }
+    fun eachStoryIsSpokenAsItsOwnSection() {
+        val summarized = lead.copy(id = 2, title = "Foreign headline")
+        val picks = listOf(lead, summarized).map { Pick(it, listOf(it), Reason.FRESH) }
+        useCase.play("News", picks, mapOf(2L to "Streszczenie."))
+        val language = Locale.getDefault().language
+        verify {
+            player.playSections(
+                Long.MIN_VALUE, "News",
+                listOf(
+                    SpokenSection("News.", language),
+                    SpokenSection("Science. A discovery."),
+                    SpokenSection("Science. Streszczenie.", language)
+                )
+            )
+        }
     }
 }

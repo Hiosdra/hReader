@@ -7,16 +7,18 @@ import com.hiosdra.hreader.core.application.briefing.Response
 import com.hiosdra.hreader.core.application.briefing.Signal
 import com.hiosdra.hreader.core.application.briefing.isPromotion
 import com.hiosdra.hreader.core.application.briefing.selectBriefing
+import com.hiosdra.hreader.core.application.briefing.spokenStory
 import com.hiosdra.hreader.core.application.briefing.welcomePromotions
-import com.hiosdra.hreader.core.application.content.articlePreviewHtml
 import com.hiosdra.hreader.core.application.history.ArticleInteraction
 import com.hiosdra.hreader.core.application.port.out.ArticleTtsPlayer
 import com.hiosdra.hreader.core.application.port.out.BriefWriter
 import com.hiosdra.hreader.core.application.port.out.BriefingSource
 import com.hiosdra.hreader.core.application.port.out.GemmaModelGateway
+import com.hiosdra.hreader.core.application.port.out.SpokenSection
 import com.hiosdra.hreader.core.application.usecase.history.ReadingHistoryUseCase
 import java.time.Clock
 import java.time.Duration
+import java.util.Locale
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
@@ -31,7 +33,12 @@ internal data class Edition(
     val promotions: List<BriefArticle> = emptyList()
 )
 
-internal data class Playback(val active: Boolean = false, val paused: Boolean = false, val error: String? = null)
+internal data class Playback(
+    val active: Boolean = false,
+    val paused: Boolean = false,
+    val error: String? = null,
+    val story: Int? = null
+)
 
 internal class BriefingUseCase(
     private val source: BriefingSource,
@@ -99,14 +106,25 @@ internal class BriefingUseCase(
     suspend fun summarize(pick: Pick) = writer.summarize(pick).getOrNull()
 
     val playback = player.state.map {
-        if (it.articleId == BRIEF_AUDIO_ID) Playback(it.isPlaying || it.isPreparing || it.isPaused, it.isPaused, it.error)
+        if (it.articleId == BRIEF_AUDIO_ID) Playback(
+            it.isPlaying || it.isPreparing || it.isPaused, it.isPaused, it.error, (it.paragraphIndex - 1).takeIf { story -> story >= 0 }
+        )
         else Playback()
     }
 
-    fun play(title: String, paragraphs: List<String>): String? {
-        val html = paragraphs.mapNotNull(::articlePreviewHtml).joinToString("")
-        player.play(BRIEF_AUDIO_ID, title, html)
+    fun play(title: String, picks: List<Pick>, summaries: Map<Long, String>): String? {
+        val language = Locale.getDefault().language
+        val stories = picks.map { spokenStory(it, summaries[it.lead.id], language) }
+        player.playSections(BRIEF_AUDIO_ID, title, listOf(SpokenSection("$title.", language)) + stories)
         return player.state.value.error
+    }
+
+    fun nextStory() {
+        if (player.state.value.articleId == BRIEF_AUDIO_ID) player.skipToNextParagraph()
+    }
+
+    fun previousStory() {
+        if (player.state.value.articleId == BRIEF_AUDIO_ID) player.skipToPreviousParagraph()
     }
 
     fun togglePause() {

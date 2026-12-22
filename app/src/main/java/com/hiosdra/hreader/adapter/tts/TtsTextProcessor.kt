@@ -1,5 +1,6 @@
 package com.hiosdra.hreader.adapter.tts
 
+import com.hiosdra.hreader.core.application.port.out.SpokenSection
 import com.hiosdra.hreader.core.application.tts.TtsModel
 import org.jsoup.Jsoup
 import org.jsoup.nodes.Element
@@ -11,6 +12,7 @@ import java.util.Locale
 
 internal enum class TtsChunkBoundary(val pauseBeforeMillis: Int) {
     START(0),
+    SECTION(900),
     HEADING(450),
     PARAGRAPH(320),
     CONTINUATION(120)
@@ -19,7 +21,8 @@ internal enum class TtsChunkBoundary(val pauseBeforeMillis: Int) {
 internal data class TtsChunk(
     val text: String,
     val boundaryBefore: TtsChunkBoundary,
-    val paragraphIndex: Int = 0
+    val paragraphIndex: Int = 0,
+    val language: String = ""
 )
 
 internal data class TtsArticleText(
@@ -47,6 +50,17 @@ internal object TtsTextProcessor {
             ),
             paragraphs = blocks.map(ReadableBlock::text)
         )
+    }
+
+    fun fromSections(sections: List<SpokenSection>, detectLanguage: (String) -> String): TtsArticleText {
+        val spoken = sections.filter { normalize(it.text).isNotBlank() }
+        val chunks = spoken.flatMapIndexed { index, section ->
+            val language = section.language ?: detectLanguage(stripLanguageNoise(section.text))
+            chunks(section.text, addTerminalPunctuation = false)
+                .withBoundary(if (index == 0) TtsChunkBoundary.START else TtsChunkBoundary.SECTION, index)
+                .map { it.copy(language = language) }
+        }
+        return TtsArticleText(chunks, languageSample = "", paragraphs = spoken.map(SpokenSection::text))
     }
 
     fun paragraphIndexForAnchor(paragraphs: List<String>, anchorText: String?): Int? {
@@ -82,6 +96,7 @@ internal object TtsTextProcessor {
             sourceChunks.flatMap { chunk ->
                 chunks(normalize(chunk.text), addTerminalPunctuation = false)
                     .withBoundary(chunk.boundaryBefore, chunk.paragraphIndex)
+                    .map { it.copy(language = chunk.language) }
             }
         } ?: sourceChunks
     }

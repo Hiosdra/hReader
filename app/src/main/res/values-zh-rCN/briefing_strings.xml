@@ -29,4 +29,6 @@
     <string name="brief_mark_read">标为已读 · %1$d</string>
     <string name="brief_marked_read">已标为已读 · %1$d</string>
     <string name="brief_done">完成</string>
+    <string name="brief_previous_story">上一条新闻</string>
+    <string name="brief_next_story">下一条新闻</string>
 </resources>

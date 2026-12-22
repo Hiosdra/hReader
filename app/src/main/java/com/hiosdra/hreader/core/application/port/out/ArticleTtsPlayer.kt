@@ -26,6 +26,8 @@ data class ArticleTtsState(
         get() = canSkipParagraphs && paragraphIndex < paragraphCount - 1
 }
 
+data class SpokenSection(val text: String, val language: String? = null)
+
 interface ArticleTtsPlayer {
     val state: StateFlow<ArticleTtsState>
     fun play(
@@ -35,6 +37,7 @@ interface ArticleTtsPlayer {
         modelOverride: TtsModel? = null,
         startAnchorText: String? = null
     )
+    fun playSections(articleId: Long, title: String, sections: List<SpokenSection>)
     fun stop()
     fun stopFromService()
     fun pause()

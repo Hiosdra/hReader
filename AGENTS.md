@@ -98,6 +98,8 @@ network belongs.
   Similarity of topic alone raises interest and never hides an article.
 - Articles saved with Read later live in `saved_articles`. Retention and full sync skip them, and one
   read elsewhere is marked read instead of deleted. Unsubscribing and switching backends still remove them.
+- Listening reads each story as its own section, in the voice for that story's language, using only complete
+  sentences. A generated summary replaces the original title and preview.
 
 ## Story grouping
 

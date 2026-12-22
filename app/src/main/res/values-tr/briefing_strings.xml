@@ -29,4 +29,6 @@
     <string name="brief_mark_read">Okundu olarak işaretle · %1$d</string>
     <string name="brief_marked_read">Okundu olarak işaretlendi · %1$d</string>
     <string name="brief_done">Bitir</string>
+    <string name="brief_previous_story">Önceki haber</string>
+    <string name="brief_next_story">Sonraki haber</string>
 </resources>

@@ -29,4 +29,6 @@
     <string name="brief_mark_read">既読にする · %1$d</string>
     <string name="brief_marked_read">既読にしました · %1$d</string>
     <string name="brief_done">完了</string>
+    <string name="brief_previous_story">前のニュース</string>
+    <string name="brief_next_story">次のニュース</string>
 </resources>

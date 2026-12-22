@@ -119,7 +119,8 @@ internal fun BriefingScreen(
             contentPadding = PaddingValues(bottom = HReaderSpacing.space8)
         ) {
             item("tools") {
-                BriefTools(state, playback, { viewModel.play(title) }, viewModel::pause, viewModel::stop, viewModel::write)
+                BriefTools(state, playback, { viewModel.play(title) }, viewModel::pause, viewModel::stop, viewModel::write,
+                    viewModel::previousStory, viewModel::nextStory)
             }
             if (edition.saved.isNotEmpty()) {
                 section(
@@ -357,7 +358,9 @@ private fun BriefTools(
     play: () -> Unit,
     pause: () -> Unit,
     stop: () -> Unit,
-    write: () -> Unit
+    write: () -> Unit,
+    previous: () -> Unit,
+    next: () -> Unit
 ) {
     val edition = state.edition ?: return
     val picks = state.visible
@@ -370,10 +373,20 @@ private fun BriefTools(
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
         if (!edition.personalized) Text(stringResource(R.string.brief_history), style = MaterialTheme.typography.bodySmall)
+        val story = playback.story?.takeIf { playback.active }
+        story?.let(state.spoken::getOrNull)?.let {
+            Text("${story + 1}/${state.spoken.size} · $it", style = MaterialTheme.typography.titleSmall)
+        }
         FlowRow(horizontalArrangement = Arrangement.spacedBy(HReaderSpacing.space2)) {
             if (playback.active) {
+                IconButton(onClick = previous, enabled = story != null) {
+                    Icon(painterResource(R.drawable.ic_skip_previous_24), stringResource(R.string.brief_previous_story))
+                }
                 FilledTonalButton(onClick = pause) {
                     Text(stringResource(if (playback.paused) R.string.tts_resume else R.string.tts_pause))
+                }
+                IconButton(onClick = next, enabled = (story ?: -1) < state.spoken.lastIndex) {
+                    Icon(painterResource(R.drawable.ic_skip_next_24), stringResource(R.string.brief_next_story))
                 }
                 TextButton(onClick = stop) { Text(stringResource(R.string.tts_stop)) }
             } else if (picks.isNotEmpty()) {

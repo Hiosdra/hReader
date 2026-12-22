@@ -29,4 +29,6 @@
     <string name="brief_mark_read">Oznacz jako przeczytane · %1$d</string>
     <string name="brief_marked_read">Oznaczono jako przeczytane · %1$d</string>
     <string name="brief_done">Zakończ</string>
+    <string name="brief_previous_story">Poprzednia historia</string>
+    <string name="brief_next_story">Następna historia</string>
 </resources>

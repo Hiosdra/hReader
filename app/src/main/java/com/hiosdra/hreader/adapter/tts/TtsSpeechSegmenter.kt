@@ -11,9 +11,13 @@ internal object TtsSpeechSegmenter {
     private const val MIN_SPLIT_INDEX = 20
     private const val CLAUSE_PUNCTUATION = ",;:—–"
 
-    fun segments(chunks: List<TtsChunk>, startIndex: Int): Sequence<TtsSpeechSegment> = sequence {
+    fun segments(
+        chunks: List<TtsChunk>,
+        startIndex: Int,
+        endIndex: Int = chunks.size
+    ): Sequence<TtsSpeechSegment> = sequence {
         var emitted = 0
-        for (chunkIndex in startIndex until chunks.size) {
+        for (chunkIndex in startIndex until endIndex) {
             val pieces = piecesFor(chunks[chunkIndex].text, emitted)
             val trailingSilence = chunks.getOrNull(chunkIndex + 1)?.boundaryBefore?.pauseBeforeMillis ?: 0
             pieces.forEachIndexed { index, piece ->

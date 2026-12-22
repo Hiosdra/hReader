@@ -33,6 +33,7 @@ internal data class BriefState(
     val writing: Boolean = false,
     val incomplete: Boolean = false,
     val audioError: String? = null,
+    val spoken: List<String> = emptyList(),
     val markedRead: Map<ReadGroup, Set<Long>> = emptyMap()
 ) {
     val visible get() = edition?.picks.orEmpty().filter {
@@ -141,9 +142,9 @@ internal class BriefingViewModel(
 
     fun play(title: String) {
         val snapshot = state.value
-        val paragraphs = snapshot.visible.flatMap { listOf(it.lead.title, snapshot.summary(it)) }
-        val error = briefing.play(title, paragraphs)
-        mutable.update { it.copy(audioError = error) }
+        val picks = snapshot.visible
+        val error = briefing.play(title, picks, snapshot.summaries)
+        mutable.update { it.copy(audioError = error, spoken = picks.map { pick -> pick.lead.title }) }
     }
 
     fun finish() = briefing.finish(state.value.visible)
@@ -154,4 +155,6 @@ internal class BriefingViewModel(
 
     fun pause() = briefing.togglePause()
     fun stop() = briefing.stop()
+    fun nextStory() = briefing.nextStory()
+    fun previousStory() = briefing.previousStory()
 }

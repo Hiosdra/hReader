@@ -29,4 +29,6 @@
     <string name="brief_mark_read">Segna come letto · %1$d</string>
     <string name="brief_marked_read">Segnati come letti · %1$d</string>
     <string name="brief_done">Fine</string>
+    <string name="brief_previous_story">Notizia precedente</string>
+    <string name="brief_next_story">Notizia successiva</string>
 </resources>

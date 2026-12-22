@@ -29,4 +29,6 @@
     <string name="brief_mark_read">읽음으로 표시 · %1$d</string>
     <string name="brief_marked_read">읽음으로 표시됨 · %1$d</string>
     <string name="brief_done">완료</string>
+    <string name="brief_previous_story">이전 소식</string>
+    <string name="brief_next_story">다음 소식</string>
 </resources>

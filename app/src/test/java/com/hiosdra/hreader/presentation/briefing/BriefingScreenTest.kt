@@ -25,7 +25,7 @@ import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
-import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.MutableStateFlow
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -42,11 +42,12 @@ class BriefingScreenTest {
     private val useCase = mockk<BriefingUseCase>(relaxed = true)
     private val lead = BriefArticle(1, ItemKey("feed", "url"), "Science", "New discovery", Instant.EPOCH, "Details")
     private val pick = Pick(lead, listOf(lead), Reason.FRESH)
+    private val playback = MutableStateFlow(Playback())
     private val context get() = RuntimeEnvironment.getApplication()
 
     private fun show(withModel: Boolean = false, promotions: List<BriefArticle> = emptyList()) {
-        every { useCase.playback } returns flowOf(Playback())
-        every { useCase.play(any(), any()) } returns null
+        every { useCase.playback } returns playback
+        every { useCase.play(any(), any(), any()) } returns null
         coEvery { useCase.edition(null) } returns Edition(listOf(pick), emptyList(), true, withModel, promotions)
         coEvery { useCase.summarize(pick) } returns "Short synthesis"
         val vm = BriefingViewModel(-1L, useCase)
@@ -62,7 +63,12 @@ class BriefingScreenTest {
         show()
         compose.onNodeWithText("Details").assertIsDisplayed()
         compose.onNodeWithText(context.getString(R.string.brief_listen)).performClick()
-        verify { useCase.play(any(), listOf(lead.title, lead.preview)) }
+        verify { useCase.play(any(), listOf(pick), emptyMap()) }
+        playback.value = Playback(active = true, story = 0)
+        compose.onNodeWithText("1/1 · ${lead.title}").assertIsDisplayed()
+        compose.onNodeWithContentDescription(context.getString(R.string.brief_previous_story)).performClick()
+        verify { useCase.previousStory() }
+        playback.value = Playback()
         compose.onNodeWithContentDescription(context.getString(R.string.action_more)).performClick()
         compose.onNodeWithText(context.getString(R.string.brief_known)).performClick()
         compose.onNodeWithText(context.getString(R.string.action_undo)).performClick()
@@ -94,7 +100,7 @@ class BriefingScreenTest {
         compose.onNodeWithText(context.getString(R.string.brief_write)).performClick()
         compose.onNodeWithText("Short synthesis").performScrollTo().assertIsDisplayed()
         compose.onNodeWithText(context.getString(R.string.brief_listen)).performScrollTo().performClick()
-        verify { useCase.play(any(), listOf(lead.title, "Short synthesis")) }
+        verify { useCase.play(any(), listOf(pick), mapOf(lead.id to "Short synthesis")) }
     }
 }
 
