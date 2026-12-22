@@ -1,6 +1,7 @@
 package com.hiosdra.hreader.presentation.briefing
 
 import android.text.format.DateUtils
+import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -19,7 +20,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.shape.CornerSize
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.ArrowDropDown
@@ -30,7 +33,6 @@ import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -41,6 +43,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -70,7 +73,6 @@ import com.hiosdra.hreader.core.application.briefing.Response
 import com.hiosdra.hreader.core.application.usecase.briefing.Playback
 import com.hiosdra.hreader.presentation.components.ArticleListSkeleton
 import com.hiosdra.hreader.presentation.theme.HReaderSpacing
-import com.hiosdra.hreader.presentation.theme.sectionCardColors
 
 private typealias ArticleImage = @Composable (BriefArticle, String, Modifier) -> Unit
 
@@ -120,15 +122,11 @@ internal fun BriefingScreen(
                 BriefTools(state, playback, { viewModel.play(title) }, viewModel::pause, viewModel::stop, viewModel::write)
             }
             if (edition.saved.isNotEmpty()) {
-                item("later") {
-                    SectionCard(
-                        stringResource(R.string.brief_later), edition.saved.size, showSaved, { showSaved = !showSaved }
-                    ) {
-                        edition.saved.forEach { article ->
-                            SourceRow(article, open) {
-                                SaveButton(saved = true) { viewModel.save(article) }
-                            }
-                        }
+                section(
+                    "later", R.string.brief_later, edition.saved, showSaved, { showSaved = !showSaved }
+                ) { article ->
+                    SourceRow(article, open) {
+                        SaveButton(saved = true) { viewModel.save(article) }
                     }
                 }
             }
@@ -156,15 +154,11 @@ internal fun BriefingScreen(
                 }
             }
             if (edition.promotions.isNotEmpty()) {
-                item("promotions") {
-                    SectionCard(
-                        stringResource(R.string.brief_promotions), edition.promotions.size,
-                        showPromotions, { showPromotions = !showPromotions },
-                        footer = { ReadAction(state, ReadGroup.PROMOTIONS, viewModel::markRead, viewModel::restoreUnread) }
-                    ) {
-                        edition.promotions.forEach { SourceRow(it, open) }
-                    }
-                }
+                section(
+                    "promotions", R.string.brief_promotions, edition.promotions,
+                    showPromotions, { showPromotions = !showPromotions },
+                    footer = { ReadAction(state, ReadGroup.PROMOTIONS, viewModel::markRead, viewModel::restoreUnread) }
+                ) { SourceRow(it, open) }
             }
             item("finish") {
                 FinishSection(state, viewModel::markRead, viewModel::restoreUnread) {
@@ -220,40 +214,71 @@ private fun HiddenPick(undo: () -> Unit) {
     }
 }
 
-@Composable
-private fun SectionCard(
-    title: String,
-    count: Int,
+private fun LazyListScope.section(
+    key: String,
+    @StringRes title: Int,
+    articles: List<BriefArticle>,
     expanded: Boolean,
     toggle: () -> Unit,
-    footer: @Composable () -> Unit = {},
-    content: @Composable () -> Unit
+    footer: (@Composable () -> Unit)? = null,
+    row: @Composable (BriefArticle) -> Unit
 ) {
-    Card(
-        Modifier.fillMaxWidth().padding(horizontal = HReaderSpacing.space4, vertical = HReaderSpacing.space3),
-        shape = MaterialTheme.shapes.large,
-        colors = sectionCardColors()
+    item(key) {
+        SectionPart(first = true, last = !expanded && footer == null) {
+            SectionHeader(stringResource(title), articles.size, expanded, toggle)
+        }
+    }
+    if (expanded) {
+        itemsIndexed(articles, key = { _, article -> "$key-${article.id}" }) { index, article ->
+            SectionPart(first = false, last = footer == null && index == articles.lastIndex) {
+                Box(Modifier.padding(horizontal = HReaderSpacing.space4)) { row(article) }
+            }
+        }
+    }
+    if (footer != null) {
+        item("$key-footer") { SectionPart(first = false, last = true) { footer() } }
+    }
+}
+
+@Composable
+private fun SectionPart(first: Boolean, last: Boolean, content: @Composable () -> Unit) {
+    val square = CornerSize(0.dp)
+    val rounded = MaterialTheme.shapes.large
+    Surface(
+        modifier = Modifier.fillMaxWidth().padding(
+            start = HReaderSpacing.space4,
+            top = if (first) HReaderSpacing.space3 else 0.dp,
+            end = HReaderSpacing.space4,
+            bottom = if (last) HReaderSpacing.space3 else 0.dp
+        ),
+        shape = rounded.copy(
+            topStart = if (first) rounded.topStart else square,
+            topEnd = if (first) rounded.topEnd else square,
+            bottomStart = if (last) rounded.bottomStart else square,
+            bottomEnd = if (last) rounded.bottomEnd else square
+        ),
+        color = MaterialTheme.colorScheme.surfaceContainer,
+        content = content
+    )
+}
+
+@Composable
+private fun SectionHeader(title: String, count: Int, expanded: Boolean, toggle: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = toggle).heightIn(min = 56.dp)
+            .padding(horizontal = HReaderSpacing.space4),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(HReaderSpacing.space3)
     ) {
-        Row(
-            Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = toggle).heightIn(min = 56.dp)
-                .padding(horizontal = HReaderSpacing.space4),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(HReaderSpacing.space3)
-        ) {
-            Text(title, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
-            Text(
-                count.toString(), style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-            Icon(
-                Icons.Filled.ArrowDropDown, contentDescription = null,
-                modifier = Modifier.rotate(if (expanded) 180f else 0f), tint = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
-        AnimatedVisibility(expanded) {
-            Column(Modifier.padding(horizontal = HReaderSpacing.space4, vertical = HReaderSpacing.space1)) { content() }
-        }
-        footer()
+        Text(title, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
+        Text(
+            count.toString(), style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Icon(
+            Icons.Filled.ArrowDropDown, contentDescription = null,
+            modifier = Modifier.rotate(if (expanded) 180f else 0f), tint = MaterialTheme.colorScheme.onSurfaceVariant
+        )
     }
 }
 

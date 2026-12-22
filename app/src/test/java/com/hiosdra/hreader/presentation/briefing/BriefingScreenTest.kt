@@ -78,6 +78,8 @@ class BriefingScreenTest {
         coEvery { useCase.markRead(listOf(deal)) } returns setOf(7L)
         coEvery { useCase.markRead(listOf(lead)) } returns setOf(1L)
         show(promotions = listOf(deal))
+        compose.onNodeWithText(context.getString(R.string.brief_promotions)).performClick()
+        compose.onNodeWithText(deal.title).assertIsDisplayed()
         val mark = context.getString(R.string.brief_mark_read, 1)
         compose.onAllNodesWithText(mark).onFirst().performScrollTo().performClick()
         compose.onNodeWithText(context.getString(R.string.action_undo)).performScrollTo().performClick()
