@@ -39,7 +39,7 @@ internal fun isPromotion(title: String, preview: String = ""): Boolean =
     offer.containsMatchIn(title) || (priceTalk.containsMatchIn(title) && shopping.containsMatchIn(preview))
 
 internal fun List<Signal>.welcomePromotions(): Boolean {
-    val promotions = filter { isPromotion(it.title) }
+    val promotions = filter { it.promotion }
     if (promotions.any { it.response == Response.LESS }) return false
     return promotions.any { it.response == Response.MORE } ||
         promotions.count { it.response == null } >= PROMOTION_READS_TO_KEEP

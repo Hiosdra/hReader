@@ -29,7 +29,8 @@ internal data class Signal(
     val at: Instant,
     val response: Response? = null,
     val vector: FloatArray? = null,
-    val storyId: Long? = null
+    val storyId: Long? = null,
+    val promotion: Boolean = isPromotion(title)
 ) {
     val words = keywords(title)
 }

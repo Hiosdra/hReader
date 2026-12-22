@@ -13,6 +13,7 @@ import com.hiosdra.hreader.core.application.briefing.BriefArticle
 import com.hiosdra.hreader.core.application.briefing.ItemKey
 import com.hiosdra.hreader.core.application.briefing.Response
 import com.hiosdra.hreader.core.application.briefing.Signal
+import com.hiosdra.hreader.core.application.briefing.isPromotion
 import com.hiosdra.hreader.core.application.history.ArticleInteraction
 import com.hiosdra.hreader.core.application.port.out.BriefingSource
 import com.hiosdra.hreader.core.application.port.out.TextEmbedder
@@ -87,14 +88,16 @@ internal class BriefingRepository(
             val key = ItemKey(it.feedUrl ?: return@mapNotNull null, it.articleUrl ?: return@mapNotNull null)
             Signal(
                 key, it.title.orEmpty(), Instant.ofEpochMilli(it.occurredAt), responses[it.type],
-                cached[key]?.vector, cached[key]?.storyId
+                cached[key]?.vector, cached[key]?.storyId,
+                isPromotion(it.title.orEmpty(), cached[key]?.preview.orEmpty())
             )
         }.filter { it.response != Response.RESET }
         val implicit = reads.mapNotNull {
             val key = ItemKey(it.feedUrl ?: return@mapNotNull null, it.articleUrl ?: return@mapNotNull null)
             Signal(
                 key, it.title.orEmpty(), Instant.ofEpochMilli(it.endedAt),
-                vector = cached[key]?.vector, storyId = cached[key]?.storyId
+                vector = cached[key]?.vector, storyId = cached[key]?.storyId,
+                promotion = isPromotion(it.title.orEmpty(), cached[key]?.preview.orEmpty())
             )
         }
         return (explicit + implicit).distinctBy { it.key }
