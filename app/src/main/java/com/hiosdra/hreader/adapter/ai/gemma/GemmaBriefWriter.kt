@@ -4,7 +4,7 @@ import com.hiosdra.hreader.core.application.briefing.Pick
 import com.hiosdra.hreader.core.application.port.out.BriefWriter
 import java.util.Locale
 
-internal class GemmaBriefWriter(private val engine: GemmaInferenceEngine) : BriefWriter {
+internal class GemmaBriefWriter(private val engine: LocalTextGenerator) : BriefWriter {
     override suspend fun summarize(pick: Pick): Result<String> {
         val language = Locale.getDefault().getDisplayLanguage(Locale.ENGLISH)
         val prompt = buildString {

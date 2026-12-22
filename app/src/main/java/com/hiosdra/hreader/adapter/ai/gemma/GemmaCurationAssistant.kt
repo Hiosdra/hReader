@@ -23,7 +23,7 @@ private const val SYSTEM_PROMPT =
 class CurationParseException(message: String) : Exception(message)
 
 class GemmaCurationAssistant(
-    private val engine: GemmaInferenceEngine,
+    private val engine: LocalTextGenerator,
     moshi: Moshi,
     private val language: () -> String = { Locale.getDefault().getDisplayLanguage(Locale.ENGLISH) },
     private val logWarning: (String) -> Unit = { Log.w(CURATION_TAG, it) }

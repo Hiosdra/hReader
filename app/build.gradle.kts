@@ -394,6 +394,7 @@ dependencies {
         exclude(group = "org.json", module = "json")
         exclude(group = "com.google.mediapipe", module = "tasks-genai")
     }
+    implementation(libs.protobuf.javalite)
 
     // Testing - JUnit
     testImplementation(libs.junit)

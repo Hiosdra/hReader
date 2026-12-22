@@ -53,3 +53,12 @@
 -keep class * extends androidx.work.ListenableWorker { *; }
 
 -dontwarn org.jsoup.**
+
+# The embedding request is a lite protobuf, whose runtime finds message fields by name.
+-keepclassmembers class * extends com.google.protobuf.GeneratedMessageLite { <fields>; }
+-dontwarn com.google.auto.value.**
+-dontwarn com.google.protobuf.Internal$ProtoMethodMayReturnNull
+-dontwarn com.google.protobuf.Internal$ProtoNonnullApi
+-dontwarn com.google.protobuf.ProtoField
+-dontwarn com.google.protobuf.ProtoPresenceBits
+-dontwarn com.google.protobuf.ProtoPresenceCheckedField

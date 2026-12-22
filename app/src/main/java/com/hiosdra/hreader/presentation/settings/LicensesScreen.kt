@@ -47,6 +47,7 @@ private data class LicenseDocument(val path: String)
 private val LICENSE_DOCUMENTS = listOf(
     LicenseDocument("licenses/README.md"),
     LicenseDocument("licenses/models/README.md"),
+    LicenseDocument("licenses/protobuf/LICENSE"),
     LicenseDocument("licenses/models/gemma-4/NOTICE.md"),
     LicenseDocument("licenses/models/gemma-4/LICENSE"),
     LicenseDocument("licenses/models/gemma-4/MODEL_CARD.md"),

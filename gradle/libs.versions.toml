@@ -1,16 +1,16 @@
 [versions]
 agp = "9.5.3"
-kotlin = "2.4.21"
-ksp = "2.3.14"
-sentry-plugin = "6.27.0"
+kotlin = "2.5.0"
+ksp = "2.3.16"
+sentry-plugin = "6.30.0"
 room = "2.8.5"
 baseline-profile = "1.5.0"
-compose-bom = "2026.11.01"
-activity-compose = "1.13.0"
+compose-bom = "2026.12.00"
+activity-compose = "1.13.1"
 browser = "1.10.0"
-core-ktx = "1.19.1"
+core-ktx = "1.20.0"
 datastore = "1.3.0"
-lifecycle = "2.11.0"
+lifecycle = "2.11.1"
 navigation-compose = "2.10.2"
 work-runtime = "2.12.0"
 paging = "3.5.3"
@@ -19,7 +19,7 @@ material-icons = "1.7.8"
 okhttp = "5.5.1"
 retrofit = "3.0.0"
 moshi = "1.15.2"
-sentry = "8.62.0"
+sentry = "8.68.0"
 koin = "4.2.2"
 coil = "3.7.0"
 coroutines = "1.11.0"
@@ -31,8 +31,9 @@ test-junit = "1.3.0"
 espresso = "3.7.0"
 archunit = "1.5.1"
 mockk = "1.14.13"
-litert-lm = "0.18.1"
+litert-lm = "0.21.0"
 localagents-rag = "0.3.0"
+protobuf-javalite = "4.37.1"
 uiautomator = "2.4.1"
 benchmark-macro = "1.5.0"
 
@@ -88,6 +89,7 @@ archunit = { module = "com.tngtech.archunit:archunit", version.ref = "archunit" 
 archunit-junit4 = { module = "com.tngtech.archunit:archunit-junit4", version.ref = "archunit" }
 mockk = { module = "io.mockk:mockk", version.ref = "mockk" }
 litert-lm-android = { module = "com.google.ai.edge.litertlm:litertlm-android", version.ref = "litert-lm" }
+protobuf-javalite = { module = "com.google.protobuf:protobuf-javalite", version.ref = "protobuf-javalite" }
 localagents-rag = { module = "com.google.ai.edge.localagents:localagents-rag", version.ref = "localagents-rag" }
 androidx-compose-ui-test-manifest = { module = "androidx.compose.ui:ui-test-manifest" }
 androidx-compose-ui-tooling = { module = "androidx.compose.ui:ui-tooling" }
