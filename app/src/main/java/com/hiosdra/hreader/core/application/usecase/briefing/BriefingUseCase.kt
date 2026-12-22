@@ -5,7 +5,6 @@ import com.hiosdra.hreader.core.application.briefing.BriefArticle
 import com.hiosdra.hreader.core.application.briefing.Pick
 import com.hiosdra.hreader.core.application.briefing.Response
 import com.hiosdra.hreader.core.application.briefing.Signal
-import com.hiosdra.hreader.core.application.briefing.hiddenKeys
 import com.hiosdra.hreader.core.application.briefing.isPromotion
 import com.hiosdra.hreader.core.application.briefing.selectBriefing
 import com.hiosdra.hreader.core.application.briefing.welcomePromotions
@@ -46,10 +45,11 @@ internal class BriefingUseCase(
         history.awaitPendingWrites()
         val now = clock.instant()
         val enabled = history.isEnabled()
-        val signals = if (enabled) source.signals(now.minus(Duration.ofDays(180))) else emptyList()
+        val remembered = now.minus(Duration.ofDays(180))
+        val signals = if (enabled) source.signals(remembered) else emptyList()
         val saved = source.saved()
-        val excluded = saved.mapTo(signals.hiddenKeys()) { it.key }
-        if (enabled) excluded += source.reviewed(now.minus(Duration.ofHours(24)))
+        val excluded = saved.mapTo(hashSetOf()) { it.key }
+        if (enabled) excluded += source.dismissed(remembered) + source.reviewed(now.minus(Duration.ofHours(24)))
         val welcomePromotions = signals.welcomePromotions()
         val setAside: (BriefArticle) -> Boolean = { !welcomePromotions && isPromotion(it.title, it.preview) }
         val (promotions, articles) = source.candidates(now.minus(Duration.ofDays(7)), feedId, excluded, setAside)

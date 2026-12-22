@@ -35,6 +35,8 @@ private val responses = mapOf(
     ArticleInteraction.BRIEF_RESET.name to Response.RESET
 )
 
+private val dismissals = listOf(ArticleInteraction.BRIEF_LESS.name, ArticleInteraction.BRIEF_KNOWN.name)
+
 internal class BriefingRepository(
     private val articles: ArticleHistorySourceDao,
     private val history: ReadingHistoryDao,
@@ -102,6 +104,10 @@ internal class BriefingRepository(
         }
         return (explicit + implicit).distinctBy { it.key }
     }
+
+    override suspend fun dismissed(since: Instant): Set<ItemKey> =
+        history.latestChoiceIdentities(responses.keys.toList(), dismissals, since.toEpochMilli())
+            .mapTo(hashSetOf()) { ItemKey(it.feedUrl, it.articleUrl.trim()) }
 
     override suspend fun reviewed(since: Instant): Set<ItemKey> =
         history.interactionIdentities(ArticleInteraction.BRIEF_REVIEWED.name, since.toEpochMilli())

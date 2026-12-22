@@ -14,6 +14,7 @@ internal interface BriefingSource {
         setAside: (BriefArticle) -> Boolean = { false }
     ): List<BriefArticle>
     suspend fun signals(since: Instant): List<Signal>
+    suspend fun dismissed(since: Instant): Set<ItemKey>
     suspend fun reviewed(since: Instant): Set<ItemKey>
     suspend fun saved(): List<BriefArticle>
     suspend fun save(article: BriefArticle, keep: Boolean)

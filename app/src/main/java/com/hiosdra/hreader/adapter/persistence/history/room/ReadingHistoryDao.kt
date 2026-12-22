@@ -27,6 +27,19 @@ abstract class ReadingHistoryDao {
     """)
     abstract suspend fun interactionIdentities(type: String, since: Long): List<InteractionIdentity>
 
+    @Query("""
+        SELECT DISTINCT feedUrl, articleUrl FROM interaction_events
+        WHERE id IN (
+            SELECT MAX(id) FROM interaction_events
+            WHERE type IN (:choices) AND occurredAt >= :since GROUP BY articleKey
+        ) AND type IN (:types) AND feedUrl IS NOT NULL AND articleUrl IS NOT NULL
+    """)
+    abstract suspend fun latestChoiceIdentities(
+        choices: List<String>,
+        types: List<String>,
+        since: Long
+    ): List<InteractionIdentity>
+
     @Insert
     abstract suspend fun insertSession(session: ReadingSessionEntity)
 
