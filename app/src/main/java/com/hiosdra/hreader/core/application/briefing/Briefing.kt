@@ -15,7 +15,8 @@ internal data class BriefArticle(
     val preview: String = "",
     val storyId: Long? = null,
     val vector: FloatArray? = null,
-    val minutes: Int? = null
+    val minutes: Int? = null,
+    val imageUrl: String? = null
 ) {
     val words = keywords(title)
 }
@@ -59,7 +60,15 @@ private fun BriefArticle.matches(other: BriefArticle): Boolean {
     if (key.url.isNotBlank() && key.url == other.key.url) return true
     if (Duration.between(published, other.published).abs() > Duration.ofHours(48)) return false
     return (storyId != null && storyId == other.storyId) ||
-        sameTitle(title, words, other.title, other.words, REPEATED_TITLE)
+        repeatsTitle(title, words, other.title, other.words)
+}
+
+private fun repeatsTitle(title: String, words: Set<String>, other: String, otherWords: Set<String>) =
+    sameTitle(title, words, other, otherWords, REPEATED_TITLE) &&
+        (words.withoutFormsOf(otherWords).isEmpty() || otherWords.withoutFormsOf(words).isEmpty())
+
+private fun Set<String>.withoutFormsOf(others: Set<String>) = filterNot { word ->
+    others.any { it == word || (word.none(Char::isDigit) && it.commonPrefixWith(word).length >= maxOf(4, maxOf(it.length, word.length) - 3)) }
 }
 
 private fun sameTitle(title: String, words: Set<String>, other: String, otherWords: Set<String>, threshold: Double) =
@@ -99,7 +108,7 @@ private fun rank(article: BriefArticle, signals: List<Signal>, now: Instant): Ca
                 val related = if (linked) maxOf(0.65, lexical) else lexical
                 val sameStory = linked || sameTitle(article.title, article.words, signal.title, signal.words, RELATED_TITLE)
                 val followsUp = article.published > signal.at
-                val repeats = linked || sameTitle(article.title, article.words, signal.title, signal.words, REPEATED_TITLE)
+                val repeats = linked || repeatsTitle(article.title, article.words, signal.title, signal.words)
                 if (days <= 14 && related > closest && sameStory && (followsUp || repeats)) {
                     previous = signal
                     closest = related

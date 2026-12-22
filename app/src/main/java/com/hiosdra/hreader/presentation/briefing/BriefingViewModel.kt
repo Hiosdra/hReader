@@ -23,6 +23,8 @@ private fun String.excerpt(): String {
     return take(cut) + "…"
 }
 
+internal enum class ReadGroup { PROMOTIONS, PICKS }
+
 internal data class BriefState(
     val edition: Edition? = null,
     val failed: Boolean = false,
@@ -30,10 +32,18 @@ internal data class BriefState(
     val summaries: Map<Long, String> = emptyMap(),
     val writing: Boolean = false,
     val incomplete: Boolean = false,
-    val audioError: String? = null
+    val audioError: String? = null,
+    val markedRead: Map<ReadGroup, Set<Long>> = emptyMap()
 ) {
     val visible get() = edition?.picks.orEmpty().filter {
         responses[it.lead.id] !in listOf(Response.KNOWN, Response.LESS)
+    }
+
+    fun articles(group: ReadGroup): List<BriefArticle> {
+        val current = edition ?: return emptyList()
+        if (group == ReadGroup.PROMOTIONS) return current.promotions
+        val saved = current.saved.mapTo(hashSetOf()) { it.key }
+        return current.picks.flatMap { it.sources }.filterNot { it.key in saved }.distinctBy { it.id }
     }
 
     fun withSaved(article: BriefArticle, keep: Boolean): BriefState {
@@ -59,6 +69,8 @@ internal class BriefingViewModel(
     val state = mutable.asStateFlow()
     val playback = briefing.playback.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), Playback())
     private var work: Job? = null
+    private var marking: Job? = null
+    private val openedIds = mutableSetOf<Long>()
 
     init {
         reload()
@@ -107,6 +119,25 @@ internal class BriefingViewModel(
         }
     }
 
+    fun markRead(group: ReadGroup) {
+        if (marking?.isActive == true || group in state.value.markedRead) return
+        marking = viewModelScope.launch {
+            runCatchingCancellable { briefing.markRead(state.value.articles(group)) }.onSuccess { ids ->
+                mutable.update { it.copy(markedRead = it.markedRead + (group to ids)) }
+            }
+        }
+    }
+
+    fun restoreUnread(group: ReadGroup) {
+        if (marking?.isActive == true) return
+        val ids = state.value.markedRead[group] ?: return
+        marking = viewModelScope.launch {
+            runCatchingCancellable { briefing.restoreUnread(ids - openedIds) }.onSuccess {
+                mutable.update { it.copy(markedRead = it.markedRead - group) }
+            }
+        }
+    }
+
     fun play(title: String) {
         val snapshot = state.value
         val paragraphs = snapshot.visible.flatMap { listOf(it.lead.title, snapshot.summary(it)) }
@@ -115,7 +146,11 @@ internal class BriefingViewModel(
     }
 
     fun finish() = briefing.finish(state.value.visible)
-    fun opened(id: Long) = briefing.opened(id)
+    fun opened(id: Long) {
+        openedIds += id
+        briefing.opened(id)
+    }
+
     fun pause() = briefing.togglePause()
     fun stop() = briefing.stop()
 }

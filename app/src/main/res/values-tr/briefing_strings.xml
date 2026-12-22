@@ -25,4 +25,8 @@
     <string name="brief_history">Kişisel öneriler için okuma geçmişini açın.</string>
     <string name="brief_count">Son 7 gün · Öneriler: %1$d</string>
     <string name="brief_finish_hint">Bu öneriler 24 saat gizlenir. Okunmamış yazı listeniz değişmez.</string>
+    <string name="brief_promotions">Dışarıda bırakılan kampanyalar</string>
+    <string name="brief_mark_read">Okundu olarak işaretle · %1$d</string>
+    <string name="brief_marked_read">Okundu olarak işaretlendi · %1$d</string>
+    <string name="brief_done">Bitir</string>
 </resources>

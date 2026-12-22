@@ -82,7 +82,7 @@ network belongs.
 
 - Per-feed boilerplate (text blocks repeated across most of a feed's latest articles) is learned in
   memory by `FeedBoilerplateRepository`, refreshed on sync, and stripped only from the start and end
-  of previews and reader content.
+  of reader content. Previews drop it anywhere, together with a byline before it and image credits.
 - `FeedCurationWorker` checks every few hours while charging whether weekly mute rule suggestions
   are due. On-device Gemma suggests rules from skipped titles. A rule matching an article the
   reader opened is dropped.
@@ -91,6 +91,9 @@ network belongs.
 
 ## For You briefing
 
+- Shopping offers are recognized from the title, or from price wording in the title plus a shop offer in
+  the preview. They are listed apart from the picks unless the reader keeps reading them.
+- Marking picks or promotions as read queues the change for the server and can be undone on the screen.
 - Only another article about the same story, by story link or title, counts as a repeat or an update.
   Similarity of topic alone raises interest and never hides an article.
 - Articles saved with Read later live in `saved_articles`. Retention and full sync skip them, and one
@@ -107,6 +110,8 @@ network belongs.
   hours, and stores vectors and links in `article_embeddings` and `article_story_links`.
 - The list shows how many other sources carry the same story, counted in SQL. Marking one article
   of a story read marks the other unread articles of that story read.
+- `localagents-rag` needs `protobuf-javalite` at runtime, which only its excluded `tasks-genai` brings.
+  Without it every embedding fails silently.
 
 ## Style
 

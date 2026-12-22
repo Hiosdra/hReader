@@ -25,4 +25,8 @@
     <string name="brief_history">閲覧履歴を有効にするとおすすめが最適化されます。</string>
     <string name="brief_count">過去7日間 · おすすめ %1$d 件</string>
     <string name="brief_finish_hint">このおすすめは24時間表示されません。未読一覧は変わりません。</string>
+    <string name="brief_promotions">除外したセール情報</string>
+    <string name="brief_mark_read">既読にする · %1$d</string>
+    <string name="brief_marked_read">既読にしました · %1$d</string>
+    <string name="brief_done">完了</string>
 </resources>

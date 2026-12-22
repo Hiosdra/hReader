@@ -3,8 +3,11 @@ package com.hiosdra.hreader.presentation.briefing
 import android.app.Application
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import com.hiosdra.hreader.R
@@ -18,6 +21,7 @@ import com.hiosdra.hreader.core.application.usecase.briefing.Edition
 import com.hiosdra.hreader.core.application.usecase.briefing.Playback
 import com.hiosdra.hreader.presentation.theme.HReaderTheme
 import io.mockk.coEvery
+import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
@@ -32,7 +36,7 @@ import org.robolectric.annotation.Config
 import java.time.Instant
 
 @RunWith(RobolectricTestRunner::class)
-@Config(application = BriefingTestApplication::class, sdk = [35])
+@Config(application = BriefingTestApplication::class, sdk = [35], qualifiers = "w400dp-h1100dp")
 class BriefingScreenTest {
     @get:Rule val compose = createComposeRule()
     private val useCase = mockk<BriefingUseCase>(relaxed = true)
@@ -40,15 +44,15 @@ class BriefingScreenTest {
     private val pick = Pick(lead, listOf(lead), Reason.FRESH)
     private val context get() = RuntimeEnvironment.getApplication()
 
-    private fun show(withModel: Boolean = false) {
+    private fun show(withModel: Boolean = false, promotions: List<BriefArticle> = emptyList()) {
         every { useCase.playback } returns flowOf(Playback())
         every { useCase.play(any(), any()) } returns null
-        coEvery { useCase.edition(null) } returns Edition(listOf(pick), emptyList(), true, withModel)
+        coEvery { useCase.edition(null) } returns Edition(listOf(pick), emptyList(), true, withModel, promotions)
         coEvery { useCase.summarize(pick) } returns "Short synthesis"
         val vm = BriefingViewModel(-1L, useCase)
         compose.setContent {
             HReaderTheme {
-                BriefingScreen(vm, {}, { assertEquals(lead.id, it) })
+                BriefingScreen(vm, {}, { _, _, _ -> }, { assertEquals(lead.id, it) })
             }
         }
     }
@@ -66,6 +70,20 @@ class BriefingScreenTest {
         verify { useCase.respond(pick, Response.RESET) }
         compose.onNodeWithText(lead.title).performClick()
         verify { useCase.opened(lead.id) }
+    }
+
+    @Test
+    fun promotionsAndPicksCanBeMarkedReadAndRestored() {
+        val deal = lead.copy(id = 7, key = ItemKey("feed", "deal"), title = "Headphones are 30% off")
+        coEvery { useCase.markRead(listOf(deal)) } returns setOf(7L)
+        coEvery { useCase.markRead(listOf(lead)) } returns setOf(1L)
+        show(promotions = listOf(deal))
+        val mark = context.getString(R.string.brief_mark_read, 1)
+        compose.onAllNodesWithText(mark).onFirst().performScrollTo().performClick()
+        compose.onNodeWithText(context.getString(R.string.action_undo)).performScrollTo().performClick()
+        coVerify { useCase.restoreUnread(setOf(7L)) }
+        compose.onAllNodesWithText(mark).onLast().performScrollTo().performClick()
+        compose.onNodeWithText(context.getString(R.string.brief_done)).performScrollTo().assertIsDisplayed()
     }
 
     @Test

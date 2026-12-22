@@ -6,7 +6,9 @@ import com.hiosdra.hreader.core.application.briefing.Pick
 import com.hiosdra.hreader.core.application.briefing.Response
 import com.hiosdra.hreader.core.application.briefing.Signal
 import com.hiosdra.hreader.core.application.briefing.hiddenKeys
+import com.hiosdra.hreader.core.application.briefing.isPromotion
 import com.hiosdra.hreader.core.application.briefing.selectBriefing
+import com.hiosdra.hreader.core.application.briefing.welcomePromotions
 import com.hiosdra.hreader.core.application.content.articlePreviewHtml
 import com.hiosdra.hreader.core.application.history.ArticleInteraction
 import com.hiosdra.hreader.core.application.port.out.ArticleTtsPlayer
@@ -26,7 +28,8 @@ internal data class Edition(
     val picks: List<Pick>,
     val saved: List<BriefArticle>,
     val personalized: Boolean,
-    val canSummarize: Boolean
+    val canSummarize: Boolean,
+    val promotions: List<BriefArticle> = emptyList()
 )
 
 internal data class Playback(val active: Boolean = false, val paused: Boolean = false, val error: String? = null)
@@ -47,13 +50,15 @@ internal class BriefingUseCase(
         val saved = source.saved()
         val excluded = saved.mapTo(signals.hiddenKeys()) { it.key }
         if (enabled) excluded += source.reviewed(now.minus(Duration.ofHours(24)))
-        val articles = source.candidates(now.minus(Duration.ofDays(7)), feedId, excluded)
+        val candidates = source.candidates(now.minus(Duration.ofDays(7)), feedId, excluded)
+        val (promotions, articles) = if (signals.welcomePromotions()) emptyList<BriefArticle>() to candidates
+        else candidates.partition { isPromotion(it.title, it.preview) }
         val savedSignals = if (enabled) saved.take(50).map {
             Signal(it.key, it.title, it.published, Response.MORE, it.vector)
         } else emptyList()
         Edition(
             selectBriefing(articles, (signals + savedSignals).distinctBy { it.key }, now),
-            saved, enabled, model.status.value == GemmaModelStatus.Available
+            saved, enabled, model.status.value == GemmaModelStatus.Available, promotions
         )
     }
 
@@ -79,6 +84,11 @@ internal class BriefingUseCase(
         source.save(article, keep)
         if (keep) history.recordInteraction(article.id, ArticleInteraction.BRIEF_SAVED)
     }
+
+    suspend fun markRead(articles: List<BriefArticle>): Set<Long> =
+        source.markRead(articles.mapTo(mutableSetOf()) { it.id })
+
+    suspend fun restoreUnread(ids: Set<Long>) = source.restoreUnread(ids)
 
     suspend fun summarize(pick: Pick) = writer.summarize(pick).getOrNull()
 

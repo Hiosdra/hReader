@@ -10,7 +10,7 @@ import java.time.Instant
 
 private const val BRIEF_ROWS = """
     SELECT a.id, a.url, f.feedUrl, f.title AS feedTitle, a.title, a.preview,
-           a.publishedAt, a.readingTime, l.storyId, e.vector
+           a.publishedAt, a.readingTime, l.storyId, e.vector, a.leadImageUrl
     FROM articles a
     JOIN feeds f ON f.id = a.feedId
     LEFT JOIN article_story_links l ON l.entryId = CAST(a.id AS INTEGER)
@@ -34,6 +34,9 @@ interface ArticleHistorySourceDao {
         beforeId: String? = null,
         pageSize: Int = 500
     ): List<BriefRow>
+
+    @Query("SELECT id FROM articles WHERE id IN (:ids) AND (status IS NULL OR status != :read)")
+    suspend fun unreadAmong(ids: List<String>, read: ArticleStatus = ArticleStatus.READ): List<String>
 
     @Query(BRIEF_ROWS + " WHERE a.id IN (:ids) ORDER BY a.publishedAt DESC")
     suspend fun briefByIds(ids: List<String>, modelId: String): List<BriefRow>

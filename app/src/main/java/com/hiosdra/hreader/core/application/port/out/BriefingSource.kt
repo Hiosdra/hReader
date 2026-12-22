@@ -12,6 +12,8 @@ internal interface BriefingSource {
     suspend fun reviewed(since: Instant): Set<ItemKey>
     suspend fun saved(): List<BriefArticle>
     suspend fun save(article: BriefArticle, keep: Boolean)
+    suspend fun markRead(ids: Set<Long>): Set<Long>
+    suspend fun restoreUnread(ids: Set<Long>)
 }
 
 internal fun interface BriefWriter {

@@ -25,4 +25,8 @@
     <string name="brief_history">Ative o histórico de leitura para sugestões personalizadas.</string>
     <string name="brief_count">Últimos 7 dias · Sugestões: %1$d</string>
     <string name="brief_finish_hint">Estas sugestões ficarão ocultas por 24 horas. A lista de não lidos ficará intacta.</string>
+    <string name="brief_promotions">Promoções fora do boletim</string>
+    <string name="brief_mark_read">Marcar como lido · %1$d</string>
+    <string name="brief_marked_read">Marcados como lidos · %1$d</string>
+    <string name="brief_done">Concluir</string>
 </resources>

@@ -25,4 +25,8 @@
     <string name="brief_history">Enable reading history for personalized suggestions.</string>
     <string name="brief_count">Last 7 days · Picks: %1$d</string>
     <string name="brief_finish_hint">These picks will leave the briefing for 24 hours. Your unread list stays unchanged.</string>
+    <string name="brief_promotions">Promotions left out</string>
+    <string name="brief_mark_read">Mark as read · %1$d</string>
+    <string name="brief_marked_read">Marked as read · %1$d</string>
+    <string name="brief_done">Finish</string>
 </resources>

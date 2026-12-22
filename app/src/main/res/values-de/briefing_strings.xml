@@ -25,4 +25,8 @@
     <string name="brief_history">Aktiviere den Leseverlauf für persönliche Empfehlungen.</string>
     <string name="brief_count">Letzte 7 Tage · Empfehlungen: %1$d</string>
     <string name="brief_finish_hint">Diese Empfehlungen werden 24 Stunden ausgeblendet. Die Liste ungelesener Artikel bleibt unverändert.</string>
+    <string name="brief_promotions">Ausgelassene Angebote</string>
+    <string name="brief_mark_read">Als gelesen markieren · %1$d</string>
+    <string name="brief_marked_read">Als gelesen markiert · %1$d</string>
+    <string name="brief_done">Fertig</string>
 </resources>

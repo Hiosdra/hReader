@@ -80,6 +80,22 @@ class BriefingUseCaseTest {
     }
 
     @Test
+    fun promotionsStayOutOfPicksUntilTheReaderKeepsReadingThem() = runBlocking {
+        every { history.isEnabled() } returns true
+        coEvery { source.reviewed(any()) } returns emptySet()
+        coEvery { source.signals(any()) } returns emptyList()
+        val promotion = lead.copy(id = 9, key = ItemKey("feed", "deal"), title = "Save $80 on a watch")
+        coEvery { source.candidates(any(), 4L, any()) } returns listOf(lead, promotion)
+        val edition = useCase.edition(4)
+        assertEquals(listOf(lead), edition.picks.map { it.lead })
+        assertEquals(listOf(promotion), edition.promotions)
+        coEvery { source.signals(any()) } returns (1..3).map {
+            Signal(ItemKey("feed", "read$it"), "Headphones are $it% off", now)
+        }
+        assertEquals(emptyList<BriefArticle>(), useCase.edition(4).promotions)
+    }
+
+    @Test
     fun briefingDoesNotStopOrPauseArticlePlayback() {
         useCase.togglePause()
         useCase.stop()

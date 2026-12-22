@@ -86,6 +86,20 @@ class BriefingTest {
     }
 
     @Test
+    fun differentFactsInSimilarHeadlinesStaySeparate() {
+        val price = article(1, "Samsung Galaxy S27 price leaks ahead of launch")
+        val camera = article(2, "Samsung Galaxy S27 camera leaks ahead of launch", "other")
+        assertEquals(2, selectBriefing(listOf(price, camera), emptyList(), now).size)
+    }
+
+    @Test
+    fun inflectedHeadlinesAreTheSameStory() {
+        val one = article(1, "Allegro zmienia zasady darmowych dostaw przed świętami")
+        val two = article(2, "Allegro zmieniło zasady darmowych dostaw przed świętami", "other")
+        assertEquals(2, selectBriefing(listOf(one, two), emptyList(), now).single().sources.size)
+    }
+
+    @Test
     fun feedbackAffectsRelatedArticlesEvenWithoutAVector() {
         val choice = signal("Kotlin types", Response.MORE)
         val first = article(1, "Unrelated news")

@@ -25,4 +25,8 @@
     <string name="brief_history">Attiva la cronologia di lettura per suggerimenti personalizzati.</string>
     <string name="brief_count">Ultimi 7 giorni · Suggerimenti: %1$d</string>
     <string name="brief_finish_hint">Questi suggerimenti verranno nascosti per 24 ore. La lista dei non letti resterà invariata.</string>
+    <string name="brief_promotions">Promozioni escluse</string>
+    <string name="brief_mark_read">Segna come letto · %1$d</string>
+    <string name="brief_marked_read">Segnati come letti · %1$d</string>
+    <string name="brief_done">Fine</string>
 </resources>

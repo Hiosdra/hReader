@@ -3,6 +3,7 @@ package com.hiosdra.hreader.adapter.persistence
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import com.hiosdra.hreader.adapter.persistence.history.room.ReadingHistoryDao
 import com.hiosdra.hreader.adapter.persistence.room.dao.ArticleHistorySourceDao
+import com.hiosdra.hreader.adapter.persistence.room.dao.ArticleMutationDao
 import com.hiosdra.hreader.adapter.persistence.room.dao.SavedArticleDao
 import com.hiosdra.hreader.adapter.persistence.room.entity.BriefRow
 import com.hiosdra.hreader.adapter.persistence.room.entity.SavedArticle
@@ -14,6 +15,7 @@ import com.hiosdra.hreader.core.application.briefing.Signal
 import com.hiosdra.hreader.core.application.history.ArticleInteraction
 import com.hiosdra.hreader.core.application.port.out.BriefingSource
 import com.hiosdra.hreader.core.application.port.out.TextEmbedder
+import com.hiosdra.hreader.core.domain.model.ArticleStatus
 import java.security.MessageDigest
 import java.time.Instant
 import kotlinx.coroutines.NonCancellable
@@ -22,6 +24,7 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
 private const val CANDIDATE_LIMIT = 500
+private const val STATUS_CHUNK = 400
 
 private val responses = mapOf(
     ArticleInteraction.BRIEF_MORE.name to Response.MORE,
@@ -35,7 +38,8 @@ internal class BriefingRepository(
     private val history: ReadingHistoryDao,
     private val embedder: TextEmbedder,
     private val preferences: PreferenceStorage,
-    private val savedArticles: SavedArticleDao
+    private val savedArticles: SavedArticleDao,
+    private val mutations: ArticleMutationDao
 ) : BriefingSource {
     private val bookmarks = stringSetPreferencesKey("brief_saved")
     private val savedMutex = Mutex()
@@ -103,6 +107,21 @@ internal class BriefingRepository(
         }
     }
 
+    override suspend fun markRead(ids: Set<Long>): Set<Long> = withContext(NonCancellable) {
+        val readAt = Instant.now()
+        ids.map(Long::toString).chunked(STATUS_CHUNK).flatMapTo(mutableSetOf()) { chunk ->
+            val unread = articles.unreadAmong(chunk)
+            mutations.updateStatusForIds(unread, ArticleStatus.READ, readAt)
+            unread.map(String::toLong)
+        }
+    }
+
+    override suspend fun restoreUnread(ids: Set<Long>) = withContext(NonCancellable) {
+        ids.map(Long::toString).chunked(STATUS_CHUNK).forEach {
+            mutations.updateStatusForIds(it, ArticleStatus.UNREAD, null)
+        }
+    }
+
     private suspend fun importBookmarks() {
         preferences.awaitReady()
         val keys = preferences.get(bookmarks) ?: return
@@ -127,7 +146,7 @@ internal class BriefingRepository(
         val entry = id.toLongOrNull() ?: return null
         return BriefArticle(
             entry, key(), feedTitle, title, publishedAt,
-            preview.orEmpty(), storyId, vector?.toFloats(), readingTime
+            preview.orEmpty(), storyId, vector?.toFloats(), readingTime, leadImageUrl
         )
     }
 }

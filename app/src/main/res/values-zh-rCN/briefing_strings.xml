@@ -25,4 +25,8 @@
     <string name="brief_history">启用阅读历史以获得个性化推荐。</string>
     <string name="brief_count">最近七天 · %1$d 条推荐</string>
     <string name="brief_finish_hint">这些推荐将隐藏24小时，未读列表保持不变。</string>
+    <string name="brief_promotions">未纳入的促销</string>
+    <string name="brief_mark_read">标为已读 · %1$d</string>
+    <string name="brief_marked_read">已标为已读 · %1$d</string>
+    <string name="brief_done">完成</string>
 </resources>

@@ -17,6 +17,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.layout.ContentScale
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.navigation.NavHostController
@@ -28,6 +30,7 @@ import androidx.navigation.navArgument
 import coil3.ImageLoader as CoilImageLoader
 import com.hiosdra.hreader.presentation.article.ArticleScreen
 import com.hiosdra.hreader.presentation.briefing.BriefingScreen
+import com.hiosdra.hreader.presentation.components.OfflineAwareImage
 import com.hiosdra.hreader.presentation.curation.CurationScreen
 import com.hiosdra.hreader.core.application.port.out.ArticleImageDownloader
 import com.hiosdra.hreader.core.application.port.out.ArticleImageLoader
@@ -299,9 +302,23 @@ fun AppNavigation(
             arguments = listOf(navArgument("feedId") { type = NavType.LongType })
         ) { entry ->
             val feedId = entry.arguments?.getLong("feedId") ?: Routes.FEED_ID_NONE
+            val isOnline by networkStatus.isOnline.collectAsStateWithLifecycle()
             BriefingScreen(
                 viewModel = koinViewModel { parametersOf(feedId) },
                 onBack = { navController.popBackStack() },
+                image = { article, url, modifier ->
+                    OfflineAwareImage(
+                        entryId = article.id,
+                        imageUrl = url,
+                        contentDescription = null,
+                        modifier = modifier,
+                        contentScale = ContentScale.Crop,
+                        isOnline = isOnline,
+                        articleImageLoader = articleImageLoader,
+                        coilImageLoader = coilImageLoader,
+                        remoteResourcePolicy = remoteResourcePolicy
+                    )
+                },
                 onOpen = { id ->
                     navController.navigate(
                         Routes.article(

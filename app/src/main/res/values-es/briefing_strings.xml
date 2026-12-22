@@ -25,4 +25,8 @@
     <string name="brief_history">Activa el historial de lectura para recibir sugerencias personalizadas.</string>
     <string name="brief_count">Últimos 7 días · Sugerencias: %1$d</string>
     <string name="brief_finish_hint">Estas sugerencias se ocultarán durante 24 horas. La lista de artículos sin leer no cambiará.</string>
+    <string name="brief_promotions">Promociones omitidas</string>
+    <string name="brief_mark_read">Marcar como leído · %1$d</string>
+    <string name="brief_marked_read">Marcados como leídos · %1$d</string>
+    <string name="brief_done">Finalizar</string>
 </resources>

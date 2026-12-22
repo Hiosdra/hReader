@@ -205,7 +205,7 @@ class ReadingHistoryRepositoryIntegrationTest {
         try {
             val embedder = mockk<TextEmbedder>()
             every { embedder.modelId } returns "test"
-            val source = BriefingRepository(cache.articleHistorySourceDao(), history, embedder, storage, cache.savedArticleDao())
+            val source = BriefingRepository(cache.articleHistorySourceDao(), history, embedder, storage, cache.savedArticleDao(), cache.articleMutationDao())
             val oldest = source.candidates(Instant.EPOCH, 7L).single()
             val ids = (1000L..2000L).toSet()
             cache.articleRecordDao().insertArticles(ids.map {
@@ -230,7 +230,7 @@ class ReadingHistoryRepositoryIntegrationTest {
         try {
             val embedder = mockk<TextEmbedder>()
             every { embedder.modelId } returns "test"
-            val source = BriefingRepository(cache.articleHistorySourceDao(), history, embedder, storage, cache.savedArticleDao())
+            val source = BriefingRepository(cache.articleHistorySourceDao(), history, embedder, storage, cache.savedArticleDao(), cache.articleMutationDao())
             val item = source.candidates(Instant.EPOCH, null).single()
             assertEquals(1L, item.id)
             assertEquals(item, source.candidates(Instant.EPOCH, 7L).single())
@@ -257,6 +257,10 @@ class ReadingHistoryRepositoryIntegrationTest {
             assertEquals(item, source.saved().single())
             source.save(item, false)
             assertTrue(source.saved().isEmpty())
+            assertEquals(setOf(1L), source.markRead(setOf(1L, 2L)))
+            assertTrue(source.candidates(Instant.EPOCH, null).isEmpty())
+            source.restoreUnread(setOf(1L))
+            assertEquals(item, source.candidates(Instant.EPOCH, null).single())
         } finally {
             storage.close()
         }
@@ -274,7 +278,8 @@ class ReadingHistoryRepositoryIntegrationTest {
             val embedder = mockk<TextEmbedder>()
             every { embedder.modelId } returns "test"
             val source = BriefingRepository(
-                cache.articleHistorySourceDao(), history, embedder, storage, cache.savedArticleDao()
+                cache.articleHistorySourceDao(), history, embedder, storage, cache.savedArticleDao(),
+                cache.articleMutationDao()
             )
             val item = source.saved().single()
             assertEquals(1L, item.id)

@@ -25,4 +25,8 @@
     <string name="brief_history">맞춤 추천을 받으려면 읽기 기록을 켜세요.</string>
     <string name="brief_count">지난 7일 · 추천 %1$d개</string>
     <string name="brief_finish_hint">이 추천은 24시간 동안 숨겨집니다. 읽지 않은 글 목록은 그대로 유지됩니다.</string>
+    <string name="brief_promotions">제외된 할인 소식</string>
+    <string name="brief_mark_read">읽음으로 표시 · %1$d</string>
+    <string name="brief_marked_read">읽음으로 표시됨 · %1$d</string>
+    <string name="brief_done">완료</string>
 </resources>

@@ -26,5 +26,6 @@ data class BriefRow(
     val publishedAt: Instant,
     val readingTime: Int?,
     val storyId: Long?,
-    val vector: ByteArray?
+    val vector: ByteArray?,
+    val leadImageUrl: String? = null
 )

@@ -25,4 +25,8 @@
     <string name="brief_history">Włącz historię czytania, aby dostawać spersonalizowane propozycje.</string>
     <string name="brief_count">Ostatnie 7 dni · Propozycje: %1$d</string>
     <string name="brief_finish_hint">Te propozycje znikną z przeglądu na 24 godziny. Lista nieprzeczytanych pozostanie bez zmian.</string>
+    <string name="brief_promotions">Promocje poza przeglądem</string>
+    <string name="brief_mark_read">Oznacz jako przeczytane · %1$d</string>
+    <string name="brief_marked_read">Oznaczono jako przeczytane · %1$d</string>
+    <string name="brief_done">Zakończ</string>
 </resources>

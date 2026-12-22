@@ -1,5 +1,7 @@
 package com.hiosdra.hreader.presentation.briefing
 
+import android.text.format.DateUtils
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -7,22 +9,33 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.ArrowDropDown
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
@@ -38,8 +51,15 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.hiosdra.hreader.R
@@ -48,14 +68,25 @@ import com.hiosdra.hreader.core.application.briefing.Pick
 import com.hiosdra.hreader.core.application.briefing.Reason
 import com.hiosdra.hreader.core.application.briefing.Response
 import com.hiosdra.hreader.core.application.usecase.briefing.Playback
+import com.hiosdra.hreader.presentation.components.ArticleListSkeleton
+import com.hiosdra.hreader.presentation.theme.HReaderSpacing
+import com.hiosdra.hreader.presentation.theme.sectionCardColors
+
+private typealias ArticleImage = @Composable (BriefArticle, String, Modifier) -> Unit
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun BriefingScreen(viewModel: BriefingViewModel, onBack: () -> Unit, onOpen: (Long) -> Unit) {
+internal fun BriefingScreen(
+    viewModel: BriefingViewModel,
+    onBack: () -> Unit,
+    image: @Composable (BriefArticle, String, Modifier) -> Unit,
+    onOpen: (Long) -> Unit
+) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val playback by viewModel.playback.collectAsStateWithLifecycle()
     val title = stringResource(R.string.brief_title)
     val edition = state.edition
+    var showPromotions by rememberSaveable { mutableStateOf(false) }
     var showSaved by rememberSaveable { mutableStateOf(false) }
     val open: (Long) -> Unit = {
         viewModel.opened(it)
@@ -63,7 +94,7 @@ internal fun BriefingScreen(viewModel: BriefingViewModel, onBack: () -> Unit, on
     }
     Scaffold(topBar = {
         TopAppBar(
-            title = { Text(title) },
+            title = { Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold) },
             navigationIcon = {
                 IconButton(onClick = onBack) {
                     Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.action_back))
@@ -76,76 +107,220 @@ internal fun BriefingScreen(viewModel: BriefingViewModel, onBack: () -> Unit, on
             }
         )
     }) { padding ->
+        if (edition == null) {
+            if (state.failed) LoadFailure(Modifier.padding(padding), viewModel::reload)
+            else ArticleListSkeleton(Modifier.padding(padding))
+            return@Scaffold
+        }
         LazyColumn(
             modifier = Modifier.padding(padding),
-            contentPadding = PaddingValues(16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+            contentPadding = PaddingValues(bottom = HReaderSpacing.space8)
         ) {
-            if (edition == null) {
-                item {
-                    if (state.failed) {
-                        Text(stringResource(R.string.brief_failed))
-                        TextButton(onClick = viewModel::reload) { Text(stringResource(R.string.action_retry)) }
-                    } else CircularProgressIndicator()
-                }
-                return@LazyColumn
-            }
             item("tools") {
                 BriefTools(state, playback, { viewModel.play(title) }, viewModel::pause, viewModel::stop, viewModel::write)
             }
             if (edition.saved.isNotEmpty()) {
                 item("later") {
-                    TextButton(onClick = { showSaved = !showSaved }) {
-                        Text(stringResource(R.string.brief_later) + " · " + edition.saved.size)
-                    }
-                }
-                if (showSaved) {
-                    items(edition.saved, key = { "saved-${it.id}" }) { article ->
-                        SourceRow(article, open)
-                        TextButton(onClick = { viewModel.save(article) }) {
-                            Text(stringResource(R.string.brief_remove))
+                    SectionCard(
+                        stringResource(R.string.brief_later), edition.saved.size, showSaved, { showSaved = !showSaved }
+                    ) {
+                        edition.saved.forEach { article ->
+                            SourceRow(article, open) {
+                                SaveButton(saved = true) { viewModel.save(article) }
+                            }
                         }
                     }
                 }
             }
             if (edition.picks.isEmpty()) {
-                item { Text(stringResource(R.string.brief_empty)) }
+                item("empty") { EmptyBriefing() }
             }
-            items(edition.picks, key = { it.lead.id }) { pick ->
+            itemsIndexed(edition.picks, key = { _, pick -> pick.lead.id }) { index, pick ->
                 val response = state.responses[pick.lead.id]
-                if (response == Response.LESS || response == Response.KNOWN) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(stringResource(R.string.brief_hidden), Modifier.weight(1f))
-                        TextButton(onClick = { viewModel.respond(pick, Response.RESET) }) {
-                            Text(stringResource(R.string.action_undo))
-                        }
+                Column(Modifier.animateItem()) {
+                    if (index > 0) {
+                        HorizontalDivider(
+                            Modifier.padding(horizontal = HReaderSpacing.space4),
+                            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)
+                        )
                     }
-                } else {
-                    PickCard(
-                        pick, state.summary(pick), pick.lead.id in state.summaries,
-                        edition.saved.any { it.key == pick.lead.key }, edition.personalized, response,
-                        open, { viewModel.save(pick.lead) }, { viewModel.respond(pick, it) }
-                    )
+                    if (response == Response.LESS || response == Response.KNOWN) {
+                        HiddenPick { viewModel.respond(pick, Response.RESET) }
+                    } else {
+                        PickItem(
+                            pick, featured = index == 0, state.summary(pick), pick.lead.id in state.summaries,
+                            edition.saved.any { it.key == pick.lead.key }, edition.personalized, response, image,
+                            open, { viewModel.save(pick.lead) }, { viewModel.respond(pick, it) }
+                        )
+                    }
                 }
             }
-            item {
-                if (edition.personalized && state.visible.isNotEmpty()) {
-                    Text(
-                        stringResource(R.string.brief_finish_hint),
-                        style = MaterialTheme.typography.bodySmall,
-                        modifier = Modifier.padding(bottom = 8.dp)
-                    )
-                }
-                FilledTonalButton(
-                    onClick = {
-                        viewModel.finish()
-                        onBack()
-                    },
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Text(stringResource(R.string.brief_finish))
+            if (edition.promotions.isNotEmpty()) {
+                item("promotions") {
+                    SectionCard(
+                        stringResource(R.string.brief_promotions), edition.promotions.size,
+                        showPromotions, { showPromotions = !showPromotions },
+                        footer = { ReadAction(state, ReadGroup.PROMOTIONS, viewModel::markRead, viewModel::restoreUnread) }
+                    ) {
+                        edition.promotions.forEach { SourceRow(it, open) }
+                    }
                 }
             }
+            item("finish") {
+                FinishSection(state, viewModel::markRead, viewModel::restoreUnread) {
+                    viewModel.finish()
+                    onBack()
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun LoadFailure(modifier: Modifier, retry: () -> Unit) {
+    Column(
+        modifier.fillMaxSize().padding(HReaderSpacing.space8),
+        verticalArrangement = Arrangement.spacedBy(HReaderSpacing.space4, Alignment.CenterVertically),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Text(stringResource(R.string.brief_failed), textAlign = TextAlign.Center)
+        FilledTonalButton(onClick = retry) { Text(stringResource(R.string.action_retry)) }
+    }
+}
+
+@Composable
+private fun EmptyBriefing() {
+    Column(
+        Modifier.fillMaxWidth().padding(horizontal = HReaderSpacing.space8, vertical = 48.dp),
+        verticalArrangement = Arrangement.spacedBy(HReaderSpacing.space4),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Icon(
+            Icons.Filled.CheckCircle, contentDescription = null,
+            modifier = Modifier.size(48.dp), tint = MaterialTheme.colorScheme.primary
+        )
+        Text(
+            stringResource(R.string.brief_empty), textAlign = TextAlign.Center,
+            style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+    }
+}
+
+@Composable
+private fun HiddenPick(undo: () -> Unit) {
+    Row(
+        Modifier.padding(start = HReaderSpacing.space4, end = HReaderSpacing.space2),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(
+            stringResource(R.string.brief_hidden), Modifier.weight(1f),
+            style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        TextButton(onClick = undo) { Text(stringResource(R.string.action_undo)) }
+    }
+}
+
+@Composable
+private fun SectionCard(
+    title: String,
+    count: Int,
+    expanded: Boolean,
+    toggle: () -> Unit,
+    footer: @Composable () -> Unit = {},
+    content: @Composable () -> Unit
+) {
+    Card(
+        Modifier.fillMaxWidth().padding(horizontal = HReaderSpacing.space4, vertical = HReaderSpacing.space3),
+        shape = MaterialTheme.shapes.large,
+        colors = sectionCardColors()
+    ) {
+        Row(
+            Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = toggle).heightIn(min = 56.dp)
+                .padding(horizontal = HReaderSpacing.space4),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(HReaderSpacing.space3)
+        ) {
+            Text(title, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
+            Text(
+                count.toString(), style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Icon(
+                Icons.Filled.ArrowDropDown, contentDescription = null,
+                modifier = Modifier.rotate(if (expanded) 180f else 0f), tint = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+        AnimatedVisibility(expanded) {
+            Column(Modifier.padding(horizontal = HReaderSpacing.space4, vertical = HReaderSpacing.space1)) { content() }
+        }
+        footer()
+    }
+}
+
+@Composable
+private fun ReadAction(state: BriefState, group: ReadGroup, mark: (ReadGroup) -> Unit, restore: (ReadGroup) -> Unit) {
+    val marked = state.markedRead[group]
+    if (marked != null) {
+        MarkedRead(marked.size, Modifier.padding(start = HReaderSpacing.space4, end = HReaderSpacing.space2)) {
+            restore(group)
+        }
+        return
+    }
+    TextButton(onClick = { mark(group) }, modifier = Modifier.padding(horizontal = HReaderSpacing.space1)) {
+        Text(stringResource(R.string.brief_mark_read, state.articles(group).size))
+    }
+}
+
+@Composable
+private fun MarkedRead(count: Int, modifier: Modifier, restore: () -> Unit) {
+    Row(
+        modifier.heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(HReaderSpacing.space2)
+    ) {
+        Icon(
+            Icons.Filled.Check, contentDescription = null,
+            modifier = Modifier.size(20.dp), tint = MaterialTheme.colorScheme.primary
+        )
+        Text(
+            stringResource(R.string.brief_marked_read, count), Modifier.weight(1f),
+            style = MaterialTheme.typography.bodyMedium
+        )
+        if (count > 0) TextButton(onClick = restore) { Text(stringResource(R.string.action_undo)) }
+    }
+}
+
+@Composable
+private fun FinishSection(
+    state: BriefState,
+    mark: (ReadGroup) -> Unit,
+    restore: (ReadGroup) -> Unit,
+    finish: () -> Unit
+) {
+    val marked = state.markedRead[ReadGroup.PICKS]
+    val count = state.articles(ReadGroup.PICKS).size
+    Column(
+        Modifier.fillMaxWidth().padding(horizontal = HReaderSpacing.space4, vertical = HReaderSpacing.space4),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(HReaderSpacing.space2)
+    ) {
+        if (marked != null) {
+            MarkedRead(marked.size, Modifier.fillMaxWidth()) { restore(ReadGroup.PICKS) }
+            Button(onClick = finish, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.brief_done)) }
+            return@Column
+        }
+        if (count > 0) {
+            Button(onClick = { mark(ReadGroup.PICKS) }, modifier = Modifier.fillMaxWidth()) {
+                Text(stringResource(R.string.brief_mark_read, count))
+            }
+        }
+        TextButton(onClick = finish) {
+            Text(stringResource(if (count > 0) R.string.brief_finish else R.string.brief_done))
+        }
+        if (state.edition?.personalized == true && state.visible.isNotEmpty()) {
+            Text(
+                stringResource(R.string.brief_finish_hint), textAlign = TextAlign.Center,
+                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
         }
     }
 }
@@ -161,75 +336,140 @@ private fun BriefTools(
 ) {
     val edition = state.edition ?: return
     val picks = state.visible
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(stringResource(R.string.brief_count, picks.size), style = MaterialTheme.typography.titleMedium)
+    Column(
+        Modifier.padding(horizontal = HReaderSpacing.space4).padding(bottom = HReaderSpacing.space4),
+        verticalArrangement = Arrangement.spacedBy(HReaderSpacing.space2)
+    ) {
+        Text(
+            stringResource(R.string.brief_count, picks.size), style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
         if (!edition.personalized) Text(stringResource(R.string.brief_history), style = MaterialTheme.typography.bodySmall)
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(HReaderSpacing.space2)) {
             if (playback.active) {
-                Button(onClick = pause) {
+                FilledTonalButton(onClick = pause) {
                     Text(stringResource(if (playback.paused) R.string.tts_resume else R.string.tts_pause))
                 }
                 TextButton(onClick = stop) { Text(stringResource(R.string.tts_stop)) }
             } else if (picks.isNotEmpty()) {
-                Button(onClick = play) { Text(stringResource(R.string.brief_listen)) }
+                FilledTonalButton(onClick = play, contentPadding = ButtonDefaults.ButtonWithIconContentPadding) {
+                    Icon(Icons.Filled.PlayArrow, contentDescription = null, Modifier.size(ButtonDefaults.IconSize))
+                    Spacer(Modifier.width(ButtonDefaults.IconSpacing))
+                    Text(stringResource(R.string.brief_listen))
+                }
             }
             if (edition.canSummarize && !state.writing && picks.any { it.lead.id !in state.summaries }) {
-                TextButton(onClick = write) { Text(stringResource(R.string.brief_write)) }
+                TextButton(onClick = write, contentPadding = PaddingValues(HReaderSpacing.space1)) { Text(stringResource(R.string.brief_write)) }
             }
         }
         if (state.writing) LinearProgressIndicator(Modifier.fillMaxWidth())
-        if (state.incomplete) Text(stringResource(R.string.brief_fallback))
+        if (state.incomplete) Text(stringResource(R.string.brief_fallback), style = MaterialTheme.typography.bodySmall)
         (playback.error ?: state.audioError)?.let { Text(it, color = MaterialTheme.colorScheme.error) }
     }
 }
 
 @Composable
-private fun PickCard(
+private fun PickItem(
     pick: Pick,
+    featured: Boolean,
     summary: String,
     generated: Boolean,
     saved: Boolean,
     personalized: Boolean,
     response: Response?,
+    image: ArticleImage,
     open: (Long) -> Unit,
     save: () -> Unit,
     respond: (Response) -> Unit
 ) {
     var expanded by rememberSaveable { mutableStateOf(false) }
     val lead = pick.lead
-    Card(modifier = Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    stringResource(pick.reason.label()), Modifier.weight(1f),
-                    color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelLarge
-                )
-                if (personalized) FeedbackMenu(response, respond)
-            }
-            pick.previous?.let {
-                Text(stringResource(R.string.brief_previous, it), style = MaterialTheme.typography.bodySmall)
-            }
-            Column(Modifier.fillMaxWidth().clickable { open(lead.id) }.heightIn(min = 48.dp)) {
-                Text(lead.title, style = MaterialTheme.typography.titleMedium)
-                val time = lead.minutes?.takeIf { it > 0 }?.let {
-                    pluralStringResource(R.plurals.article_reading_time_minutes, it, it)
-                }
-                Text(listOfNotNull(lead.source, time).joinToString(" · "), style = MaterialTheme.typography.labelMedium)
-            }
-            if (generated) Text(stringResource(R.string.brief_ai), style = MaterialTheme.typography.labelSmall)
-            if (summary.isNotBlank()) Text(summary, style = MaterialTheme.typography.bodyMedium)
-            FlowRow {
-                TextButton(onClick = save) {
-                    Text(stringResource(if (saved) R.string.brief_remove else R.string.brief_save))
-                }
-                if (pick.sources.size > 1) {
-                    TextButton(onClick = { expanded = !expanded }) {
-                        Text(stringResource(R.string.brief_sources, pick.sources.size))
-                    }
-                }
-            }
-            if (expanded) pick.sources.forEach { SourceRow(it, open) }
+    Column(
+        Modifier.fillMaxWidth().clickable { open(lead.id) }
+            .padding(horizontal = HReaderSpacing.space4).padding(top = HReaderSpacing.space4),
+        verticalArrangement = Arrangement.spacedBy(HReaderSpacing.space2)
+    ) {
+        if (featured && lead.imageUrl != null) {
+            image(
+                lead, lead.imageUrl,
+                Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(MaterialTheme.shapes.large)
+            )
+            Spacer(Modifier.height(HReaderSpacing.space1))
         }
+        Row(horizontalArrangement = Arrangement.spacedBy(HReaderSpacing.space4)) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(HReaderSpacing.space1)) {
+                Text(
+                    stringResource(pick.reason.label()), color = MaterialTheme.colorScheme.primary,
+                    style = MaterialTheme.typography.labelMedium
+                )
+                Text(
+                    lead.title, fontWeight = FontWeight.SemiBold,
+                    style = if (featured) MaterialTheme.typography.headlineSmall else MaterialTheme.typography.titleMedium
+                )
+                Text(
+                    lead.metadata(), style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+            if (!featured && lead.imageUrl != null) {
+                image(lead, lead.imageUrl, Modifier.size(80.dp).clip(MaterialTheme.shapes.medium))
+            }
+        }
+        pick.previous?.let {
+            Text(
+                stringResource(R.string.brief_previous, it), style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+        if (generated) {
+            Text(
+                stringResource(R.string.brief_ai), style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.primary
+            )
+        }
+        if (summary.isNotBlank()) {
+            Text(
+                if (generated) summary else summary.substringBefore('\n'),
+                style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = if (generated) Int.MAX_VALUE else 4, overflow = TextOverflow.Ellipsis
+            )
+        }
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            if (pick.sources.size > 1) {
+                TextButton(
+                    onClick = { expanded = !expanded },
+                    contentPadding = PaddingValues(end = HReaderSpacing.space3)
+                ) {
+                    Text(stringResource(R.string.brief_sources, pick.sources.size))
+                }
+            }
+            Spacer(Modifier.weight(1f))
+            SaveButton(saved, save)
+            if (personalized) FeedbackMenu(response, respond)
+        }
+        AnimatedVisibility(expanded) {
+            Column { pick.sources.forEach { SourceRow(it, open) } }
+        }
+    }
+}
+
+@Composable
+private fun BriefArticle.metadata(): String {
+    val age = DateUtils.getRelativeTimeSpanString(
+        published.toEpochMilli(), System.currentTimeMillis(), DateUtils.MINUTE_IN_MILLIS, DateUtils.FORMAT_ABBREV_RELATIVE
+    ).toString()
+    val time = minutes?.takeIf { it > 0 }?.let { pluralStringResource(R.plurals.article_reading_time_minutes, it, it) }
+    return listOfNotNull(source, age, time).joinToString(" · ")
+}
+
+@Composable
+private fun SaveButton(saved: Boolean, save: () -> Unit) {
+    IconButton(onClick = save) {
+        Icon(
+            painterResource(if (saved) R.drawable.ic_bookmark_24 else R.drawable.ic_bookmark_border_24),
+            stringResource(if (saved) R.string.brief_remove else R.string.brief_save),
+            tint = if (saved) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+        )
     }
 }
 
@@ -238,7 +478,10 @@ private fun FeedbackMenu(response: Response?, respond: (Response) -> Unit) {
     var shown by rememberSaveable { mutableStateOf(false) }
     Box {
         IconButton(onClick = { shown = true }) {
-            Icon(Icons.Filled.MoreVert, stringResource(R.string.action_more))
+            Icon(
+                Icons.Filled.MoreVert, stringResource(R.string.action_more),
+                tint = MaterialTheme.colorScheme.onSurfaceVariant
+            )
         }
         DropdownMenu(expanded = shown, onDismissRequest = { shown = false }) {
             val more = response == Response.MORE
@@ -257,10 +500,19 @@ private fun FeedbackMenu(response: Response?, respond: (Response) -> Unit) {
 }
 
 @Composable
-private fun SourceRow(article: BriefArticle, open: (Long) -> Unit) {
-    Column(Modifier.fillMaxWidth().clickable { open(article.id) }.heightIn(min = 48.dp).padding(vertical = 8.dp)) {
-        Text(article.source, style = MaterialTheme.typography.labelMedium)
-        Text(article.title, style = MaterialTheme.typography.bodyMedium)
+private fun SourceRow(article: BriefArticle, open: (Long) -> Unit, action: @Composable () -> Unit = {}) {
+    Row(
+        Modifier.fillMaxWidth().clickable { open(article.id) }.heightIn(min = 48.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Column(Modifier.weight(1f).padding(vertical = HReaderSpacing.space2)) {
+            Text(article.title, style = MaterialTheme.typography.bodyMedium)
+            Text(
+                article.source, style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+        action()
     }
 }
 
