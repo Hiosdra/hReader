@@ -11,7 +11,7 @@ internal interface BriefingSource {
     suspend fun signals(since: Instant): List<Signal>
     suspend fun reviewed(since: Instant): Set<ItemKey>
     suspend fun saved(): List<BriefArticle>
-    fun save(article: BriefArticle, keep: Boolean)
+    suspend fun save(article: BriefArticle, keep: Boolean)
 }
 
 internal fun interface BriefWriter {

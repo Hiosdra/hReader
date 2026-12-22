@@ -89,6 +89,13 @@ network belongs.
 - Accepted mute rules match titles with plain keywords, never with the model, and mark matching new
   articles read during sync. Rules and proposals live in `hreader_prefs` as JSON.
 
+## For You briefing
+
+- Only another article about the same story, by story link or title, counts as a repeat or an update.
+  Similarity of topic alone raises interest and never hides an article.
+- Articles saved with Read later live in `saved_articles`. Retention and full sync skip them, and one
+  read elsewhere is marked read instead of deleted. Unsubscribing and switching backends still remove them.
+
 ## Story grouping
 
 - EmbeddingGemma 300M (LiteRT, Gemma Terms of Use) is bundled in the APK. The gated files are

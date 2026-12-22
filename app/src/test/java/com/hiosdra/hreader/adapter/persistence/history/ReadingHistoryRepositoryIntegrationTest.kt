@@ -1,6 +1,7 @@
 package com.hiosdra.hreader.adapter.persistence.history
 
 import android.app.Application
+import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.room.Room
 import com.hiosdra.hreader.adapter.persistence.BriefingRepository
 import com.hiosdra.hreader.adapter.preferences.PreferenceStorage
@@ -13,6 +14,7 @@ import com.hiosdra.hreader.adapter.persistence.room.AppDatabase
 import com.hiosdra.hreader.adapter.persistence.room.entity.ArticleContent
 import com.hiosdra.hreader.adapter.persistence.room.entity.ArticleEntity
 import com.hiosdra.hreader.adapter.persistence.room.entity.FeedEntity
+import com.hiosdra.hreader.adapter.persistence.room.entity.SavedArticle
 import com.hiosdra.hreader.core.application.history.ArticleInteraction
 import com.hiosdra.hreader.core.application.history.ArticleOpenSource
 import com.hiosdra.hreader.core.application.history.ReadingSession
@@ -29,6 +31,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
+import java.security.MessageDigest
 import java.time.Duration
 import java.time.Instant
 
@@ -202,7 +205,7 @@ class ReadingHistoryRepositoryIntegrationTest {
         try {
             val embedder = mockk<TextEmbedder>()
             every { embedder.modelId } returns "test"
-            val source = BriefingRepository(cache.articleHistorySourceDao(), history, embedder, storage)
+            val source = BriefingRepository(cache.articleHistorySourceDao(), history, embedder, storage, cache.savedArticleDao())
             val oldest = source.candidates(Instant.EPOCH, 7L).single()
             val ids = (1000L..2000L).toSet()
             cache.articleRecordDao().insertArticles(ids.map {
@@ -227,7 +230,7 @@ class ReadingHistoryRepositoryIntegrationTest {
         try {
             val embedder = mockk<TextEmbedder>()
             every { embedder.modelId } returns "test"
-            val source = BriefingRepository(cache.articleHistorySourceDao(), history, embedder, storage)
+            val source = BriefingRepository(cache.articleHistorySourceDao(), history, embedder, storage, cache.savedArticleDao())
             val item = source.candidates(Instant.EPOCH, null).single()
             assertEquals(1L, item.id)
             assertEquals(item, source.candidates(Instant.EPOCH, 7L).single())
@@ -251,15 +254,47 @@ class ReadingHistoryRepositoryIntegrationTest {
 
             storage.awaitReady()
             source.save(item, true)
-            storage.awaitWrites()
             assertEquals(item, source.saved().single())
-            cache.articleRecordDao().insertArticles(listOf(article("1", "https://other.example/", "Different")))
-            assertTrue(source.saved().isEmpty())
             source.save(item, false)
-            storage.awaitWrites()
+            assertTrue(source.saved().isEmpty())
         } finally {
             storage.close()
         }
+    }
+
+    @Test
+    fun bookmarksFromEarlierBuildsMoveToTheDatabaseOnce() = runBlocking {
+        val storage = PreferenceStorage(RuntimeEnvironment.getApplication())
+        try {
+            storage.awaitReady()
+            val key = stringSetPreferencesKey("brief_saved")
+            val hash = MessageDigest.getInstance("SHA-256")
+                .digest("https://example.com/feed.xml\nhttps://example.com/one".toByteArray()).toHexString()
+            storage.update { this[key] = setOf("1:$hash", "2:stale") }
+            val embedder = mockk<TextEmbedder>()
+            every { embedder.modelId } returns "test"
+            val source = BriefingRepository(
+                cache.articleHistorySourceDao(), history, embedder, storage, cache.savedArticleDao()
+            )
+            val item = source.saved().single()
+            assertEquals(1L, item.id)
+            assertNull(storage.get(key))
+            source.save(item, false)
+            assertTrue(source.saved().isEmpty())
+        } finally {
+            storage.close()
+        }
+    }
+
+    @Test
+    fun savedArticlesOutliveReadRetentionUntilRemoved() = runBlocking {
+        val retention = cache.articleRetentionDao()
+        val cutoff = BULK_MARKED_AT.plusSeconds(1)
+        cache.savedArticleDao().insertAll(listOf(SavedArticle("2", cutoff)))
+        assertEquals(1, retention.deleteReadArticlesBefore(cutoff))
+        assertEquals(listOf("1", "2"), cache.articleRecordDao().getAllIds().sorted())
+        cache.savedArticleDao().delete("2")
+        assertEquals(1, retention.deleteReadArticlesBefore(cutoff))
     }
 
     private fun article(id: String, url: String, title: String, readAt: Instant? = null) = ArticleEntity(

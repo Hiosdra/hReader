@@ -13,6 +13,7 @@ import com.hiosdra.hreader.adapter.persistence.room.entity.ArticleImageManifest
 import com.hiosdra.hreader.adapter.persistence.room.entity.ArticlePageSnapshot
 import com.hiosdra.hreader.adapter.persistence.room.entity.ArticleReadingPosition
 import com.hiosdra.hreader.adapter.persistence.room.entity.FeedEntity
+import com.hiosdra.hreader.adapter.persistence.room.entity.SavedArticle
 import com.hiosdra.hreader.adapter.persistence.room.entity.StagedArticle
 import com.hiosdra.hreader.core.domain.model.ArticleStatus
 import java.io.File
@@ -93,6 +94,7 @@ class CacheDataCleanerIntegrationTest {
                 check(cursor.moveToFirst())
                 cursor.getInt(0)
             })
+        assertTrue(database.savedArticleDao().ids().isEmpty())
         assertFalse(imageFile.exists())
         assertFalse(pageDirectory.exists())
         assertTrue(imagesDir.listFiles().orEmpty().isEmpty())
@@ -178,6 +180,7 @@ class CacheDataCleanerIntegrationTest {
                     generatedAt = Instant.now()
                 )
             )
+            database.savedArticleDao().insertAll(listOf(SavedArticle("1", Instant.now())))
             database.stagingDao().insertAll(listOf(StagedArticle(article, false)))
         }
     }

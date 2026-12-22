@@ -3,7 +3,9 @@ package com.hiosdra.hreader.adapter.persistence
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import com.hiosdra.hreader.adapter.persistence.history.room.ReadingHistoryDao
 import com.hiosdra.hreader.adapter.persistence.room.dao.ArticleHistorySourceDao
+import com.hiosdra.hreader.adapter.persistence.room.dao.SavedArticleDao
 import com.hiosdra.hreader.adapter.persistence.room.entity.BriefRow
+import com.hiosdra.hreader.adapter.persistence.room.entity.SavedArticle
 import com.hiosdra.hreader.adapter.preferences.PreferenceStorage
 import com.hiosdra.hreader.core.application.briefing.BriefArticle
 import com.hiosdra.hreader.core.application.briefing.ItemKey
@@ -14,6 +16,10 @@ import com.hiosdra.hreader.core.application.port.out.BriefingSource
 import com.hiosdra.hreader.core.application.port.out.TextEmbedder
 import java.security.MessageDigest
 import java.time.Instant
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 
 private const val CANDIDATE_LIMIT = 500
 
@@ -28,9 +34,11 @@ internal class BriefingRepository(
     private val articles: ArticleHistorySourceDao,
     private val history: ReadingHistoryDao,
     private val embedder: TextEmbedder,
-    private val preferences: PreferenceStorage
+    private val preferences: PreferenceStorage,
+    private val savedArticles: SavedArticleDao
 ) : BriefingSource {
     private val bookmarks = stringSetPreferencesKey("brief_saved")
+    private val savedMutex = Mutex()
 
     override suspend fun candidates(since: Instant, feedId: Long?, excluded: Set<ItemKey>): List<BriefArticle> {
         val result = ArrayList<BriefArticle>(CANDIDATE_LIMIT)
@@ -80,18 +88,28 @@ internal class BriefingRepository(
             .mapTo(hashSetOf()) { ItemKey(it.feedUrl, it.articleUrl.trim()) }
 
     override suspend fun saved(): List<BriefArticle> {
-        preferences.awaitReady()
-        val keys = preferences.get(bookmarks).orEmpty()
-        return byIds(keys.mapNotNull { it.substringBefore(':').toLongOrNull() })
-            .filter { it.bookmark() in keys }.sortedByDescending { it.published }
+        val ids = savedMutex.withLock {
+            importBookmarks()
+            savedArticles.ids()
+        }
+        return byIds(ids.mapNotNull { it.toLongOrNull() }).sortedByDescending { it.published }
     }
 
-    override fun save(article: BriefArticle, keep: Boolean) {
-        val key = article.bookmark()
-        preferences.update {
-            val previous = this[bookmarks].orEmpty()
-            this[bookmarks] = if (keep) previous + key else previous - key
+    override suspend fun save(article: BriefArticle, keep: Boolean) = withContext(NonCancellable) {
+        savedMutex.withLock {
+            importBookmarks()
+            if (keep) savedArticles.insertAll(listOf(SavedArticle(article.id.toString(), Instant.now())))
+            else savedArticles.delete(article.id.toString())
         }
+    }
+
+    private suspend fun importBookmarks() {
+        preferences.awaitReady()
+        val keys = preferences.get(bookmarks) ?: return
+        val articles = byIds(keys.mapNotNull { it.substringBefore(':').toLongOrNull() })
+            .filter { it.bookmark() in keys }
+        savedArticles.insertAll(articles.map { SavedArticle(it.id.toString(), Instant.now()) })
+        preferences.update { remove(bookmarks) }
     }
 
     private fun BriefArticle.bookmark(): String {

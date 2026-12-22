@@ -20,6 +20,7 @@ import com.hiosdra.hreader.adapter.persistence.room.dao.ArticleStatsDao
 import com.hiosdra.hreader.adapter.persistence.room.dao.ArticleStoryDao
 import com.hiosdra.hreader.adapter.persistence.room.dao.FeedBoilerplateDao
 import com.hiosdra.hreader.adapter.persistence.room.dao.FeedDao
+import com.hiosdra.hreader.adapter.persistence.room.dao.SavedArticleDao
 import com.hiosdra.hreader.adapter.persistence.room.dao.SyncStagingDao
 import com.hiosdra.hreader.adapter.persistence.room.dao.PendingChangeDao
 import com.hiosdra.hreader.adapter.persistence.room.entity.ArticleContent
@@ -35,6 +36,7 @@ import com.hiosdra.hreader.adapter.persistence.room.entity.ArticleAiSummary
 import com.hiosdra.hreader.adapter.persistence.room.entity.FeedEntity
 import com.hiosdra.hreader.adapter.persistence.room.entity.ArticlePageSnapshot
 import com.hiosdra.hreader.adapter.persistence.room.entity.ArticleReadingPosition
+import com.hiosdra.hreader.adapter.persistence.room.entity.SavedArticle
 import com.hiosdra.hreader.adapter.persistence.room.entity.StagedArticle
 import com.hiosdra.hreader.adapter.persistence.room.entity.SyncRun
 import com.hiosdra.hreader.adapter.persistence.room.entity.ArticleTriageEntity
@@ -56,9 +58,10 @@ import com.hiosdra.hreader.adapter.persistence.room.entity.ArticleTriageEntity
         SyncRun::class,
         ArticleTriageEntity::class,
         ArticleEmbedding::class,
-        ArticleStoryLink::class
+        ArticleStoryLink::class,
+        SavedArticle::class
     ],
-    version = 28
+    version = 29
 )
 @TypeConverters(Converters::class)
 abstract class AppDatabase : RoomDatabase() {
@@ -81,4 +84,5 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun articleHistorySourceDao(): ArticleHistorySourceDao
     abstract fun feedBoilerplateDao(): FeedBoilerplateDao
     abstract fun articleStoryDao(): ArticleStoryDao
+    abstract fun savedArticleDao(): SavedArticleDao
 }

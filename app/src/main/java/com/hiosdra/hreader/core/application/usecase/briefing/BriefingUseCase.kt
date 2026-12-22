@@ -75,7 +75,7 @@ internal class BriefingUseCase(
 
     fun opened(id: Long) = history.recordInteraction(id, ArticleInteraction.BRIEF_OPENED)
 
-    fun save(article: BriefArticle, keep: Boolean) {
+    suspend fun save(article: BriefArticle, keep: Boolean) {
         source.save(article, keep)
         if (keep) history.recordInteraction(article.id, ArticleInteraction.BRIEF_SAVED)
     }
