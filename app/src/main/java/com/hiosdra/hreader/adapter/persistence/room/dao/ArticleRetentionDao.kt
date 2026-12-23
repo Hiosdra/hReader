@@ -9,8 +9,7 @@ import java.time.Instant
 interface ArticleRetentionDao {
     @Query(
         "DELETE FROM articles WHERE status = :readStatus AND pendingSync = 0 " +
-            "AND readAt IS NOT NULL AND readAt < :readBefore " +
-            "AND id NOT IN (SELECT articleId FROM saved_articles)"
+            "AND readAt IS NOT NULL AND readAt < :readBefore"
     )
     suspend fun deleteReadArticlesBefore(
         readBefore: Instant,

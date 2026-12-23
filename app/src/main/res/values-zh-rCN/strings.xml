@@ -79,7 +79,8 @@
     <string name="article_mark_all_feeds_read_up_to_here">将所有 Feed 截止到这里的文章标记为已读</string>
     <string name="article_no_content">没有可用内容</string>
     <string name="article_decrease_text_size">减小文字大小</string>
-    <string name="article_reset_text_size">重置文字大小（%1$d%%）</string>
+    <string name="article_text_size">文字大小</string>
+    <string name="article_reset_text_size">默认</string>
     <string name="article_increase_text_size">增大文字大小</string>
     <string name="article_read">已读</string>
     <string name="article_unread">未读</string>
@@ -271,14 +272,11 @@
     <string name="backend_not_configured">尚未配置 %1$s 服务器地址或凭据。</string>
     <string name="backend_miniflux_token_missing">尚未配置 Miniflux API 令牌。</string>
     <string name="settings_title">设置</string>
-    <string name="settings_licenses">许可证与声明</string>
-    <string name="settings_licenses_summary">第三方库、运行时和外部模型条款</string>
-    <string name="settings_licenses_description">查看随附运行时、可下载模型和辅助数据的许可证与声明。</string>
-    <string name="settings_view_licenses">查看许可证与声明</string>
-    <string name="licenses_title">许可证与声明</string>
-    <string name="licenses_description">这些文档随 hReader 一起提供，或说明 hReader 下载的模型或辅助软件包的条款。hReader 自有源代码仍采用 AGPL-3.0-only 许可。</string>
-    <string name="licenses_document_summary">打开随附的完整文档。</string>
-    <string name="licenses_load_error">无法加载此声明。</string>
+    <string name="settings_licenses">许可证</string>
+    <string name="settings_licenses_summary">库与模型</string>
+    <string name="licenses_title">许可证</string>
+    <string name="licenses_description">hReader 使用的库与模型。hReader 自有代码采用 AGPL-3.0-only 许可。</string>
+    <string name="licenses_load_error">无法加载此文档。</string>
     <string name="settings_rss_server">RSS 服务器</string>
     <string name="settings_sync">同步</string>
     <string name="settings_offline_reading">离线阅读</string>
@@ -446,7 +444,6 @@
     <string name="offline_last_sync">上次同步：%1$s</string>
     <string name="offline_download_reading">下载以供离线阅读</string>
     <string name="offline_download_pages">下载完整页面</string>
-    <string name="offline_description">离线阅读会保存文章正文和图片。下载完整页面还会保存原始网页，但只有点击此按钮后才会执行。</string>
     <string name="offline_download_complete">离线下载完成。</string>
     <plurals name="offline_download_complete_missing_images">
         <item quantity="other">离线下载完成 — 有 %1$d 张图片无法离线使用。</item>
@@ -462,14 +459,9 @@
     <string name="offline_nothing_available">暂时没有可供离线使用的内容</string>
     <plurals name="offline_ready"><item quantity="other">已准备好离线阅读 — 全部 %1$d 篇文章均可离线使用</item></plurals>
     <plurals name="offline_available"><item quantity="other">%2$d 篇中有 %1$d 篇文章可离线使用</item></plurals>
-    <plurals name="offline_more_to_download"><item quantity="other"> · 还需下载 %1$d 篇</item></plurals>
     <plurals name="offline_images_count"><item quantity="other">%1$d 张图片</item></plurals>
     <plurals name="offline_images_fraction"><item quantity="other">%1$d/%2$d 张图片</item></plurals>
-    <plurals name="offline_original_pages_count"><item quantity="other">%1$d 个原始页面</item></plurals>
     <plurals name="offline_original_pages_fraction"><item quantity="other">%1$d/%2$d 个原始页面</item></plurals>
-    <plurals name="offline_unread_count"><item quantity="other">未读 %1$d 篇</item></plurals>
-    <plurals name="offline_article_bodies"><item quantity="other">文章正文 %1$d 篇</item></plurals>
-    <string name="offline_article_summary">%1$s%2$s · %3$s、%4$s、%5$s（%6$.0f MB）</string>
     <string name="offline_progress_count"> %2$d 篇中的第 %1$d 篇</string>
     <string name="offline_syncing_articles">正在同步文章…</string>
     <string name="offline_downloading_content">正在下载文章内容%1$s…</string>
@@ -596,7 +588,6 @@
     <string name="main_travel_mode">旅行模式</string>
     <string name="offline_download_partial">仍有 %1$d 个离线项目未完成。重试以补齐缺失内容。</string>
     <string name="travel_mode_title">旅行模式</string>
-    <string name="travel_mode_intro">选择要离线保留的内容，并在出发前下载。</string>
     <string name="travel_mode_download_options">下载选项</string>
     <string name="travel_mode_download_details">下载详情</string>
     <string name="travel_mode_presets">选择要保留的内容</string>
@@ -609,7 +600,6 @@
     <string name="travel_mode_estimate_title">开始前</string>
     <string name="travel_mode_estimate_network">预计额外网络用量：%1$s</string>
     <string name="travel_mode_estimate_storage">预计额外存储空间：%1$s</string>
-    <string name="travel_mode_estimate_full_pages">包含保存的页面：预计网络 %1$s，存储空间 %2$s</string>
     <string name="travel_mode_estimate_basis">这是根据缓存中缺失的内容、图片和保存页面得出的估算值。实际服务器响应和图片大小可能有所不同。</string>
     <string name="travel_mode_constraints_title">安全限制</string>
     <string name="travel_mode_network_any">网络：同步设置允许的任何连接</string>
@@ -633,4 +623,15 @@
     <string name="feeds_preload_ai_article_summary_description">生成更完整的摘要，长度最多为原文的十分之一。</string>
     <string name="feeds_preload_ai_note">Gemma 在此设备上运行。云端模型会将文章文本发送给所选提供商，并需要网络连接。</string>
     <string name="feeds_preload_ai_article_summary_error">无法保存文章摘要预生成设置。</string>
+    <string name="settings_offline_summary">离线：%1$d / %2$d</string>
+    <string name="offline_full_pages_description">同时保存原始网页，下载量更大。</string>
+    <string name="travel_mode_download_size">约需下载 %1$s</string>
+    <string name="licenses_document_license">许可证</string>
+    <string name="licenses_document_origin">来源与作者</string>
+    <string name="licenses_document_third_party">包含的组件</string>
+    <string name="licenses_document_terms">使用条款</string>
+    <string name="licenses_document_model_card">模型说明</string>
+    <string name="licenses_document_libraries">库</string>
+    <string name="licenses_document_models">模型</string>
+    <string name="licenses_document_voices">语音</string>
 </resources>

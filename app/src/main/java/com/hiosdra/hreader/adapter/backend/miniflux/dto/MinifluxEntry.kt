@@ -29,8 +29,15 @@ data class MinifluxFeed(
     val title: String? = null,
     @Json(name = "site_url") val siteUrl: String? = null,
     @Json(name = "feed_url") val feedUrl: String? = null,
-    val crawler: Boolean? = null
+    val crawler: Boolean? = null,
+    val icon: MinifluxFeedIcon? = null
 )
+
+@JsonClass(generateAdapter = true)
+data class MinifluxFeedIcon(@Json(name = "icon_id") val iconId: Long? = null)
+
+@JsonClass(generateAdapter = true)
+data class MinifluxIcon(val data: String? = null)
 
 @JsonClass(generateAdapter = true)
 data class MinifluxEnclosure(

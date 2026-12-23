@@ -42,5 +42,9 @@ interface FeedBackend {
 
     suspend fun fetchFullContent(entryId: Long, articleUrl: String? = null): String?
 
+    suspend fun getFeedIconSources(): Map<Long, String>
+
+    suspend fun fetchFeedIcon(source: String): ByteArray?
+
     suspend fun verifyConnection(): Int
 }

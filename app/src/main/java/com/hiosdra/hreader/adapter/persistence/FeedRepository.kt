@@ -56,7 +56,6 @@ class FeedRepository(
             if (persistedFeeds.isNotEmpty()) feedDao.insertFeeds(persistedFeeds)
             staleIds.chunked(DELETE_FEED_CHUNK).forEach { feedIds ->
                 articleRecordDao.deleteByFeedIds(feedIds)
-                articleRecordDao.deleteOrphanedSaves()
                 feedDao.deleteByIds(feedIds)
             }
             persistedFeeds
@@ -73,7 +72,6 @@ class FeedRepository(
         backend.deleteFeed(feedId)
         db.withTransaction {
             articleRecordDao.deleteByFeedId(feedId)
-            articleRecordDao.deleteOrphanedSaves()
             feedDao.deleteById(feedId)
         }
     }

@@ -2,6 +2,8 @@ package com.hiosdra.hreader.core.application.port.out
 
 import kotlinx.coroutines.flow.Flow
 
+const val PLATED_IMAGE_SUFFIX = ".plate.png"
+
 interface ArticleImageStore {
     suspend fun getLocalImagePath(entryId: Long, imageUrl: String): String?
     suspend fun getLocalImagePaths(entryId: Long): Map<String, String>

@@ -102,7 +102,8 @@
     <string name="article_mark_all_feeds_read_up_to_here">Mark all feeds as read up to here</string>
     <string name="article_no_content">No content available</string>
     <string name="article_decrease_text_size">Decrease text size</string>
-    <string name="article_reset_text_size">Reset text size (%1$d%%)</string>
+    <string name="article_text_size">Text size</string>
+    <string name="article_reset_text_size">Default</string>
     <string name="article_increase_text_size">Increase text size</string>
     <string name="article_read">Read</string>
     <string name="article_unread">Unread</string>
@@ -312,14 +313,11 @@
     <string name="backend_miniflux_token_missing">Miniflux API token is not configured.</string>
 
     <string name="settings_title">Settings</string>
-    <string name="settings_licenses">Licenses &amp; notices</string>
-    <string name="settings_licenses_summary">Third-party libraries, runtimes and model terms</string>
-    <string name="settings_licenses_description">Review the licenses and notices for bundled runtimes, downloadable models and helper data.</string>
-    <string name="settings_view_licenses">View licenses and notices</string>
-    <string name="licenses_title">Licenses and notices</string>
-    <string name="licenses_description">These documents are bundled with hReader or identify the terms of a model or helper package that hReader downloads. hReader-owned source code remains under AGPL-3.0-only.</string>
-    <string name="licenses_document_summary">Open the complete bundled document.</string>
-    <string name="licenses_load_error">Could not load this notice.</string>
+    <string name="settings_licenses">Licenses</string>
+    <string name="settings_licenses_summary">Libraries and models</string>
+    <string name="licenses_title">Licenses</string>
+    <string name="licenses_description">Libraries and models used by hReader. hReader’s own code is licensed under AGPL-3.0-only.</string>
+    <string name="licenses_load_error">Could not load this document.</string>
     <string name="settings_rss_server">RSS server</string>
     <string name="settings_sync">Sync</string>
     <string name="settings_offline_reading">Offline reading</string>
@@ -538,7 +536,6 @@
     <string name="offline_last_sync">Last sync: %1$s</string>
     <string name="offline_download_reading">Download for offline reading</string>
     <string name="offline_download_pages">Download full pages</string>
-    <string name="offline_description">Offline reading stores article bodies and images. Download full pages also saves the original web pages, but only when you press that button.</string>
     <string name="offline_download_complete">Offline download complete.</string>
     <plurals name="offline_download_complete_missing_images">
         <item quantity="one">Offline download complete — %1$d image is not available offline.</item>
@@ -562,10 +559,6 @@
         <item quantity="one">%1$d of %2$d article available offline</item>
         <item quantity="other">%1$d of %2$d articles available offline</item>
     </plurals>
-    <plurals name="offline_more_to_download">
-        <item quantity="one"> · %1$d more to download</item>
-        <item quantity="other"> · %1$d more to download</item>
-    </plurals>
     <plurals name="offline_images_count">
         <item quantity="one">%1$d image</item>
         <item quantity="other">%1$d images</item>
@@ -574,23 +567,10 @@
         <item quantity="one">%1$d/%2$d image</item>
         <item quantity="other">%1$d/%2$d images</item>
     </plurals>
-    <plurals name="offline_original_pages_count">
-        <item quantity="one">%1$d original page</item>
-        <item quantity="other">%1$d original pages</item>
-    </plurals>
     <plurals name="offline_original_pages_fraction">
         <item quantity="one">%1$d/%2$d original page</item>
         <item quantity="other">%1$d/%2$d original pages</item>
     </plurals>
-    <plurals name="offline_unread_count">
-        <item quantity="one">%1$d unread</item>
-        <item quantity="other">%1$d unread</item>
-    </plurals>
-    <plurals name="offline_article_bodies">
-        <item quantity="one">%1$d article body</item>
-        <item quantity="other">%1$d article bodies</item>
-    </plurals>
-    <string name="offline_article_summary">%1$s%2$s · %3$s, %4$s, %5$s (%6$.0f MB)</string>
     <string name="offline_progress_count"> %1$d of %2$d</string>
     <string name="offline_syncing_articles">Syncing articles…</string>
     <string name="offline_downloading_content">Downloading article content%1$s…</string>
@@ -608,7 +588,6 @@
     <string name="offline_image_budget">%1$d MB</string>
 
     <string name="travel_mode_title">Travel mode</string>
-    <string name="travel_mode_intro">Choose what to keep offline, then download it before you go.</string>
     <string name="travel_mode_download_options">Download options</string>
     <string name="travel_mode_download_details">Download details</string>
     <string name="travel_mode_presets">Choose what to keep</string>
@@ -621,7 +600,6 @@
     <string name="travel_mode_estimate_title">Before you start</string>
     <string name="travel_mode_estimate_network">Rough additional network: %1$s</string>
     <string name="travel_mode_estimate_storage">Rough additional storage: %1$s</string>
-    <string name="travel_mode_estimate_full_pages">With saved pages: roughly %1$s network and %2$s storage</string>
     <string name="travel_mode_estimate_basis">This is an estimate from missing cached content, images and saved pages. Actual server responses and image sizes can differ.</string>
     <string name="travel_mode_constraints_title">Safety limits</string>
     <string name="travel_mode_network_any">Network: any connection allowed by Sync settings</string>
@@ -747,4 +725,15 @@
     <string name="feeds_preload_ai_article_summary_description">Creates a fuller summary, up to a tenth of the original length.</string>
     <string name="feeds_preload_ai_note">Gemma works on this device. Cloud models send article text to the provider you chose and need a connection.</string>
     <string name="feeds_preload_ai_article_summary_error">Could not save the AI article summary preload setting.</string>
+    <string name="settings_offline_summary">Offline: %1$d of %2$d</string>
+    <string name="offline_full_pages_description">Also saves the original web pages. Larger download.</string>
+    <string name="travel_mode_download_size">About %1$s to download</string>
+    <string name="licenses_document_license">License</string>
+    <string name="licenses_document_origin">Origin and authors</string>
+    <string name="licenses_document_third_party">Included components</string>
+    <string name="licenses_document_terms">Terms of use</string>
+    <string name="licenses_document_model_card">Model card</string>
+    <string name="licenses_document_libraries">Libraries</string>
+    <string name="licenses_document_models">Models</string>
+    <string name="licenses_document_voices">Voices</string>
 </resources>

@@ -18,6 +18,7 @@ fun prepareArticleImages(
 
     val document = Jsoup.parse(html, baseUri)
     sanitizeArticleDocument(document, embeddedMediaLabel)
+    prepareReaderDocument(document)
     stripFeedBoilerplate(document, boilerplate)
     removeDuplicateArticleTitle(document, articleTitle)
     document.select("source[srcset]").forEach { it.removeAttr("srcset") }

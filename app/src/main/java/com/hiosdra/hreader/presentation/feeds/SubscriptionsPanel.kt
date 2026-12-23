@@ -62,6 +62,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.hiosdra.hreader.core.domain.model.Feed
 import com.hiosdra.hreader.R
 import com.hiosdra.hreader.presentation.components.AnimatedCount
+import com.hiosdra.hreader.presentation.components.FeedIcon
+import androidx.compose.ui.res.painterResource
 import com.hiosdra.hreader.presentation.text.resolve
 import com.hiosdra.hreader.presentation.text.UiText
 import com.hiosdra.hreader.core.application.port.out.NetworkStatus
@@ -257,6 +259,15 @@ fun SubscriptionsPanel(
                 LazyColumn(modifier = Modifier.weight(1f)) {
                     item {
                         PanelRow(
+                            icon = {
+                                Box(Modifier.size(32.dp), contentAlignment = Alignment.Center) {
+                                    Icon(
+                                        painterResource(R.drawable.ic_subject_24),
+                                        contentDescription = null,
+                                        tint = MaterialTheme.colorScheme.primary
+                                    )
+                                }
+                            },
                             title = stringResource(R.string.main_all_articles),
                             unreadCount = uiState.unreadCounts.values.sum(),
                             selected = selectedFeedId == null,
@@ -285,6 +296,7 @@ fun SubscriptionsPanel(
                     }
                     items(uiState.filteredFeeds, key = { it.id }) { feed ->
                         PanelRow(
+                            icon = { FeedIcon(feed.id, feed.title, size = 32.dp) },
                             title = feed.title,
                             subtitle = feed.siteUrl,
                             unreadCount = uiState.unreadCounts[feed.id] ?: 0,
@@ -388,6 +400,7 @@ private fun java.io.InputStream.readBoundedText(maxBytes: Long): String {
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun PanelRow(
+    icon: @Composable () -> Unit,
     title: String,
     selected: Boolean,
     onClick: () -> Unit,
@@ -419,7 +432,8 @@ private fun PanelRow(
             .padding(start = 16.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Column(modifier = Modifier.weight(1f).padding(vertical = 8.dp)) {
+        icon()
+        Column(modifier = Modifier.weight(1f).padding(start = 12.dp, top = 8.dp, bottom = 8.dp)) {
             Text(
                 text = title,
                 style = MaterialTheme.typography.titleSmall,

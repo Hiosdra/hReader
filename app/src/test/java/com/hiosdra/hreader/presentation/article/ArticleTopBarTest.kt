@@ -65,16 +65,16 @@ class ArticleTopBarTest {
 
     @Test
     fun `overflow menu exposes text size action`() {
-        val increases = AtomicInteger()
+        val opened = AtomicInteger()
         val context = RuntimeEnvironment.getApplication()
-        setContent(onIncreaseTextScale = { increases.incrementAndGet() })
+        setContent(onOpenTextSize = { opened.incrementAndGet() })
 
         composeTestRule.onNodeWithContentDescription(context.getString(R.string.action_more))
             .performClick()
-        composeTestRule.onNodeWithText(context.getString(R.string.article_increase_text_size))
+        composeTestRule.onNodeWithText(context.getString(R.string.article_text_size))
             .performClick()
 
-        assertEquals(1, increases.get())
+        assertEquals(1, opened.get())
     }
 
     @Test
@@ -197,7 +197,7 @@ class ArticleTopBarTest {
         isWebViewMode: Boolean = false,
         canUseWebView: Boolean = false,
         onToggleWebView: () -> Unit = {},
-        onIncreaseTextScale: () -> Unit = {},
+        onOpenTextSize: () -> Unit = {},
         ttsContentState: ArticleTtsContentState? = null,
         isTtsActive: Boolean = false,
         onInvokeTts: () -> Unit = {},
@@ -218,10 +218,7 @@ class ArticleTopBarTest {
                     isWebViewMode = isWebViewMode,
                     canUseWebView = canUseWebView,
                     isRead = false,
-                    textScale = 1f,
-                    onDecreaseTextScale = {},
-                    onResetTextScale = {},
-                    onIncreaseTextScale = onIncreaseTextScale,
+                    onOpenTextSize = onOpenTextSize,
                     onToggleRead = {},
                     onBack = {},
                     onToggleWebView = onToggleWebView,

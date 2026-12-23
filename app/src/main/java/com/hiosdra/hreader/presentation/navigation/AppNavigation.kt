@@ -60,6 +60,9 @@ import com.hiosdra.hreader.presentation.settings.SettingsScreen
 import com.hiosdra.hreader.presentation.settings.LicensesScreen
 import com.hiosdra.hreader.presentation.settings.TtsSettingsScreen
 import com.hiosdra.hreader.presentation.sync.SyncHealthScreen
+import com.hiosdra.hreader.core.application.port.out.FeedIconStore
+import com.hiosdra.hreader.presentation.components.LocalFeedIcons
+import androidx.compose.runtime.CompositionLocalProvider
 import com.hiosdra.hreader.R
 import androidx.compose.ui.res.stringResource
 import com.hiosdra.hreader.presentation.theme.Motion
@@ -92,7 +95,8 @@ fun AppNavigation(
     remoteResourcePolicy: RemoteResourcePolicy = koinInject(),
     articleImageSharer: ArticleImageSharer = koinInject(),
     articleImageDownloader: ArticleImageDownloader = koinInject(),
-    networkStatus: NetworkStatus = koinInject()
+    networkStatus: NetworkStatus = koinInject(),
+    feedIconStore: FeedIconStore = koinInject()
 ) {
     var preferencesReady by remember { mutableStateOf(false) }
     LaunchedEffect(preferenceWriteBarrier) {
@@ -164,7 +168,8 @@ fun AppNavigation(
                 navController = navController,
                 mainViewModel = koinViewModel(),
                 feedsViewModel = koinViewModel(),
-                networkStatus = networkStatus
+                networkStatus = networkStatus,
+                feedIconStore = feedIconStore
             )
         }
         composable(
@@ -318,6 +323,7 @@ private fun MainWithSubscriptions(
     mainViewModel: MainViewModel,
     feedsViewModel: FeedsViewModel,
     networkStatus: NetworkStatus,
+    feedIconStore: FeedIconStore,
 ) {
     val drawerState = rememberSubscriptionsDrawerState()
     val scope = rememberCoroutineScope()
@@ -331,23 +337,26 @@ private fun MainWithSubscriptions(
         }
     }
 
-    SubscriptionsDrawer(
-        drawerState = drawerState,
-        selectedFeedId = selectedFeedId,
-        onSelectFeed = { selected -> selectedFeedId = selected },
-        onFeedDetails = { navController.navigate(Routes.feed(it)) },
-        onAddFeed = { navController.navigate(Routes.addFeed()) },
-        viewModel = feedsViewModel,
-        networkStatus = networkStatus,
-        gesturesEnabled = true
-    ) {
-        MainScreen(
-            navController = navController,
-            onOpenSubscriptions = { scope.launch { drawerState.open() } },
-            feedId = selectedFeedId,
-            viewModel = mainViewModel,
-            onLeaveFeed = { selectedFeedId = null },
-            onFeedMarkedRead = onFeedMarkedRead,
-        )
+    val feedIcons by feedIconStore.icons.collectAsStateWithLifecycle()
+    CompositionLocalProvider(LocalFeedIcons provides feedIcons) {
+        SubscriptionsDrawer(
+            drawerState = drawerState,
+            selectedFeedId = selectedFeedId,
+            onSelectFeed = { selected -> selectedFeedId = selected },
+            onFeedDetails = { navController.navigate(Routes.feed(it)) },
+            onAddFeed = { navController.navigate(Routes.addFeed()) },
+            viewModel = feedsViewModel,
+            networkStatus = networkStatus,
+            gesturesEnabled = true
+        ) {
+            MainScreen(
+                navController = navController,
+                onOpenSubscriptions = { scope.launch { drawerState.open() } },
+                feedId = selectedFeedId,
+                viewModel = mainViewModel,
+                onLeaveFeed = { selectedFeedId = null },
+                onFeedMarkedRead = onFeedMarkedRead,
+            )
+        }
     }
 }

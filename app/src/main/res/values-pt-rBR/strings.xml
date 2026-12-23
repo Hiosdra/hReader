@@ -79,7 +79,8 @@
     <string name="article_mark_all_feeds_read_up_to_here">Marcar todos os feeds como lidos até aqui</string>
     <string name="article_no_content">Nenhum conteúdo disponível</string>
     <string name="article_decrease_text_size">Diminuir tamanho do texto</string>
-    <string name="article_reset_text_size">Redefinir tamanho do texto (%1$d%%)</string>
+    <string name="article_text_size">Tamanho do texto</string>
+    <string name="article_reset_text_size">Padrão</string>
     <string name="article_increase_text_size">Aumentar tamanho do texto</string>
     <string name="article_read">Lido</string>
     <string name="article_unread">Não lido</string>
@@ -271,14 +272,11 @@
     <string name="backend_not_configured">O endereço ou as credenciais do servidor %1$s não estão configurados.</string>
     <string name="backend_miniflux_token_missing">O token da API do Miniflux não está configurado.</string>
     <string name="settings_title">Configurações</string>
-    <string name="settings_licenses">Licenças e avisos</string>
-    <string name="settings_licenses_summary">Bibliotecas, runtimes e condições de modelos externos</string>
-    <string name="settings_licenses_description">Consulte as licenças e os avisos dos runtimes incluídos, modelos baixáveis e dados auxiliares.</string>
-    <string name="settings_view_licenses">Ver licenças e avisos</string>
-    <string name="licenses_title">Licenças e avisos</string>
-    <string name="licenses_description">Estes documentos acompanham o hReader ou identificam as condições de um modelo ou pacote auxiliar baixado pelo hReader. O código-fonte próprio do hReader permanece sob AGPL-3.0-only.</string>
-    <string name="licenses_document_summary">Abrir o documento completo incluído.</string>
-    <string name="licenses_load_error">Não foi possível carregar este aviso.</string>
+    <string name="settings_licenses">Licenças</string>
+    <string name="settings_licenses_summary">Bibliotecas e modelos</string>
+    <string name="licenses_title">Licenças</string>
+    <string name="licenses_description">Bibliotecas e modelos usados pelo hReader. O código do hReader está sob AGPL-3.0-only.</string>
+    <string name="licenses_load_error">Não foi possível carregar este documento.</string>
     <string name="settings_rss_server">Servidor RSS</string>
     <string name="settings_sync">Sincronização</string>
     <string name="settings_offline_reading">Leitura offline</string>
@@ -452,7 +450,6 @@
     <string name="offline_last_sync">Última sincronização: %1$s</string>
     <string name="offline_download_reading">Baixar para leitura offline</string>
     <string name="offline_download_pages">Baixar páginas completas</string>
-    <string name="offline_description">A leitura offline salva textos e imagens dos artigos. Baixar páginas completas também salva as páginas originais, mas somente depois que você tocar neste botão.</string>
     <string name="offline_download_complete">Download offline concluído.</string>
     <plurals name="offline_download_complete_missing_images">
         <item quantity="one">Download offline concluído — %1$d imagem não está disponível offline.</item>
@@ -470,14 +467,9 @@
     <string name="offline_nothing_available">Nada disponível offline ainda</string>
     <plurals name="offline_ready"><item quantity="one">Pronto para leitura offline — o artigo %1$d está disponível</item><item quantity="many">Pronto para leitura offline — todos os %1$d artigos estão disponíveis</item><item quantity="other">Pronto para leitura offline — todos os %1$d artigos estão disponíveis</item></plurals>
     <plurals name="offline_available"><item quantity="one">%1$d de %2$d artigo disponível offline</item><item quantity="many">%1$d de %2$d artigos disponíveis offline</item><item quantity="other">%1$d de %2$d artigos disponíveis offline</item></plurals>
-    <plurals name="offline_more_to_download"><item quantity="one"> · mais %1$d para baixar</item><item quantity="many"> · mais %1$d para baixar</item><item quantity="other"> · mais %1$d para baixar</item></plurals>
     <plurals name="offline_images_count"><item quantity="one">%1$d imagem</item><item quantity="many">%1$d imagens</item><item quantity="other">%1$d imagens</item></plurals>
     <plurals name="offline_images_fraction"><item quantity="one">%1$d/%2$d imagem</item><item quantity="many">%1$d/%2$d imagens</item><item quantity="other">%1$d/%2$d imagens</item></plurals>
-    <plurals name="offline_original_pages_count"><item quantity="one">%1$d página original</item><item quantity="many">%1$d páginas originais</item><item quantity="other">%1$d páginas originais</item></plurals>
     <plurals name="offline_original_pages_fraction"><item quantity="one">%1$d/%2$d página original</item><item quantity="many">%1$d/%2$d páginas originais</item><item quantity="other">%1$d/%2$d páginas originais</item></plurals>
-    <plurals name="offline_unread_count"><item quantity="one">%1$d artigo não lido</item><item quantity="many">%1$d artigos não lidos</item><item quantity="other">%1$d artigos não lidos</item></plurals>
-    <plurals name="offline_article_bodies"><item quantity="one">%1$d texto de artigo</item><item quantity="many">%1$d textos de artigos</item><item quantity="other">%1$d textos de artigos</item></plurals>
-    <string name="offline_article_summary">%1$s%2$s · %3$s, %4$s, %5$s (%6$.0f MB)</string>
     <string name="offline_progress_count"> %1$d de %2$d</string>
     <string name="offline_syncing_articles">Sincronizando artigos…</string>
     <string name="offline_downloading_content">Baixando conteúdo dos artigos%1$s…</string>
@@ -604,7 +596,6 @@
     <string name="main_travel_mode">Modo viagem</string>
     <string name="offline_download_partial">%1$d itens offline ainda estão incompletos. Tente novamente para preencher as lacunas.</string>
     <string name="travel_mode_title">Modo viagem</string>
-    <string name="travel_mode_intro">Escolha o que manter offline e baixe antes de sair.</string>
     <string name="travel_mode_download_options">Opções de download</string>
     <string name="travel_mode_download_details">Detalhes do download</string>
     <string name="travel_mode_presets">Escolha o que manter</string>
@@ -617,7 +608,6 @@
     <string name="travel_mode_estimate_title">Antes de começar</string>
     <string name="travel_mode_estimate_network">Rede adicional aproximada: %1$s</string>
     <string name="travel_mode_estimate_storage">Armazenamento adicional aproximado: %1$s</string>
-    <string name="travel_mode_estimate_full_pages">Com páginas salvas: aproximadamente %1$s de rede e %2$s de armazenamento</string>
     <string name="travel_mode_estimate_basis">Esta é uma estimativa baseada no conteúdo, nas imagens e nas páginas salvas que faltam no cache. As respostas reais do servidor e os tamanhos das imagens podem variar.</string>
     <string name="travel_mode_constraints_title">Limites de segurança</string>
     <string name="travel_mode_network_any">Rede: qualquer conexão permitida pelas configurações de sincronização</string>
@@ -641,4 +631,15 @@
     <string name="feeds_preload_ai_article_summary_description">Cria um resumo mais completo, com até um décimo do original.</string>
     <string name="feeds_preload_ai_note">O Gemma funciona neste dispositivo. Os modelos na nuvem enviam o texto do artigo ao provedor escolhido e precisam de conexão.</string>
     <string name="feeds_preload_ai_article_summary_error">Não foi possível salvar a configuração de pré-geração de resumos de artigos.</string>
+    <string name="settings_offline_summary">Off-line: %1$d de %2$d</string>
+    <string name="offline_full_pages_description">Também salva as páginas originais. Download maior.</string>
+    <string name="travel_mode_download_size">Cerca de %1$s para baixar</string>
+    <string name="licenses_document_license">Licença</string>
+    <string name="licenses_document_origin">Origem e autores</string>
+    <string name="licenses_document_third_party">Componentes incluídos</string>
+    <string name="licenses_document_terms">Termos de uso</string>
+    <string name="licenses_document_model_card">Ficha do modelo</string>
+    <string name="licenses_document_libraries">Bibliotecas</string>
+    <string name="licenses_document_models">Modelos</string>
+    <string name="licenses_document_voices">Vozes</string>
 </resources>

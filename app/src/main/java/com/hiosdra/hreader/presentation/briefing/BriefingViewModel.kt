@@ -43,14 +43,7 @@ internal data class BriefState(
     fun articles(group: ReadGroup): List<BriefArticle> {
         val current = edition ?: return emptyList()
         if (group == ReadGroup.PROMOTIONS) return current.promotions
-        val saved = current.saved.mapTo(hashSetOf()) { it.key }
-        return current.picks.flatMap { it.sources }.filterNot { it.key in saved }.distinctBy { it.id }
-    }
-
-    fun withSaved(article: BriefArticle, keep: Boolean): BriefState {
-        val current = edition ?: return this
-        val others = current.saved.filterNot { it.key == article.key }
-        return copy(edition = current.copy(saved = if (keep) listOf(article) + others else others))
+        return current.picks.flatMap { it.sources }.distinctBy { it.id }
     }
 
     fun summary(pick: Pick): String {
@@ -109,16 +102,6 @@ internal class BriefingViewModel(
     fun respond(pick: Pick, choice: Response) {
         briefing.respond(pick, choice)
         mutable.update { it.copy(responses = it.responses + (pick.lead.id to choice)) }
-    }
-
-    fun save(article: BriefArticle) {
-        val edition = state.value.edition ?: return
-        val keep = edition.saved.none { it.key == article.key }
-        viewModelScope.launch {
-            runCatchingCancellable { briefing.save(article, keep) }.onSuccess {
-                mutable.update { it.withSaved(article, keep) }
-            }
-        }
     }
 
     fun markRead(group: ReadGroup) {

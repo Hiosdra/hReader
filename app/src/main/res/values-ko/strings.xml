@@ -79,7 +79,8 @@
     <string name="article_mark_all_feeds_read_up_to_here">모든 피드의 여기까지 읽음으로 표시</string>
     <string name="article_no_content">사용할 수 있는 콘텐츠가 없습니다</string>
     <string name="article_decrease_text_size">텍스트 크기 줄이기</string>
-    <string name="article_reset_text_size">텍스트 크기 재설정(%1$d%%)</string>
+    <string name="article_text_size">글자 크기</string>
+    <string name="article_reset_text_size">기본값</string>
     <string name="article_increase_text_size">텍스트 크기 키우기</string>
     <string name="article_read">읽음</string>
     <string name="article_unread">읽지 않음</string>
@@ -271,14 +272,11 @@
     <string name="backend_not_configured">%1$s 서버 주소 또는 인증 정보가 설정되지 않았습니다.</string>
     <string name="backend_miniflux_token_missing">Miniflux API 토큰이 설정되지 않았습니다.</string>
     <string name="settings_title">설정</string>
-    <string name="settings_licenses">라이선스 및 고지</string>
-    <string name="settings_licenses_summary">외부 라이브러리, 런타임 및 모델 조건</string>
-    <string name="settings_licenses_description">포함된 런타임, 다운로드 가능한 모델 및 보조 데이터의 라이선스와 고지를 확인합니다.</string>
-    <string name="settings_view_licenses">라이선스 및 고지 보기</string>
-    <string name="licenses_title">라이선스 및 고지</string>
-    <string name="licenses_description">이 문서는 hReader에 포함되어 있거나 hReader가 다운로드하는 모델 또는 보조 패키지의 조건을 설명합니다. hReader의 자체 소스 코드는 AGPL-3.0-only로 제공됩니다.</string>
-    <string name="licenses_document_summary">포함된 전체 문서를 엽니다.</string>
-    <string name="licenses_load_error">이 고지를 불러올 수 없습니다.</string>
+    <string name="settings_licenses">라이선스</string>
+    <string name="settings_licenses_summary">라이브러리 및 모델</string>
+    <string name="licenses_title">라이선스</string>
+    <string name="licenses_description">hReader가 사용하는 라이브러리와 모델입니다. hReader 자체 코드는 AGPL-3.0-only 라이선스입니다.</string>
+    <string name="licenses_load_error">이 문서를 불러올 수 없습니다.</string>
     <string name="settings_rss_server">RSS 서버</string>
     <string name="settings_sync">동기화</string>
     <string name="settings_offline_reading">오프라인 읽기</string>
@@ -446,7 +444,6 @@
     <string name="offline_last_sync">마지막 동기화: %1$s</string>
     <string name="offline_download_reading">오프라인 읽기용으로 다운로드</string>
     <string name="offline_download_pages">전체 페이지 다운로드</string>
-    <string name="offline_description">오프라인 읽기는 기사 본문과 이미지를 저장합니다. 전체 페이지를 다운로드하면 원래 웹 페이지도 저장하지만 이 버튼을 누른 경우에만 실행됩니다.</string>
     <string name="offline_download_complete">오프라인 다운로드가 완료되었습니다.</string>
     <plurals name="offline_download_complete_missing_images">
         <item quantity="other">오프라인 다운로드가 완료되었습니다 — 이미지 %1$d개를 오프라인에서 사용할 수 없습니다.</item>
@@ -462,14 +459,9 @@
     <string name="offline_nothing_available">아직 오프라인으로 사용할 수 있는 항목이 없습니다</string>
     <plurals name="offline_ready"><item quantity="other">오프라인 읽기 준비 완료 — 기사 %1$d개를 모두 오프라인에서 사용할 수 있습니다</item></plurals>
     <plurals name="offline_available"><item quantity="other">기사 %2$d개 중 %1$d개를 오프라인에서 사용할 수 있습니다</item></plurals>
-    <plurals name="offline_more_to_download"><item quantity="other"> · %1$d개 더 다운로드해야 함</item></plurals>
     <plurals name="offline_images_count"><item quantity="other">이미지 %1$d개</item></plurals>
     <plurals name="offline_images_fraction"><item quantity="other">이미지 %1$d/%2$d개</item></plurals>
-    <plurals name="offline_original_pages_count"><item quantity="other">원본 페이지 %1$d개</item></plurals>
     <plurals name="offline_original_pages_fraction"><item quantity="other">원본 페이지 %1$d/%2$d개</item></plurals>
-    <plurals name="offline_unread_count"><item quantity="other">읽지 않음 %1$d개</item></plurals>
-    <plurals name="offline_article_bodies"><item quantity="other">기사 본문 %1$d개</item></plurals>
-    <string name="offline_article_summary">%1$s%2$s · %3$s, %4$s, %5$s(%6$.0fMB)</string>
     <string name="offline_progress_count"> %2$d개 중 %1$d개</string>
     <string name="offline_syncing_articles">기사 동기화 중…</string>
     <string name="offline_downloading_content">기사 콘텐츠 다운로드 중%1$s…</string>
@@ -596,7 +588,6 @@
     <string name="main_travel_mode">여행 모드</string>
     <string name="offline_download_partial">오프라인 항목 %1$d개가 아직 완전하지 않습니다. 누락된 항목을 채우려면 다시 시도하세요.</string>
     <string name="travel_mode_title">여행 모드</string>
-    <string name="travel_mode_intro">오프라인으로 보관할 항목을 선택하고 떠나기 전에 다운로드하세요.</string>
     <string name="travel_mode_download_options">다운로드 옵션</string>
     <string name="travel_mode_download_details">다운로드 세부정보</string>
     <string name="travel_mode_presets">보관할 항목 선택</string>
@@ -609,7 +600,6 @@
     <string name="travel_mode_estimate_title">시작하기 전에</string>
     <string name="travel_mode_estimate_network">예상 추가 네트워크 사용량: %1$s</string>
     <string name="travel_mode_estimate_storage">예상 추가 저장공간: %1$s</string>
-    <string name="travel_mode_estimate_full_pages">저장된 페이지 포함: 네트워크 약 %1$s, 저장공간 약 %2$s</string>
     <string name="travel_mode_estimate_basis">캐시에 없는 콘텐츠, 이미지 및 저장된 페이지를 기준으로 한 예상치입니다. 실제 서버 응답과 이미지 크기에 따라 달라질 수 있습니다.</string>
     <string name="travel_mode_constraints_title">안전 제한</string>
     <string name="travel_mode_network_any">네트워크: 동기화 설정에서 허용한 모든 연결</string>
@@ -633,4 +623,15 @@
     <string name="feeds_preload_ai_article_summary_description">원문의 최대 10분의 1 길이로 더 자세한 요약을 만듭니다.</string>
     <string name="feeds_preload_ai_note">Gemma는 이 기기에서 작동합니다. 클라우드 모델은 기사 본문을 선택한 제공업체로 보내며 연결이 필요합니다.</string>
     <string name="feeds_preload_ai_article_summary_error">기사 요약 미리 생성 설정을 저장할 수 없습니다.</string>
+    <string name="settings_offline_summary">오프라인: %1$d / %2$d</string>
+    <string name="offline_full_pages_description">원본 웹페이지도 저장합니다. 다운로드 용량이 커집니다.</string>
+    <string name="travel_mode_download_size">다운로드 약 %1$s</string>
+    <string name="licenses_document_license">라이선스</string>
+    <string name="licenses_document_origin">출처 및 저작자</string>
+    <string name="licenses_document_third_party">포함된 구성 요소</string>
+    <string name="licenses_document_terms">이용 약관</string>
+    <string name="licenses_document_model_card">모델 카드</string>
+    <string name="licenses_document_libraries">라이브러리</string>
+    <string name="licenses_document_models">모델</string>
+    <string name="licenses_document_voices">음성</string>
 </resources>

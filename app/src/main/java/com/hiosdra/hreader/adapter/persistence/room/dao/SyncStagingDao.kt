@@ -8,7 +8,6 @@ import androidx.room.Transaction
 import com.hiosdra.hreader.adapter.persistence.room.entity.StagedArticle
 import com.hiosdra.hreader.adapter.persistence.room.entity.SyncRun
 import com.hiosdra.hreader.core.domain.model.ArticleStatus
-import java.time.Instant
 
 @Dao
 interface SyncStagingDao {
@@ -26,14 +25,6 @@ interface SyncStagingDao {
 
     @Query("SELECT feedId, COUNT(*) AS seenCount, MAX(publishedAt) AS latest FROM staged_articles GROUP BY feedId")
     suspend fun counts(): List<StagedFeedCount>
-
-    @Query(
-        "UPDATE articles SET status = :readStatus, readAt = :readAt " +
-            "WHERE (status IS NULL OR status != :readStatus) AND pendingSync = 0 AND backlogFetchedAt IS NULL " +
-            "AND id IN (SELECT articleId FROM saved_articles) " +
-            "AND NOT EXISTS (SELECT 1 FROM staged_articles s WHERE s.id = articles.id)"
-    )
-    suspend fun markMissingSavedRead(readAt: Instant, readStatus: ArticleStatus = ArticleStatus.READ)
 
     @Query(
         "DELETE FROM articles WHERE (status IS NULL OR status != :readStatus) " +

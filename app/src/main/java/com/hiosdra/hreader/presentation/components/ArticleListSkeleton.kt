@@ -1,5 +1,7 @@
 package com.hiosdra.hreader.presentation.components
 
+import androidx.compose.foundation.layout.wrapContentWidth
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -35,6 +37,8 @@ fun ArticleListSkeleton(modifier: Modifier = Modifier) {
     Column(
         modifier = modifier
             .fillMaxSize()
+            .wrapContentWidth()
+            .widthIn(max = ReadableMaxWidth)
             .clipToBounds()
             .clearAndSetSemantics { contentDescription = loadingDescription }
             .shimmer()

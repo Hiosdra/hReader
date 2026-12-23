@@ -284,6 +284,10 @@ internal class ReaderWebView(context: Context) : WebView(context) {
     val isReleased: Boolean
         get() = released
 
+    var wideContentRanges: List<ClosedFloatingPointRange<Float>> = emptyList()
+    var onContentSettled: (() -> Unit)? = null
+    private var touchesWideContent = false
+
     var readAloudSelectionLabel: String? = null
     var onReadAloudSelection: ((String) -> Unit)? = null
 
@@ -390,6 +394,7 @@ internal class ReaderWebView(context: Context) : WebView(context) {
                     onHeightChanged(update.heightPx, update.settled)
                     if (update.settled) {
                         contentHeightUpdateRunnable = null
+                        onContentSettled?.invoke()
                         return
                     }
                 }
@@ -440,6 +445,7 @@ internal class ReaderWebView(context: Context) : WebView(context) {
         setOnScrollChangeListener(null)
         setOnLongClickListener(null)
         onReadAloudSelection = null
+        onContentSettled = null
         webViewClient = WebViewClient()
         webChromeClient = null
     }
@@ -456,16 +462,17 @@ internal class ReaderWebView(context: Context) : WebView(context) {
                 initialTouchY = event.y
                 touchInProgress = true
                 pagerGestureDirection = null
-                parent?.requestDisallowInterceptTouchEvent(protectVerticalScrollFromPager)
+                touchesWideContent = isWideContentAt(event.y)
+                parent?.requestDisallowInterceptTouchEvent(protectVerticalScrollFromPager || touchesWideContent)
             }
             MotionEvent.ACTION_MOVE -> {
-                if (protectVerticalScrollFromPager && pagerGestureDirection == null) {
+                if ((protectVerticalScrollFromPager || touchesWideContent) && pagerGestureDirection == null) {
                     pagerGestureDirection = readerGestureDirection(
                         deltaX = event.x - initialTouchX,
                         deltaY = event.y - initialTouchY,
                         touchSlop = touchSlop
                     )
-                    if (pagerGestureDirection == ReaderGestureDirection.Horizontal) {
+                    if (parentShouldTakeOver(pagerGestureDirection)) {
                         parent?.requestDisallowInterceptTouchEvent(false)
                     }
                 }
@@ -486,8 +493,20 @@ internal class ReaderWebView(context: Context) : WebView(context) {
         return handled
     }
 
+    private fun isWideContentAt(viewY: Float): Boolean {
+        val documentY = (viewY + scrollY) / resources.displayMetrics.density
+        return wideContentRanges.any { documentY in it }
+    }
+
+    private fun parentShouldTakeOver(direction: ReaderGestureDirection?): Boolean = when (direction) {
+        ReaderGestureDirection.Horizontal -> !touchesWideContent
+        ReaderGestureDirection.Vertical -> !protectVerticalScrollFromPager
+        null -> false
+    }
+
     private fun clearTouchState() {
         touchInProgress = false
+        touchesWideContent = false
         pagerGestureDirection = null
     }
 

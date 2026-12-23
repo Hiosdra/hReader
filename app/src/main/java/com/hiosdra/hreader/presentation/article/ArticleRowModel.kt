@@ -7,6 +7,7 @@ internal data class ArticleRowModel(
     val id: Long,
     val title: String,
     val preview: String?,
+    val feedId: Long,
     val feedTitle: String,
     val publishedTime: String,
     val isRead: Boolean,

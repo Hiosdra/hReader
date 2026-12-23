@@ -24,6 +24,13 @@ internal class ReaderPreferencesStore(
     override fun observeBionicReadingEnabled(): Flow<Boolean> =
         storage.observeValue(ReaderPreferenceKeys.bionicReadingEnabled, false)
 
+    override fun getArticleTextScale(): Float =
+        storage.value(ReaderPreferenceKeys.articleTextScale, 1f)
+
+    override fun setArticleTextScale(scale: Float) {
+        storage.set(ReaderPreferenceKeys.articleTextScale, scale)
+    }
+
     override fun getCredibilityScoreEnabled(): Boolean =
         storage.value(ReaderPreferenceKeys.credibilityScoreEnabled, false)
 

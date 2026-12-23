@@ -23,7 +23,7 @@ class BackendVerificationTest {
             SubscriptionListResponse()
         }
 
-        assertEquals(0, FreshRssBackend(api, mockk(relaxed = true), mockk()).verifyConnection())
+        assertEquals(0, FreshRssBackend(api, mockk(relaxed = true), mockk(), mockk()).verifyConnection())
         assertEquals(2, attempts)
     }
 

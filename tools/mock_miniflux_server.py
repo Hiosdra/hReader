@@ -1,3 +1,4 @@
+import base64
 import argparse
 import copy
 import html
@@ -252,6 +253,7 @@ def make_state(base_url):
             "site_url": f"{base_url}{value['site_url']}",
             "feed_url": f"{base_url}{value['feed_url']}",
             "crawler": False,
+            "icon": {"feed_id": feed_id, "icon_id": feed_id},
         }
         for feed_id, value in FEEDS.items()
     }
@@ -478,6 +480,13 @@ class MockMinifluxHandler(BaseHTTPRequestHandler):
         if request.path == "/v1/feeds":
             with STATE_LOCK:
                 return self.send_json(HTTPStatus.OK, [copy.deepcopy(feed) for feed in self.server.feeds.values()])
+        if request.path.startswith("/v1/icons/"):
+            icon_id = request.path.removeprefix("/v1/icons/")
+            artwork = sorted(ARTWORK_PALETTES)[int(icon_id) % len(ARTWORK_PALETTES)] if icon_id.isdigit() else None
+            if artwork is None:
+                return self.send_json(HTTPStatus.NOT_FOUND, {"error_message": "Icon not found"})
+            data = "image/png;base64," + base64.b64encode(artwork_png(artwork)).decode("ascii")
+            return self.send_json(HTTPStatus.OK, {"id": int(icon_id), "mime_type": "image/png", "data": data})
         if request.path == "/v1/feeds/counters":
             return self.send_json(HTTPStatus.OK, self.feed_counters())
         if request.path == "/v1/entries":

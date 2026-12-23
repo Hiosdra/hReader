@@ -5,8 +5,8 @@ import com.hiosdra.hreader.adapter.backend.miniflux.dto.DiscoverRequest
 import com.hiosdra.hreader.adapter.backend.miniflux.dto.DiscoverResponse
 import com.hiosdra.hreader.adapter.backend.miniflux.dto.FeedCountersResponse
 import com.hiosdra.hreader.adapter.backend.miniflux.dto.MinifluxEntriesResponse
-import com.hiosdra.hreader.adapter.backend.miniflux.dto.MinifluxEntry
 import com.hiosdra.hreader.adapter.backend.miniflux.dto.MinifluxFeed
+import com.hiosdra.hreader.adapter.backend.miniflux.dto.MinifluxIcon
 import com.hiosdra.hreader.adapter.backend.miniflux.dto.OriginalContentResponse
 import com.hiosdra.hreader.adapter.backend.miniflux.dto.UpdateEntriesStatusRequest
 import com.hiosdra.hreader.adapter.backend.miniflux.dto.UpdateFeedRequest
@@ -33,6 +33,11 @@ interface MinifluxApiService {
     @GET("v1/feeds")
     suspend fun getFeeds(
     ): List<MinifluxFeed>
+
+    @GET("v1/icons/{iconId}")
+    suspend fun getIcon(
+        @Path("iconId") iconId: Long
+    ): MinifluxIcon
 
     @GET("v1/feeds/counters")
     suspend fun getFeedCounters(): FeedCountersResponse

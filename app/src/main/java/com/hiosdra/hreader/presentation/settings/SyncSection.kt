@@ -1,18 +1,15 @@
 package com.hiosdra.hreader.presentation.settings
 
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -38,15 +35,6 @@ import java.time.format.FormatStyle
 private val CHOICE_LIST_MAX_HEIGHT = 320.dp
 
 private val SYNC_INTERVAL_CHOICES = listOf(15, 30, 60, 180, 360, 720, 1440)
-
-@Composable
-internal fun syncSettingsSummary(state: SyncUiState): String {
-    val wifiState = stringResource(
-        if (state.unmeteredOnly) R.string.settings_state_enabled else R.string.settings_state_disabled
-    )
-    return "${stringResource(R.string.sync_automatic)}: ${formatInterval(state.intervalMinutes)}\n" +
-        "${stringResource(R.string.sync_wifi_only)}: $wifiState"
-}
 
 @Composable
 fun SyncSection(
@@ -260,7 +248,7 @@ private fun HourPicker(label: String, hours: List<Int>, selected: Int, onSelect:
 }
 
 @Composable
-private fun formatInterval(minutes: Int): String = when {
+internal fun formatInterval(minutes: Int): String = when {
     minutes < 60 -> pluralStringResource(R.plurals.sync_minutes, minutes, minutes)
     minutes % 60 == 0 && minutes < 1440 -> {
         val hours = minutes / 60

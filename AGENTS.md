@@ -11,6 +11,12 @@ one self-hosted backend at a time: FreshRSS over the Google Reader API, or Minif
 
 Run all three before committing. Builds are slow — do not cancel them.
 
+## Product decisions
+
+- There is no read-later list, saving or bookmarking of articles, and none should be added.
+- The theme is dark only.
+- There is no home-screen widget and there are no swipe gestures on list rows.
+
 ## Architecture
 
 These invariants are enforced by ArchUnit tests in `app/src/test/.../architecture/`:
@@ -40,6 +46,13 @@ resolves the active implementation per call from `ServerConfig`.
   Articles synced while the crawler was on hold page text as `content`, so they are never used as evidence.
 - A comic or photo post keeps its feed content when the fetched page is mostly navigation, and the
   picture's `title` is shown as a caption (`PicturePost.kt`).
+- `prepareReaderDocument` removes page controls and marks small images that belong in a line of text. A stored
+  picture with a transparent background and dark ink is flattened onto a light plate (`ImagePlate.kt`).
+- Wide tables and code scroll inside the page. `ReaderWebView` keeps horizontal drags over them away from the pager.
+- Feed icons come only from the configured server, through `FeedBackend.fetchFeedIcon`. `FeedIconWorker` stores
+  them in `files/feed_icons` after a sync; they are cleared with the cache and excluded from backup. A feed
+  without an icon shows its first letter.
+- Reading time is counted from the text the reader shows, and hidden while only a short feed text is available.
 - The AI model list is fetched from OpenRouter rather than hardcoded, and the selected model is
   validated against it on startup.
 
@@ -102,8 +115,6 @@ network belongs.
 - Marking picks or promotions as read queues the change for the server and can be undone on the screen.
 - Only another article about the same story, by story link or title, counts as a repeat or an update.
   Similarity of topic alone raises interest and never hides an article.
-- Articles saved with Read later live in `saved_articles`. Retention and full sync skip them, and one
-  read elsewhere is marked read instead of deleted. Unsubscribing and switching backends still remove them.
 - Listening reads each story as its own section, in the voice for that story's language, using only complete
   sentences. A generated summary replaces the original title and preview.
 

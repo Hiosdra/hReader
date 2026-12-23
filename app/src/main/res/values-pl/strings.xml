@@ -103,7 +103,8 @@
     <string name="article_mark_all_feeds_read_up_to_here">Oznacz wpisy ze wszystkich kanałów do tego miejsca jako przeczytane</string>
     <string name="article_no_content">Brak dostępnej treści</string>
     <string name="article_decrease_text_size">Zmniejsz rozmiar tekstu</string>
-    <string name="article_reset_text_size">Przywróć rozmiar tekstu (%1$d%%)</string>
+    <string name="article_text_size">Rozmiar tekstu</string>
+    <string name="article_reset_text_size">Domyślny</string>
     <string name="article_increase_text_size">Zwiększ rozmiar tekstu</string>
     <string name="article_read">Przeczytany</string>
     <string name="article_unread">Nieprzeczytany</string>
@@ -306,14 +307,11 @@
     <string name="backend_miniflux_token_missing">Token API Miniflux nie jest skonfigurowany.</string>
 
     <string name="settings_title">Ustawienia</string>
-    <string name="settings_licenses">Licencje i notice’y</string>
-    <string name="settings_licenses_summary">Biblioteki, runtime’y i warunki modeli zewnętrznych</string>
-    <string name="settings_licenses_description">Przejrzyj licencje i notice’y dołączonych runtime’ów, pobieranych modeli i danych pomocniczych.</string>
-    <string name="settings_view_licenses">Pokaż licencje i notice’y</string>
-    <string name="licenses_title">Licencje i notice’y</string>
-    <string name="licenses_description">Te dokumenty są dołączone do hReader albo opisują warunki modelu lub pakietu pomocniczego pobieranego przez hReader. Kod należący do hReader pozostaje na licencji AGPL-3.0-only.</string>
-    <string name="licenses_document_summary">Otwórz pełny dokument dołączony do aplikacji.</string>
-    <string name="licenses_load_error">Nie można wczytać tego notice’u.</string>
+    <string name="settings_licenses">Licencje</string>
+    <string name="settings_licenses_summary">Biblioteki i modele</string>
+    <string name="licenses_title">Licencje</string>
+    <string name="licenses_description">Biblioteki i modele, z których korzysta hReader. Własny kod hReader jest na licencji AGPL-3.0-only.</string>
+    <string name="licenses_load_error">Nie można wczytać tego dokumentu.</string>
     <string name="settings_rss_server">Serwer RSS</string>
     <string name="settings_sync">Synchronizacja</string>
     <string name="settings_offline_reading">Czytanie offline</string>
@@ -538,7 +536,6 @@ Zsynchronizuj artykuły, aby zobaczyć statystyki.</string>
     <string name="offline_last_sync">Ostatnia synchronizacja: %1$s</string>
     <string name="offline_download_reading">Pobierz do czytania offline</string>
     <string name="offline_download_pages">Pobierz pełne strony</string>
-    <string name="offline_description">Czytanie offline przechowuje treść artykułów i obrazy. Pobieranie pełnych stron zapisuje też oryginalne strony WWW, ale tylko po naciśnięciu tego przycisku.</string>
     <string name="offline_download_complete">Pobieranie offline zakończone.</string>
     <plurals name="offline_download_complete_missing_images">
         <item quantity="one">Pobieranie offline zakończone — %1$d obraz nie jest dostępny offline.</item>
@@ -557,14 +554,9 @@ Zsynchronizuj artykuły, aby zobaczyć statystyki.</string>
     <string name="offline_nothing_available">Nie ma jeszcze nic dostępnego offline</string>
     <plurals name="offline_ready"><item quantity="one">Gotowe do czytania offline — %1$d artykuł jest dostępny offline</item><item quantity="few">Gotowe do czytania offline — wszystkie %1$d artykuły są dostępne offline</item><item quantity="many">Gotowe do czytania offline — wszystkie %1$d artykułów są dostępne offline</item><item quantity="other">Gotowe do czytania offline — wszystkie %1$d artykułów są dostępne offline</item></plurals>
     <plurals name="offline_available"><item quantity="one">%1$d z %2$d artykułu dostępnych offline</item><item quantity="few">%1$d z %2$d artykułów dostępnych offline</item><item quantity="many">%1$d z %2$d artykułów dostępnych offline</item><item quantity="other">%1$d z %2$d artykułów dostępnych offline</item></plurals>
-    <plurals name="offline_more_to_download"><item quantity="one"> · pozostało do pobrania: %1$d</item><item quantity="few"> · pozostało do pobrania: %1$d</item><item quantity="many"> · pozostało do pobrania: %1$d</item><item quantity="other"> · pozostało do pobrania: %1$d</item></plurals>
     <plurals name="offline_images_count"><item quantity="one">%1$d obraz</item><item quantity="few">%1$d obrazy</item><item quantity="many">%1$d obrazów</item><item quantity="other">%1$d obrazów</item></plurals>
     <plurals name="offline_images_fraction"><item quantity="one">%1$d/%2$d obraz</item><item quantity="few">%1$d/%2$d obrazy</item><item quantity="many">%1$d/%2$d obrazów</item><item quantity="other">%1$d/%2$d obrazów</item></plurals>
-    <plurals name="offline_original_pages_count"><item quantity="one">%1$d oryginalna strona</item><item quantity="few">%1$d oryginalne strony</item><item quantity="many">%1$d oryginalnych stron</item><item quantity="other">%1$d oryginalnych stron</item></plurals>
     <plurals name="offline_original_pages_fraction"><item quantity="one">%1$d/%2$d oryginalna strona</item><item quantity="few">%1$d/%2$d oryginalne strony</item><item quantity="many">%1$d/%2$d oryginalnych stron</item><item quantity="other">%1$d/%2$d oryginalnych stron</item></plurals>
-    <plurals name="offline_unread_count"><item quantity="one">%1$d nieprzeczytany artykuł</item><item quantity="few">%1$d nieprzeczytane artykuły</item><item quantity="many">%1$d nieprzeczytanych artykułów</item><item quantity="other">%1$d nieprzeczytanych artykułów</item></plurals>
-    <plurals name="offline_article_bodies"><item quantity="one">%1$d treść artykułu</item><item quantity="few">%1$d treści artykułów</item><item quantity="many">%1$d treści artykułów</item><item quantity="other">%1$d treści artykułów</item></plurals>
-    <string name="offline_article_summary">%1$s%2$s · %3$s, %4$s, %5$s (%6$.0f MB)</string>
     <string name="offline_progress_count"> %1$d z %2$d</string>
     <string name="offline_syncing_articles">Synchronizowanie artykułów…</string>
     <string name="offline_downloading_content">Pobieranie treści artykułów%1$s…</string>
@@ -673,7 +665,6 @@ Zsynchronizuj artykuły, aby zobaczyć statystyki.</string>
     <string name="main_travel_mode">Tryb podróży</string>
     <string name="offline_download_partial">%1$d elementów offline jest nadal niekompletnych. Ponów próbę, aby uzupełnić braki.</string>
     <string name="travel_mode_title">Tryb podróży</string>
-    <string name="travel_mode_intro">Wybierz, co ma być dostępne offline, i pobierz to przed wyjazdem.</string>
     <string name="travel_mode_download_options">Opcje pobierania</string>
     <string name="travel_mode_download_details">Szczegóły pobierania</string>
     <string name="travel_mode_presets">Wybierz, co zachować</string>
@@ -686,7 +677,6 @@ Zsynchronizuj artykuły, aby zobaczyć statystyki.</string>
     <string name="travel_mode_estimate_title">Przed rozpoczęciem</string>
     <string name="travel_mode_estimate_network">Szacowany dodatkowy transfer: %1$s</string>
     <string name="travel_mode_estimate_storage">Szacowane dodatkowe miejsce: %1$s</string>
-    <string name="travel_mode_estimate_full_pages">Z zapisanymi stronami: około %1$s transferu i %2$s miejsca</string>
     <string name="travel_mode_estimate_basis">To szacunek na podstawie brakujących treści, obrazów i zapisanych stron w pamięci podręcznej. Rzeczywiste odpowiedzi serwera i rozmiary obrazów mogą się różnić.</string>
     <string name="travel_mode_constraints_title">Limity bezpieczeństwa</string>
     <string name="travel_mode_network_any">Sieć: dowolne połączenie dozwolone w ustawieniach synchronizacji</string>
@@ -710,4 +700,15 @@ Zsynchronizuj artykuły, aby zobaczyć statystyki.</string>
     <string name="feeds_preload_ai_article_summary_description">Tworzy pełniejszy skrót, do jednej dziesiątej długości oryginału.</string>
     <string name="feeds_preload_ai_note">Gemma działa na tym urządzeniu. Modele chmurowe wysyłają tekst artykułu do wybranego dostawcy i wymagają połączenia.</string>
     <string name="feeds_preload_ai_article_summary_error">Nie można zapisać ustawienia wstępnego generowania streszczeń AI.</string>
+    <string name="settings_offline_summary">Offline: %1$d z %2$d</string>
+    <string name="offline_full_pages_description">Zapisuje też oryginalne strony WWW. Większe pobieranie.</string>
+    <string name="travel_mode_download_size">Do pobrania około %1$s</string>
+    <string name="licenses_document_license">Licencja</string>
+    <string name="licenses_document_origin">Pochodzenie i autorzy</string>
+    <string name="licenses_document_third_party">Użyte komponenty</string>
+    <string name="licenses_document_terms">Warunki użytkowania</string>
+    <string name="licenses_document_model_card">Opis modelu</string>
+    <string name="licenses_document_libraries">Biblioteki</string>
+    <string name="licenses_document_models">Modele</string>
+    <string name="licenses_document_voices">Głosy</string>
 </resources>

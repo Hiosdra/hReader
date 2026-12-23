@@ -1,17 +1,14 @@
 <resources>
     <string name="brief_title">Sizin için</string>
-    <string name="brief_later">Cihaza kaydedilenler</string>
-    <string name="brief_save">Daha sonra oku</string>
-    <string name="brief_remove">Kayıtlardan kaldır</string>
-    <string name="brief_listen">Bülteni dinle</string>
-    <string name="brief_write">Cihazda özetle</string>
+    <string name="brief_listen">Dinle</string>
+    <string name="brief_write">Özetle</string>
     <string name="brief_fallback">Bazı özetler yerine alıntılar gösteriliyor.</string>
     <string name="brief_empty">Son 7 gün için başka öneri yok. Tüm yazılar listede duruyor.</string>
     <string name="brief_failed">Bülten yüklenemedi.</string>
     <string name="brief_more">Buna benzer daha fazla</string>
     <string name="brief_less">Buna benzer daha az</string>
     <string name="brief_known">Bu konuyu biliyorum</string>
-    <string name="brief_sources">Tüm yazılar · %1$d</string>
+    <string name="brief_sources">Diğer kaynaklar · %1$d</string>
     <string name="brief_finish">Okundu olarak işaretlemeden bitir</string>
     <string name="brief_update">Olası gelişme</string>
     <string name="brief_interest">Okuduklarınıza benziyor</string>

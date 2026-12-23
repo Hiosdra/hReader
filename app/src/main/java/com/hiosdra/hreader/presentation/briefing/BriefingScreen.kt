@@ -1,5 +1,6 @@
 package com.hiosdra.hreader.presentation.briefing
 
+import com.hiosdra.hreader.presentation.components.ReadableWidth
 import android.text.format.DateUtils
 import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedContent
@@ -96,7 +97,6 @@ internal fun BriefingScreen(
     val title = stringResource(R.string.brief_title)
     val edition = state.edition
     var showPromotions by rememberSaveable { mutableStateOf(false) }
-    var showSaved by rememberSaveable { mutableStateOf(false) }
     var expandedPicks by rememberSaveable { mutableStateOf(emptyList<Long>()) }
     val open: (Long) -> Unit = {
         viewModel.opened(it)
@@ -132,66 +132,59 @@ internal fun BriefingScreen(
                 BriefPhase.FAILED -> LoadFailure(Modifier, viewModel::reload)
                 BriefPhase.LOADING -> ArticleListSkeleton()
                 BriefPhase.READY -> if (edition != null) {
-                    LazyColumn(
-                        modifier = Modifier.fillMaxSize(),
-                        contentPadding = PaddingValues(bottom = HReaderSpacing.space8)
-                    ) {
-                        item("tools") {
-                            BriefTools(state, playback, { viewModel.play(title) }, viewModel::pause, viewModel::stop, viewModel::write,
-                                viewModel::previousStory, viewModel::nextStory)
-                        }
-                        if (edition.saved.isNotEmpty()) {
-                            section(
-                                "later", R.string.brief_later, edition.saved, showSaved, { showSaved = !showSaved }
-                            ) { article ->
-                                SourceRow(article, open) {
-                                    SaveButton(saved = true) { viewModel.save(article) }
-                                }
+                    ReadableWidth(Modifier.fillMaxSize(), PaddingValues(bottom = HReaderSpacing.space8)) { readablePadding ->
+                        LazyColumn(
+                            modifier = Modifier.fillMaxSize(),
+                            contentPadding = readablePadding
+                        ) {
+                            item("tools") {
+                                BriefTools(state, playback, { viewModel.play(title) }, viewModel::pause, viewModel::stop, viewModel::write,
+                                    viewModel::previousStory, viewModel::nextStory)
                             }
-                        }
-                        if (edition.picks.isEmpty()) {
-                            item("empty") { EmptyBriefing() }
-                        }
-                        edition.picks.forEachIndexed { index, pick ->
-                            val response = state.responses[pick.lead.id]
-                            val hidden = response == Response.LESS || response == Response.KNOWN
-                            item(pick.lead.id) {
-                                Column(Modifier.animateItem(Motion.standard(), Motion.enter(), Motion.exit())) {
-                                    if (index > 0) {
-                                        HorizontalDivider(
-                                            Modifier.padding(horizontal = HReaderSpacing.space4),
-                                            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)
-                                        )
+                            if (edition.picks.isEmpty()) {
+                                item("empty") { EmptyBriefing() }
+                            }
+                            edition.picks.forEachIndexed { index, pick ->
+                                val response = state.responses[pick.lead.id]
+                                val hidden = response == Response.LESS || response == Response.KNOWN
+                                item(pick.lead.id) {
+                                    Column(Modifier.animateItem(Motion.standard(), Motion.enter(), Motion.exit())) {
+                                        if (index > 0) {
+                                            HorizontalDivider(
+                                                Modifier.padding(horizontal = HReaderSpacing.space4),
+                                                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)
+                                            )
+                                        }
+                                        if (hidden) {
+                                            HiddenPick { viewModel.respond(pick, Response.RESET) }
+                                        } else {
+                                            PickItem(
+                                                pick, featured = index == 0, state.summary(pick), pick.lead.id in state.summaries,
+                                                edition.personalized, response, image,
+                                                open, { viewModel.respond(pick, it) },
+                                                { expandedPicks = expandedPicks.toggled(pick.lead.id) }
+                                            )
+                                        }
                                     }
-                                    if (hidden) {
-                                        HiddenPick { viewModel.respond(pick, Response.RESET) }
-                                    } else {
-                                        PickItem(
-                                            pick, featured = index == 0, state.summary(pick), pick.lead.id in state.summaries,
-                                            edition.saved.any { it.key == pick.lead.key }, edition.personalized, response, image,
-                                            open, { viewModel.save(pick.lead) }, { viewModel.respond(pick, it) },
-                                            { expandedPicks = expandedPicks.toggled(pick.lead.id) }
-                                        )
+                                }
+                                if (!hidden && pick.lead.id in expandedPicks) {
+                                    items(pick.otherSources, key = { "source-${pick.lead.id}-${it.id}" }) { source ->
+                                        Box(Modifier.animateItem(Motion.standard(), Motion.enter(), Motion.exit()).padding(horizontal = HReaderSpacing.space4)) { SourceRow(source, open) }
                                     }
                                 }
                             }
-                            if (!hidden && pick.lead.id in expandedPicks) {
-                                items(pick.sources, key = { "source-${pick.lead.id}-${it.id}" }) { source ->
-                                    Box(Modifier.animateItem(Motion.standard(), Motion.enter(), Motion.exit()).padding(horizontal = HReaderSpacing.space4)) { SourceRow(source, open) }
-                                }
+                            if (edition.promotions.isNotEmpty()) {
+                                section(
+                                    "promotions", R.string.brief_promotions, edition.promotions,
+                                    showPromotions, { showPromotions = !showPromotions },
+                                    footer = { ReadAction(state, ReadGroup.PROMOTIONS, viewModel::markRead, viewModel::restoreUnread) }
+                                ) { SourceRow(it, open) }
                             }
-                        }
-                        if (edition.promotions.isNotEmpty()) {
-                            section(
-                                "promotions", R.string.brief_promotions, edition.promotions,
-                                showPromotions, { showPromotions = !showPromotions },
-                                footer = { ReadAction(state, ReadGroup.PROMOTIONS, viewModel::markRead, viewModel::restoreUnread) }
-                            ) { SourceRow(it, open) }
-                        }
-                        item("finish") {
-                            FinishSection(state, viewModel::markRead, viewModel::restoreUnread) {
-                                viewModel.finish()
-                                onBack()
+                            item("finish") {
+                                FinishSection(state, viewModel::markRead, viewModel::restoreUnread) {
+                                    viewModel.finish()
+                                    onBack()
+                                }
                             }
                         }
                     }
@@ -406,8 +399,8 @@ private fun BriefTools(
     val edition = state.edition ?: return
     val picks = state.visible
     Column(
-        Modifier.padding(horizontal = HReaderSpacing.space4).padding(bottom = HReaderSpacing.space4),
-        verticalArrangement = Arrangement.spacedBy(HReaderSpacing.space2)
+        Modifier.padding(horizontal = HReaderSpacing.space4).padding(bottom = HReaderSpacing.space2),
+        verticalArrangement = Arrangement.spacedBy(HReaderSpacing.space1)
     ) {
         Text(
             stringResource(R.string.brief_count, picks.size), style = MaterialTheme.typography.bodyMedium,
@@ -418,7 +411,10 @@ private fun BriefTools(
         story?.let(state.spoken::getOrNull)?.let {
             Text("${story + 1}/${state.spoken.size} · $it", style = MaterialTheme.typography.titleSmall)
         }
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(HReaderSpacing.space2)) {
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(HReaderSpacing.space2),
+            verticalArrangement = Arrangement.spacedBy(HReaderSpacing.space1)
+        ) {
             if (playback.active) {
                 IconButton(onClick = previous, enabled = story != null) {
                     Icon(painterResource(R.drawable.ic_skip_previous_24), stringResource(R.string.brief_previous_story))
@@ -457,12 +453,10 @@ private fun PickItem(
     featured: Boolean,
     summary: String,
     generated: Boolean,
-    saved: Boolean,
     personalized: Boolean,
     response: Response?,
     image: ArticleImage,
     open: (Long) -> Unit,
-    save: () -> Unit,
     respond: (Response) -> Unit,
     toggleSources: () -> Unit
 ) {
@@ -518,16 +512,15 @@ private fun PickItem(
             )
         }
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            if (pick.sources.size > 1) {
+            if (pick.otherSources.isNotEmpty()) {
                 TextButton(
                     onClick = toggleSources,
                     contentPadding = PaddingValues(end = HReaderSpacing.space3)
                 ) {
-                    Text(stringResource(R.string.brief_sources, pick.sources.size))
+                    Text(stringResource(R.string.brief_sources, pick.otherSources.size))
                 }
             }
             Spacer(Modifier.weight(1f))
-            SaveButton(saved, save)
             if (personalized) FeedbackMenu(response, respond)
         }
     }
@@ -540,19 +533,6 @@ private fun BriefArticle.metadata(): String {
     ).toString()
     val time = minutes?.takeIf { it > 0 }?.let { pluralStringResource(R.plurals.article_reading_time_minutes, it, it) }
     return listOfNotNull(source, age, time).joinToString(" · ")
-}
-
-@Composable
-private fun SaveButton(saved: Boolean, save: () -> Unit) {
-    IconButton(onClick = save) {
-        AnimatedContent(saved, transitionSpec = { Motion.iconSwap() }, label = "bookmark") { kept ->
-            Icon(
-                painterResource(if (kept) R.drawable.ic_bookmark_24 else R.drawable.ic_bookmark_border_24),
-                stringResource(if (kept) R.string.brief_remove else R.string.brief_save),
-                tint = if (kept) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
-    }
 }
 
 @Composable
@@ -582,7 +562,7 @@ private fun FeedbackMenu(response: Response?, respond: (Response) -> Unit) {
 }
 
 @Composable
-private fun SourceRow(article: BriefArticle, open: (Long) -> Unit, action: @Composable () -> Unit = {}) {
+private fun SourceRow(article: BriefArticle, open: (Long) -> Unit) {
     Row(
         Modifier.fillMaxWidth().clickable { open(article.id) }.heightIn(min = 48.dp),
         verticalAlignment = Alignment.CenterVertically
@@ -594,9 +574,10 @@ private fun SourceRow(article: BriefArticle, open: (Long) -> Unit, action: @Comp
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
-        action()
     }
 }
+
+private val Pick.otherSources get() = sources.filter { it.id != lead.id }
 
 private fun Reason.label() = when (this) {
     Reason.UPDATE -> R.string.brief_update

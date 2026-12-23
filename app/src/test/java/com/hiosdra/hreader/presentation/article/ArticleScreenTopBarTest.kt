@@ -84,7 +84,6 @@ class ArticleScreenTopBarTest {
                         isWebViewMode = isWebViewMode,
                         canUseWebView = true,
                         isRead = false,
-                        textScale = 1f,
                         ttsContentState = null,
                         isTtsActive = false,
                         isOnline = isOnline,
@@ -96,9 +95,7 @@ class ArticleScreenTopBarTest {
                         )
                     ),
                     actions = ArticleScreenTopBarActions(
-                        onDecreaseTextScale = {},
-                        onResetTextScale = {},
-                        onIncreaseTextScale = {},
+                        onOpenTextSize = {},
                         onToggleRead = {},
                         onBack = {},
                         onToggleWebView = {},

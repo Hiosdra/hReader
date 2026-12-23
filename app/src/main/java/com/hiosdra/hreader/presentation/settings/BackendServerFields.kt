@@ -1,5 +1,6 @@
 package com.hiosdra.hreader.presentation.settings
 
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -41,6 +42,7 @@ fun BackendServerFields(
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             BackendType.entries.forEach { backendType ->
                 FilterChip(
+                    shape = CircleShape,
                     selected = state.backendType == backendType,
                     onClick = { onBackendTypeChange(backendType) },
                     enabled = !state.isSwitchingBackend && !state.isApplying,

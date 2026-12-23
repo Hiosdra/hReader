@@ -53,5 +53,9 @@ class DelegatingFeedBackend(
     override suspend fun fetchFullContent(entryId: Long, articleUrl: String?): String? =
         active.fetchFullContent(entryId, articleUrl)
 
+    override suspend fun getFeedIconSources(): Map<Long, String> = active.getFeedIconSources()
+
+    override suspend fun fetchFeedIcon(source: String): ByteArray? = active.fetchFeedIcon(source)
+
     override suspend fun verifyConnection(): Int = active.verifyConnection()
 }

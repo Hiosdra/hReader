@@ -9,7 +9,8 @@ import kotlinx.coroutines.flow.Flow
 data class ArticleDisplayPreferences(
     val bionicReadingEnabled: Boolean,
     val defaultPaywallBypassMethod: PaywallBypassMethod,
-    val ttsModel: TtsModel
+    val ttsModel: TtsModel,
+    val textScale: Float = 1f
 )
 
 class ArticleDisplayPreferencesUseCase(
@@ -19,8 +20,11 @@ class ArticleDisplayPreferencesUseCase(
     fun current(): ArticleDisplayPreferences = ArticleDisplayPreferences(
         bionicReadingEnabled = reader.getBionicReadingEnabled(),
         defaultPaywallBypassMethod = reader.getPaywallBypassMethod(),
-        ttsModel = tts.getTtsModel()
+        ttsModel = tts.getTtsModel(),
+        textScale = reader.getArticleTextScale()
     )
+
+    fun setTextScale(scale: Float) = reader.setArticleTextScale(scale)
 
     fun observeBionicReadingEnabled(): Flow<Boolean> = reader.observeBionicReadingEnabled()
 }
