@@ -40,6 +40,39 @@ abstract class ReadingHistoryDao {
         since: Long
     ): List<InteractionIdentity>
 
+    @Query("""
+        SELECT i.entryId, i.articleUrl, i.title, i.feedUrl, i.lastSeenAt AS at
+        FROM list_impressions i
+        WHERE i.lastSeenAt >= :since AND i.feedUrl IS NOT NULL AND i.articleUrl IS NOT NULL
+          AND NOT EXISTS (
+              SELECT 1 FROM reading_sessions s WHERE s.articleKey = i.articleKey
+              AND (s.source = :openedDirectly OR s.activeMillis >= :engagedMillis)
+          )
+          AND NOT EXISTS (
+              SELECT 1 FROM interaction_events e WHERE e.articleKey = i.articleKey AND e.type NOT IN (:readMarks)
+          )
+          AND (i.lastSeenAt <= :settledBefore OR EXISTS (
+              SELECT 1 FROM interaction_events e WHERE e.articleKey = i.articleKey AND e.type IN (:readMarks)
+          ))
+        ORDER BY i.lastSeenAt DESC LIMIT :limit
+    """)
+    abstract suspend fun skippedImpressions(
+        since: Long,
+        settledBefore: Long,
+        readMarks: List<String>,
+        openedDirectly: String,
+        engagedMillis: Long,
+        limit: Int
+    ): List<GlanceRow>
+
+    @Query("""
+        SELECT entryId, articleUrl, title, feedUrl, MAX(endedAt) AS at FROM reading_sessions
+        WHERE endedAt >= :since AND activeMillis >= :engagedMillis
+          AND feedUrl IS NOT NULL AND articleUrl IS NOT NULL
+        GROUP BY articleKey ORDER BY at DESC LIMIT :limit
+    """)
+    abstract suspend fun engagedArticles(since: Long, engagedMillis: Long, limit: Int): List<GlanceRow>
+
     @Insert
     abstract suspend fun insertSession(session: ReadingSessionEntity)
 

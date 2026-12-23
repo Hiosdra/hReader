@@ -62,6 +62,14 @@ data class InteractionEventEntity(
 
 data class InteractionIdentity(val feedUrl: String, val articleUrl: String)
 
+data class GlanceRow(
+    val entryId: Long,
+    val articleUrl: String,
+    val title: String?,
+    val feedUrl: String,
+    val at: Long
+)
+
 data class ReadingHistorySummaryRow(
     val sessionCount: Int,
     val impressionCount: Int,

@@ -112,6 +112,10 @@ network belongs.
 
 - Shopping offers are recognized from the title, or from price wording in the title plus a shop offer in
   the preview. They are listed apart from the picks unless the reader keeps reading them.
+- `Habits` learns from articles seen on a list and left unopened. A feed or topic moves down only when it is
+  opened less often than the reader's usual rate, over 60 days with older records weighing less. It never hides
+  an article, needs five opened articles first, and ignores promotions, articles finished in the briefing,
+  articles with any other reaction, and stories opened from another feed.
 - Marking picks or promotions as read queues the change for the server and can be undone on the screen.
 - Only another article about the same story, by story link or title, counts as a repeat or an update.
   Similarity of topic alone raises interest and never hides an article.
