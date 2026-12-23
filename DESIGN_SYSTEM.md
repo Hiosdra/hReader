@@ -64,6 +64,14 @@ Material 3 corner sizes are 4, 8, 12, 16, and 28 dp. Use full rounding for filte
 - **Loading:** Use a quiet skeleton shaped like the content it replaces. Reserve spinners for actions in progress.
 - **States and actions:** Distinguish empty results, missing subscriptions, and errors, and provide the relevant next action. Use filled, tonal, and text buttons for primary, secondary, and tertiary actions. Confirm destructive actions when their effects are hard to reverse.
 
+## Sources and wide screens
+
+- `FeedIcon` identifies a source: 18 dp in article rows, 32 dp in subscriptions. It is decorative, so the source name always stands next to it, except in a single-source list, where rows show neither.
+- Lists, settings, and the briefing use `ReadableWidth`, which centers content at up to 760 dp like the reader.
+- Choice chips are fully rounded everywhere.
+- Settings summaries hold one short fact and wrap instead of being cut off.
+- Text size changes in a bottom sheet without a scrim, so the article stays visible while it changes.
+
 ## Accessibility and motion
 
 - Touch targets are at least 48 × 48 dp. State is not communicated through color alone.
