@@ -143,6 +143,9 @@ network belongs.
 - APKs are split by ABI: `arm64-v8a` for phones, which CI publishes, and `x86_64` for emulators. 32-bit phones are
   served only by the App Bundle. The bundle must be built in its own Gradle call, because the split is off for it.
 - Models are downloaded on demand and never bundled.
+- CI artifacts count against a storage limit shared by the whole account. They are kept for one day and uploaded only
+  where someone downloads them: the debug APK on pull requests and manual runs, the release APK on `master`, and
+  the App Bundle on manual runs.
 
 ## Style
 
