@@ -124,10 +124,12 @@ network belongs.
 
 ## Story grouping
 
-- EmbeddingGemma 300M (LiteRT, Gemma Terms of Use) is bundled in the APK. The gated files are
-  downloaded at build time by `downloadEmbeddingModel` with `HF_TOKEN`, for an account that accepted
-  the Gemma terms, and verified against pinned SHA-256 sums; without a token the app builds without
-  the model and story grouping stays off. CI reads the `HF_TOKEN` repository secret.
+- EmbeddingGemma 300M (LiteRT, Gemma Terms of Use) is not in the APK. `EmbeddingModelManager` downloads the
+  pinned files from the public `embedding-model-v1` release of this repository, checks their SHA-256 sums and
+  keeps them in `noBackupFilesDir/embedding_model`. `StoryGroupingWorker` asks for the download when the model is
+  missing, on an unmetered network and arm64 only. Until then story grouping stays off.
+- That release must keep the Gemma notice, a copy of the terms and the use restrictions next to the files.
+  The manual `Publish embedding model` workflow creates it; it is the only user of the `HF_TOKEN` repository secret.
 - `StoryGroupingWorker` runs a few minutes after each sync. It embeds recent titles and previews,
   links articles from different feeds whose vectors are close and that were published within 48
   hours, and stores vectors and links in `article_embeddings` and `article_story_links`.
@@ -135,6 +137,12 @@ network belongs.
   of a story read marks the other unread articles of that story read.
 - `localagents-rag` needs `protobuf-javalite` at runtime, which only its excluded `tasks-genai` brings.
   Without it every embedding fails silently.
+
+## APK size
+
+- APKs are split by ABI: `arm64-v8a` for phones, which CI publishes, and `x86_64` for emulators. 32-bit phones are
+  served only by the App Bundle. The bundle must be built in its own Gradle call, because the split is off for it.
+- Models are downloaded on demand and never bundled.
 
 ## Style
 

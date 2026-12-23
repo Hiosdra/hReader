@@ -15,6 +15,7 @@ import com.hiosdra.hreader.adapter.persistence.history.ReadingHistoryRepository
 import com.hiosdra.hreader.adapter.persistence.CurationArticleRepository
 import com.hiosdra.hreader.adapter.persistence.StoryRepository
 import com.hiosdra.hreader.adapter.ai.embedding.EmbeddingGemmaEmbedder
+import com.hiosdra.hreader.adapter.ai.embedding.EmbeddingModelManager
 import com.hiosdra.hreader.core.application.port.out.StoryStore
 import com.hiosdra.hreader.core.application.port.out.TextEmbedder
 import com.hiosdra.hreader.core.application.usecase.story.StoryGroupingUseCase
@@ -172,6 +173,10 @@ import com.hiosdra.hreader.entrypoint.worker.ArticleAiOverviewPreloadWorker
 import com.hiosdra.hreader.entrypoint.worker.ContentSyncWorker
 import com.hiosdra.hreader.entrypoint.worker.CacheMaintenanceWorker
 import com.hiosdra.hreader.entrypoint.worker.FullPageSyncWorker
+import com.hiosdra.hreader.core.application.port.out.EmbeddingModelDownloadRequester
+import com.hiosdra.hreader.core.application.port.out.EmbeddingModelGateway
+import com.hiosdra.hreader.entrypoint.worker.EmbeddingModelDownloadScheduler
+import com.hiosdra.hreader.entrypoint.worker.EmbeddingModelDownloadWorker
 import com.hiosdra.hreader.entrypoint.worker.GemmaModelDownloadScheduler
 import com.hiosdra.hreader.entrypoint.worker.GemmaModelDownloadWorker
 import com.hiosdra.hreader.entrypoint.worker.SyncScheduler
@@ -212,7 +217,12 @@ val appModule = module {
     single { get<AppDatabase>().feedBoilerplateDao() }
     single { get<AppDatabase>().articleStoryDao() }
     single<StoryStore> { StoryRepository(get()) }
-    single<TextEmbedder> { EmbeddingGemmaEmbedder(androidApplication()) }
+    single { EmbeddingModelManager(androidApplication(), get()) }
+    single<EmbeddingModelGateway> { get<EmbeddingModelManager>() }
+    single<EmbeddingModelDownloadRequester> {
+        EmbeddingModelDownloadScheduler(androidApplication(), get<EmbeddingModelGateway>())
+    }
+    single<TextEmbedder> { EmbeddingGemmaEmbedder(get()) }
     single { StoryGroupingUseCase(get<StoryStore>(), get<TextEmbedder>()) }
     single<FeedBoilerplateSource> { FeedBoilerplateRepository(get()) }
     single<ReadingHistoryStore> { ReadingHistoryRepository(get(), get()) }
@@ -554,7 +564,8 @@ val appModule = module {
     worker { TtsModelDownloadWorker(get(), get(), get(), get()) }
     worker { GemmaModelDownloadWorker(get(), get(), get(), get()) }
     worker { FeedCurationWorker(get(), get(), get()) }
-    worker { StoryGroupingWorker(get(), get(), get()) }
+    worker { StoryGroupingWorker(get(), get(), get(), get()) }
+    worker { EmbeddingModelDownloadWorker(get(), get(), get(), get()) }
     worker { FeedIconWorker(get(), get(), get()) }
     viewModel { CurationViewModel(get()) }
     viewModel { MainViewModel(get(), get(), get(), get()) }

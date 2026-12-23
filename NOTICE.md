@@ -20,11 +20,11 @@ downloaded model pins, embedded archive licenses and remaining release gates.
   third-party notice are shipped under `app/src/main/assets/licenses/`.
 - LiteRT-LM's exact `THIRD_PARTY_NOTICE.txt` is shipped under
   `app/src/main/assets/licenses/litert/`.
-- EmbeddingGemma 300M is bundled in the APK under the Gemma Terms of Use, not Apache-2.0. Its
-  required notice, a copy of the terms and the Section 3.2 use restrictions are shipped under
-  `app/src/main/assets/licenses/models/embeddinggemma/`. Section 3.1 also requires the use
-  restrictions to be an enforceable provision of any agreement that governs distribution of the
-  app; hReader has no such agreement yet, so this is an open release gate.
+- EmbeddingGemma 300M is not in the APK. The app downloads it from the `embedding-model-v1` release
+  of this repository, where it is redistributed unmodified under the Gemma Terms of Use, not
+  Apache-2.0. The release carries the required notice, a copy of the terms and the Section 3.2 use
+  restrictions as a condition of use; the same texts are shipped under
+  `app/src/main/assets/licenses/models/embeddinggemma/`.
 - `localagents-rag` 0.3.0 ships no third-party notice for the native libraries in its AAR; the
   packaged `libgemma_embedding_model_jni.so` still needs a notice review before release.
 - Active-model and helper-data notices are shipped under

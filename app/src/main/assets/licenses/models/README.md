@@ -17,6 +17,15 @@ by the application at this inventory snapshot.
 - Files: `gemma-4/LICENSE`, `gemma-4/MODEL_CARD.md`
 - Sources: [pinned model card](https://huggingface.co/litert-community/gemma-4-E2B-it-litert-lm/tree/6b78abd019e61a1ca4cbe3b212d2c9ce8ff38a94), [Google Gemma 4 model card](https://ai.google.dev/gemma/docs/core/model_card_4)
 
+## EmbeddingGemma 300M
+
+- Model: `litert-community/embeddinggemma-300m`, mirrored unmodified in the
+  [hReader model release](https://github.com/Hiosdra/hReader/releases/tag/embedding-model-v1)
+- Revision: `459f1d37fec9635eb1730ebdbc219bfc3226c8e7`
+- Model SHA-256: `37115ef7bff76cd37dd86abe503ff511b1032bf85fc624a85c49c84899e92bc5`
+- Terms: Gemma Terms of Use
+- Files: `embeddinggemma/GEMMA_TERMS_OF_USE.md`, `embeddinggemma/NOTICE.md`
+
 ## Supertonic 3
 
 - Model archive SHA-256: `2b9f11979b0b0f85a2653e63ea567bc819994822e0ff3b7b5ee1b06068fc5c78`

@@ -2,8 +2,9 @@
 
 Gemma is provided under and subject to the Gemma Terms of Use found at gemma.ai/resources/terms
 
-hReader bundles the following pinned EmbeddingGemma files, unmodified, to group articles about the
-same story on the device:
+hReader downloads the following pinned EmbeddingGemma files, unmodified, to group articles about the
+same story on the device. They are redistributed from the
+[hReader model release](https://github.com/Hiosdra/hReader/releases/tag/embedding-model-v1):
 
 - Repository: `litert-community/embeddinggemma-300m`
 - Revision: `459f1d37fec9635eb1730ebdbc219bfc3226c8e7`
@@ -15,7 +16,7 @@ same story on the device:
 EmbeddingGemma is subject to the use restrictions in Section 3.2 of the Gemma Terms of Use: it must
 not be used for the restricted uses in the Gemma Prohibited Use Policy at
 gemma.ai/resources/prohibited_use_policy, or in violation of applicable laws and regulations. These
-restrictions apply to everyone who receives hReader with this model.
+restrictions apply to everyone who receives this model from hReader or from its model release.
 
 The complete Gemma Terms of Use are in `GEMMA_TERMS_OF_USE.md`.
 
