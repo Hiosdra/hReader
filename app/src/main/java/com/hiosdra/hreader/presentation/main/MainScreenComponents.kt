@@ -1,36 +1,46 @@
 package com.hiosdra.hreader.presentation.main
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.expandHorizontally
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkHorizontally
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Done
-import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.InputChip
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -38,7 +48,10 @@ import androidx.compose.ui.unit.dp
 import com.hiosdra.hreader.R
 import com.hiosdra.hreader.core.application.sync.OfflinePreparationProgress
 import com.hiosdra.hreader.core.application.sync.OfflinePreparationStage
+import com.hiosdra.hreader.presentation.components.CompletionMark
+import com.hiosdra.hreader.presentation.components.rememberLastNonNull
 import com.hiosdra.hreader.presentation.theme.HReaderSpacing
+import com.hiosdra.hreader.presentation.theme.Motion
 
 internal data class EmptyStateModel(
     val error: String? = null,
@@ -78,8 +91,13 @@ internal fun OfflinePreparationProgressBanner(progress: OfflinePreparationProgre
             )
             Spacer(modifier = Modifier.size(8.dp))
             if (progress.total > 0) {
+                val fraction by animateFloatAsState(
+                    targetValue = (progress.done.toFloat() / progress.total).coerceIn(0f, 1f),
+                    animationSpec = Motion.standard(),
+                    label = "offline progress"
+                )
                 LinearProgressIndicator(
-                    progress = { (progress.done.toFloat() / progress.total).coerceIn(0f, 1f) },
+                    progress = { fraction },
                     modifier = Modifier.fillMaxWidth()
                 )
             } else {
@@ -151,12 +169,7 @@ internal fun EmptyState(
                     }
                 }
                 !showReadArticles && readCount > 0 -> {
-                    Icon(
-                        imageVector = Icons.Filled.Done,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(48.dp)
-                    )
+                    CompletionMark(Modifier.padding(bottom = HReaderSpacing.space4))
                     Text(
                         text = stringResource(R.string.main_all_caught_up),
                         style = MaterialTheme.typography.headlineSmall,
@@ -235,7 +248,6 @@ internal fun InitialSyncState(modifier: Modifier) {
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun ArticleScopeBar(
     onOpenBriefing: () -> Unit,
@@ -251,54 +263,71 @@ internal fun ArticleScopeBar(
         color = MaterialTheme.colorScheme.surface,
         modifier = Modifier.fillMaxWidth()
     ) {
-        FlowRow(
-            modifier = Modifier.padding(
-                horizontal = HReaderSpacing.space4,
-                vertical = HReaderSpacing.space1
-            ),
-            horizontalArrangement = Arrangement.spacedBy(HReaderSpacing.space2),
-            verticalArrangement = Arrangement.spacedBy(HReaderSpacing.space1)
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .horizontalScroll(rememberScrollState())
+                .padding(horizontal = HReaderSpacing.space4, vertical = HReaderSpacing.space1),
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            FilterChip(
-                selected = !showReadArticles,
-                onClick = { onShowReadArticles(false) },
-                label = { Text(stringResource(R.string.main_scope_unread)) },
-                leadingIcon = { Icon(Icons.Filled.Done, contentDescription = null) }
+            ScopeInputChip(
+                label = feedTitle ?: stringResource(R.string.main_scope_feed),
+                visible = feedId != null,
+                onRemove = onLeaveFeed
             )
-            FilterChip(
+            ScopeInputChip(
+                label = stringResource(
+                    R.string.main_scope_search,
+                    rememberLastNonNull(searchQuery.takeIf(String::isNotBlank)).orEmpty()
+                ),
+                visible = searchQuery.isNotBlank(),
+                onRemove = onClearSearch
+            )
+            ScopeFilterChip(
+                label = stringResource(R.string.main_scope_unread),
+                selected = !showReadArticles,
+                onClick = { onShowReadArticles(false) }
+            )
+            Spacer(Modifier.width(HReaderSpacing.space2))
+            ScopeFilterChip(
+                label = stringResource(R.string.main_scope_all),
                 selected = showReadArticles,
-                onClick = { onShowReadArticles(true) },
-                label = { Text(stringResource(R.string.main_scope_all)) }
+                onClick = { onShowReadArticles(true) }
             )
             if (searchQuery.isBlank()) {
-                AssistChip(onClick = onOpenBriefing, label = { Text(stringResource(R.string.brief_title)) })
-            }
-            if (feedId != null) {
+                Spacer(Modifier.width(HReaderSpacing.space2))
                 AssistChip(
-                    onClick = onLeaveFeed,
-                    label = {
-                        Text(
-                            text = feedTitle ?: stringResource(R.string.main_scope_feed),
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                    }
-                )
-            }
-            if (searchQuery.isNotBlank()) {
-                AssistChip(
-                    onClick = onClearSearch,
-                    label = {
-                        Text(
-                            text = stringResource(R.string.main_scope_search, searchQuery),
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                    },
-                    leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) }
+                    onClick = onOpenBriefing,
+                    label = { Text(stringResource(R.string.brief_title)) },
+                    shape = CircleShape
                 )
             }
         }
+    }
+}
+
+@Composable
+private fun ScopeFilterChip(label: String, selected: Boolean, onClick: () -> Unit) {
+    FilterChip(selected = selected, onClick = onClick, label = { Text(label) }, shape = CircleShape)
+}
+
+@Composable
+private fun RowScope.ScopeInputChip(label: String, visible: Boolean, onRemove: () -> Unit) {
+    AnimatedVisibility(
+        visible = visible,
+        enter = expandHorizontally(Motion.standard()) + fadeIn(Motion.standard()),
+        exit = shrinkHorizontally(Motion.standard()) + fadeOut(Motion.exit())
+    ) {
+        InputChip(
+            selected = false,
+            onClick = onRemove,
+            label = { Text(text = label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+            trailingIcon = { Icon(Icons.Filled.Close, contentDescription = null, modifier = Modifier.size(18.dp)) },
+            shape = CircleShape,
+            modifier = Modifier
+                .widthIn(max = 220.dp)
+                .padding(end = HReaderSpacing.space2)
+        )
     }
 }
 

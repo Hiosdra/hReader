@@ -10,11 +10,12 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyItemScope
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -35,6 +36,8 @@ import com.hiosdra.hreader.core.domain.model.ArticleListEntry
 import com.hiosdra.hreader.core.domain.model.ArticleListItem
 import com.hiosdra.hreader.core.domain.model.isRead
 import com.hiosdra.hreader.presentation.theme.HReaderSpacing
+import com.hiosdra.hreader.presentation.theme.Motion
+import com.hiosdra.hreader.presentation.theme.MotionDuration
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -117,7 +120,7 @@ internal fun ArticleListGrouped(
                     key = "day-${separator.date}",
                     contentType = DAY_CONTENT_TYPE
                 ) {
-                    DayHeader(separator.date)
+                    DayHeader(separator.date, animatedRow(readStateAnimationEnabled))
                 }
                 rangeStart = separatorIndex + 1
             }
@@ -140,7 +143,7 @@ internal fun ArticleListGrouped(
                             .padding(24.dp),
                         contentAlignment = Alignment.Center
                     ) {
-                        CircularProgressIndicator()
+                        CircularProgressIndicator(modifier = Modifier.size(24.dp), strokeWidth = 2.dp)
                     }
                 }
 
@@ -202,7 +205,8 @@ private fun LazyListScope.articleRange(
                 entry = item.entry.toArticleRowModel(timeFormatter, unknownFeedTitle),
                 onOpen = onOpen,
                 onCheckedChange = onCheckedChange,
-                readStateAnimationEnabled = readStateAnimationEnabled
+                readStateAnimationEnabled = readStateAnimationEnabled,
+                modifier = animatedRow(readStateAnimationEnabled)
             )
 
             is ArticleListItem.DayHeader -> DayHeader(item.date)
@@ -210,6 +214,17 @@ private fun LazyListScope.articleRange(
         }
     }
 }
+
+private fun LazyItemScope.animatedRow(enabled: Boolean): Modifier =
+    if (enabled) {
+        Modifier.animateItem(
+            fadeInSpec = Motion.standard(),
+            placementSpec = Motion.enter(MotionDuration.SCREEN),
+            fadeOutSpec = Motion.exit()
+        )
+    } else {
+        Modifier
+    }
 
 internal fun <T> List<T>.getIfInBounds(index: Int, upperBound: Int): T? =
     if (index in 0 until upperBound) getOrNull(index) else null
@@ -238,11 +253,11 @@ private fun itemContentType(item: ArticleListItem): String = when (item) {
 }
 
 @Composable
-private fun DayHeader(date: LocalDate) {
+private fun DayHeader(date: LocalDate, modifier: Modifier = Modifier) {
     val locale = LocalLocale.current.platformLocale
     Surface(
         color = MaterialTheme.colorScheme.surfaceContainerLow,
-        modifier = Modifier.fillMaxWidth()
+        modifier = modifier.fillMaxWidth()
     ) {
         Row(
             modifier = Modifier
@@ -251,7 +266,7 @@ private fun DayHeader(date: LocalDate) {
                 .padding(
                     start = HReaderSpacing.space4,
                     end = HReaderSpacing.space4,
-                    top = HReaderSpacing.space3,
+                    top = HReaderSpacing.space2,
                     bottom = HReaderSpacing.space2
                 ),
             verticalAlignment = Alignment.CenterVertically
@@ -266,11 +281,6 @@ private fun DayHeader(date: LocalDate) {
             )
         }
     }
-    HorizontalDivider(
-        thickness = 1.dp,
-        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f),
-        modifier = Modifier.padding(horizontal = HReaderSpacing.space3)
-    )
 }
 
 internal data class ArticleDay(

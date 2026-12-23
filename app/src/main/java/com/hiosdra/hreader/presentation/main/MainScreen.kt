@@ -1,6 +1,7 @@
 package com.hiosdra.hreader.presentation.main
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
@@ -40,7 +41,10 @@ import com.hiosdra.hreader.presentation.feedback.FeedbackKind
 import com.hiosdra.hreader.presentation.feedback.FeedbackRequest
 import com.hiosdra.hreader.presentation.feedback.showFeedback
 import com.hiosdra.hreader.presentation.text.resolve
+import com.hiosdra.hreader.presentation.theme.Motion
 import java.time.Instant
+
+private enum class MainPhase { LOADING, FIRST_SYNC, EMPTY, ARTICLES }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -201,63 +205,70 @@ internal fun MainScreen(
                 )
             }
         ) { paddingValues ->
-            when {
-                refreshState is LoadState.Loading && articles.itemCount == 0 ->
-                    ArticleListSkeleton(modifier = Modifier.padding(paddingValues))
-
-                articles.itemCount == 0 &&
-                    !uiState.hasCompletedSync &&
+            val phase = when {
+                articles.itemCount > 0 -> MainPhase.ARTICLES
+                refreshState is LoadState.Loading -> MainPhase.LOADING
+                !uiState.hasCompletedSync &&
                     uiState.readCount == 0 &&
-                    uiState.syncState == SyncOperationState.RUNNING ->
-                    InitialSyncState(modifier = Modifier.padding(paddingValues))
-
-                articles.itemCount == 0 -> EmptyState(
-                    modifier = Modifier.padding(paddingValues),
-                    model = emptyState,
-                    hasSearchQuery = uiState.searchQuery.isNotBlank(),
-                    showReadArticles = uiState.showReadArticles,
-                    readCount = uiState.readCount,
-                    feedId = feedId,
-                    onClearSearch = { viewModel.updateSearchQuery("") },
-                    onBrowseFeeds = onOpenSubscriptions,
-                    onAddFeed = { navController.navigate(Routes.addFeed()) },
-                    onBack = onLeaveFeed,
-                    onShowAllArticles = {
-                        viewModel.setShowReadArticles(true)
-                        viewModel.updateSearchQuery("")
-                    }
-                )
-
-                else -> PullToRefreshBox(
-                    isRefreshing = uiState.isRefreshing,
-                    onRefresh = {
-                        if (uiState.isOnline) viewModel.refreshFromNetwork()
-                    },
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(paddingValues)
-                ) {
-                    ArticleListGrouped(
-                        items = articles,
-                        modifier = Modifier.fillMaxSize(),
-                        listState = listState,
-                        onOpen = { articleId ->
-                            val query = viewModel.currentQuery().withFeed(feedId, Instant.now())
-                            navController.navigate(
-                                Routes.article(
-                                    feedId = query.feedId,
-                                    startArticleId = articleId,
-                                    includeRead = query.includeRead,
-                                    sessionStartMillis = query.sessionStart.toEpochMilli()
-                                )
-                            )
-                        },
-                        onCheckedChange = viewModel::updateEntryReadStatus,
-                        readStateAnimationEnabled = !uiState.isBulkReadStateUpdating &&
-                            uiState.syncState != com.hiosdra.hreader.core.application.sync.SyncOperationState.RUNNING,
-                        contentPadding = PaddingValues(bottom = dockHeight + 32.dp),
-                        onImpressions = viewModel::recordImpressions,
+                    uiState.syncState == SyncOperationState.RUNNING -> MainPhase.FIRST_SYNC
+                else -> MainPhase.EMPTY
+            }
+            AnimatedContent(
+                targetState = phase,
+                transitionSpec = { Motion.contentFade() },
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(paddingValues),
+                label = "article list phase"
+            ) { shownPhase ->
+                when (shownPhase) {
+                    MainPhase.LOADING -> ArticleListSkeleton()
+                    MainPhase.FIRST_SYNC -> InitialSyncState(modifier = Modifier)
+                    MainPhase.EMPTY -> EmptyState(
+                        modifier = Modifier,
+                        model = emptyState,
+                        hasSearchQuery = uiState.searchQuery.isNotBlank(),
+                        showReadArticles = uiState.showReadArticles,
+                        readCount = uiState.readCount,
+                        feedId = feedId,
+                        onClearSearch = { viewModel.updateSearchQuery("") },
+                        onBrowseFeeds = onOpenSubscriptions,
+                        onAddFeed = { navController.navigate(Routes.addFeed()) },
+                        onBack = onLeaveFeed,
+                        onShowAllArticles = {
+                            viewModel.setShowReadArticles(true)
+                            viewModel.updateSearchQuery("")
+                        }
                     )
+                    MainPhase.ARTICLES -> PullToRefreshBox(
+                        isRefreshing = uiState.isRefreshing,
+                        onRefresh = {
+                            if (uiState.isOnline) viewModel.refreshFromNetwork()
+                        },
+                        modifier = Modifier.fillMaxSize()
+                    ) {
+                        ArticleListGrouped(
+                            items = articles,
+                            modifier = Modifier.fillMaxSize(),
+                            listState = listState,
+                            onOpen = { articleId ->
+                                val query = viewModel.currentQuery().withFeed(feedId, Instant.now())
+                                navController.navigate(
+                                    Routes.article(
+                                        feedId = query.feedId,
+                                        startArticleId = articleId,
+                                        includeRead = query.includeRead,
+                                        sessionStartMillis = query.sessionStart.toEpochMilli()
+                                    )
+                                )
+                            },
+                            onCheckedChange = viewModel::updateEntryReadStatus,
+                            readStateAnimationEnabled = !uiState.isBulkReadStateUpdating &&
+                                uiState.syncState != com.hiosdra.hreader.core.application.sync.SyncOperationState.RUNNING,
+                            contentPadding = PaddingValues(bottom = dockHeight + 32.dp),
+                            onImpressions = viewModel::recordImpressions,
+                        )
+                    }
                 }
             }
         }
