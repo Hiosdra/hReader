@@ -62,7 +62,6 @@ internal fun MainActionDock(
     snackbarHostState: SnackbarHostState,
     onMarkRead: () -> Unit,
     modifier: Modifier = Modifier,
-    markReadVisible: Boolean = true,
     onHeightChanged: (Int) -> Unit = {}
 ) {
     Row(
@@ -80,7 +79,7 @@ internal fun MainActionDock(
         Box(Modifier.size(width = 112.dp, height = 56.dp)) {
             val shownCount = rememberLastNonNull(unreadCount.takeIf { it > 0 }) ?: 0
             androidx.compose.animation.AnimatedVisibility(
-                visible = busy || markReadVisible && unreadCount > 0,
+                visible = busy || unreadCount > 0,
                 enter = Motion.surfaceIn(),
                 exit = Motion.surfaceOut()
             ) {
