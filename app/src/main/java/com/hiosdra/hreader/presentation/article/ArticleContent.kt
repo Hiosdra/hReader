@@ -15,6 +15,11 @@ import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import com.hiosdra.hreader.core.application.content.credibleFeedMinutes
+import com.hiosdra.hreader.core.application.content.readingMinutes
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.derivedStateOf
@@ -84,6 +89,11 @@ internal fun ArticleContent(
     val locale = LocalLocale.current.platformLocale
     val dateText = remember(entry.publishedAt, locale) { formatArticleDate(entry.publishedAt, locale) }
     val readableArticleContent = articleContent
+    val readingMinutes by produceState<Int?>(null, content.content[entry.id], contentState) {
+        value = withContext(Dispatchers.Default) {
+            content.content[entry.id]?.let { visibleReadingMinutes(it, contentState) }
+        }
+    }
     val leadImageUrl = content.leadImages[entry.id]?.takeUnless { imageUrl ->
         readableArticleContent.contains(imageUrl)
     }
@@ -335,6 +345,7 @@ internal fun ArticleContent(
                 ArticleContentHeader(
                     entry = entry,
                     dateText = dateText,
+                    readingMinutes = readingMinutes,
                     contentProvenance = contentProvenance,
                     contentState = contentState,
                     mainImageUrl = leadImageUrl,
@@ -368,7 +379,8 @@ internal fun ArticleContent(
                 ) {
                     ArticleContentHeader(
                         entry = entry,
-                            dateText = dateText,
+                        dateText = dateText,
+                        readingMinutes = readingMinutes,
                         contentProvenance = contentProvenance,
                         contentState = contentState,
                         mainImageUrl = leadImageUrl,
@@ -468,6 +480,12 @@ internal fun ArticleContent(
             ) { zoomImageUrl = null }
         }
     }
+}
+
+internal fun visibleReadingMinutes(html: String, state: ArticleContentLoadState): Int? = when (state) {
+    ArticleContentLoadState.FULL -> readingMinutes(html)
+    ArticleContentLoadState.FALLBACK -> credibleFeedMinutes(readingMinutes(html))
+    else -> null
 }
 
 private fun formatArticleDate(instant: Instant, locale: Locale): String =

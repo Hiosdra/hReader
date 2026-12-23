@@ -24,6 +24,7 @@ import com.hiosdra.hreader.presentation.theme.HReaderSpacing
 internal fun ArticleContentHeader(
     entry: Entry,
     dateText: String,
+    readingMinutes: Int?,
     contentProvenance: ArticleContentProvenance,
     contentState: ArticleContentLoadState,
     mainImageUrl: String?,
@@ -67,7 +68,7 @@ internal fun ArticleContentHeader(
         ArticleMetadata(
             author = entry.author,
             dateText = dateText,
-            readingTimeMinutes = entry.readingTime,
+            readingTimeMinutes = readingMinutes,
             isOnline = isOnline,
             aiProvider = ai.aiProvider,
             aiOverview = ai.aiOverviews[entry.id],

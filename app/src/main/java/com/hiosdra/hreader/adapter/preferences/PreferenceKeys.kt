@@ -48,10 +48,12 @@ internal object AiPreferenceKeys {
 internal object ReaderPreferenceKeys {
     const val PAYWALL_BYPASS_METHOD = "paywall_bypass_method"
     const val BIONIC_READING_ENABLED = "bionic_reading_enabled"
+    const val ARTICLE_TEXT_SCALE = "article_text_scale"
     const val CREDIBILITY_SCORE_ENABLED = "credibility_score_enabled"
 
     val paywallBypassMethod = stringPreferencesKey(PAYWALL_BYPASS_METHOD)
     val bionicReadingEnabled = booleanPreferencesKey(BIONIC_READING_ENABLED)
+    val articleTextScale = floatPreferencesKey(ARTICLE_TEXT_SCALE)
     val credibilityScoreEnabled = booleanPreferencesKey(CREDIBILITY_SCORE_ENABLED)
 }
 

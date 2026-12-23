@@ -9,6 +9,8 @@ interface ReaderPreferences {
     fun getBionicReadingEnabled(): Boolean
     fun setBionicReadingEnabled(enabled: Boolean)
     fun observeBionicReadingEnabled(): Flow<Boolean>
+    fun getArticleTextScale(): Float
+    fun setArticleTextScale(scale: Float)
     fun getCredibilityScoreEnabled(): Boolean
     fun setCredibilityScoreEnabled(enabled: Boolean)
 }

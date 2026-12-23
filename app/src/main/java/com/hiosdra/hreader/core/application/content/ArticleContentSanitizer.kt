@@ -34,6 +34,7 @@ internal fun sanitizeArticleHtml(
 
     val document = Jsoup.parse(html, baseUrl.orEmpty())
     sanitizeArticleDocument(document, embeddedMediaLabel)
+    prepareReaderDocument(document)
     return document.body().html()
 }
 

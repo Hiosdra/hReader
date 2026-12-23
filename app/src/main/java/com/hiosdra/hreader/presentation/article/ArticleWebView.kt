@@ -14,6 +14,7 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import com.hiosdra.hreader.R
+import com.hiosdra.hreader.core.application.content.INLINE_IMAGE_CLASS
 import com.hiosdra.hreader.core.application.port.out.RemoteResourcePolicy
 import com.hiosdra.hreader.core.domain.service.cleanUrl
 import kotlinx.coroutines.Dispatchers
@@ -76,6 +77,7 @@ internal fun ArticleWebView(
     val currentLocalImagePaths = rememberUpdatedState(localImagePaths)
     val currentRemoteResourcePolicy = rememberUpdatedState(remoteResourcePolicy)
     val currentAllowNetworkLoads = rememberUpdatedState(allowNetworkLoads)
+    val hasScrollableBlocks = rememberUpdatedState(remember(articleContent) { hasScrollingBlocks(articleContent) })
     val currentScrollEnabled = rememberUpdatedState(scrollEnabled)
     val currentRestoreScrollY = rememberUpdatedState(restoreScrollY)
     val currentTextScale = rememberUpdatedState(textScale)
@@ -113,6 +115,14 @@ internal fun ArticleWebView(
                 android.view.View.OVER_SCROLL_NEVER
             }
             loadedContentTopInsetPx = contentTopInsetPx
+            onContentSettled = {
+                val plated = platedImageUrls(currentLocalImagePaths.value)
+                if (hasScrollableBlocks.value || plated.isNotEmpty()) {
+                    evaluateTransientJavascript(readerLayoutScript(plated)) { result ->
+                        wideContentRanges = parseWideContentRanges(result)
+                    }
+                }
+            }
             onReadAloudSelection = { text -> currentOnReadAloudFromParagraph.value?.invoke(text) }
         },
         interceptRequest = { view, request ->
@@ -221,19 +231,26 @@ private fun articleHtml(
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <style>
             :root { --text:$textColorHex; --link:$linkColorHex; --code:$codeBg; --rule:$ruleColor; }
-            body { font-family: system-ui,-apple-system,Roboto,sans-serif; font-size:16px; line-height:1.6; margin:0; padding:${contentTopInsetCssPx}px 0 32px 0; color:var(--text); background:transparent; }
+            body { font-family: system-ui,-apple-system,Roboto,sans-serif; font-size:16px; line-height:1.6; overflow-wrap:break-word; margin:0; padding:${contentTopInsetCssPx}px 0 32px 0; color:var(--text); background:transparent; }
             h1,h2,h3 { line-height:1.25; margin:1.4em 0 .6em; }
             h1 { font-size:1.5em; }
             h2 { font-size:1.3em; }
             h3 { font-size:1.15em; }
             p, li { margin:0 0 1em; }
+            div, section, article, figure, p, ul, ol, blockquote { max-width:100% !important; box-sizing:border-box; }
             figure img:not([height]), body > img:first-child:not([height]) { width:100%; aspect-ratio:auto 16/9; object-fit:contain; }
             img, video, figure { max-width:100%; height:auto; border-radius:12px; display:block; margin:16px auto; }
+            img[src*=".svg"] { background:$IMAGE_PLATE_CSS_COLOR; }
+            img.$INLINE_IMAGE_CLASS { display:inline-block; width:auto; height:1.25em; max-width:none; margin:0 .1em; border-radius:0; background:none; vertical-align:-.25em; }
+            figure { margin-left:0; margin-right:0; }
+            figcaption { margin:-6px 0 20px; font-size:.85em; line-height:1.45; opacity:.72; }
             pre { overflow:auto; padding:12px; background:var(--code); border-radius:10px; font-size:.85em; }
             code { background:var(--code); padding:2px 5px; border-radius:6px; }
+            pre code { padding:0; background:none; }
             blockquote { margin:16px 0; padding:4px 16px; border-left:4px solid var(--link); opacity:.9; }
-            a { color:var(--link); text-decoration:underline; }
-            table { border-collapse:collapse; width:100%; margin:16px 0; }
+            blockquote > :last-child { margin-bottom:0; }
+            a { color:var(--link); text-decoration:underline; text-decoration-thickness:1px; text-underline-offset:3px; }
+            table { display:block; border-collapse:collapse; width:auto; max-width:100%; overflow-x:auto; margin:16px 0; font-size:.92em; line-height:1.45; }
             th,td { border:1px solid var(--rule); padding:6px 8px; text-align:left; }
             ul,ol { padding-left:1.25em; }
             hr { border:none; height:1px; background:var(--rule); margin:32px 0; }

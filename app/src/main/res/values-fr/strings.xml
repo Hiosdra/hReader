@@ -79,7 +79,8 @@
     <string name="article_mark_all_feeds_read_up_to_here">Marquer tous les flux comme lus jusqu’ici</string>
     <string name="article_no_content">Aucun contenu disponible</string>
     <string name="article_decrease_text_size">Réduire la taille du texte</string>
-    <string name="article_reset_text_size">Réinitialiser la taille du texte (%1$d%%)</string>
+    <string name="article_text_size">Taille du texte</string>
+    <string name="article_reset_text_size">Par défaut</string>
     <string name="article_increase_text_size">Augmenter la taille du texte</string>
     <string name="article_read">Lu</string>
     <string name="article_unread">Non lu</string>

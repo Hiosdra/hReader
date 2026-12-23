@@ -79,7 +79,8 @@
     <string name="article_mark_all_feeds_read_up_to_here">将所有 Feed 截止到这里的文章标记为已读</string>
     <string name="article_no_content">没有可用内容</string>
     <string name="article_decrease_text_size">减小文字大小</string>
-    <string name="article_reset_text_size">重置文字大小（%1$d%%）</string>
+    <string name="article_text_size">文字大小</string>
+    <string name="article_reset_text_size">默认</string>
     <string name="article_increase_text_size">增大文字大小</string>
     <string name="article_read">已读</string>
     <string name="article_unread">未读</string>

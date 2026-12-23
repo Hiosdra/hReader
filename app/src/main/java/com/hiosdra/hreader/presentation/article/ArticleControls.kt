@@ -44,7 +44,6 @@ import com.hiosdra.hreader.core.application.paywall.PaywallBypassMethod
 import com.hiosdra.hreader.core.domain.model.isRead
 import com.hiosdra.hreader.R
 import com.hiosdra.hreader.presentation.theme.Motion
-import kotlin.math.roundToInt
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -56,10 +55,7 @@ internal fun ArticleTopBar(
     isWebViewMode: Boolean,
     canUseWebView: Boolean,
     isRead: Boolean,
-    textScale: Float,
-    onDecreaseTextScale: () -> Unit,
-    onResetTextScale: () -> Unit,
-    onIncreaseTextScale: () -> Unit,
+    onOpenTextSize: () -> Unit,
     onToggleRead: () -> Unit,
     onBack: () -> Unit,
     onToggleWebView: () -> Unit,
@@ -211,32 +207,12 @@ internal fun ArticleTopBar(
                     if (listSize > 0) {
                         HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
                         DropdownMenuItem(
-                            text = { Text(stringResource(R.string.article_decrease_text_size)) },
+                            text = { Text(stringResource(R.string.article_text_size)) },
                             onClick = {
                                 overflowExpanded.value = false
-                                onDecreaseTextScale()
+                                onOpenTextSize()
                             },
-                            enabled = textScale > MIN_ARTICLE_TEXT_SCALE,
-                            leadingIcon = { Text("A−") }
-                        )
-                        DropdownMenuItem(
-                            text = {
-                                Text(stringResource(R.string.article_reset_text_size, (textScale * 100).roundToInt()))
-                            },
-                            onClick = {
-                                overflowExpanded.value = false
-                                onResetTextScale()
-                            },
-                            leadingIcon = { Text("A") }
-                        )
-                        DropdownMenuItem(
-                            text = { Text(stringResource(R.string.article_increase_text_size)) },
-                            onClick = {
-                                overflowExpanded.value = false
-                                onIncreaseTextScale()
-                            },
-                            enabled = textScale < MAX_ARTICLE_TEXT_SCALE,
-                            leadingIcon = { Text("A+") }
+                            leadingIcon = { Icon(painterResource(R.drawable.ic_format_size_24), contentDescription = null) }
                         )
                     }
                 }

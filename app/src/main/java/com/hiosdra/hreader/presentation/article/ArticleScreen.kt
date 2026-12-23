@@ -57,7 +57,6 @@ import kotlinx.coroutines.launch
 
 internal const val MIN_ARTICLE_TEXT_SCALE = 0.85f
 internal const val MAX_ARTICLE_TEXT_SCALE = 1.35f
-private const val ARTICLE_TEXT_SCALE_STEP = 0.1f
 internal const val FEED_PAGER_SNAP_POSITIONAL_THRESHOLD = 0.72f
 internal const val WEB_PAGER_SNAP_POSITIONAL_THRESHOLD = 0.85f
 internal const val READING_POSITION_SAMPLE_MILLIS = 400L
@@ -110,7 +109,8 @@ fun ArticleScreen(
         { effect -> effectChannel.trySend(effect) }
     }
     var isWebViewMode by remember { mutableStateOf(false) }
-    var textScale by rememberSaveable { mutableFloatStateOf(1f) }
+    val textScale = displayPreferences.textScale
+    var textSizeSheetVisible by rememberSaveable { mutableStateOf(false) }
     var pagerPositioned by remember { mutableStateOf(false) }
     val snackbarHostState = remember { SnackbarHostState() }
     val feedbackScope = rememberCoroutineScope()
@@ -316,7 +316,6 @@ fun ArticleScreen(
         isWebViewMode = currentWebViewActive,
         canUseWebView = currentWebViewAvailable,
         isRead = currentEntry?.isRead == true,
-        textScale = textScale,
         ttsContentState = ttsContentState,
         isTtsActive = ttsState.articleId != null,
         isOnline = content.isOnline,
@@ -326,13 +325,7 @@ fun ArticleScreen(
         markUnreadAsReadUpToLabel = markUnreadAsReadUpToLabel
     )
     val topBarActions = ArticleScreenTopBarActions(
-        onDecreaseTextScale = {
-            textScale = (textScale - ARTICLE_TEXT_SCALE_STEP).coerceAtLeast(MIN_ARTICLE_TEXT_SCALE)
-        },
-        onResetTextScale = { textScale = 1f },
-        onIncreaseTextScale = {
-            textScale = (textScale + ARTICLE_TEXT_SCALE_STEP).coerceAtMost(MAX_ARTICLE_TEXT_SCALE)
-        },
+        onOpenTextSize = { textSizeSheetVisible = true },
         onToggleRead = { viewModel.toggleReadStatus(navigation.currentIndex) },
         onBack = { navController.popBackStack() },
         onToggleWebView = {
@@ -467,6 +460,13 @@ fun ArticleScreen(
             onDismissPaywallPicker = { paywallMethodPickerVisible = false }
         )
     )
+    if (textSizeSheetVisible) {
+        ArticleTextSizeSheet(
+            textScale = textScale,
+            onTextScaleChange = viewModel::setTextScale,
+            onDismiss = { textSizeSheetVisible = false }
+        )
+    }
 }
 
 @Composable

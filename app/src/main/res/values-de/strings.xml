@@ -85,7 +85,8 @@
     <string name="article_mark_all_feeds_read_up_to_here">Alle Feeds bis hier als gelesen markieren</string>
     <string name="article_no_content">Kein Inhalt verfügbar</string>
     <string name="article_decrease_text_size">Text verkleinern</string>
-    <string name="article_reset_text_size">Textgröße zurücksetzen (%1$d%%)</string>
+    <string name="article_text_size">Textgröße</string>
+    <string name="article_reset_text_size">Standard</string>
     <string name="article_increase_text_size">Text vergrößern</string>
     <string name="article_read">Gelesen</string>
     <string name="article_unread">Ungelesen</string>

@@ -79,7 +79,8 @@
     <string name="article_mark_all_feeds_read_up_to_here">Tüm feedleri buraya kadar okundu olarak işaretle</string>
     <string name="article_no_content">Kullanılabilir içerik yok</string>
     <string name="article_decrease_text_size">Metin boyutunu küçült</string>
-    <string name="article_reset_text_size">Metin boyutunu sıfırla (%1$d%%)</string>
+    <string name="article_text_size">Metin boyutu</string>
+    <string name="article_reset_text_size">Varsayılan</string>
     <string name="article_increase_text_size">Metin boyutunu büyüt</string>
     <string name="article_read">Okundu</string>
     <string name="article_unread">Okunmadı</string>

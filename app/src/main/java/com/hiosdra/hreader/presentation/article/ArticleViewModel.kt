@@ -95,6 +95,12 @@ class ArticleViewModel(
         _displayPreferences.value = displayPreferencesUseCase.current()
     }
 
+    fun setTextScale(scale: Float) {
+        val bounded = scale.coerceIn(MIN_ARTICLE_TEXT_SCALE, MAX_ARTICLE_TEXT_SCALE)
+        _displayPreferences.update { it.copy(textScale = bounded) }
+        displayPreferencesUseCase.setTextScale(bounded)
+    }
+
     fun setCurrentIndex(index: Int) {
         _uiState.update { state ->
             val arrivedAt = state.navigation.entries.getOrNull(index)?.id

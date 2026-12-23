@@ -20,7 +20,6 @@ internal data class ArticleScreenTopBarState(
     val isWebViewMode: Boolean,
     val canUseWebView: Boolean,
     val isRead: Boolean,
-    val textScale: Float,
     val ttsContentState: ArticleTtsContentState?,
     val isTtsActive: Boolean,
     val isOnline: Boolean,
@@ -31,9 +30,7 @@ internal data class ArticleScreenTopBarState(
 )
 
 internal data class ArticleScreenTopBarActions(
-    val onDecreaseTextScale: () -> Unit,
-    val onResetTextScale: () -> Unit,
-    val onIncreaseTextScale: () -> Unit,
+    val onOpenTextSize: () -> Unit,
     val onToggleRead: () -> Unit,
     val onBack: () -> Unit,
     val onToggleWebView: () -> Unit,
@@ -61,10 +58,7 @@ internal fun ArticleScreenTopBar(
             isWebViewMode = state.isWebViewMode,
             canUseWebView = state.canUseWebView,
             isRead = state.isRead,
-            textScale = state.textScale,
-            onDecreaseTextScale = actions.onDecreaseTextScale,
-            onResetTextScale = actions.onResetTextScale,
-            onIncreaseTextScale = actions.onIncreaseTextScale,
+            onOpenTextSize = actions.onOpenTextSize,
             onToggleRead = actions.onToggleRead,
             onBack = actions.onBack,
             onToggleWebView = actions.onToggleWebView,

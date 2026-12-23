@@ -6,6 +6,7 @@ import com.hiosdra.hreader.BuildConfig
 import com.hiosdra.hreader.adapter.persistence.room.dao.ArticleImageDao
 import com.hiosdra.hreader.adapter.persistence.room.entity.ArticleImage
 import com.hiosdra.hreader.core.application.port.out.ArticleImageStore
+import com.hiosdra.hreader.core.application.port.out.PLATED_IMAGE_SUFFIX
 import com.hiosdra.hreader.core.application.port.out.SyncPreferences
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -59,7 +60,9 @@ internal class ArticleImageRepository(
             var target: File? = null
             try {
                 val downloaded = downloader.download(imageUrl, staging) ?: return@withContext
-                val targetFile = files.target(imageId, getFileExtension(downloaded.contentType, imageUrl))
+                val plated = plateDarkTransparentImage(staging, downloaded.contentType)
+                val extension = if (plated) PLATED_IMAGE_SUFFIX else getFileExtension(downloaded.contentType, imageUrl)
+                val targetFile = files.target(imageId, extension)
                 target = targetFile
                 storageMutex.withLock {
                     files.move(staging, targetFile)
@@ -69,9 +72,9 @@ internal class ArticleImageRepository(
                             entryId = entryId,
                             originalUrl = imageUrl,
                             localFilePath = targetFile.absolutePath,
-                            mimeType = downloaded.contentType,
+                            mimeType = if (plated) "image/png" else downloaded.contentType,
                             downloadedAt = Instant.now(),
-                            fileSize = downloaded.fileSize
+                            fileSize = if (plated) targetFile.length() else downloaded.fileSize
                         )
                     )
                     stored = true
