@@ -70,6 +70,66 @@ class ArticleSyncEngineIntegrationTest {
         assertEquals((1..1100).map { it.toString() }.toSet(), dao.getSyncedUnreadIds().toSet())
     }
 
+    @Test
+    fun `an article arriving while the inbox downloads does not discard the sync`() = runBlocking {
+        val feed = Feed(1L, "Feed", "https://example.com", "https://example.com/feed.xml")
+        fixture.backend.feeds = listOf(feed)
+        fixture.backend.unreadCounts = mapOf(1L to 3)
+        fixture.backend.unreadCountsAfterDownload = mapOf(1L to 4, 2L to 1)
+        fixture.backend.unreadPage = { EntriesPage((1L..3L).map { entry(it, feed) }, null) }
+
+        fixture.engine.refreshArticles(forceFullSync = true)
+
+        assertEquals(listOf("1", "2", "3"), fixture.database.articleRecordDao().getAllIds().sorted())
+    }
+
+    @Test
+    fun `an article read elsewhere while the inbox downloads does not discard the sync`() = runBlocking {
+        val feed = Feed(1L, "Feed", "https://example.com", "https://example.com/feed.xml")
+        fixture.backend.feeds = listOf(feed)
+        fixture.backend.unreadCounts = mapOf(1L to 4)
+        fixture.backend.unreadCountsAfterDownload = mapOf(1L to 3)
+        fixture.backend.unreadPage = { EntriesPage((1L..3L).map { entry(it, feed) }, null) }
+
+        fixture.engine.refreshArticles(forceFullSync = true)
+
+        assertEquals(3, fixture.database.articleRecordDao().getAllIds().size)
+    }
+
+    @Test
+    fun `read articles reach the server even when the download fails`() = runBlocking {
+        val feed = Feed(1L, "Feed", null, "https://example.com/feed")
+        fixture.database.feedDao().insertFeeds(listOf(feed.toArticleFeedEntity()))
+        fixture.database.articleRecordDao()
+            .insertArticles(listOf(article("1", ArticleStatus.READ).copy(pendingSync = true)))
+        fixture.backend.failFeeds = true
+        val uploaded = mutableListOf<Long>()
+        fixture.backend.statusUpdater = { ids, _ -> uploaded += ids }
+
+        val error = runCatching { fixture.engine.refreshArticles(forceFullSync = false) }.exceptionOrNull()
+
+        assertTrue(error is java.io.IOException)
+        assertEquals(listOf(1L), uploaded)
+        assertTrue(fixture.database.pendingChangeDao().getPendingStatuses().isEmpty())
+    }
+
+    @Test
+    fun `a refused status upload is reported and stays queued`() = runBlocking {
+        val feed = Feed(1L, "Feed", null, "https://example.com/feed")
+        fixture.database.feedDao().insertFeeds(listOf(feed.toArticleFeedEntity()))
+        fixture.database.articleRecordDao()
+            .insertArticles(listOf(article("1", ArticleStatus.READ).copy(pendingSync = true)))
+        fixture.backend.feeds = listOf(feed)
+        val refusal = java.io.IOException("refused")
+        fixture.backend.statusUpdater = { _, _ -> throw refusal }
+
+        val result = fixture.engine.refreshArticles(forceFullSync = true)
+
+        assertTrue(result.isPartial)
+        assertEquals(refusal, result.statusUploadError)
+        assertEquals(1, fixture.database.pendingChangeDao().getPendingStatuses().size)
+    }
+
     @After
     fun tearDown() {
         fixture.database.close()
@@ -429,6 +489,7 @@ private class EngineFixture(context: Context) {
 }
 
 private class TestFeedBackend : FeedBackend {
+    override val reportsReadChanges = true
     var feeds: List<Feed> = emptyList()
     var unreadPage: suspend (String?) -> EntriesPage = { EntriesPage(emptyList(), null) }
     var incrementalPage: EntriesPage = EntriesPage(emptyList(), null)
@@ -458,7 +519,10 @@ private class TestFeedBackend : FeedBackend {
     }
 
     var unreadCounts: Map<Long, Int> = emptyMap()
-    override suspend fun getUnreadCounts(): Map<Long, Int> = unreadCounts
+    var unreadCountsAfterDownload: Map<Long, Int>? = null
+    private var unreadCountCalls = 0
+    override suspend fun getUnreadCounts(): Map<Long, Int> =
+        if (unreadCountCalls++ == 0) unreadCounts else unreadCountsAfterDownload ?: unreadCounts
 
     override suspend fun createFeed(feedUrl: String) = Unit
 

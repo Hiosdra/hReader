@@ -57,7 +57,10 @@ class BriefingScreenTest {
         val vm = BriefingViewModel(-1L, useCase)
         compose.setContent {
             HReaderTheme {
-                BriefingScreen(vm, {}, { _, _, _ -> }, { assertEquals(lead.id, it) })
+                BriefingScreen(vm, {}, { _, _, _ -> }, { id, order ->
+                    assertEquals(lead.id, id)
+                    assertEquals(listOf(lead.id), order)
+                })
             }
         }
     }

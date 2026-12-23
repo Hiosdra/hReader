@@ -54,7 +54,6 @@
     <string name="main_all_articles">Wszystkie artykuły</string>
     <string name="main_feeds">Kanały</string>
     <string name="main_close_search">Zamknij wyszukiwanie</string>
-    <string name="main_show_all_articles">Pokaż wszystkie artykuły</string>
     <string name="main_unread_only">Tylko nieprzeczytane</string>
     <string name="main_show_read_articles">Pokaż przeczytane artykuły (%1$d)</string>
     <string name="main_title_with_unread_count">%1$s  •  %2$d</string>
@@ -63,7 +62,6 @@
     <string name="main_scope_unread">Nieprzeczytane</string>
     <string name="main_scope_all">Wszystkie</string>
     <string name="main_scope_search">Wyszukiwanie: %1$s</string>
-    <string name="main_clear_filters">Wyczyść filtry</string>
     <string name="main_clear_search">Wyczyść wyszukiwanie</string>
     <plurals name="main_mark_articles_read">
         <item quantity="one">Oznacz %1$d artykuł jako przeczytany</item>
@@ -72,9 +70,7 @@
         <item quantity="other">Oznacz %1$d artykułów jako przeczytanych</item>
     </plurals>
     <string name="main_could_not_read_stored_articles">Nie można odczytać zapisanych artykułów</string>
-    <string name="main_offline_refresh">Brak połączenia — połącz się z siecią, aby odświeżyć.</string>
     <string name="main_nothing_matches_search">Nic nie pasuje do wyszukiwania</string>
-    <string name="main_no_unread_articles">Brak nieprzeczytanych artykułów w tym zakresie</string>
     <string name="main_all_caught_up">Wszystko przeczytane</string>
     <string name="main_all_caught_up_message">Na razie nie ma nic nowego. Nowe artykuły pojawią się tutaj po kolejnej synchronizacji.</string>
     <string name="main_show_all_from_empty">Pokaż wszystkie artykuły</string>
@@ -203,7 +199,6 @@
     <string name="article_share_image">Udostępnij obraz</string>
     <string name="article_copied">Skopiowano</string>
     <string name="article_image_downloaded">Obraz pobrano</string>
-    <string name="article_downloading">Pobieranie</string>
     <string name="article_download_failed">Nie można rozpocząć pobierania</string>
     <string name="article_image">Obraz</string>
     <string name="article_link">Link</string>
@@ -244,7 +239,6 @@
     <string name="feeds_details">Szczegóły kanału</string>
     <string name="feeds_not_found">Nie znaleziono kanału.</string>
     <string name="feeds_detail_title">Szczegóły kanału</string>
-    <string name="feeds_label_value">%1$s: %2$s</string>
     <string name="feeds_site_url">URL witryny</string>
     <string name="feeds_feed_url">URL kanału</string>
     <string name="feeds_preload_ai_overview">Wstępnie generuj podsumowania AI</string>
@@ -314,15 +308,12 @@
     <string name="licenses_load_error">Nie można wczytać tego dokumentu.</string>
     <string name="settings_rss_server">Serwer RSS</string>
     <string name="settings_sync">Synchronizacja</string>
-    <string name="settings_offline_reading">Czytanie offline</string>
     <string name="settings_reading_experience">Czytanie</string>
-    <string name="settings_group_reading_summary">Wygląd tekstu, głos i opcje linków</string>
     <string name="settings_bionic_reading">Czytanie bioniczne</string>
     <string name="settings_state_enabled">Włączone</string>
     <string name="settings_state_disabled">Wyłączone</string>
     <string name="settings_bionic_reading_description">Wyróżniaj fragmenty słów, aby czytać szybciej</string>
     <string name="settings_ai_features">AI w chmurze</string>
-    <string name="settings_group_ai_summary">Podsumowania chmurowe i sygnały wiarygodności</string>
     <string name="settings_show_credibility_chip">Pokazuj sygnały do weryfikacji</string>
     <string name="settings_credibility_description">Dodaje do każdego artykułu oznaczenie z sygnałami AI dotyczącymi źródeł, tonu i równowagi tekstu</string>
     <string name="settings_rating_meaning">Jak czytać sygnały:</string>
@@ -330,15 +321,12 @@
 • Mieszane sygnały: zweryfikuj przed użyciem
 • Słabe sygnały: sensacyjne lub niepoparte twierdzenia</string>
     <string name="settings_credibility_disclaimer">To ocena AI tekstu artykułu, a nie fact-checking — model nie może przeglądać internetu ani weryfikować twierdzeń. Lokalny model zachowuje artykuł na urządzeniu; OpenRouter wysyła go do wybranego dostawcy i przechowuje wynik do ponownej analizy.</string>
-    <string name="ai_backend_summary_label">Backend</string>
-    <string name="article_ai_on_device_processing">AI na urządzeniu — tekst artykułu pozostaje na tym urządzeniu i działa offline, gdy model jest gotowy.</string>
     <string name="article_ai_cloud_summary_privacy">Tekst artykułu wyślemy po potwierdzeniu.</string>
     <string name="article_ai_cloud_confirmation_title">Wysłać tekst artykułu do chmurowego AI?</string>
     <string name="article_ai_cloud_summary_confirmation">Tekst artykułu opuści to urządzenie i zostanie wysłany do wybranego dostawcy OpenRouter, aby wygenerować krótki przegląd. Kontynuować?</string>
     <string name="article_ai_cloud_credibility_confirmation">Tekst artykułu opuści to urządzenie i zostanie wysłany do wybranego dostawcy OpenRouter, aby utworzyć sygnały do weryfikacji. Kontynuować?</string>
     <string name="article_ai_cloud_confirm">Wyślij i kontynuuj</string>
     <string name="settings_local_ai">AI na urządzeniu</string>
-    <string name="settings_group_local_ai_summary">Opcjonalny model na urządzeniu i pobieranie</string>
     <string name="ai_gemma_model_name">Gemma 4 E2B</string>
     <string name="ai_gemma_model_description">Działa na urządzeniu przez LiteRT-LM. Treść artykułu nie jest wysyłana do dostawcy chmurowego.</string>
     <string name="ai_model_size">Rozmiar pobierania: %.1f GB</string>
@@ -366,7 +354,6 @@
     <string name="settings_model">Model</string>
     <string name="settings_model_missing">Ten model jest niedostępny. Pobierz go albo wybierz inny.</string>
     <string name="settings_privacy_diagnostics">Prywatność i diagnostyka</string>
-    <string name="settings_group_privacy_summary">Raporty błędów, wydajność i lokalna pamięć</string>
     <string name="settings_group_expand">Rozwiń sekcję</string>
     <string name="settings_group_collapse">Zwiń sekcję</string>
     <string name="settings_group_expanded">Rozwinięta</string>
@@ -593,7 +580,6 @@ Zsynchronizuj artykuły, aby zobaczyć statystyki.</string>
     <string name="tts_changes_next_start">Zmiany zaczną obowiązywać przy następnym uruchomieniu czytania.</string>
     <string name="tts_reset_settings">Przywróć ustawienia głosu</string>
     <string name="tts_setting_value">%1$s · %2$s</string>
-    <string name="tts_integer_value">%1$s · %2$d</string>
     <string name="tts_decrease">−</string>
     <string name="tts_increase">+</string>
     <string name="tts_no_article_text">Brak tekstu artykułu do przeczytania.</string>
@@ -662,18 +648,10 @@ Zsynchronizuj artykuły, aby zobaczyć statystyki.</string>
     <string name="sync_content_failed">Synchronizacja artykułów nie powiodła się.</string>
     <string name="sync_article_content_failed">Nie udało się pobrać treści artykułów.</string>
     <string name="settings_network_metrics">Sieć: %1$d żądań, %2$d błędów, przesłano %3$d B, %4$d B/s, średnio %5$d ms, maks. %6$d równolegle.</string>
-    <string name="main_travel_mode">Tryb podróży</string>
     <string name="offline_download_partial">%1$d elementów offline jest nadal niekompletnych. Ponów próbę, aby uzupełnić braki.</string>
     <string name="travel_mode_title">Tryb podróży</string>
     <string name="travel_mode_download_options">Opcje pobierania</string>
     <string name="travel_mode_download_details">Szczegóły pobierania</string>
-    <string name="travel_mode_presets">Wybierz, co zachować</string>
-    <string name="travel_mode_presets_description">Te ustawienia korzystają z istniejącego celu offline: najpierw pobierają nieprzeczytane artykuły, a potem ostatnio przeczytane, aż do wybranej łącznej liczby.</string>
-    <string name="travel_mode_preset_unread">Tylko nieprzeczytane</string>
-    <string name="travel_mode_preset_200">Do 200</string>
-    <string name="travel_mode_preset_500">Do 500</string>
-    <string name="travel_mode_preset_1000">Do 1000</string>
-    <string name="travel_mode_unavailable_selection">Ustawienia dla oznaczonych i wybranych kanałów nie są dostępne w obecnym kontrakcie celu offline, więc ten ekran nie udaje, że je oferuje.</string>
     <string name="travel_mode_estimate_title">Przed rozpoczęciem</string>
     <string name="travel_mode_estimate_network">Szacowany dodatkowy transfer: %1$s</string>
     <string name="travel_mode_estimate_storage">Szacowane dodatkowe miejsce: %1$s</string>
@@ -688,7 +666,6 @@ Zsynchronizuj artykuły, aby zobaczyć statystyki.</string>
     <string name="travel_mode_offline_required">Połącz się z siecią skonfigurowanego serwera, aby przygotować pobieranie. Zapisane treści pozostają dostępne offline.</string>
     <string name="travel_mode_snapshot_title">Zapisane strony są statycznymi migawkami</string>
     <string name="travel_mode_snapshot_description">JavaScript, logowanie lub pliki cookie, paywalle, formularze, aktualizacje na żywo, osadzone ramki i multimedia strumieniowe mogą nie działać offline. Zewnętrzne odnośniki pozostają odnośnikami; czytnik nigdy po cichu nie włącza nieograniczonego dostępu do sieci offline.</string>
-    <string name="travel_mode_advanced">Zaawansowane sterowanie trybem offline</string>
     <string name="secret_configured">Skonfigurowano</string>
     <string name="secret_not_configured">Nie skonfigurowano</string>
     <string name="secret_editor_placeholder">Wpisz sekret</string>
@@ -711,4 +688,6 @@ Zsynchronizuj artykuły, aby zobaczyć statystyki.</string>
     <string name="licenses_document_libraries">Biblioteki</string>
     <string name="licenses_document_models">Modele</string>
     <string name="licenses_document_voices">Głosy</string>
+    <string name="article_no_longer_available">Tego artykułu nie ma już na urządzeniu. Wróć do listy i wybierz inny.</string>
+    <string name="sync_health_stage_status_upload">wysyłanie przeczytanych</string>
 </resources>

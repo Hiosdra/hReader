@@ -50,7 +50,6 @@
     <string name="main_all_articles">すべての記事</string>
     <string name="main_feeds">フィード</string>
     <string name="main_close_search">検索を閉じる</string>
-    <string name="main_show_all_articles">すべての記事を表示</string>
     <string name="main_unread_only">未読のみ</string>
     <string name="main_show_read_articles">既読の記事を表示（%1$d）</string>
     <string name="main_title_with_unread_count">%1$s  •  %2$d</string>
@@ -59,7 +58,6 @@
     <string name="main_clear_search">検索を消去</string>
     <plurals name="main_mark_articles_read"><item quantity="other">%1$d 件の記事を既読にする</item></plurals>
     <string name="main_could_not_read_stored_articles">保存された記事を読み込めませんでした</string>
-    <string name="main_offline_refresh">オフラインです。更新するにはネットワークに接続してください。</string>
     <string name="main_nothing_matches_search">検索結果がありません</string>
     <string name="main_no_articles">記事はまだありません</string>
     <string name="main_no_feed_articles">このフィードの記事はありません</string>
@@ -174,7 +172,6 @@
     <string name="article_share_image">画像を共有</string>
     <string name="article_copied">コピーしました</string>
     <string name="article_image_downloaded">画像をダウンロードしました</string>
-    <string name="article_downloading">ダウンロード中</string>
     <string name="article_download_failed">ダウンロードを開始できませんでした</string>
     <string name="article_image">画像</string>
     <string name="article_link">リンク</string>
@@ -213,7 +210,6 @@
     <string name="feeds_details">フィードの詳細</string>
     <string name="feeds_not_found">フィードが見つかりません。</string>
     <string name="feeds_detail_title">フィードの詳細</string>
-    <string name="feeds_label_value">%1$s：%2$s</string>
     <string name="feeds_site_url">サイトURL</string>
     <string name="feeds_feed_url">フィードURL</string>
     <string name="feeds_preload_ai_overview">AI概要を事前生成</string>
@@ -279,7 +275,6 @@
     <string name="licenses_load_error">この文書を読み込めませんでした。</string>
     <string name="settings_rss_server">RSSサーバー</string>
     <string name="settings_sync">同期</string>
-    <string name="settings_offline_reading">オフライン閲覧</string>
     <string name="settings_reading_experience">読書体験</string>
     <string name="settings_bionic_reading">バイオニックリーディング</string>
     <string name="settings_state_enabled">オン</string>
@@ -291,8 +286,6 @@
     <string name="settings_rating_meaning">兆候の読み方：</string>
     <string name="settings_rating_values">• 強い兆候：出典があり、根拠があり、バランスが取れている\n• 判断が分かれる兆候：利用する前に確認\n• 弱い兆候：扇情的または根拠のない主張</string>
     <string name="settings_credibility_disclaimer">これは記事本文に対するAIの印象であり、ファクトチェックではありません。モデルはウェブを閲覧したり主張を検証したりできません。ローカルモデルは記事を端末内に保持し、OpenRouterは選択したプロバイダーへ送信して再分析まで結果をキャッシュします。</string>
-    <string name="ai_backend_summary_label">バックエンド</string>
-    <string name="article_ai_on_device_processing">端末上のAI — モデルの準備ができていれば、記事本文は端末内に留まりオフラインで動作します。</string>
     <string name="article_ai_cloud_summary_privacy">記事本文は確認後に送信されます。</string>
     <string name="article_ai_cloud_confirmation_title">記事本文をクラウドAIに送信しますか？</string>
     <string name="article_ai_cloud_summary_confirmation">記事本文はこの端末から送信され、選択した OpenRouter プロバイダーで短い概要を生成します。続行しますか？</string>
@@ -497,7 +490,6 @@
     <string name="tts_changes_next_start">変更は次回の読み上げ開始時に適用されます。</string>
     <string name="tts_reset_settings">音声設定をリセット</string>
     <string name="tts_setting_value">%1$s · %2$s</string>
-    <string name="tts_integer_value">%1$s · %2$d</string>
     <string name="tts_decrease">−</string>
     <string name="tts_increase">+</string>
     <string name="tts_no_article_text">読み上げる記事本文がありません。</string>
@@ -567,36 +559,22 @@
     <string name="main_scope_unread">未読</string>
     <string name="main_scope_all">すべて</string>
     <string name="main_scope_search">検索: %1$s</string>
-    <string name="main_clear_filters">フィルターをクリア</string>
-    <string name="main_no_unread_articles">この範囲に未読の記事はありません</string>
     <string name="main_all_caught_up">すべて確認しました</string>
     <string name="main_all_caught_up_message">今は新しい記事はありません。次回の同期後に新しい記事がここに表示されます。</string>
     <string name="main_show_all_from_empty">すべての記事を表示</string>
     <string name="main_syncing_first_time">初回同期を実行中です。ダウンロードが完了すると記事がここに表示されます。</string>
     <string name="onboarding_optional_settings">任意設定</string>
     <string name="onboarding_optional_settings_summary">AI 要約は後から設定できます</string>
-    <string name="settings_group_reading_summary">テキスト表示、音声、リンクのオプション</string>
-    <string name="settings_group_ai_summary">クラウド要約と信頼性シグナル</string>
-    <string name="settings_group_local_ai_summary">任意の端末内モデルとダウンロード設定</string>
-    <string name="settings_group_privacy_summary">エラーレポート、パフォーマンスデータ、ローカルキャッシュ</string>
     <string name="settings_group_expand">セクションを展開</string>
     <string name="settings_group_collapse">セクションを折りたたむ</string>
     <string name="settings_group_expanded">展開済み</string>
     <string name="settings_group_collapsed">折りたたみ済み</string>
     <string name="settings_operation_article_reconciliation">記事の照合</string>
     <string name="settings_network_metrics">ネットワーク: %1$d件のリクエスト、%2$d件のエラー、%3$d B転送、%4$d B/s、平均%5$d ms、最大同時実行数%6$d。</string>
-    <string name="main_travel_mode">旅行モード</string>
     <string name="offline_download_partial">%1$d 個のオフライン項目がまだ未完了です。不足分を補うには再試行してください。</string>
     <string name="travel_mode_title">旅行モード</string>
     <string name="travel_mode_download_options">ダウンロード設定</string>
     <string name="travel_mode_download_details">ダウンロードの詳細</string>
-    <string name="travel_mode_presets">保存する内容を選択</string>
-    <string name="travel_mode_presets_description">これらのプリセットは既存のオフライン対象を使用します。未読の記事を優先し、選択した合計数になるまで最近読んだ記事を追加します。</string>
-    <string name="travel_mode_preset_unread">未読のみ</string>
-    <string name="travel_mode_preset_200">最大200</string>
-    <string name="travel_mode_preset_500">最大500</string>
-    <string name="travel_mode_preset_1000">最大1,000</string>
-    <string name="travel_mode_unavailable_selection">現在のオフライン対象の契約ではスター付きと選択フィードのプリセットを利用できないため、この画面では提供していません。</string>
     <string name="travel_mode_estimate_title">開始前に</string>
     <string name="travel_mode_estimate_network">概算の追加ネットワーク使用量：%1$s</string>
     <string name="travel_mode_estimate_storage">概算の追加ストレージ：%1$s</string>
@@ -611,7 +589,6 @@
     <string name="travel_mode_offline_required">設定済みのサーバーネットワークに接続してダウンロードを準備してください。保存済みのコンテンツはオフラインでも読めます。</string>
     <string name="travel_mode_snapshot_title">保存ページは静的なスナップショットです</string>
     <string name="travel_mode_snapshot_description">JavaScript、ログインやCookie、ペイウォール、フォーム、ライブ更新、埋め込みフレーム、ストリーミングメディアはオフラインでは動作しない場合があります。外部リンクはリンクのままです。オフライン中にリーダーが無制限のネットワークアクセスを密かに有効にすることはありません。</string>
-    <string name="travel_mode_advanced">高度なオフライン設定</string>
     <string name="secret_configured">設定済み</string>
     <string name="secret_not_configured">未設定</string>
     <string name="secret_editor_placeholder">シークレットを入力</string>
@@ -634,4 +611,6 @@
     <string name="licenses_document_libraries">ライブラリ</string>
     <string name="licenses_document_models">モデル</string>
     <string name="licenses_document_voices">音声</string>
+    <string name="article_no_longer_available">この記事は端末に保存されていません。リストに戻って別の記事を選んでください。</string>
+    <string name="sync_health_stage_status_upload">既読状態の送信</string>
 </resources>

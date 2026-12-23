@@ -80,9 +80,9 @@ class ContentSyncWorker(
 
             val result = syncPerformanceLogger.measureSyncTime(SyncPerformanceOperation.ARTICLE_REFRESH) {
                 repository.refreshArticles(forceFullSync)
-            }
+            }.withStatusUploadFailure()
             syncHealth.recordSyncFinished(clock.instant().toEpochMilli(), result, runId)
-            result.failure?.let { failure ->
+            result.failure?.takeIf { it.stage != SyncFailureStage.STATUS_UPLOAD }?.let { failure ->
                 val shouldRetry = failure.retryable && runAttemptCount < MAX_RUN_ATTEMPTS
                 if (!shouldRetry) {
                     errorReportingManager.captureMessage(
@@ -130,6 +130,9 @@ class ContentSyncWorker(
             }
         }
     }
+
+    private fun ArticleSyncResult.withStatusUploadFailure(): ArticleSyncResult =
+        copy(failure = failure ?: statusUploadError?.toSyncFailure(SyncFailureStage.STATUS_UPLOAD))
 
     private suspend fun updateForeground() {
         if (foregroundUnavailable) return

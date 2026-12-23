@@ -46,6 +46,12 @@ internal data class BriefState(
         return current.picks.flatMap { it.sources }.distinctBy { it.id }
     }
 
+    fun readingOrder(articleId: Long): List<Long> {
+        val shown = listOf(visible.map { it.lead }, edition?.promotions.orEmpty()) +
+            visible.map { listOf(it.lead) + it.otherSources }
+        return shown.firstOrNull { group -> group.any { it.id == articleId } }.orEmpty().map { it.id }.distinct()
+    }
+
     fun summary(pick: Pick): String {
         summaries[pick.lead.id]?.let { return it }
         return pick.sources.distinctBy { it.key.feed }.take(2).mapIndexedNotNull { index, article ->

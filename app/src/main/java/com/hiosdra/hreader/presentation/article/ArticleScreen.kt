@@ -1,5 +1,7 @@
 package com.hiosdra.hreader.presentation.article
 
+import com.hiosdra.hreader.core.domain.model.ArticleListQuery
+import java.time.Instant
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -117,10 +119,16 @@ fun ArticleScreen(
     }
     fun reloadArticleList() {
         viewModel.openList(
-            feedId = routeArguments.feedId,
-            startArticleId = routeArguments.startArticleId,
-            includeRead = routeArguments.includeRead,
-            sessionStartMillis = routeArguments.sessionStartMillis
+            ArticleListSource(
+                query = ArticleListQuery(
+                    feedId = routeArguments.feedId,
+                    includeRead = routeArguments.includeRead,
+                    searchQuery = routeArguments.searchQuery,
+                    sessionStart = Instant.ofEpochMilli(routeArguments.sessionStartMillis)
+                ),
+                startArticleId = routeArguments.startArticleId,
+                articleIds = routeArguments.articleIds
+            )
         )
     }
     ArticleRouteEffectHost(
@@ -185,8 +193,11 @@ fun ArticleScreen(
 
     LaunchedEffect(pagerPositioned) {
         if (!pagerPositioned) return@LaunchedEffect
+        var shownArticleId: Long? = null
         snapshotFlow { pagerState.settledPage }.collect { page ->
             val entry = viewModel.uiState.value.navigation.entries.getOrNull(page) ?: return@collect
+            if (entry.id == shownArticleId) return@collect
+            shownArticleId = entry.id
             viewModel.onArticleShown(page)
             if (ttsController.state.value.articleId?.let { it != entry.id } == true) {
                 ttsController.pause()
@@ -292,7 +303,7 @@ fun ArticleScreen(
     val canUsePaywallBypass = currentEntry?.url?.let { url ->
         url.isNotBlank() && !paywallBypassService.isPaywallBypassUrl(url)
     } == true
-    val markUnreadAsReadUpToLabel = if (currentEntry != null && navigation.listSize > 0) {
+    val markUnreadAsReadUpToLabel = if (currentEntry != null && navigation.listSize > 0 && routeArguments.followsChronology) {
         stringResource(
             if (routeArguments.feedId == null) {
                 R.string.article_mark_all_feeds_read_up_to_here

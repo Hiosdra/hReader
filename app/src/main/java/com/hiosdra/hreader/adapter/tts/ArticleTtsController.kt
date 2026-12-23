@@ -1,8 +1,6 @@
 package com.hiosdra.hreader.adapter.tts
 
 import android.content.Context
-import android.media.AudioFocusRequest
-import android.media.AudioManager
 import android.media.AudioAttributes
 import android.media.AudioFormat
 import android.media.AudioTrack
@@ -61,18 +59,20 @@ class ArticleTtsController internal constructor(
     private var audioTrack: AudioTrack? = null
     private var androidTts: TextToSpeech? = null
     private var resumeSignal = CompletableDeferred(Unit)
-    private val audioManager = appContext.getSystemService(AudioManager::class.java)
     private val speechAudioAttributes = AudioAttributes.Builder()
         .setUsage(AudioAttributes.USAGE_MEDIA)
         .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
         .build()
-    private val audioFocusListener = AudioManager.OnAudioFocusChangeListener { change ->
-        when (change) {
-            AudioManager.AUDIOFOCUS_LOSS_TRANSIENT -> pause()
-            AudioManager.AUDIOFOCUS_LOSS -> stop()
+    private val audioFocus = SpeechAudioFocus(
+        appContext,
+        speechAudioAttributes,
+        object : SpeechAudioFocus.Listener {
+            override fun onInterrupted() = pausePlayback()
+            override fun onInterruptionEnded() = resumePlayback()
+            override fun onHeadphonesDisconnected() = pause()
+            override fun onFocusLost() = stop()
         }
-    }
-    private var audioFocusRequest: AudioFocusRequest? = null
+    )
     private var session: PlaybackSession? = null
     private val paragraphClock = ParagraphPlaybackClock(SystemClock::elapsedRealtime)
 
@@ -138,7 +138,7 @@ class ArticleTtsController internal constructor(
             rejectPlayback(R.string.tts_no_article_text)
             return
         }
-        if (!requestAudioFocus()) {
+        if (!audioFocus.acquire()) {
             rejectPlayback(R.string.tts_audio_focus_unavailable)
             return
         }
@@ -156,7 +156,7 @@ class ArticleTtsController internal constructor(
             paragraphCount = text.paragraphs.size
         )
         if (!playbackService.start()) {
-            abandonAudioFocus()
+            audioFocus.release()
             rejectPlayback(R.string.tts_background_playback_failed)
             return
         }
@@ -313,25 +313,34 @@ class ArticleTtsController internal constructor(
     }
 
     override fun pause() {
+        audioFocus.release()
+        pausePlayback()
+    }
+
+    private fun pausePlayback() {
         if (_state.value.articleId == null || _state.value.isPaused) return
         resumeSignal = CompletableDeferred()
         paragraphClock.pause()
         audioTrack?.runCatching { pause() }
         androidTts?.runCatching { stop() }
-        abandonAudioFocus()
         _state.value = _state.value.copy(isPaused = true, isPlaying = false)
     }
 
     override fun resume() {
         if (!_state.value.isPaused) return
-        if (!requestAudioFocus()) {
+        if (!audioFocus.acquire()) {
             _state.value = _state.value.copy(error = appContext.getString(R.string.tts_audio_focus_unavailable))
             return
         }
+        resumePlayback()
+    }
+
+    private fun resumePlayback() {
+        if (!_state.value.isPaused) return
         resumeSignal.complete(Unit)
         paragraphClock.resume()
         audioTrack?.runCatching { play() }
-        _state.value = _state.value.copy(isPaused = false, isPlaying = true)
+        _state.value = _state.value.copy(isPaused = false, isPlaying = true, error = null)
     }
 
     private fun stopPlayback() {
@@ -341,7 +350,7 @@ class ArticleTtsController internal constructor(
         session = null
         audioTrack?.runCatching { stop() }
         releaseAndroidTts()
-        abandonAudioFocus()
+        audioFocus.release()
         resumeSignal.complete(Unit)
         _state.value = ArticleTtsState()
     }
@@ -351,24 +360,10 @@ class ArticleTtsController internal constructor(
         scheduleWarmRelease()
     }
 
-    private fun requestAudioFocus(): Boolean {
-        val request = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK)
-            .setAudioAttributes(speechAudioAttributes)
-            .setOnAudioFocusChangeListener(audioFocusListener)
-            .build()
-        audioFocusRequest = request
-        return audioManager.requestAudioFocus(request) == AudioManager.AUDIOFOCUS_REQUEST_GRANTED
-    }
-
-    private fun abandonAudioFocus() {
-        audioFocusRequest?.let(audioManager::abandonAudioFocusRequest)
-        audioFocusRequest = null
-    }
-
     private fun finishPlaybackWithError(version: Int, message: String) {
         if (version != playbackVersion) return
         releaseAndroidTts()
-        abandonAudioFocus()
+        audioFocus.release()
         _state.value = _state.value.copy(
             isPreparing = false,
             isPlaying = false,
@@ -446,7 +441,7 @@ class ArticleTtsController internal constructor(
     private fun finishPlayback() {
         session = null
         releaseAndroidTts()
-        abandonAudioFocus()
+        audioFocus.release()
         _state.value = ArticleTtsState()
     }
 

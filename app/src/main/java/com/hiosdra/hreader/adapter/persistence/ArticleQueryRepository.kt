@@ -12,6 +12,7 @@ import com.hiosdra.hreader.adapter.persistence.room.dao.ArticleCountsRow
 import com.hiosdra.hreader.adapter.persistence.room.dao.FeedDao
 import com.hiosdra.hreader.core.application.port.out.ArticleListWindow
 import com.hiosdra.hreader.core.application.port.out.ArticleQueryStore
+import com.hiosdra.hreader.core.application.port.out.ListDirection
 import com.hiosdra.hreader.core.domain.model.ArticleListItem
 import com.hiosdra.hreader.core.domain.model.ArticleListQuery
 import com.hiosdra.hreader.core.domain.model.ArticleStatusCounts
@@ -89,70 +90,80 @@ internal class ArticleQueryRepository(
         articleId: Long,
         radius: Int
     ): ArticleListWindow {
-        val totalCount = articleQueryDao.countList(
+        val id = articleId.toString()
+        val publishedAt = articleQueryDao.getPublishedAt(id) ?: return ArticleListWindow(emptyList(), 0, 0, 0)
+        val match = query.searchMatch()
+        val total = articleQueryDao.countList(
             feedId = query.feedId,
             includeRead = query.includeRead,
-            sessionStart = query.sessionStart
+            sessionStart = query.sessionStart,
+            ftsQuery = match?.fts,
+            titleQuery = match?.title
         )
-        if (totalCount == 0) {
-            return ArticleListWindow(emptyList(), 0, 0, 0)
-        }
-
-        val publishedAt = articleQueryDao.getPublishedAt(articleId.toString())
-        val selectedArticleIsVisible = publishedAt != null && articleQueryDao.countVisibleArticle(
-            articleId = articleId.toString(),
+        val selectedIsListed = articleQueryDao.countVisibleArticle(
+            articleId = id,
             feedId = query.feedId,
             includeRead = query.includeRead,
-            sessionStart = query.sessionStart
+            sessionStart = query.sessionStart,
+            ftsQuery = match?.fts,
+            titleQuery = match?.title
         ) > 0
-        if (!selectedArticleIsVisible) {
-            val ids = articleQueryDao.getListWindow(
+        val position = articleQueryDao.countArticlesBefore(
+            articleId = id,
+            publishedAt = publishedAt,
+            feedId = query.feedId,
+            includeRead = query.includeRead,
+            sessionStart = query.sessionStart,
+            ftsQuery = match?.fts,
+            titleQuery = match?.title
+        )
+        val before = listNeighbours(query, articleId, ListDirection.BEFORE, radius)
+        val after = listNeighbours(query, articleId, ListDirection.AFTER, radius)
+        return ArticleListWindow(
+            ids = before + articleId + after,
+            totalCount = if (selectedIsListed) total else total + 1,
+            windowStartIndex = (position - before.size).coerceAtLeast(0),
+            currentIndex = before.size
+        )
+    }
+
+    override suspend fun listNeighbours(
+        query: ArticleListQuery,
+        articleId: Long,
+        direction: ListDirection,
+        limit: Int
+    ): List<Long> {
+        val id = articleId.toString()
+        val publishedAt = articleQueryDao.getPublishedAt(id) ?: return emptyList()
+        val match = query.searchMatch()
+        return when (direction) {
+            ListDirection.BEFORE -> articleQueryDao.getListWindowBefore(
+                articleId = id,
+                publishedAt = publishedAt,
                 feedId = query.feedId,
                 includeRead = query.includeRead,
                 sessionStart = query.sessionStart,
-                limit = (radius * 2 + 1).coerceAtLeast(1),
-                offset = 0
-            ).toArticleIds("the reader's fallback window")
-            return ArticleListWindow(
-                ids = ids,
-                totalCount = totalCount,
-                windowStartIndex = 0,
-                currentIndex = 0
+                ftsQuery = match?.fts,
+                titleQuery = match?.title,
+                limit = limit
+            ).asReversed()
+            ListDirection.AFTER -> articleQueryDao.getListWindowAfter(
+                articleId = id,
+                publishedAt = publishedAt,
+                feedId = query.feedId,
+                includeRead = query.includeRead,
+                sessionStart = query.sessionStart,
+                ftsQuery = match?.fts,
+                titleQuery = match?.title,
+                limit = limit
             )
-        }
-
-        val currentPosition = articleQueryDao.countArticlesBefore(
-            articleId = articleId.toString(),
-            publishedAt = publishedAt,
-            feedId = query.feedId,
-            includeRead = query.includeRead,
-            sessionStart = query.sessionStart
-        ).coerceIn(0, (totalCount - 1).coerceAtLeast(0))
-        val before = articleQueryDao.getListWindowBefore(
-            articleId = articleId.toString(),
-            publishedAt = publishedAt,
-            feedId = query.feedId,
-            includeRead = query.includeRead,
-            sessionStart = query.sessionStart,
-            limit = radius.coerceAtLeast(0)
-        ).asReversed()
-        val after = articleQueryDao.getListWindowAfter(
-            articleId = articleId.toString(),
-            publishedAt = publishedAt,
-            feedId = query.feedId,
-            includeRead = query.includeRead,
-            sessionStart = query.sessionStart,
-            limit = radius.coerceAtLeast(0)
-        )
-        val ids = (before + articleId.toString() + after).toArticleIds("the reader's window")
-        val windowStart = currentPosition - before.size
-        return ArticleListWindow(
-            ids = ids,
-            totalCount = totalCount,
-            windowStartIndex = windowStart,
-            currentIndex = before.size.coerceIn(0, (ids.size - 1).coerceAtLeast(0))
-        )
+        }.toArticleIds("the reader's list")
     }
+
+    private fun ArticleListQuery.searchMatch(): SearchMatch? =
+        buildFtsMatchQuery(searchQuery.trim())?.let { SearchMatch(it, buildLikePattern(searchQuery)) }
+
+    private data class SearchMatch(val fts: String, val title: String)
 
     override fun observeStatusCounts(feedId: Long?): Flow<ArticleStatusCounts> =
         (feedId?.let(articleQueryDao::observeCountsInFeed)

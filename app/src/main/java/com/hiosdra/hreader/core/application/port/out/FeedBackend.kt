@@ -14,6 +14,8 @@ data class EntriesPage(
 )
 
 interface FeedBackend {
+    val reportsReadChanges: Boolean
+
     suspend fun getUnreadEntries(limit: Int = ENTRIES_PAGE_LIMIT, cursor: String? = null): EntriesPage
 
     suspend fun getEntriesChangedAfter(

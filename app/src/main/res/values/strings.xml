@@ -56,26 +56,21 @@
     <string name="main_all_articles">All articles</string>
     <string name="main_feeds">Feeds</string>
     <string name="main_close_search">Close search</string>
-    <string name="main_show_all_articles">Show all articles</string>
     <string name="main_unread_only">Unread only</string>
     <string name="main_show_read_articles">Show read articles (%1$d)</string>
     <string name="main_title_with_unread_count">%1$s  •  %2$d</string>
     <string name="main_settings">Settings</string>
-    <string name="main_travel_mode">Travel mode</string>
     <string name="main_search_articles">Search articles</string>
     <string name="main_scope_unread">Unread</string>
     <string name="main_scope_all">All</string>
     <string name="main_scope_search">Search: %1$s</string>
-    <string name="main_clear_filters">Clear filters</string>
     <string name="main_clear_search">Clear search</string>
     <plurals name="main_mark_articles_read">
         <item quantity="one">Mark %1$d article as read</item>
         <item quantity="other">Mark %1$d articles as read</item>
     </plurals>
     <string name="main_could_not_read_stored_articles">Could not read the stored articles</string>
-    <string name="main_offline_refresh">Offline — connect to a network to refresh.</string>
     <string name="main_nothing_matches_search">Nothing matches that search</string>
-    <string name="main_no_unread_articles">No unread articles in this scope</string>
     <string name="main_all_caught_up">You\'re all caught up</string>
     <string name="main_all_caught_up_message">Nothing new right now. We\'ll bring new stories here after the next sync.</string>
     <string name="main_show_all_from_empty">Show all articles</string>
@@ -200,7 +195,6 @@
     <string name="article_share_image">Share image</string>
     <string name="article_copied">Copied</string>
     <string name="article_image_downloaded">Image downloaded</string>
-    <string name="article_downloading">Downloading</string>
     <string name="article_download_failed">Could not start the download</string>
     <string name="article_image">Image</string>
     <string name="article_link">Link</string>
@@ -241,7 +235,6 @@
     <string name="feeds_details">Feed details</string>
     <string name="feeds_not_found">Feed not found.</string>
     <string name="feeds_detail_title">Feed Detail</string>
-    <string name="feeds_label_value">%1$s: %2$s</string>
     <string name="feeds_site_url">Site URL</string>
     <string name="feeds_feed_url">Feed URL</string>
     <string name="feeds_preload_ai_overview">Preload AI overviews</string>
@@ -320,29 +313,23 @@
     <string name="licenses_load_error">Could not load this document.</string>
     <string name="settings_rss_server">RSS server</string>
     <string name="settings_sync">Sync</string>
-    <string name="settings_offline_reading">Offline reading</string>
     <string name="settings_reading_experience">Reading experience</string>
-    <string name="settings_group_reading_summary">Text display, voice and link options</string>
     <string name="settings_bionic_reading">Bionic Reading</string>
     <string name="settings_state_enabled">On</string>
     <string name="settings_state_disabled">Off</string>
     <string name="settings_bionic_reading_description">Highlight portions of words for faster reading</string>
     <string name="settings_ai_features">Cloud AI</string>
-    <string name="settings_group_ai_summary">Cloud summaries and credibility signals</string>
     <string name="settings_show_credibility_chip">Show verification signals</string>
     <string name="settings_credibility_description">Adds a chip to every article with AI signals about sourcing, tone and balance</string>
     <string name="settings_rating_meaning">How to read the signals:</string>
     <string name="settings_rating_values">• Strong signals: sourced, evidenced, balanced\n• Mixed signals: verify before relying on it\n• Weak signals: sensational or unsupported claims</string>
     <string name="settings_credibility_disclaimer">This is an AI impression of the article text, not a fact check — the model cannot browse the web or verify claims. Local models keep the article on this device; OpenRouter sends it to the selected provider and caches the result until you re-analyze it.</string>
-    <string name="ai_backend_summary_label">Backend</string>
-    <string name="article_ai_on_device_processing">On-device AI — article text stays on this device and works offline when the model is ready.</string>
     <string name="article_ai_cloud_summary_privacy">Article text is sent after you confirm.</string>
     <string name="article_ai_cloud_confirmation_title">Send article text to cloud AI?</string>
     <string name="article_ai_cloud_summary_confirmation">The article text will leave this device and be sent to the selected OpenRouter provider to generate a quick overview. Continue?</string>
     <string name="article_ai_cloud_credibility_confirmation">The article text will leave this device and be sent to the selected OpenRouter provider to produce verification signals. Continue?</string>
     <string name="article_ai_cloud_confirm">Send and continue</string>
     <string name="settings_local_ai">On-device AI</string>
-    <string name="settings_group_local_ai_summary">Optional on-device model and download controls</string>
     <string name="ai_gemma_model_name">Gemma 4 E2B</string>
     <string name="ai_gemma_model_description">Runs on this device through LiteRT-LM. The article text is not sent to a cloud provider.</string>
     <string name="ai_model_size">Download size: %.1f GB</string>
@@ -370,7 +357,6 @@
     <string name="settings_model">Model</string>
     <string name="settings_model_missing">The selected model is unavailable. Download it or pick another one.</string>
     <string name="settings_privacy_diagnostics">Privacy &amp; diagnostics</string>
-    <string name="settings_group_privacy_summary">Error reports, performance data and local cache</string>
     <string name="settings_group_expand">Expand section</string>
     <string name="settings_group_collapse">Collapse section</string>
     <string name="settings_group_expanded">Expanded</string>
@@ -590,13 +576,6 @@
     <string name="travel_mode_title">Travel mode</string>
     <string name="travel_mode_download_options">Download options</string>
     <string name="travel_mode_download_details">Download details</string>
-    <string name="travel_mode_presets">Choose what to keep</string>
-    <string name="travel_mode_presets_description">These presets use the existing offline target: unread articles first, then recent read articles until the chosen total.</string>
-    <string name="travel_mode_preset_unread">Unread only</string>
-    <string name="travel_mode_preset_200">Up to 200</string>
-    <string name="travel_mode_preset_500">Up to 500</string>
-    <string name="travel_mode_preset_1000">Up to 1,000</string>
-    <string name="travel_mode_unavailable_selection">Starred and selected-feed presets are not available in the current offline target contract, so this screen does not pretend to offer them.</string>
     <string name="travel_mode_estimate_title">Before you start</string>
     <string name="travel_mode_estimate_network">Rough additional network: %1$s</string>
     <string name="travel_mode_estimate_storage">Rough additional storage: %1$s</string>
@@ -611,7 +590,6 @@
     <string name="travel_mode_offline_required">Connect to the configured server network to prepare downloads. Existing saved content remains readable offline.</string>
     <string name="travel_mode_snapshot_title">Saved pages are static snapshots</string>
     <string name="travel_mode_snapshot_description">JavaScript, login or cookies, paywalls, forms, live updates, embedded frames and streaming media may not work offline. External links stay links; the reader never silently enables unrestricted network loading while offline.</string>
-    <string name="travel_mode_advanced">Advanced offline controls</string>
 
     <string name="tts_read_aloud">Read aloud</string>
     <string name="tts_voice_selected">✓ %1$s</string>
@@ -636,7 +614,6 @@
     <string name="tts_changes_next_start">Changes apply the next time reading starts.</string>
     <string name="tts_reset_settings">Reset voice settings</string>
     <string name="tts_setting_value">%1$s · %2$s</string>
-    <string name="tts_integer_value">%1$s · %2$d</string>
     <string name="tts_decrease">−</string>
     <string name="tts_increase">+</string>
     <string name="tts_no_article_text">There is no article text to read.</string>
@@ -736,4 +713,6 @@
     <string name="licenses_document_libraries">Libraries</string>
     <string name="licenses_document_models">Models</string>
     <string name="licenses_document_voices">Voices</string>
+    <string name="article_no_longer_available">This article is no longer saved on the device. Go back to the list and pick another one.</string>
+    <string name="sync_health_stage_status_upload">read status upload</string>
 </resources>

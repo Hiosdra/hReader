@@ -256,7 +256,8 @@ internal fun MainScreen(
                                         feedId = query.feedId,
                                         startArticleId = articleId,
                                         includeRead = query.includeRead,
-                                        sessionStartMillis = query.sessionStart.toEpochMilli()
+                                        sessionStartMillis = query.sessionStart.toEpochMilli(),
+                                        searchQuery = query.searchQuery
                                     )
                                 )
                             },

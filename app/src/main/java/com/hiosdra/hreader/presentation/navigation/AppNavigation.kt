@@ -206,7 +206,9 @@ fun AppNavigation(
                 navArgument("session") {
                     type = NavType.LongType
                     defaultValue = 0L
-                }
+                },
+                navArgument("search") { type = NavType.StringType; defaultValue = "" },
+                navArgument("ids") { type = NavType.StringType; defaultValue = "" }
             )
         ) { backStackEntry ->
             val routeArguments = backStackEntry.arguments.toArticleRouteArguments()
@@ -296,13 +298,14 @@ fun AppNavigation(
                         remoteResourcePolicy = remoteResourcePolicy
                     )
                 },
-                onOpen = { id ->
+                onOpen = { id, readingOrder ->
                     navController.navigate(
                         Routes.article(
                             feedId = null,
                             startArticleId = id,
                             includeRead = true,
-                            sessionStartMillis = System.currentTimeMillis()
+                            sessionStartMillis = System.currentTimeMillis(),
+                            articleIds = readingOrder
                         )
                     )
                 }

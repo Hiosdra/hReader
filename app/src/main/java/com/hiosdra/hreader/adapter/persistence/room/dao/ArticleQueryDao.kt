@@ -33,6 +33,7 @@ private const val MATCHES_SEARCH =
         "UNION SELECT matchedArticles.rowid FROM articles matchedArticles " +
         "WHERE matchedArticles.feedId IN (SELECT matchedFeeds.id FROM feeds matchedFeeds " +
         "WHERE LOWER(matchedFeeds.title) LIKE :titleQuery))"
+private const val WINDOW_FILTER = "$VISIBILITY_FILTER AND (:ftsQuery IS NULL OR $MATCHES_SEARCH)"
 
 data class ArticleCountsRow(
     val unreadCount: Int,
@@ -84,16 +85,18 @@ interface ArticleQueryDao {
         readStatus: ArticleStatus = ArticleStatus.READ
     ): PagingSource<Int, ArticleListItem>
 
-    @Query("SELECT COUNT(*) $FROM_ARTICLES WHERE $VISIBILITY_FILTER")
+    @Query("SELECT COUNT(*) $FROM_ARTICLES WHERE $WINDOW_FILTER")
     suspend fun countList(
         feedId: Long?,
         includeRead: Boolean,
         sessionStart: Instant,
+        ftsQuery: String?,
+        titleQuery: String?,
         readStatus: ArticleStatus = ArticleStatus.READ
     ): Int
 
     @Query(
-        "SELECT COUNT(*) $FROM_ARTICLES WHERE $VISIBILITY_FILTER " +
+        "SELECT COUNT(*) $FROM_ARTICLES WHERE $WINDOW_FILTER " +
             "AND (a.publishedAt < :publishedAt OR " +
             "(a.publishedAt = :publishedAt AND a.id < :articleId))"
     )
@@ -103,11 +106,13 @@ interface ArticleQueryDao {
         feedId: Long?,
         includeRead: Boolean,
         sessionStart: Instant,
+        ftsQuery: String?,
+        titleQuery: String?,
         readStatus: ArticleStatus = ArticleStatus.READ
     ): Int
 
     @Query(
-        "SELECT COUNT(*) $FROM_ARTICLES WHERE $VISIBILITY_FILTER " +
+        "SELECT COUNT(*) $FROM_ARTICLES WHERE $WINDOW_FILTER " +
             "AND a.id = :articleId"
     )
     suspend fun countVisibleArticle(
@@ -115,6 +120,8 @@ interface ArticleQueryDao {
         feedId: Long?,
         includeRead: Boolean,
         sessionStart: Instant,
+        ftsQuery: String?,
+        titleQuery: String?,
         readStatus: ArticleStatus = ArticleStatus.READ
     ): Int
 
@@ -122,20 +129,7 @@ interface ArticleQueryDao {
     suspend fun getPublishedAt(articleId: String): Instant?
 
     @Query(
-        "SELECT a.id $FROM_ARTICLES WHERE $VISIBILITY_FILTER " +
-            "$LIST_ORDER LIMIT :limit OFFSET :offset"
-    )
-    suspend fun getListWindow(
-        feedId: Long?,
-        includeRead: Boolean,
-        sessionStart: Instant,
-        limit: Int,
-        offset: Int,
-        readStatus: ArticleStatus = ArticleStatus.READ
-    ): List<String>
-
-    @Query(
-        "SELECT a.id $FROM_ARTICLES WHERE $VISIBILITY_FILTER " +
+        "SELECT a.id $FROM_ARTICLES WHERE $WINDOW_FILTER " +
             "AND (a.publishedAt < :publishedAt OR " +
             "(a.publishedAt = :publishedAt AND a.id < :articleId)) " +
             "ORDER BY a.publishedAt DESC, a.id DESC LIMIT :limit"
@@ -146,12 +140,14 @@ interface ArticleQueryDao {
         feedId: Long?,
         includeRead: Boolean,
         sessionStart: Instant,
+        ftsQuery: String?,
+        titleQuery: String?,
         limit: Int,
         readStatus: ArticleStatus = ArticleStatus.READ
     ): List<String>
 
     @Query(
-        "SELECT a.id $FROM_ARTICLES WHERE $VISIBILITY_FILTER " +
+        "SELECT a.id $FROM_ARTICLES WHERE $WINDOW_FILTER " +
             "AND (a.publishedAt > :publishedAt OR " +
             "(a.publishedAt = :publishedAt AND a.id > :articleId)) " +
             "ORDER BY a.publishedAt ASC, a.id ASC LIMIT :limit"
@@ -162,6 +158,8 @@ interface ArticleQueryDao {
         feedId: Long?,
         includeRead: Boolean,
         sessionStart: Instant,
+        ftsQuery: String?,
+        titleQuery: String?,
         limit: Int,
         readStatus: ArticleStatus = ArticleStatus.READ
     ): List<String>

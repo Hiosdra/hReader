@@ -35,6 +35,7 @@ private val UNREAD_ONLY = listOf(UNREAD_STATUS)
 private val READ_AND_UNREAD = listOf(UNREAD_STATUS, READ_STATUS)
 
 class MinifluxBackend(private val apiService: MinifluxApiService) : FeedBackend {
+    override val reportsReadChanges = true
 
     override suspend fun getUnreadEntries(limit: Int, cursor: String?): EntriesPage =
         fetchEntries(UNREAD_ONLY, changedAfter = null, limit = limit, cursor = cursor)

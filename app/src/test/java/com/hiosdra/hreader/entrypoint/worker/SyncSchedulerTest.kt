@@ -38,6 +38,9 @@ import java.util.UUID
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
 
 @RunWith(RobolectricTestRunner::class)
 @Config(application = SyncSchedulerTestApplication::class, sdk = [35])
@@ -122,6 +125,32 @@ class SyncSchedulerTest {
         verify { workManager.cancelUniqueWork("SyncPipeline") }
         verify { workManager.cancelUniqueWork("SyncMaintenance") }
         verify(exactly = 3) { workManager.cancelUniqueWork(any()) }
+    }
+
+    @Test
+    fun reconnecting_keepsOfflinePreparationRunning() {
+        val online = MutableStateFlow(true)
+        every { networkMonitor.isOnline } returns online
+        val connected = SyncScheduler(
+            context = context,
+            backendPreferences = backendPreferences,
+            syncPreferences = syncPreferences,
+            networkMonitor = networkMonitor,
+            aiPreferences = aiPreferences,
+            scope = CoroutineScope(Dispatchers.Unconfined),
+            workManagerProvider = { workManager }
+        )
+        connected.start()
+
+        online.value = false
+        online.value = true
+
+        verify(exactly = 1) {
+            workManager.beginUniqueWork("SyncPipeline", ExistingWorkPolicy.KEEP, any<OneTimeWorkRequest>())
+        }
+        verify(exactly = 0) {
+            workManager.beginUniqueWork("SyncPipeline", ExistingWorkPolicy.REPLACE, any<OneTimeWorkRequest>())
+        }
     }
 
     @Test

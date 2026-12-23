@@ -112,7 +112,7 @@ class SyncScheduler(
             .drop(1)
             .distinctUntilChanged()
             .filter { it }
-            .onEach { if (backendPreferences.hasBackendCredentials()) syncNow() }
+            .onEach { request(SyncIntent.Background) }
             .launchIn(scope)
     }
 

@@ -7,8 +7,13 @@ data class ArticleRouteArguments(
     val feedId: Long?,
     val startArticleId: Long,
     val includeRead: Boolean,
-    val sessionStartMillis: Long
-)
+    val sessionStartMillis: Long,
+    val searchQuery: String = "",
+    val articleIds: List<Long> = emptyList()
+) {
+    val followsChronology: Boolean
+        get() = searchQuery.isBlank() && articleIds.isEmpty()
+}
 
 object Routes {
     const val FEED_ID_NONE: Long = -1L
@@ -20,7 +25,7 @@ object Routes {
     const val ADD_FEED = "add_feed?url={url}"
 
     const val ARTICLE = "article?feedId={feedId}&startId={startId}" +
-        "&includeRead={includeRead}&session={session}"
+        "&includeRead={includeRead}&session={session}&search={search}&ids={ids}"
     const val SETTINGS = "settings"
     const val CURATION = "curation"
     const val BRIEFING = "briefing/{feedId}"
@@ -38,19 +43,25 @@ object Routes {
         feedId: Long?,
         startArticleId: Long,
         includeRead: Boolean,
-        sessionStartMillis: Long
+        sessionStartMillis: Long,
+        searchQuery: String = "",
+        articleIds: List<Long> = emptyList()
     ): String = article(
         ArticleRouteArguments(
             feedId = feedId,
             startArticleId = startArticleId,
             includeRead = includeRead,
-            sessionStartMillis = sessionStartMillis
+            sessionStartMillis = sessionStartMillis,
+            searchQuery = searchQuery,
+            articleIds = articleIds
         )
     )
 
     fun article(arguments: ArticleRouteArguments): String =
         "article?feedId=${arguments.feedId ?: FEED_ID_NONE}&startId=${arguments.startArticleId}" +
-            "&includeRead=${arguments.includeRead}&session=${arguments.sessionStartMillis}"
+            "&includeRead=${arguments.includeRead}&session=${arguments.sessionStartMillis}" +
+            (if (arguments.searchQuery.isBlank()) "" else "&search=${Uri.encode(arguments.searchQuery)}") +
+            (if (arguments.articleIds.isEmpty()) "" else "&ids=${arguments.articleIds.joinToString("_")}")
 
     fun feed(feedId: Long): String = "feed/$feedId"
 }
@@ -72,7 +83,9 @@ fun Bundle?.toArticleRouteArguments(): ArticleRouteArguments? {
         feedId = feedId,
         startArticleId = startArticleId,
         includeRead = includeRead,
-        sessionStartMillis = sessionStartMillis
+        sessionStartMillis = sessionStartMillis,
+        searchQuery = arguments.getString("search").orEmpty(),
+        articleIds = arguments.getString("ids").orEmpty().split("_").mapNotNull(String::toLongOrNull)
     )
 }
 

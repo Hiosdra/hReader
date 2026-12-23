@@ -12,6 +12,7 @@ import com.hiosdra.hreader.core.application.port.out.ArticleMutationStore
 import com.hiosdra.hreader.core.application.port.out.ArticlePageStore
 import com.hiosdra.hreader.core.application.port.out.ArticleReadingPositionStore
 import com.hiosdra.hreader.core.application.port.out.ArticleQueryStore
+import com.hiosdra.hreader.core.application.port.out.ListDirection
 import com.hiosdra.hreader.core.application.port.out.CredibilityStore
 import com.hiosdra.hreader.core.application.port.out.NetworkStatus
 import com.hiosdra.hreader.core.application.port.out.ReaderPreferences
@@ -59,6 +60,13 @@ class ArticleReaderUseCase(
         articleId: Long,
         radius: Int
     ): ArticleListWindow = articles.listWindow(query, articleId, radius)
+
+    suspend fun getListNeighbours(
+        query: ArticleListQuery,
+        articleId: Long,
+        direction: ListDirection,
+        limit: Int
+    ): List<Long> = articles.listNeighbours(query, articleId, direction, limit)
 
     fun observeArticles(ids: List<Long>): Flow<List<Entry>> = articles.getArticlesByIds(ids)
 

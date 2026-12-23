@@ -18,10 +18,11 @@ internal class PendingArticleStatusUploader(
 ) {
     suspend fun snapshot(): Set<PendingArticleStatus> = pendingChanges.getPendingStatuses().toSet()
 
-    suspend fun push(ownerKey: String, snapshot: Set<PendingArticleStatus>) {
-        if (snapshot.isEmpty()) return
+    suspend fun push(ownerKey: String, snapshot: Set<PendingArticleStatus>): Exception? {
+        if (snapshot.isEmpty()) return null
         val pending = pendingChanges.getPendingStatuses().filter(snapshot::contains)
-        if (pending.isEmpty()) return
+        if (pending.isEmpty()) return null
+        var failure: Exception? = null
         Log.i(TAG, "Pushing ${pending.size} queued status changes")
         pending.groupBy { it.status ?: ArticleStatus.UNREAD }.forEach { (status, queued) ->
             checkSession(ownerKey)
@@ -35,8 +36,10 @@ internal class PendingArticleStatusUploader(
                 throw error
             } catch (error: Exception) {
                 Log.w(TAG, "Status push failed; queued for the next sync: ${error.message}")
+                failure = failure ?: error
             }
         }
+        return failure
     }
 
     private fun checkSession(ownerKey: String) {
