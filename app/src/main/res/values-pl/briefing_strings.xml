@@ -1,14 +1,14 @@
 <resources>
     <string name="brief_title">Dla Ciebie</string>
-    <string name="brief_listen">Posłuchaj przeglądu</string>
-    <string name="brief_write">Podsumuj na urządzeniu</string>
+    <string name="brief_listen">Posłuchaj</string>
+    <string name="brief_write">Podsumuj</string>
     <string name="brief_fallback">Część podsumowań jest niedostępna. Pokazujemy fragmenty artykułów.</string>
     <string name="brief_empty">Brak kolejnych propozycji z ostatnich 7 dni. Wszystkie artykuły znajdziesz na liście.</string>
     <string name="brief_failed">Nie udało się wczytać przeglądu.</string>
     <string name="brief_more">Więcej takich</string>
     <string name="brief_less">Mniej takich</string>
     <string name="brief_known">Znam już temat</string>
-    <string name="brief_sources">Wszystkie artykuły · %1$d</string>
+    <string name="brief_sources">Inne źródła · %1$d</string>
     <string name="brief_finish">Zakończ bez oznaczania jako przeczytane</string>
     <string name="brief_update">Możliwa aktualizacja</string>
     <string name="brief_interest">Podobne do tego, co czytasz</string>

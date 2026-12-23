@@ -1,9 +1,9 @@
 package com.hiosdra.hreader.presentation.article
 
 import com.hiosdra.hreader.core.application.port.out.PLATED_IMAGE_SUFFIX
-import org.json.JSONArray
 
 internal const val IMAGE_PLATE_CSS_COLOR = "#F4F1EA"
+private const val URL_PUNCTUATION = ":/?#@!$&()*+,;=-._~%"
 private val SCROLLING_BLOCKS = Regex("<(table|pre)\\b", RegexOption.IGNORE_CASE)
 
 internal fun hasScrollingBlocks(html: String): Boolean = SCROLLING_BLOCKS.containsMatchIn(html)
@@ -25,8 +25,17 @@ internal fun readerLayoutScript(platedImageUrls: List<String>): String = """
         ranges.push((box.top+window.scrollY)+','+(box.bottom+window.scrollY));
       }
       return ranges.join(';');
-    })(${JSONArray(platedImageUrls)})
+    })(${platedImageUrls.joinToString(",", "[", "]", transform = ::javascriptString)})
 """.trimIndent()
+
+private fun javascriptString(value: String): String = buildString {
+    append('"')
+    value.forEach { character ->
+        if (character.isLetterOrDigit() || character in URL_PUNCTUATION) append(character)
+        else append("\\u%04x".format(character.code))
+    }
+    append('"')
+}
 
 internal fun parseWideContentRanges(result: String?): List<ClosedFloatingPointRange<Float>> =
     decodeJavascriptString(result).orEmpty().split(';').mapNotNull { range ->

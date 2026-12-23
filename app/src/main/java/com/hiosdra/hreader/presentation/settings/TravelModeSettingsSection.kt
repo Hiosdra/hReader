@@ -24,36 +24,26 @@ internal fun TravelModeSettingsSection(
     actions: OfflineSettingsActions,
     requestNotificationPermission: ((() -> Unit) -> Unit)
 ) {
-    val estimate = estimateTravelMode(
-        readiness = offline.readiness,
-        includeImages = offline.imageDownloadEnabled,
-        includeFullPages = false
-    )
-    val fullPageEstimate = estimateTravelMode(
-        readiness = offline.readiness,
-        includeImages = offline.imageDownloadEnabled,
-        includeFullPages = true
-    )
-    val estimateSummary = "${stringResource(R.string.travel_mode_estimate_network, formatTravelModeSize(estimate.networkBytes))} · " +
-        stringResource(R.string.travel_mode_estimate_storage, formatTravelModeSize(estimate.storageBytes))
+    val estimateFor = { includeFullPages: Boolean ->
+        estimateTravelMode(
+            readiness = offline.readiness,
+            includeImages = offline.imageDownloadEnabled,
+            includeFullPages = includeFullPages
+        )
+    }
+    val downloadSizes = listOf(false, true).associateWith {
+        stringResource(R.string.travel_mode_download_size, formatTravelModeSize(estimateFor(it).networkBytes))
+    }
 
     Column(
         modifier = Modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        Text(
-            text = stringResource(R.string.travel_mode_intro),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
         Card(modifier = Modifier.fillMaxWidth(), colors = sectionCardColors()) {
             OfflineReadinessSection(
                 state = offline,
-                onPrepare = {
-                    requestNotificationPermission { actions.onTravelModePrepare(false) }
-                },
-                onFullOfflineSync = {
-                    requestNotificationPermission { actions.onTravelModePrepare(true) }
+                onPrepare = { includeFullPages ->
+                    requestNotificationPermission { actions.onTravelModePrepare(includeFullPages) }
                 },
                 onBacklogTargetChange = actions.onBacklogTargetChange,
                 onImageDownloadEnabledChange = actions.onImageDownloadEnabledChange,
@@ -68,12 +58,7 @@ internal fun TravelModeSettingsSection(
                 } else {
                     null
                 },
-                estimateSummary = estimateSummary,
-                fullPagesEstimateSummary = stringResource(
-                    R.string.travel_mode_estimate_full_pages,
-                    formatTravelModeSize(fullPageEstimate.networkBytes),
-                    formatTravelModeSize(fullPageEstimate.storageBytes)
-                ),
+                downloadSize = downloadSizes::get,
                 showDownloadOptions = false,
                 modifier = Modifier.padding(16.dp)
             )
@@ -111,7 +96,7 @@ internal fun TravelModeSettingsSection(
         ) {
             TravelModeDetails(
                 sync = sync,
-                estimate = estimate
+                estimate = estimateFor(false)
             )
         }
     }

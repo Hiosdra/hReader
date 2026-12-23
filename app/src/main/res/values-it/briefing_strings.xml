@@ -1,14 +1,14 @@
 <resources>
     <string name="brief_title">Per te</string>
-    <string name="brief_listen">Ascolta il riepilogo</string>
-    <string name="brief_write">Riassumi sul dispositivo</string>
+    <string name="brief_listen">Ascolta</string>
+    <string name="brief_write">Riassumi</string>
     <string name="brief_fallback">Alcuni riassunti non sono disponibili. Vengono mostrati estratti.</string>
     <string name="brief_empty">Nessun altro suggerimento degli ultimi 7 giorni. Tutti gli articoli restano in elenco.</string>
     <string name="brief_failed">Impossibile caricare il riepilogo.</string>
     <string name="brief_more">Più contenuti simili</string>
     <string name="brief_less">Meno contenuti simili</string>
     <string name="brief_known">Conosco già la storia</string>
-    <string name="brief_sources">Tutti gli articoli · %1$d</string>
+    <string name="brief_sources">Altre fonti · %1$d</string>
     <string name="brief_finish">Termina senza segnare come letto</string>
     <string name="brief_update">Possibile aggiornamento</string>
     <string name="brief_interest">Simile alle tue letture</string>

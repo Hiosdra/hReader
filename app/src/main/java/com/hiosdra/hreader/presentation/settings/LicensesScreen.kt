@@ -1,9 +1,11 @@
 package com.hiosdra.hreader.presentation.settings
 
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.FlowRow
+import com.hiosdra.hreader.presentation.components.ReadableWidth
 import android.content.Context
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -42,40 +44,12 @@ import com.hiosdra.hreader.presentation.theme.sectionCardColors
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-private data class LicenseDocument(val path: String)
-
-private val LICENSE_DOCUMENTS = listOf(
-    LicenseDocument("licenses/README.md"),
-    LicenseDocument("licenses/models/README.md"),
-    LicenseDocument("licenses/protobuf/LICENSE"),
-    LicenseDocument("licenses/models/gemma-4/NOTICE.md"),
-    LicenseDocument("licenses/models/gemma-4/LICENSE"),
-    LicenseDocument("licenses/models/gemma-4/MODEL_CARD.md"),
-    LicenseDocument("licenses/models/embeddinggemma/NOTICE.md"),
-    LicenseDocument("licenses/models/embeddinggemma/GEMMA_TERMS_OF_USE.md"),
-    LicenseDocument("licenses/models/supertonic-3/NOTICE.md"),
-    LicenseDocument("licenses/models/supertonic-3/LICENSE"),
-    LicenseDocument("licenses/models/coqui-pl-mai-female/NOTICE.md"),
-    LicenseDocument("licenses/models/coqui-pl-mai-female/LICENSE"),
-    LicenseDocument("licenses/models/kokoro/NOTICE.md"),
-    LicenseDocument("licenses/models/kokoro/LICENSE"),
-    LicenseDocument("licenses/models/helpers/espeak-ng/NOTICE.md"),
-    LicenseDocument("licenses/models/helpers/espeak-ng/COPYING"),
-    LicenseDocument("licenses/models/helpers/cppjieba/NOTICE.md"),
-    LicenseDocument("licenses/models/helpers/cppjieba/LICENSE"),
-    LicenseDocument("licenses/litert/LICENSE"),
-    LicenseDocument("licenses/litert/THIRD_PARTY_NOTICE.txt"),
-    LicenseDocument("licenses/localagents-rag/LICENSE"),
-    LicenseDocument("licenses/sherpa-onnx/LICENSE"),
-    LicenseDocument("licenses/sherpa-onnx/onnxruntime/LICENSE"),
-    LicenseDocument("licenses/sherpa-onnx/onnxruntime/ThirdPartyNotices.txt"),
-    LicenseDocument("tts/NOTICE")
-)
+private data class OpenDocument(val component: String, val document: LicenseDocument)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun LicensesScreen(navController: NavController) {
-    var selectedDocument by remember { mutableStateOf<String?>(null) }
+    var selectedDocument by remember { mutableStateOf<OpenDocument?>(null) }
 
     Scaffold(
         topBar = {
@@ -101,54 +75,58 @@ fun LicensesScreen(navController: NavController) {
             )
         }
     ) { paddingValues ->
-        LazyColumn(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(paddingValues)
-                .padding(horizontal = 16.dp, vertical = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
-            item {
-                Text(
-                    text = stringResource(R.string.licenses_description),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(bottom = 4.dp)
-                )
-            }
-            items(LICENSE_DOCUMENTS, key = { it.path }) { document ->
-                Card(
-                    onClick = { selectedDocument = document.path },
-                    modifier = Modifier.fillMaxWidth(),
-                    colors = sectionCardColors()
-                ) {
-                    Column(modifier = Modifier.padding(16.dp)) {
-                        Text(
-                            text = document.path,
-                            style = MaterialTheme.typography.bodyLarge
-                        )
-                        Text(
-                            text = stringResource(R.string.licenses_document_summary),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.padding(top = 4.dp)
-                        )
-                    }
+        ReadableWidth(
+            modifier = Modifier.fillMaxSize().padding(paddingValues),
+            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp)
+        ) { readablePadding ->
+            LazyColumn(
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = readablePadding,
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                item {
+                    Text(
+                        text = stringResource(R.string.licenses_description),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(bottom = 8.dp)
+                    )
+                }
+                items(LICENSED_COMPONENTS, key = { it.name }) { component ->
+                    LicensedComponentCard(component) { selectedDocument = OpenDocument(component.name, it) }
                 }
             }
         }
     }
 
-    selectedDocument?.let { path ->
+    selectedDocument?.let { selected ->
         LicenseDocumentDialog(
-            path = path,
+            title = "${selected.component} · ${stringResource(selected.document.label)}",
+            path = selected.document.path,
             onDismiss = { selectedDocument = null }
         )
     }
 }
 
 @Composable
+private fun LicensedComponentCard(component: LicensedComponent, onOpen: (LicenseDocument) -> Unit) {
+    Card(modifier = Modifier.fillMaxWidth(), colors = sectionCardColors()) {
+        Text(
+            text = component.name,
+            style = MaterialTheme.typography.titleMedium,
+            modifier = Modifier.padding(start = 16.dp, top = 12.dp, end = 16.dp)
+        )
+        FlowRow(modifier = Modifier.padding(horizontal = 4.dp)) {
+            component.documents.forEach { document ->
+                TextButton(onClick = { onOpen(document) }) { Text(stringResource(document.label)) }
+            }
+        }
+    }
+}
+
+@Composable
 private fun LicenseDocumentDialog(
+    title: String,
     path: String,
     onDismiss: () -> Unit
 ) {
@@ -167,7 +145,7 @@ private fun LicenseDocumentDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(path) },
+        title = { Text(title, style = MaterialTheme.typography.titleLarge) },
         text = {
             Box(
                 modifier = Modifier

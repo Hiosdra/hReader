@@ -1,5 +1,10 @@
 package com.hiosdra.hreader.presentation.settings
 
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -15,7 +20,6 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -38,20 +42,19 @@ private const val BYTES_PER_MEGABYTE = 1024.0 * 1024
 @Composable
 fun OfflineReadinessSection(
     state: OfflineUiState,
-    onPrepare: () -> Unit,
-    onFullOfflineSync: () -> Unit,
+    onPrepare: (includeFullPages: Boolean) -> Unit,
     onBacklogTargetChange: (Int) -> Unit,
     onImageDownloadEnabledChange: (Boolean) -> Unit,
     onImageCacheBudgetChange: (Int) -> Unit,
     modifier: Modifier = Modifier,
     canPrepare: Boolean = true,
     onRetry: (() -> Unit)? = null,
-    estimateSummary: String? = null,
-    fullPagesEstimateSummary: String? = null,
+    downloadSize: (includeFullPages: Boolean) -> String? = { null },
     showDownloadOptions: Boolean = true
 ) {
     val readiness = state.readiness
     val hasTarget = readiness.offlineTargetCount > 0
+    var includeFullPages by rememberSaveable { mutableStateOf(state.isFullOfflinePreparation) }
     Column(modifier = modifier.fillMaxWidth()) {
         Text(
             text = state.headline(),
@@ -79,13 +82,6 @@ fun OfflineReadinessSection(
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
-        estimateSummary?.takeIf { hasTarget }?.let {
-            Text(
-                text = it,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
         if (!canPrepare) {
             Text(
                 text = stringResource(R.string.travel_mode_offline_required),
@@ -95,38 +91,32 @@ fun OfflineReadinessSection(
             )
         }
 
-        Spacer(modifier = Modifier.height(16.dp))
+        ToggleSettingRow(
+            title = stringResource(R.string.offline_download_pages),
+            description = stringResource(R.string.offline_full_pages_description),
+            checked = includeFullPages,
+            onCheckedChange = { includeFullPages = it },
+            modifier = Modifier.padding(top = 8.dp)
+        )
+        Spacer(modifier = Modifier.height(8.dp))
         Button(
-            onClick = onPrepare,
+            onClick = { onPrepare(includeFullPages) },
             enabled = !state.isPreparing && canPrepare,
             modifier = Modifier.fillMaxWidth()
         ) {
-            if (state.isPreparing && !state.isFullOfflinePreparation) {
+            if (state.isPreparing) {
                 PreparationProgressContent(state)
             } else {
                 Text(stringResource(R.string.offline_download_reading))
             }
         }
-        fullPagesEstimateSummary?.takeIf { hasTarget }?.let {
+        downloadSize(includeFullPages)?.takeIf { hasTarget && !state.isPreparing }?.let {
             Text(
                 text = it,
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(top = 16.dp)
+                modifier = Modifier.padding(top = 4.dp)
             )
-        }
-        OutlinedButton(
-            onClick = onFullOfflineSync,
-            enabled = !state.isPreparing && canPrepare,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(top = if (fullPagesEstimateSummary == null || !hasTarget) 8.dp else 4.dp)
-        ) {
-            if (state.isPreparing && state.isFullOfflinePreparation) {
-                PreparationProgressContent(state)
-            } else {
-                Text(stringResource(R.string.offline_download_pages))
-            }
         }
         if (state.isPreparing) {
             Spacer(modifier = Modifier.height(8.dp))
@@ -146,12 +136,6 @@ fun OfflineReadinessSection(
                 )
             }
         }
-        Text(
-            text = stringResource(R.string.offline_description),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(top = 4.dp)
-        )
         when (state.preparationStatus.state) {
             SyncOperationState.SUCCEEDED -> {
                 Text(
@@ -229,6 +213,7 @@ internal fun OfflineDownloadOptionsSection(
     ) {
         BACKLOG_TARGETS.forEach { target ->
             FilterChip(
+                shape = CircleShape,
                 selected = state.backlogTarget == target,
                 onClick = { onBacklogTargetChange(target) },
                 label = { Text(if (target == 0) stringResource(R.string.offline_unread_only) else target.toString()) }
@@ -258,6 +243,7 @@ internal fun OfflineDownloadOptionsSection(
         ) {
             CACHE_BUDGETS_MB.forEach { budget ->
                 FilterChip(
+                    shape = CircleShape,
                     selected = state.imageCacheBudgetMegabytes == budget,
                     onClick = { onImageCacheBudgetChange(budget) },
                     label = { Text(stringResource(R.string.offline_image_budget, budget)) }
@@ -342,12 +328,6 @@ private fun OfflineUiState.contentProgress(): Float =
 
 @Composable
 private fun OfflineReadiness.detailLine(): String {
-    val megabytes = storedImageBytes / BYTES_PER_MEGABYTE
-    val backlog = if (backlogCount > 0) {
-        pluralStringResource(R.plurals.offline_more_to_download, backlogCount, backlogCount)
-    } else {
-        ""
-    }
     val images = if (expectedImageCount > 0) {
         pluralStringResource(
             R.plurals.offline_images_fraction,
@@ -358,31 +338,14 @@ private fun OfflineReadiness.detailLine(): String {
     } else {
         pluralStringResource(R.plurals.offline_images_count, storedImageCount, storedImageCount)
     }
-    val fullPages = if (offlineTargetCount > 0) {
-        pluralStringResource(
-            R.plurals.offline_original_pages_fraction,
-            offlineTargetCount,
-            storedFullPageCount,
-            offlineTargetCount
-        )
-    } else {
-        pluralStringResource(R.plurals.offline_original_pages_count, 0, 0)
-    }
-    val unread = pluralStringResource(R.plurals.offline_unread_count, unreadCount, unreadCount)
-    val articleBodies = pluralStringResource(
-        R.plurals.offline_article_bodies,
-        storedFullContentCount,
-        storedFullContentCount
-    )
-    return stringResource(
-        R.string.offline_article_summary,
-        unread,
-        backlog,
-        articleBodies,
-        fullPages,
-        images,
-        megabytes
-    )
+    val pages = pluralStringResource(
+        R.plurals.offline_original_pages_fraction,
+        offlineTargetCount,
+        storedFullPageCount,
+        offlineTargetCount
+    ).takeIf { storedFullPageCount > 0 }
+    val size = "%.0f MB".format(storedImageBytes / BYTES_PER_MEGABYTE)
+    return listOfNotNull(images, pages, size).joinToString(" · ")
 }
 
 @Composable

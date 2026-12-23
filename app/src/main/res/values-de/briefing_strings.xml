@@ -1,14 +1,14 @@
 <resources>
     <string name="brief_title">Für dich</string>
-    <string name="brief_listen">Überblick anhören</string>
-    <string name="brief_write">Auf dem Gerät zusammenfassen</string>
+    <string name="brief_listen">Anhören</string>
+    <string name="brief_write">Zusammenfassen</string>
     <string name="brief_fallback">Einige Zusammenfassungen fehlen. Stattdessen werden Auszüge angezeigt.</string>
     <string name="brief_empty">Keine weiteren Empfehlungen der letzten 7 Tage. Alle Artikel bleiben in der Liste.</string>
     <string name="brief_failed">Überblick konnte nicht geladen werden.</string>
     <string name="brief_more">Mehr davon</string>
     <string name="brief_less">Weniger davon</string>
     <string name="brief_known">Thema ist mir bekannt</string>
-    <string name="brief_sources">Alle Artikel · %1$d</string>
+    <string name="brief_sources">Weitere Quellen · %1$d</string>
     <string name="brief_finish">Beenden, ohne als gelesen zu markieren</string>
     <string name="brief_update">Mögliche Neuigkeit</string>
     <string name="brief_interest">Ähnelt deinen gelesenen Artikeln</string>

@@ -86,7 +86,7 @@ class BriefingScreenTest {
     fun sourcesOfAStoryCanBeExpandedAndCollapsed() {
         val other = lead.copy(id = 3, key = ItemKey("other", "url"), source = "Other", title = "Same discovery")
         show(pick = Pick(lead, listOf(lead, other), Reason.COVERAGE))
-        val sources = context.getString(R.string.brief_sources, 2)
+        val sources = context.getString(R.string.brief_sources, 1)
         compose.onNodeWithText(sources).performClick()
         compose.onNodeWithText(other.title).assertIsDisplayed()
         compose.onNodeWithText(sources).performClick()

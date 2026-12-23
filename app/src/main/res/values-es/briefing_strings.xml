@@ -1,14 +1,14 @@
 <resources>
     <string name="brief_title">Para ti</string>
-    <string name="brief_listen">Escuchar el boletín</string>
-    <string name="brief_write">Resumir en el dispositivo</string>
+    <string name="brief_listen">Escuchar</string>
+    <string name="brief_write">Resumir</string>
     <string name="brief_fallback">Faltan algunos resúmenes. Se muestran extractos.</string>
     <string name="brief_empty">No hay más sugerencias de los últimos 7 días. Todos los artículos siguen en la lista.</string>
     <string name="brief_failed">No se pudo cargar el boletín.</string>
     <string name="brief_more">Más como este</string>
     <string name="brief_less">Menos como este</string>
     <string name="brief_known">Ya conozco el tema</string>
-    <string name="brief_sources">Todos los artículos · %1$d</string>
+    <string name="brief_sources">Otras fuentes · %1$d</string>
     <string name="brief_finish">Terminar sin marcar como leído</string>
     <string name="brief_update">Posible novedad</string>
     <string name="brief_interest">Similar a tus lecturas</string>

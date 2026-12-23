@@ -1,14 +1,14 @@
 <resources>
     <string name="brief_title">For you</string>
-    <string name="brief_listen">Listen to briefing</string>
-    <string name="brief_write">Summarize on device</string>
+    <string name="brief_listen">Listen</string>
+    <string name="brief_write">Summarize</string>
     <string name="brief_fallback">Some summaries are unavailable. Showing excerpts instead.</string>
     <string name="brief_empty">No more picks from the past 7 days. All articles are still in your feeds.</string>
     <string name="brief_failed">Could not load your briefing.</string>
     <string name="brief_more">More like this</string>
     <string name="brief_less">Less like this</string>
     <string name="brief_known">I know this story</string>
-    <string name="brief_sources">All articles · %1$d</string>
+    <string name="brief_sources">Other sources · %1$d</string>
     <string name="brief_finish">Finish without marking as read</string>
     <string name="brief_update">Possible update</string>
     <string name="brief_interest">Similar to your reading</string>

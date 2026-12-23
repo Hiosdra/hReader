@@ -272,14 +272,11 @@
     <string name="backend_not_configured">Indirizzo o credenziali del server %1$s non configurati.</string>
     <string name="backend_miniflux_token_missing">Il token API Miniflux non è configurato.</string>
     <string name="settings_title">Impostazioni</string>
-    <string name="settings_licenses">Licenze e avvisi</string>
-    <string name="settings_licenses_summary">Librerie, runtime e condizioni dei modelli esterni</string>
-    <string name="settings_licenses_description">Consulta le licenze e gli avvisi dei runtime inclusi, dei modelli scaricabili e dei dati ausiliari.</string>
-    <string name="settings_view_licenses">Mostra licenze e avvisi</string>
-    <string name="licenses_title">Licenze e avvisi</string>
-    <string name="licenses_description">Questi documenti sono inclusi in hReader o identificano le condizioni di un modello o pacchetto ausiliario scaricato da hReader. Il codice sorgente di hReader resta sotto AGPL-3.0-only.</string>
-    <string name="licenses_document_summary">Apri il documento completo incluso.</string>
-    <string name="licenses_load_error">Impossibile caricare questo avviso.</string>
+    <string name="settings_licenses">Licenze</string>
+    <string name="settings_licenses_summary">Librerie e modelli</string>
+    <string name="licenses_title">Licenze</string>
+    <string name="licenses_description">Librerie e modelli usati da hReader. Il codice di hReader è sotto licenza AGPL-3.0-only.</string>
+    <string name="licenses_load_error">Impossibile caricare questo documento.</string>
     <string name="settings_rss_server">Server RSS</string>
     <string name="settings_sync">Sincronizzazione</string>
     <string name="settings_offline_reading">Lettura offline</string>
@@ -453,7 +450,6 @@
     <string name="offline_last_sync">Ultima sincronizzazione: %1$s</string>
     <string name="offline_download_reading">Scarica per la lettura offline</string>
     <string name="offline_download_pages">Scarica pagine complete</string>
-    <string name="offline_description">La lettura offline salva testi e immagini degli articoli. Il download delle pagine complete salva anche le pagine Web originali, ma solo dopo aver premuto questo pulsante.</string>
     <string name="offline_download_complete">Download offline completato.</string>
     <plurals name="offline_download_complete_missing_images">
         <item quantity="one">Download offline completato — %1$d immagine non è disponibile offline.</item>
@@ -471,14 +467,9 @@
     <string name="offline_nothing_available">Niente disponibile offline</string>
     <plurals name="offline_ready"><item quantity="one">Pronto per la lettura offline — l’articolo %1$d è disponibile</item><item quantity="many">Pronto per la lettura offline — tutti i %1$d articoli sono disponibili</item><item quantity="other">Pronto per la lettura offline — tutti i %1$d articoli sono disponibili</item></plurals>
     <plurals name="offline_available"><item quantity="one">%1$d articolo su %2$d disponibile offline</item><item quantity="many">%1$d articoli su %2$d disponibili offline</item><item quantity="other">%1$d articoli su %2$d disponibili offline</item></plurals>
-    <plurals name="offline_more_to_download"><item quantity="one"> · ancora %1$d da scaricare</item><item quantity="many"> · ancora %1$d da scaricare</item><item quantity="other"> · ancora %1$d da scaricare</item></plurals>
     <plurals name="offline_images_count"><item quantity="one">%1$d immagine</item><item quantity="many">%1$d immagini</item><item quantity="other">%1$d immagini</item></plurals>
     <plurals name="offline_images_fraction"><item quantity="one">%1$d/%2$d immagine</item><item quantity="many">%1$d/%2$d immagini</item><item quantity="other">%1$d/%2$d immagini</item></plurals>
-    <plurals name="offline_original_pages_count"><item quantity="one">%1$d pagina originale</item><item quantity="many">%1$d pagine originali</item><item quantity="other">%1$d pagine originali</item></plurals>
     <plurals name="offline_original_pages_fraction"><item quantity="one">%1$d/%2$d pagina originale</item><item quantity="many">%1$d/%2$d pagine originali</item><item quantity="other">%1$d/%2$d pagine originali</item></plurals>
-    <plurals name="offline_unread_count"><item quantity="one">%1$d articolo non letto</item><item quantity="many">%1$d articoli non letti</item><item quantity="other">%1$d articoli non letti</item></plurals>
-    <plurals name="offline_article_bodies"><item quantity="one">%1$d testo di articolo</item><item quantity="many">%1$d testi di articoli</item><item quantity="other">%1$d testi di articoli</item></plurals>
-    <string name="offline_article_summary">%1$s%2$s · %3$s, %4$s, %5$s (%6$.0f MB)</string>
     <string name="offline_progress_count"> %1$d di %2$d</string>
     <string name="offline_syncing_articles">Sincronizzazione articoli…</string>
     <string name="offline_downloading_content">Download contenuto articoli%1$s…</string>
@@ -605,7 +596,6 @@
     <string name="main_travel_mode">Modalità viaggio</string>
     <string name="offline_download_partial">%1$d elementi offline sono ancora incompleti. Riprova per colmare le lacune.</string>
     <string name="travel_mode_title">Modalità viaggio</string>
-    <string name="travel_mode_intro">Scegli cosa tenere offline e scaricalo prima di partire.</string>
     <string name="travel_mode_download_options">Opzioni di download</string>
     <string name="travel_mode_download_details">Dettagli del download</string>
     <string name="travel_mode_presets">Scegli cosa conservare</string>
@@ -618,7 +608,6 @@
     <string name="travel_mode_estimate_title">Prima di iniziare</string>
     <string name="travel_mode_estimate_network">Traffico di rete aggiuntivo stimato: %1$s</string>
     <string name="travel_mode_estimate_storage">Spazio di archiviazione aggiuntivo stimato: %1$s</string>
-    <string name="travel_mode_estimate_full_pages">Con le pagine salvate: circa %1$s di rete e %2$s di spazio</string>
     <string name="travel_mode_estimate_basis">È una stima basata sui contenuti, sulle immagini e sulle pagine salvate mancanti nella cache. Le risposte effettive del server e le dimensioni delle immagini possono variare.</string>
     <string name="travel_mode_constraints_title">Limiti di sicurezza</string>
     <string name="travel_mode_network_any">Rete: qualsiasi connessione consentita dalle impostazioni di sincronizzazione</string>
@@ -642,4 +631,15 @@
     <string name="feeds_preload_ai_article_summary_description">Crea un riepilogo più completo, al massimo un decimo dell’originale.</string>
     <string name="feeds_preload_ai_note">Gemma funziona su questo dispositivo. I modelli cloud inviano il testo dell’articolo al provider scelto e richiedono una connessione.</string>
     <string name="feeds_preload_ai_article_summary_error">Impossibile salvare l’impostazione di pre-generazione dei riepiloghi degli articoli.</string>
+    <string name="settings_offline_summary">Offline: %1$d di %2$d</string>
+    <string name="offline_full_pages_description">Salva anche le pagine originali. Download più grande.</string>
+    <string name="travel_mode_download_size">Circa %1$s da scaricare</string>
+    <string name="licenses_document_license">Licenza</string>
+    <string name="licenses_document_origin">Origine e autori</string>
+    <string name="licenses_document_third_party">Componenti inclusi</string>
+    <string name="licenses_document_terms">Condizioni d’uso</string>
+    <string name="licenses_document_model_card">Scheda del modello</string>
+    <string name="licenses_document_libraries">Librerie</string>
+    <string name="licenses_document_models">Modelli</string>
+    <string name="licenses_document_voices">Voci</string>
 </resources>

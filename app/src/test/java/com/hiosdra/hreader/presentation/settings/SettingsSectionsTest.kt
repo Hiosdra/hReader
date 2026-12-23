@@ -131,7 +131,7 @@ class SettingsSectionsTest {
 
     @Test
     fun `offline section forwards preparation and cache choices`() {
-        val prepareCalls = AtomicInteger()
+        val prepareCalls = mutableListOf<Boolean>()
         val imageSetting = AtomicReference<Boolean>()
         val cacheBudget = AtomicInteger()
 
@@ -143,8 +143,7 @@ class SettingsSectionsTest {
                             readiness = OfflineReadiness(offlineTargetCount = 2, storedContentCount = 1),
                             imageDownloadEnabled = true
                         ),
-                        onPrepare = { prepareCalls.incrementAndGet() },
-                        onFullOfflineSync = {},
+                        onPrepare = { prepareCalls += it },
                         onBacklogTargetChange = {},
                         onImageDownloadEnabledChange = imageSetting::set,
                         onImageCacheBudgetChange = cacheBudget::set
@@ -155,12 +154,14 @@ class SettingsSectionsTest {
 
         val context = RuntimeEnvironment.getApplication()
         composeTestRule.onNodeWithText(context.getString(R.string.offline_download_reading)).performClick()
-        composeTestRule.onNodeWithText(context.getString(R.string.offline_download_images)).performClick()
+        composeTestRule.onNodeWithText(context.getString(R.string.offline_download_pages)).performClick()
+        composeTestRule.onNodeWithText(context.getString(R.string.offline_download_reading)).performClick()
+        composeTestRule.onNodeWithText(context.getString(R.string.offline_download_images)).performScrollTo().performClick()
         composeTestRule.onNode(
             hasText(context.getString(R.string.offline_image_budget, 500)) and hasClickAction()
         ).performScrollTo().performClick()
 
-        assertEquals(1, prepareCalls.get())
+        assertEquals(listOf(false, true), prepareCalls)
         assertEquals(false, imageSetting.get())
         assertEquals(500, cacheBudget.get())
     }
@@ -181,7 +182,6 @@ class SettingsSectionsTest {
                         preparationStatus = SyncOperationStatus(SyncOperationState.SUCCEEDED)
                     ),
                     onPrepare = {},
-                    onFullOfflineSync = {},
                     onBacklogTargetChange = {},
                     onImageDownloadEnabledChange = {},
                     onImageCacheBudgetChange = {},

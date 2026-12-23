@@ -272,14 +272,11 @@
     <string name="backend_not_configured">%1$s sunucu adresi veya kimlik bilgileri yapılandırılmamış.</string>
     <string name="backend_miniflux_token_missing">Miniflux API belirteci yapılandırılmamış.</string>
     <string name="settings_title">Ayarlar</string>
-    <string name="settings_licenses">Lisanslar ve bildirimler</string>
-    <string name="settings_licenses_summary">Harici kitaplıklar, çalışma zamanları ve model koşulları</string>
-    <string name="settings_licenses_description">Birlikte gelen çalışma zamanlarının, indirilebilir modellerin ve yardımcı verilerin lisanslarını ve bildirimlerini inceleyin.</string>
-    <string name="settings_view_licenses">Lisansları ve bildirimleri görüntüle</string>
-    <string name="licenses_title">Lisanslar ve bildirimler</string>
-    <string name="licenses_description">Bu belgeler hReader ile birlikte gelir veya hReader tarafından indirilen bir modelin ya da yardımcı paketin koşullarını belirtir. hReader’a ait kaynak kodu AGPL-3.0-only kapsamında kalır.</string>
-    <string name="licenses_document_summary">Birlikte gelen belgenin tamamını aç.</string>
-    <string name="licenses_load_error">Bu bildirim yüklenemedi.</string>
+    <string name="settings_licenses">Lisanslar</string>
+    <string name="settings_licenses_summary">Kitaplıklar ve modeller</string>
+    <string name="licenses_title">Lisanslar</string>
+    <string name="licenses_description">hReader’ın kullandığı kitaplıklar ve modeller. hReader’ın kendi kodu AGPL-3.0-only lisanslıdır.</string>
+    <string name="licenses_load_error">Bu belge yüklenemedi.</string>
     <string name="settings_rss_server">RSS sunucusu</string>
     <string name="settings_sync">Senkronizasyon</string>
     <string name="settings_offline_reading">Çevrimdışı okuma</string>
@@ -450,7 +447,6 @@
     <string name="offline_last_sync">Son senkronizasyon: %1$s</string>
     <string name="offline_download_reading">Çevrimdışı okuma için indir</string>
     <string name="offline_download_pages">Tam sayfaları indir</string>
-    <string name="offline_description">Çevrimdışı okuma makale metinlerini ve görsellerini kaydeder. Tam sayfaları indirmek özgün web sayfalarını da kaydeder, ancak yalnızca bu düğmeye bastıktan sonra.</string>
     <string name="offline_download_complete">Çevrimdışı indirme tamamlandı.</string>
     <plurals name="offline_download_complete_missing_images">
         <item quantity="one">Çevrimdışı indirme tamamlandı — %1$d görsel çevrimdışı kullanılamıyor.</item>
@@ -467,14 +463,9 @@
     <string name="offline_nothing_available">Henüz çevrimdışı kullanılabilir bir şey yok</string>
     <plurals name="offline_ready"><item quantity="one">Çevrimdışı okumaya hazır — %1$d makale kullanılabilir</item><item quantity="other">Çevrimdışı okumaya hazır — %1$d makalenin tamamı kullanılabilir</item></plurals>
     <plurals name="offline_available"><item quantity="one">%1$d/%2$d makale çevrimdışı kullanılabilir</item><item quantity="other">%1$d/%2$d makale çevrimdışı kullanılabilir</item></plurals>
-    <plurals name="offline_more_to_download"><item quantity="one"> · indirilecek %1$d tane daha var</item><item quantity="other"> · indirilecek %1$d tane daha var</item></plurals>
     <plurals name="offline_images_count"><item quantity="one">%1$d görsel</item><item quantity="other">%1$d görsel</item></plurals>
     <plurals name="offline_images_fraction"><item quantity="one">%1$d/%2$d görsel</item><item quantity="other">%1$d/%2$d görsel</item></plurals>
-    <plurals name="offline_original_pages_count"><item quantity="one">%1$d özgün sayfa</item><item quantity="other">%1$d özgün sayfa</item></plurals>
     <plurals name="offline_original_pages_fraction"><item quantity="one">%1$d/%2$d özgün sayfa</item><item quantity="other">%1$d/%2$d özgün sayfa</item></plurals>
-    <plurals name="offline_unread_count"><item quantity="one">%1$d okunmamış makale</item><item quantity="other">%1$d okunmamış makale</item></plurals>
-    <plurals name="offline_article_bodies"><item quantity="one">%1$d makale metni</item><item quantity="other">%1$d makale metni</item></plurals>
-    <string name="offline_article_summary">%1$s%2$s · %3$s, %4$s, %5$s (%6$.0f MB)</string>
     <string name="offline_progress_count"> %2$d içinde %1$d</string>
     <string name="offline_syncing_articles">Makaleler senkronize ediliyor…</string>
     <string name="offline_downloading_content">Makale içeriği indiriliyor%1$s…</string>
@@ -601,7 +592,6 @@
     <string name="main_travel_mode">Seyahat modu</string>
     <string name="offline_download_partial">%1$d çevrimdışı öğe hâlâ eksik. Eksikleri tamamlamak için tekrar deneyin.</string>
     <string name="travel_mode_title">Seyahat modu</string>
-    <string name="travel_mode_intro">Çevrimdışı tutacaklarınızı seçin ve yola çıkmadan önce indirin.</string>
     <string name="travel_mode_download_options">İndirme seçenekleri</string>
     <string name="travel_mode_download_details">İndirme ayrıntıları</string>
     <string name="travel_mode_presets">Nelerin saklanacağını seçin</string>
@@ -614,7 +604,6 @@
     <string name="travel_mode_estimate_title">Başlamadan önce</string>
     <string name="travel_mode_estimate_network">Yaklaşık ek ağ kullanımı: %1$s</string>
     <string name="travel_mode_estimate_storage">Yaklaşık ek depolama: %1$s</string>
-    <string name="travel_mode_estimate_full_pages">Kaydedilmiş sayfalarla: yaklaşık %1$s ağ ve %2$s depolama</string>
     <string name="travel_mode_estimate_basis">Bu, önbellekte eksik olan içerik, görseller ve kaydedilmiş sayfalara göre yapılmış bir tahmindir. Gerçek sunucu yanıtları ve görsel boyutları değişebilir.</string>
     <string name="travel_mode_constraints_title">Güvenlik sınırları</string>
     <string name="travel_mode_network_any">Ağ: Senkronizasyon ayarlarının izin verdiği tüm bağlantılar</string>
@@ -638,4 +627,15 @@
     <string name="feeds_preload_ai_article_summary_description">Özgün metnin en fazla onda biri uzunluğunda daha kapsamlı bir özet oluşturur.</string>
     <string name="feeds_preload_ai_note">Gemma bu cihazda çalışır. Bulut modelleri makale metnini seçtiğiniz sağlayıcıya gönderir ve bağlantı gerektirir.</string>
     <string name="feeds_preload_ai_article_summary_error">Makale özeti ön oluşturma ayarı kaydedilemedi.</string>
+    <string name="settings_offline_summary">Çevrimdışı: %1$d / %2$d</string>
+    <string name="offline_full_pages_description">Özgün web sayfalarını da kaydeder. İndirme boyutu artar.</string>
+    <string name="travel_mode_download_size">Yaklaşık %1$s indirilecek</string>
+    <string name="licenses_document_license">Lisans</string>
+    <string name="licenses_document_origin">Kaynak ve yazarlar</string>
+    <string name="licenses_document_third_party">İçerdiği bileşenler</string>
+    <string name="licenses_document_terms">Kullanım koşulları</string>
+    <string name="licenses_document_model_card">Model kartı</string>
+    <string name="licenses_document_libraries">Kitaplıklar</string>
+    <string name="licenses_document_models">Modeller</string>
+    <string name="licenses_document_voices">Sesler</string>
 </resources>
