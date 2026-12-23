@@ -54,10 +54,10 @@ Material 3 corner sizes are 4, 8, 12, 16, and 28 dp. Use full rounding for filte
 
 ## Components
 
-- **List:** Keep filters in one horizontally scrolling row, with a round button for leaving a source and a removable search chip first. The mark-read button steps aside while scrolling down. Show the unread count beside a single-line title. Retain date headings and subtle dividers.
+- **List:** Filters never scroll sideways; they wrap when space runs out, with a round button for leaving a source and a removable search chip first. The mark-read button stays visible while scrolling. Show the unread count beside a single-line title. Retain date headings and subtle dividers.
 - **Article row:** Show source and time, a title up to two lines, and a preview up to two lines. Rows have no thumbnail.
 - **Read state:** Use SemiBold and an accent marker for unread titles; keep read titles legible. The read-state control is a round toggle with its own 48 dp touch target.
-- **Reader:** Keep the title and metadata in a compact header; the source is named only in the app bar. AI, source, and original-page actions share one scrolling row, each with its own icon. A content warning comes first in it. Put original-page, share, and external-tool actions in the app-bar menu.
+- **Reader:** Keep the title and metadata in a compact header; the source is named only in the app bar. AI, source, and original-page actions form one compact group that wraps instead of scrolling sideways, each with its own icon; the original page is an icon-only button. A content warning comes first, and complete articles need no status chip. Put original-page, share, and external-tool actions in the app-bar menu.
 - **AI:** Keep summaries collapsed until a result is available. Explain cloud processing and request confirmation before sending article text.
 - **Images:** If the lead-image URL already occurs in the article HTML, omit the duplicate header image. App styling must not override source HTML.
 - **Settings:** Group related settings in cards. A collapsed group shows a title and a summary of up to two lines; controls share the same surface.

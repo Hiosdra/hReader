@@ -87,12 +87,11 @@ internal fun ArticleContentHeader(
             },
             trailingActions = {
                 if (entry.url.isNotBlank()) {
-                    ArticleOpenInChromeChip(
+                    ArticleOpenOriginalButton(
                         isOnline = isOnline,
                         onOpenInChrome = { bindings.onOpenInChrome(entry.url) }
                     )
                 }
-                if (contentState == ArticleContentLoadState.FULL) provenanceStatus()
             }
         )
         mainImageUrl?.let { imageUrl ->

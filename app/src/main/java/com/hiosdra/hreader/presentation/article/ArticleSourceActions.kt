@@ -1,5 +1,7 @@
 package com.hiosdra.hreader.presentation.article
 
+import androidx.compose.material3.OutlinedIconButton
+import androidx.compose.material3.LocalContentColor
 import androidx.annotation.StringRes
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -93,6 +95,30 @@ internal fun ArticleSourceActions(
                 modifier = Modifier.padding(start = 4.dp, top = 4.dp)
             )
         }
+    }
+}
+
+@Composable
+internal fun ArticleOpenOriginalButton(isOnline: Boolean, onOpenInChrome: () -> Unit) {
+    val description = stringResource(R.string.article_open_original_in_chrome)
+    val offlineDescription = stringResource(R.string.article_external_actions_requires_connection)
+    OutlinedIconButton(
+        onClick = onOpenInChrome,
+        enabled = isOnline,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        modifier = Modifier
+            .size(32.dp)
+            .semantics {
+                contentDescription = description
+                if (!isOnline) stateDescription = offlineDescription
+            }
+    ) {
+        Icon(
+            painter = painterResource(R.drawable.ic_open_in_new_24),
+            contentDescription = null,
+            tint = if (isOnline) MaterialTheme.colorScheme.primary else LocalContentColor.current,
+            modifier = Modifier.size(18.dp)
+        )
     }
 }
 

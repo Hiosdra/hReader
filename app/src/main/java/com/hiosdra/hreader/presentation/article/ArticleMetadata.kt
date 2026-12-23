@@ -2,13 +2,12 @@ package com.hiosdra.hreader.presentation.article
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -18,6 +17,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -35,6 +35,7 @@ private enum class CloudAiAction {
     CREDIBILITY
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun ArticleMetadata(
     author: String?,
@@ -89,12 +90,12 @@ internal fun ArticleMetadata(
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
-        Row(
+        FlowRow(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(top = HReaderSpacing.space2)
-                .horizontalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(HReaderSpacing.space2)
+                .padding(top = HReaderSpacing.space2),
+            horizontalArrangement = Arrangement.spacedBy(HReaderSpacing.space2),
+            itemVerticalAlignment = Alignment.CenterVertically
         ) {
             leadingActions()
             if (aiOverviewClick != null) {
