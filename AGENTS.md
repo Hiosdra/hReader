@@ -131,6 +131,11 @@ network belongs.
 - Listening reads each story as its own section, in the voice for that story's language, using only complete
   sentences. A generated summary replaces the original title and preview.
 
+## Listening
+
+- `SpeechAudioFocus` takes full audio focus, so other apps stop playing. A call or another short sound pauses reading
+  and it resumes by itself; disconnecting headphones or pausing by hand waits for the reader.
+
 ## Story grouping
 
 - EmbeddingGemma 300M (LiteRT, Gemma Terms of Use) is not in the APK. `EmbeddingModelManager` downloads the
