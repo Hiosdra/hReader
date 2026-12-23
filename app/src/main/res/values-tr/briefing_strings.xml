@@ -1,8 +1,5 @@
 <resources>
     <string name="brief_title">Sizin için</string>
-    <string name="brief_later">Cihaza kaydedilenler</string>
-    <string name="brief_save">Daha sonra oku</string>
-    <string name="brief_remove">Kayıtlardan kaldır</string>
     <string name="brief_listen">Bülteni dinle</string>
     <string name="brief_write">Cihazda özetle</string>
     <string name="brief_fallback">Bazı özetler yerine alıntılar gösteriliyor.</string>

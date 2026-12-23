@@ -1,8 +1,5 @@
 <resources>
     <string name="brief_title">为你推荐</string>
-    <string name="brief_later">已保存在设备上</string>
-    <string name="brief_save">稍后阅读</string>
-    <string name="brief_remove">取消保存</string>
     <string name="brief_listen">收听简报</string>
     <string name="brief_write">在设备上生成摘要</string>
     <string name="brief_fallback">部分摘要不可用，已改为显示摘录。</string>

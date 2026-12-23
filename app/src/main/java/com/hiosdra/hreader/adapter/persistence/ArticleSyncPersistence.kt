@@ -20,7 +20,6 @@ import com.hiosdra.hreader.core.application.port.out.CredibilityStore
 import com.hiosdra.hreader.core.application.port.out.CurationStore
 import com.hiosdra.hreader.core.domain.model.ArticleStatus
 import com.hiosdra.hreader.core.domain.model.Entry
-import java.time.Instant
 import kotlinx.coroutines.CancellationException
 
 private const val RECONCILE_BATCH_SIZE = 32
@@ -90,7 +89,6 @@ internal class ArticleSyncPersistence(
                 articleRecordDao.deleteByFeedIds(ids)
                 feedDao.deleteByIds(ids)
             }
-            if (removed.isNotEmpty()) articleRecordDao.deleteOrphanedSaves()
             var stats = ArticleSyncStats()
             var after = ""
             while (true) {
@@ -103,10 +101,7 @@ internal class ArticleSyncPersistence(
                 after = batch.last().article.id
             }
             invalidated.chunked(DELETE_CHUNK).forEach { articleContentDao.deleteArticlesContent(it) }
-            if (unreadCounts != null) {
-                stagingDao.markMissingSavedRead(Instant.now())
-                stagingDao.pruneMissingUnread()
-            }
+            if (unreadCounts != null) stagingDao.pruneMissingUnread()
             stagingDao.deleteAll()
             checkSession()
             PublishedSync(stats, active, counts.mapValues { it.value.latest })

@@ -30,7 +30,6 @@ internal class CacheDataCleaner(
             db.articlePageSnapshotDao().clearAll()
             db.articleReadingPositionDao().clearAll()
             articleRecordDao.clearAll()
-            db.savedArticleDao().clearAll()
             articleRecordDao.clearSearchIndex()
             db.feedDao().clearAll()
             db.stagingDao().deleteAll()

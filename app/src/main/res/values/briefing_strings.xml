@@ -1,8 +1,5 @@
 <resources>
     <string name="brief_title">For you</string>
-    <string name="brief_later">Saved on device</string>
-    <string name="brief_save">Read later</string>
-    <string name="brief_remove">Remove from saved</string>
     <string name="brief_listen">Listen to briefing</string>
     <string name="brief_write">Summarize on device</string>
     <string name="brief_fallback">Some summaries are unavailable. Showing excerpts instead.</string>

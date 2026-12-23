@@ -31,7 +31,7 @@ class BriefingViewModelTest {
     fun setUp() {
         Dispatchers.setMain(UnconfinedTestDispatcher())
         every { briefing.playback } returns flowOf(Playback())
-        coEvery { briefing.edition(any()) } returns Edition(emptyList(), emptyList(), true, false, listOf(deal))
+        coEvery { briefing.edition(any()) } returns Edition(emptyList(), true, false, listOf(deal))
     }
 
     @After

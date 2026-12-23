@@ -1,8 +1,5 @@
 <resources>
     <string name="brief_title">おすすめ</string>
-    <string name="brief_later">端末に保存済み</string>
-    <string name="brief_save">後で読む</string>
-    <string name="brief_remove">保存を解除</string>
     <string name="brief_listen">ニュースを聴く</string>
     <string name="brief_write">端末で要約</string>
     <string name="brief_fallback">一部の要約を生成できないため抜粋を表示します。</string>

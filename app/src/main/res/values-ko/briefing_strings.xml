@@ -1,8 +1,5 @@
 <resources>
     <string name="brief_title">추천</string>
-    <string name="brief_later">기기에 저장됨</string>
-    <string name="brief_save">나중에 읽기</string>
-    <string name="brief_remove">저장 취소</string>
     <string name="brief_listen">브리핑 듣기</string>
     <string name="brief_write">기기에서 요약</string>
     <string name="brief_fallback">일부 요약 대신 발췌문을 표시합니다.</string>

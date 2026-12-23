@@ -1,8 +1,5 @@
 <resources>
     <string name="brief_title">Pour vous</string>
-    <string name="brief_later">Enregistrés sur cet appareil</string>
-    <string name="brief_save">Lire plus tard</string>
-    <string name="brief_remove">Retirer de la sélection</string>
     <string name="brief_listen">Écouter le bulletin</string>
     <string name="brief_write">Résumer sur cet appareil</string>
     <string name="brief_fallback">Certains résumés sont indisponibles. Des extraits sont affichés.</string>

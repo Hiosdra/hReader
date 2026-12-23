@@ -4,7 +4,6 @@ import android.app.Application
 import android.content.Context
 import androidx.room.Room
 import androidx.room.withTransaction
-import com.hiosdra.hreader.adapter.persistence.room.entity.SavedArticle
 import com.hiosdra.hreader.adapter.persistence.room.AppDatabase
 import com.hiosdra.hreader.adapter.persistence.room.entity.ArticleEntity
 import com.hiosdra.hreader.adapter.persistence.room.entity.FeedEntity
@@ -131,40 +130,6 @@ class ArticleSyncEngineIntegrationTest {
         assertEquals(0, stagedCount())
         assertTrue(fixture.preferences.getLastFullSyncTimestamp() > 0L)
         assertNull(fixture.preferences.getSyncCheckpoint())
-    }
-
-    @Test
-    fun `full sync keeps a saved article read elsewhere and marks it read`() = runBlocking {
-        val feed = Feed(1L, "Feed", "https://example.com", "https://example.com/feed.xml")
-        fixture.database.feedDao().insertFeeds(listOf(feed.toArticleFeedEntity()))
-        val dao = fixture.database.articleRecordDao()
-        dao.insertArticles(listOf(article("1", ArticleStatus.UNREAD), article("2", ArticleStatus.UNREAD)))
-        fixture.database.savedArticleDao().insertAll(listOf(SavedArticle("1", Instant.now())))
-        fixture.backend.feeds = listOf(feed)
-        fixture.backend.unreadPage = { EntriesPage(listOf(entry(3L, feed)), null) }
-
-        fixture.engine.refreshArticles(forceFullSync = true)
-
-        assertEquals(listOf("1", "3"), dao.getAllIds().sorted())
-        val saved = dao.getArticlesImmediate(listOf("1")).single()
-        assertEquals(ArticleStatus.READ, saved.status)
-        assertTrue(saved.readAt != null)
-    }
-
-    @Test
-    fun `a feed unsubscribed elsewhere takes its saved articles with it`() = runBlocking {
-        val gone = Feed(1L, "Gone", "https://example.com", "https://example.com/feed.xml")
-        val kept = Feed(2L, "Kept", "https://example.org", "https://example.org/feed.xml")
-        fixture.database.feedDao().insertFeeds(listOf(gone.toArticleFeedEntity(), kept.toArticleFeedEntity()))
-        fixture.database.articleRecordDao().insertArticles(listOf(article("1", ArticleStatus.UNREAD)))
-        fixture.database.savedArticleDao().insertAll(listOf(SavedArticle("1", Instant.now())))
-        fixture.backend.feeds = listOf(kept)
-        fixture.backend.unreadPage = { EntriesPage(listOf(entry(3L, kept)), null) }
-
-        fixture.engine.refreshArticles(forceFullSync = true)
-
-        assertEquals(listOf("3"), fixture.database.articleRecordDao().getAllIds())
-        assertTrue(fixture.database.savedArticleDao().ids().isEmpty())
     }
 
     @Test

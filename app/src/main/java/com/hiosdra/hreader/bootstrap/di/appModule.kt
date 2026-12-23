@@ -209,7 +209,6 @@ val appModule = module {
     single { get<AppDatabase>().articleHistorySourceDao() }
     single { get<AppDatabase>().feedBoilerplateDao() }
     single { get<AppDatabase>().articleStoryDao() }
-    single { get<AppDatabase>().savedArticleDao() }
     single<StoryStore> { StoryRepository(get()) }
     single<TextEmbedder> { EmbeddingGemmaEmbedder(androidApplication()) }
     single { StoryGroupingUseCase(get<StoryStore>(), get<TextEmbedder>()) }
@@ -387,7 +386,7 @@ val appModule = module {
     }
     single<SentryPreferences> { SentryPreferencesStore(get()) }
     single<PerformancePreferences> { PerformancePreferencesStore(get(), get()) }
-    single<BriefingSource> { BriefingRepository(get(), get(), get(), get(), get(), get(), get()) }
+    single<BriefingSource> { BriefingRepository(get(), get(), get(), get(), get()) }
     single<BriefWriter> { GemmaBriefWriter(get()) }
     single { BriefingUseCase(get(), get(), get(), get(), get()) }
     viewModel { params -> BriefingViewModel(params.get(), get()) }

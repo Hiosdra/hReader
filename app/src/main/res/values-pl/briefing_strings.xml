@@ -1,8 +1,5 @@
 <resources>
     <string name="brief_title">Dla Ciebie</string>
-    <string name="brief_later">Zapisane na urządzeniu</string>
-    <string name="brief_save">Na później</string>
-    <string name="brief_remove">Usuń z zapisanych</string>
     <string name="brief_listen">Posłuchaj przeglądu</string>
     <string name="brief_write">Podsumuj na urządzeniu</string>
     <string name="brief_fallback">Część podsumowań jest niedostępna. Pokazujemy fragmenty artykułów.</string>

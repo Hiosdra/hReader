@@ -102,8 +102,6 @@ network belongs.
 - Marking picks or promotions as read queues the change for the server and can be undone on the screen.
 - Only another article about the same story, by story link or title, counts as a repeat or an update.
   Similarity of topic alone raises interest and never hides an article.
-- Articles saved with Read later live in `saved_articles`. Retention and full sync skip them, and one
-  read elsewhere is marked read instead of deleted. Unsubscribing and switching backends still remove them.
 - Listening reads each story as its own section, in the voice for that story's language, using only complete
   sentences. A generated summary replaces the original title and preview.
 

@@ -1,8 +1,5 @@
 <resources>
     <string name="brief_title">Para ti</string>
-    <string name="brief_later">Guardados en el dispositivo</string>
-    <string name="brief_save">Leer después</string>
-    <string name="brief_remove">Quitar de guardados</string>
     <string name="brief_listen">Escuchar el boletín</string>
     <string name="brief_write">Resumir en el dispositivo</string>
     <string name="brief_fallback">Faltan algunos resúmenes. Se muestran extractos.</string>

@@ -52,7 +52,7 @@ class BriefingScreenTest {
     ) {
         every { useCase.playback } returns playback
         every { useCase.play(any(), any(), any()) } returns null
-        coEvery { useCase.edition(null) } returns Edition(listOf(pick), emptyList(), true, withModel, promotions)
+        coEvery { useCase.edition(null) } returns Edition(listOf(pick), true, withModel, promotions)
         coEvery { useCase.summarize(pick) } returns "Short synthesis"
         val vm = BriefingViewModel(-1L, useCase)
         compose.setContent {

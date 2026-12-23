@@ -36,7 +36,6 @@ class BriefingUseCaseTest {
     init {
         every { player.state } returns MutableStateFlow(ArticleTtsState(articleId = 32, isPlaying = true))
         every { gateway.status } returns MutableStateFlow(GemmaModelStatus.Available)
-        coEvery { source.saved() } returns emptyList()
         coEvery { source.dismissed(any()) } returns emptySet()
         coEvery { source.candidates(any(), 4L, any(), any()) } answers {
             val excluded = thirdArg<Set<ItemKey>>()
@@ -67,17 +66,16 @@ class BriefingUseCaseTest {
     }
 
     @Test
-    fun filtersSavedReviewedAndHiddenBeforeCollectingCandidates() = runBlocking {
+    fun filtersReviewedAndHiddenBeforeCollectingCandidates() = runBlocking {
         every { history.isEnabled() } returns true
         val known = ItemKey("feed", "known")
         val less = ItemKey("feed", "less")
         val reviewed = ItemKey("other", "reviewed")
-        coEvery { source.saved() } returns listOf(lead)
         coEvery { source.reviewed(any()) } returns setOf(reviewed)
         coEvery { source.signals(any()) } returns emptyList()
         coEvery { source.dismissed(now.minusSeconds(180 * 86400L)) } returns setOf(known, less)
         useCase.edition(4)
-        coVerify { source.candidates(now.minusSeconds(7 * 86400L), 4L, setOf(lead.key, known, less, reviewed), any()) }
+        coVerify { source.candidates(now.minusSeconds(7 * 86400L), 4L, setOf(known, less, reviewed), any()) }
     }
 
     @Test

@@ -96,7 +96,6 @@ internal fun BriefingScreen(
     val title = stringResource(R.string.brief_title)
     val edition = state.edition
     var showPromotions by rememberSaveable { mutableStateOf(false) }
-    var showSaved by rememberSaveable { mutableStateOf(false) }
     var expandedPicks by rememberSaveable { mutableStateOf(emptyList<Long>()) }
     val open: (Long) -> Unit = {
         viewModel.opened(it)
@@ -140,15 +139,6 @@ internal fun BriefingScreen(
                             BriefTools(state, playback, { viewModel.play(title) }, viewModel::pause, viewModel::stop, viewModel::write,
                                 viewModel::previousStory, viewModel::nextStory)
                         }
-                        if (edition.saved.isNotEmpty()) {
-                            section(
-                                "later", R.string.brief_later, edition.saved, showSaved, { showSaved = !showSaved }
-                            ) { article ->
-                                SourceRow(article, open) {
-                                    SaveButton(saved = true) { viewModel.save(article) }
-                                }
-                            }
-                        }
                         if (edition.picks.isEmpty()) {
                             item("empty") { EmptyBriefing() }
                         }
@@ -168,8 +158,8 @@ internal fun BriefingScreen(
                                     } else {
                                         PickItem(
                                             pick, featured = index == 0, state.summary(pick), pick.lead.id in state.summaries,
-                                            edition.saved.any { it.key == pick.lead.key }, edition.personalized, response, image,
-                                            open, { viewModel.save(pick.lead) }, { viewModel.respond(pick, it) },
+                                            edition.personalized, response, image,
+                                            open, { viewModel.respond(pick, it) },
                                             { expandedPicks = expandedPicks.toggled(pick.lead.id) }
                                         )
                                     }
@@ -457,12 +447,10 @@ private fun PickItem(
     featured: Boolean,
     summary: String,
     generated: Boolean,
-    saved: Boolean,
     personalized: Boolean,
     response: Response?,
     image: ArticleImage,
     open: (Long) -> Unit,
-    save: () -> Unit,
     respond: (Response) -> Unit,
     toggleSources: () -> Unit
 ) {
@@ -527,7 +515,6 @@ private fun PickItem(
                 }
             }
             Spacer(Modifier.weight(1f))
-            SaveButton(saved, save)
             if (personalized) FeedbackMenu(response, respond)
         }
     }
@@ -540,19 +527,6 @@ private fun BriefArticle.metadata(): String {
     ).toString()
     val time = minutes?.takeIf { it > 0 }?.let { pluralStringResource(R.plurals.article_reading_time_minutes, it, it) }
     return listOfNotNull(source, age, time).joinToString(" · ")
-}
-
-@Composable
-private fun SaveButton(saved: Boolean, save: () -> Unit) {
-    IconButton(onClick = save) {
-        AnimatedContent(saved, transitionSpec = { Motion.iconSwap() }, label = "bookmark") { kept ->
-            Icon(
-                painterResource(if (kept) R.drawable.ic_bookmark_24 else R.drawable.ic_bookmark_border_24),
-                stringResource(if (kept) R.string.brief_remove else R.string.brief_save),
-                tint = if (kept) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
-    }
 }
 
 @Composable

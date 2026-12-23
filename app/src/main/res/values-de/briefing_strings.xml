@@ -1,8 +1,5 @@
 <resources>
     <string name="brief_title">Für dich</string>
-    <string name="brief_later">Auf dem Gerät gespeichert</string>
-    <string name="brief_save">Später lesen</string>
-    <string name="brief_remove">Aus Merkliste entfernen</string>
     <string name="brief_listen">Überblick anhören</string>
     <string name="brief_write">Auf dem Gerät zusammenfassen</string>
     <string name="brief_fallback">Einige Zusammenfassungen fehlen. Stattdessen werden Auszüge angezeigt.</string>
