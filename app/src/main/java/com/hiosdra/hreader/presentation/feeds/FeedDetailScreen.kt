@@ -62,7 +62,14 @@ fun FeedDetailScreen(feedId: Long, navController: NavController, viewModel: Feed
         snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
             TopAppBar(
-                title = { Text(feed?.title ?: stringResource(R.string.feeds_detail_title), style = MaterialTheme.typography.titleMedium) },
+                title = {
+                    Text(
+                        text = feed?.title ?: stringResource(R.string.feeds_detail_title),
+                        style = MaterialTheme.typography.titleLarge,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                },
                 navigationIcon = {
                     IconButton(onClick = { navController.popBackStack() }) {
                         Icon(imageVector = Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.action_back))
@@ -135,7 +142,17 @@ fun FeedDetailScreen(feedId: Long, navController: NavController, viewModel: Feed
                                 viewModel.setAiArticleSummaryPreloading(feed.id, enabled)
                             }
                         )
-                        FeedDivider()
+                        Text(
+                            text = stringResource(R.string.feeds_preload_ai_note),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp)
+                        )
+                    }
+                }
+                Spacer(modifier = Modifier.height(16.dp))
+                SettingsCard {
+                    Column {
                         FeedSwitchSetting(
                             title = stringResource(R.string.feeds_auto_mark_read),
                             description = stringResource(R.string.feeds_auto_mark_read_description),

@@ -53,7 +53,7 @@ fun CurationScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(R.string.curation_title), style = MaterialTheme.typography.titleMedium) },
+                title = { Text(stringResource(R.string.curation_title), style = MaterialTheme.typography.titleLarge) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(

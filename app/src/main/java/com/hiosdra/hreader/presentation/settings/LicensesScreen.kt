@@ -83,7 +83,7 @@ fun LicensesScreen(navController: NavController) {
                 title = {
                     Text(
                         stringResource(R.string.licenses_title),
-                        style = MaterialTheme.typography.titleMedium
+                        style = MaterialTheme.typography.titleLarge
                     )
                 },
                 navigationIcon = {

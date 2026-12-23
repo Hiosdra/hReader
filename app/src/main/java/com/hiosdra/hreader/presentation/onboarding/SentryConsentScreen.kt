@@ -51,7 +51,7 @@ fun SentryConsentScreen(
                 title = {
                     Text(
                         stringResource(R.string.sentry_consent_title),
-                        style = MaterialTheme.typography.titleMedium
+                        style = MaterialTheme.typography.titleLarge
                     )
                 },
                 colors = TopAppBarDefaults.topAppBarColors(

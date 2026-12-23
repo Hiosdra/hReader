@@ -56,7 +56,7 @@ fun AddFeedScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(R.string.feeds_add_subscription), style = MaterialTheme.typography.titleMedium) },
+                title = { Text(stringResource(R.string.feeds_add_subscription), style = MaterialTheme.typography.titleLarge) },
                 navigationIcon = {
                     IconButton(onClick = onNavigateBack) {
                         Icon(imageVector = Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.action_back))

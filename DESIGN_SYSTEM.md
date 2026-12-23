@@ -36,7 +36,7 @@ Use the system font and Material 3 scale. Use `Bold` sparingly; titles use `Medi
 | Role | Style |
 | --- | --- |
 | Article title | `headlineSmall`, 24/32 sp, SemiBold |
-| View title | `titleLarge`, 22/28 sp, SemiBold |
+| View title | `titleLarge`, 22/28 sp, SemiBold; `titleMedium` in the list and reader bars |
 | Row or group title | `titleMedium`, 16/24 sp, Medium |
 | Small heading | `titleSmall`, 14/20 sp, SemiBold |
 | Article body | `bodyLarge`, 16/24 sp |
@@ -54,10 +54,10 @@ Material 3 corner sizes are 4, 8, 12, 16, and 28 dp. Use full rounding for filte
 
 ## Components
 
-- **List:** Keep filters in one horizontally scrolling row, with removable source and search chips first. Show the unread count beside a single-line title. Retain date headings and subtle dividers.
+- **List:** Keep filters in one horizontally scrolling row, with a round button for leaving a source and a removable search chip first. The mark-read button steps aside while scrolling down. Show the unread count beside a single-line title. Retain date headings and subtle dividers.
 - **Article row:** Show source and time, a title up to two lines, and a preview up to two lines. Rows have no thumbnail.
 - **Read state:** Use SemiBold and an accent marker for unread titles; keep read titles legible. The read-state control is a round toggle with its own 48 dp touch target.
-- **Reader:** Keep the title, source, and metadata in a compact header. Put original-page, share, and external-tool actions in the app-bar menu.
+- **Reader:** Keep the title and metadata in a compact header; the source is named only in the app bar. AI, source, and original-page actions share one scrolling row, each with its own icon. A content warning comes first in it. Put original-page, share, and external-tool actions in the app-bar menu.
 - **AI:** Keep summaries collapsed until a result is available. Explain cloud processing and request confirmation before sending article text.
 - **Images:** If the lead-image URL already occurs in the article HTML, omit the duplicate header image. App styling must not override source HTML.
 - **Settings:** Group related settings in cards. A collapsed group shows a title and a summary of up to two lines; controls share the same surface.

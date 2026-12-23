@@ -65,7 +65,7 @@ fun SyncHealthScreen(
                 title = {
                     Text(
                         stringResource(R.string.sync_health_title),
-                        style = MaterialTheme.typography.titleMedium
+                        style = MaterialTheme.typography.titleLarge
                     )
                 },
                 navigationIcon = {

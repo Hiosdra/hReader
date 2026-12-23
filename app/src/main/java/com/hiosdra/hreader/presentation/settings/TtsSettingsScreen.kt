@@ -39,7 +39,7 @@ fun TtsSettingsScreen(
                 title = {
                     Text(
                         stringResource(R.string.tts_read_aloud),
-                        style = MaterialTheme.typography.titleMedium
+                        style = MaterialTheme.typography.titleLarge
                     )
                 },
                 navigationIcon = {
