@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -34,10 +33,12 @@ import com.hiosdra.hreader.core.application.port.out.ArticleTtsState
 import com.hiosdra.hreader.core.application.tts.TtsModel
 import com.hiosdra.hreader.core.application.tts.TtsModelStatus
 import com.hiosdra.hreader.core.domain.model.Entry
+import com.hiosdra.hreader.presentation.components.ArticleSkeleton
 import com.hiosdra.hreader.presentation.feedback.FeedbackKind
 import com.hiosdra.hreader.presentation.feedback.FeedbackRequest
 import com.hiosdra.hreader.presentation.feedback.showFeedback
 import com.hiosdra.hreader.presentation.text.resolve
+import com.hiosdra.hreader.presentation.theme.HReaderSpacing
 
 internal data class ArticleScreenPresentationState(
     val navigation: ArticleNavigationState,
@@ -113,15 +114,12 @@ internal fun ArticleScreenPresentation(
         Box(modifier = Modifier.fillMaxSize()) {
             when {
                 navigation.isLoading -> {
-                    Box(
+                    ArticleSkeleton(
                         modifier = Modifier
                             .fillMaxSize()
                             .padding(paddingValues)
-                            .padding(bottom = bottomContentPadding),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        CircularProgressIndicator()
-                    }
+                            .padding(horizontal = HReaderSpacing.space4)
+                    )
                 }
                 navigation.error != null -> {
                     Box(
@@ -213,22 +211,20 @@ internal fun ArticleScreenPresentation(
                 )
             }
 
-            if (ttsState.articleId != null) {
-                ArticleTtsMiniPlayer(
-                    state = ttsState,
-                    onOpen = actions.onOpenTtsPlayer,
-                    onPause = actions.onPauseTts,
-                    onResume = actions.onResumeTts,
-                    onSkipToPreviousParagraph = actions.onSkipToPreviousTtsParagraph,
-                    onSkipToNextParagraph = actions.onSkipToNextTtsParagraph,
-                    onStop = actions.onStopTts,
-                    modifier = Modifier
-                        .align(Alignment.BottomCenter)
-                        .padding(bottom = 8.dp)
-                        .navigationBarsPadding(),
-                    onSizeChanged = actions.onTtsMiniPlayerSizeChanged
-                )
-            }
+            ArticleTtsMiniPlayer(
+                state = ttsState,
+                onOpen = actions.onOpenTtsPlayer,
+                onPause = actions.onPauseTts,
+                onResume = actions.onResumeTts,
+                onSkipToPreviousParagraph = actions.onSkipToPreviousTtsParagraph,
+                onSkipToNextParagraph = actions.onSkipToNextTtsParagraph,
+                onStop = actions.onStopTts,
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .padding(bottom = 8.dp)
+                    .navigationBarsPadding(),
+                onSizeChanged = actions.onTtsMiniPlayerSizeChanged
+            )
 
             if (state.ttsPlayerSheetVisible && ttsState.articleId != null) {
                 ArticleTtsPlayerSheet(

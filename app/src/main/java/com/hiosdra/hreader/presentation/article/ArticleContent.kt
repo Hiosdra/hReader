@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
@@ -41,8 +40,11 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import com.hiosdra.hreader.core.domain.model.Entry
 import com.hiosdra.hreader.R
+import com.hiosdra.hreader.presentation.components.ArticleBodySkeleton
+import com.hiosdra.hreader.presentation.components.revealWhen
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import java.time.Instant
@@ -379,19 +381,12 @@ internal fun ArticleContent(
                         modifier = Modifier.onSizeChanged { articleHeaderHeightPx = it.height }
                     )
                     if (contentState == ArticleContentLoadState.LOADING) {
-                        Box(
+                        ArticleBodySkeleton(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .widthIn(max = 760.dp)
-                                .height(240.dp),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            CircularProgressIndicator(
-                                modifier = Modifier.semantics {
-                                    contentDescription = loadingArticlesDescription
-                                }
-                            )
-                        }
+                                .semantics { contentDescription = loadingArticlesDescription }
+                        )
                     } else {
                         ArticleWebView(
                             articleContent = readableArticleContent,
@@ -400,6 +395,7 @@ internal fun ArticleContent(
                                 .fillMaxWidth()
                                 .widthIn(max = 760.dp)
                                 .height(webViewHeight.coerceAtLeast(240.dp))
+                                .revealWhen(webContentHeightPx > 0)
                                 .onGloballyPositioned { viewportGeometry.webView = it },
                             allowNetworkLoads = isOnline,
                             localImagePaths = localImagePaths,
@@ -461,7 +457,10 @@ internal fun ArticleContent(
     }
     val zoomUrl = zoomImageUrl
     if (zoomUrl != null) {
-        Dialog(onDismissRequest = { zoomImageUrl = null }) {
+        Dialog(
+            onDismissRequest = { zoomImageUrl = null },
+            properties = DialogProperties(usePlatformDefaultWidth = false)
+        ) {
             ZoomableImage(
                 entryId = entry.id,
                 url = zoomUrl,

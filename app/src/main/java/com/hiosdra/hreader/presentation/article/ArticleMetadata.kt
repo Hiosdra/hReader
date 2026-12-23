@@ -2,14 +2,6 @@ package com.hiosdra.hreader.presentation.article
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.scaleIn
-import androidx.compose.animation.scaleOut
-import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutVertically
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -47,7 +39,7 @@ import com.hiosdra.hreader.core.application.ai.ArticleAiProgress
 import com.hiosdra.hreader.core.application.ai.AiProvider
 import com.hiosdra.hreader.core.domain.model.CredibilityReport
 import com.hiosdra.hreader.presentation.theme.HReaderSpacing
-import com.hiosdra.hreader.presentation.theme.MotionDuration
+import com.hiosdra.hreader.presentation.theme.Motion
 
 private enum class CloudAiAction {
     SUMMARY,
@@ -224,8 +216,8 @@ internal fun ArticleMetadata(
         if (aiOverview != null || isGeneratingOverview) {
             AnimatedVisibility(
                 visible = isAiExpanded,
-                enter = aiPanelEnter(),
-                exit = aiPanelExit()
+                enter = Motion.expand(),
+                exit = Motion.collapse()
             ) {
                 Card(
                     modifier = Modifier
@@ -259,7 +251,7 @@ internal fun ArticleMetadata(
                         Spacer(modifier = Modifier.height(HReaderSpacing.space2))
                         AnimatedContent(
                             targetState = isGeneratingOverview,
-                            transitionSpec = { aiContentTransition() },
+                            transitionSpec = { Motion.contentFade() },
                             label = "AI summary content"
                         ) { generating ->
                             if (generating) {
@@ -332,12 +324,12 @@ internal fun ArticleMetadata(
         if (credibilityEnabled && (credibilityReport != null || isAnalyzingCredibility)) {
             AnimatedVisibility(
                 visible = isCredibilityExpanded,
-                enter = aiPanelEnter(),
-                exit = aiPanelExit()
+                enter = Motion.expand(),
+                exit = Motion.collapse()
             ) {
                 AnimatedContent(
                     targetState = isAnalyzingCredibility,
-                    transitionSpec = { aiContentTransition() },
+                    transitionSpec = { Motion.contentFade() },
                     label = "credibility content"
                 ) { analyzing ->
                     CredibilityCard(
@@ -401,8 +393,8 @@ private fun AiArticleSummaryCard(
 ) {
     AnimatedVisibility(
         visible = expanded,
-        enter = aiPanelEnter(),
-        exit = aiPanelExit()
+        enter = Motion.expand(),
+        exit = Motion.collapse()
     ) {
         Card(
             modifier = Modifier
@@ -431,7 +423,7 @@ private fun AiArticleSummaryCard(
                 Spacer(modifier = Modifier.height(HReaderSpacing.space2))
                 AnimatedContent(
                     targetState = isGenerating,
-                    transitionSpec = { aiContentTransition() },
+                    transitionSpec = { Motion.contentFade() },
                     label = "AI article summary content"
                 ) { generating ->
                     if (generating) {
@@ -478,26 +470,6 @@ private fun AiArticleSummaryCard(
         }
     }
 }
-
-private fun aiPanelEnter() = slideInVertically(
-    animationSpec = tween(MotionDuration.scaled(MotionDuration.STANDARD))
-) + fadeIn(animationSpec = tween(MotionDuration.scaled(MotionDuration.STANDARD)))
-
-private fun aiPanelExit() = slideOutVertically(
-    animationSpec = tween(MotionDuration.scaled(MotionDuration.EXIT))
-) + fadeOut(animationSpec = tween(MotionDuration.scaled(MotionDuration.EXIT)))
-
-private fun aiContentTransition() = (fadeIn(
-    animationSpec = tween(MotionDuration.scaled(MotionDuration.QUICK))
-) + scaleIn(
-    initialScale = 0.98f,
-    animationSpec = tween(MotionDuration.scaled(MotionDuration.QUICK))
-)) togetherWith (fadeOut(
-    animationSpec = tween(MotionDuration.scaled(MotionDuration.EXIT))
-) + scaleOut(
-    targetScale = 0.98f,
-    animationSpec = tween(MotionDuration.scaled(MotionDuration.EXIT))
-))
 
 @Composable
 private fun articleAiProgressLabel(

@@ -2,13 +2,6 @@ package com.hiosdra.hreader.presentation.article
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.scaleIn
-import androidx.compose.animation.scaleOut
-import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.background
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -38,9 +31,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
@@ -53,7 +43,7 @@ import androidx.compose.ui.unit.dp
 import com.hiosdra.hreader.core.application.paywall.PaywallBypassMethod
 import com.hiosdra.hreader.core.domain.model.isRead
 import com.hiosdra.hreader.R
-import com.hiosdra.hreader.presentation.theme.MotionDuration
+import com.hiosdra.hreader.presentation.theme.Motion
 import kotlin.math.roundToInt
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -129,9 +119,7 @@ internal fun ArticleTopBar(
                 DropdownMenu(
                     expanded = overflowExpanded.value,
                     onDismissRequest = { overflowExpanded.value = false },
-                    modifier = Modifier
-                        .clip(MaterialTheme.shapes.small)
-                        .background(MaterialTheme.colorScheme.surfaceContainer)
+                    containerColor = MaterialTheme.colorScheme.surfaceContainer
                 ) {
                     ttsContentState?.let { contentState ->
                         ArticleTtsMenuItem(
@@ -293,7 +281,7 @@ private fun ReadStatusButton(
         } else {
             MaterialTheme.colorScheme.onSurfaceVariant
         },
-        animationSpec = tween(MotionDuration.scaled(MotionDuration.QUICK)),
+        animationSpec = Motion.standard(),
         label = "read status color"
     )
 
@@ -306,18 +294,7 @@ private fun ReadStatusButton(
     ) {
         AnimatedContent(
             targetState = isRead,
-            transitionSpec = {
-                (fadeIn(animationSpec = tween(MotionDuration.scaled(MotionDuration.QUICK))) +
-                    scaleIn(
-                        initialScale = 0.8f,
-                        animationSpec = tween(MotionDuration.scaled(MotionDuration.QUICK))
-                    )) togetherWith
-                    (fadeOut(animationSpec = tween(MotionDuration.scaled(MotionDuration.EXIT))) +
-                        scaleOut(
-                            targetScale = 0.8f,
-                            animationSpec = tween(MotionDuration.scaled(MotionDuration.EXIT))
-                        ))
-            },
+            transitionSpec = { Motion.iconSwap() },
             label = "read status icon"
         ) { read ->
             Icon(
@@ -377,7 +354,7 @@ private fun ReaderModeOption(
         } else {
             Color.Transparent
         },
-        animationSpec = tween(MotionDuration.scaled(MotionDuration.QUICK)),
+        animationSpec = Motion.standard(),
         label = "reader mode container"
     )
     val textColor by animateColorAsState(
@@ -386,7 +363,7 @@ private fun ReaderModeOption(
             enabled -> MaterialTheme.colorScheme.onSurfaceVariant
             else -> MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
         },
-        animationSpec = tween(MotionDuration.scaled(MotionDuration.QUICK)),
+        animationSpec = Motion.standard(),
         label = "reader mode text"
     )
 
