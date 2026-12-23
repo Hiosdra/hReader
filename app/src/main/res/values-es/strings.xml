@@ -221,6 +221,19 @@
     <string name="feeds_auto_mark_read">Marcar artículos como leídos al leer</string>
     <string name="feeds_auto_mark_read_description">Marca los artículos como leídos al pasar por ellos. El estado también se puede cambiar a mano.</string>
     <string name="feeds_auto_mark_read_error">No se pudo guardar la configuración del marcado automático como leído.</string>
+    <string name="feeds_content_title">Contenido de los artículos</string>
+    <string name="feeds_content_recommended">Recomendado</string>
+    <string name="feeds_content_automatic">Automático</string>
+    <string name="feeds_content_automatic_uses_full">hReader elige la mejor versión. Ahora: páginas completas.</string>
+    <string name="feeds_content_automatic_uses_feed">hReader elige la mejor versión. Ahora: RSS.</string>
+    <string name="feeds_content_full">Páginas completas</string>
+    <string name="feeds_content_full_description">Miniflux descarga la página entera de cada artículo nuevo.</string>
+    <string name="feeds_content_feed">Solo RSS</string>
+    <string name="feeds_content_feed_description">Muestra exactamente lo que envía la fuente.</string>
+    <string name="feeds_content_reason_teaser">El RSS incluye cerca del %1$d %% de un artículo (revisados: %2$d).</string>
+    <string name="feeds_content_reason_complete">El RSS ya incluye casi todo el artículo (revisados: %1$d).</string>
+    <string name="feeds_content_reason_pictures">Son sobre todo imágenes y el RSS ya las incluye (revisados: %1$d).</string>
+    <string name="feeds_content_error">No se pudo guardar la configuración del contenido de los artículos.</string>
     <string name="feeds_imported">Importadas: %1$s, %2$s, %3$s</string>
     <plurals name="feeds_imported_added"><item quantity="one">%1$d añadida</item><item quantity="many">%1$d añadidas</item><item quantity="other">%1$d añadidas</item></plurals>
     <plurals name="feeds_imported_subscribed"><item quantity="one">%1$d ya suscrita</item><item quantity="many">%1$d ya suscritas</item><item quantity="other">%1$d ya suscritas</item></plurals>

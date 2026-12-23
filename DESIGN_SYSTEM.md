@@ -60,7 +60,7 @@ Material 3 corner sizes are 4, 8, 12, 16, and 28 dp. Use full rounding for filte
 - **Reader:** Keep the title and metadata in a compact header; the source is named only in the app bar. AI, source, and original-page actions form one compact group that wraps instead of scrolling sideways, each with its own icon; the original page is an icon-only button. A content warning comes first, and complete articles need no status chip. Put original-page, share, and external-tool actions in the app-bar menu.
 - **AI:** Keep summaries collapsed until a result is available. Explain cloud processing and request confirmation before sending article text.
 - **Images:** If the lead-image URL already occurs in the article HTML, omit the duplicate header image. App styling must not override source HTML.
-- **Settings:** Group related settings in cards. A collapsed group shows a title and a summary of up to two lines; controls share the same surface.
+- **Settings:** Group related settings in cards. A collapsed group shows a title and a summary of up to two lines; controls share the same surface. Exclusive choices use radio rows; a small "Recommended" badge marks at most one of them, with the measured reason under the group title.
 - **Loading:** Use a quiet skeleton shaped like the content it replaces. Reserve spinners for actions in progress.
 - **States and actions:** Distinguish empty results, missing subscriptions, and errors, and provide the relevant next action. Use filled, tonal, and text buttons for primary, secondary, and tertiary actions. Confirm destructive actions when their effects are hard to reverse.
 

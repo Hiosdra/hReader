@@ -221,6 +221,19 @@
     <string name="feeds_auto_mark_read">阅读时将文章标记为已读</string>
     <string name="feeds_auto_mark_read_description">浏览文章时自动将其标为已读。仍可手动更改状态。</string>
     <string name="feeds_auto_mark_read_error">无法保存自动标记为已读的设置。</string>
+    <string name="feeds_content_title">文章内容</string>
+    <string name="feeds_content_recommended">推荐</string>
+    <string name="feeds_content_automatic">自动</string>
+    <string name="feeds_content_automatic_uses_full">hReader 会选择更合适的版本。当前：完整页面。</string>
+    <string name="feeds_content_automatic_uses_feed">hReader 会选择更合适的版本。当前：RSS。</string>
+    <string name="feeds_content_full">完整页面</string>
+    <string name="feeds_content_full_description">Miniflux 会为每篇新文章下载完整页面。</string>
+    <string name="feeds_content_feed">仅 RSS</string>
+    <string name="feeds_content_feed_description">原样显示来源发送的内容。</string>
+    <string name="feeds_content_reason_teaser">RSS 约包含文章的 %1$d%%（已检查：%2$d 篇）。</string>
+    <string name="feeds_content_reason_complete">RSS 已包含几乎全部文章内容（已检查：%1$d 篇）。</string>
+    <string name="feeds_content_reason_pictures">主要是图片，RSS 已包含这些图片（已检查：%1$d 篇）。</string>
+    <string name="feeds_content_error">无法保存文章内容设置。</string>
     <string name="feeds_imported">导入完成：%1$s、%2$s、%3$s</string>
     <plurals name="feeds_imported_added"><item quantity="other">%1$d 个已添加</item></plurals>
     <plurals name="feeds_imported_subscribed"><item quantity="other">%1$d 个已订阅</item></plurals>

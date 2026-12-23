@@ -45,7 +45,9 @@ class ArticleContentRepositoryTest {
     private val articleDao = mockk<ArticleRecordDao>(relaxed = true)
     private val articleImageStore = mockk<ArticleImageStore>(relaxed = true)
     private val credibilityStore = mockk<CredibilityStore>(relaxed = true)
-    private val contentReader = ArticleContentReader(backend, articleContentDao, articleDao)
+    private var prefersFeedContent = false
+    private val contentReader =
+        ArticleContentReader(backend, articleContentDao, articleDao) { prefersFeedContent }
     private val contentPreparation = ArticleContentPreparationService(
         { "Open embedded media" },
         articleDao,
@@ -112,6 +114,30 @@ class ArticleContentRepositoryTest {
             leadImageUrl = leadImageUrl,
             imageUrls = imageUrls
         )
+
+    @Test
+    fun `a feed that carries the best content is shown without fetching the page`() = runBlocking {
+        prefersFeedContent = true
+        coEvery { articleContentDao.getArticleContent(entryId) } returns null
+        coEvery { articleDao.getArticlesImmediate(any()) } returns listOf(article(fullContent = "<p>The page</p>"))
+
+        val text = repository.getArticleContent(entryId, articleUrl)
+
+        assertTrue(text.html.contains("What the feed carried"))
+        assertEquals(ArticleContentSource.FULL, text.source)
+        coVerify(exactly = 0) { backend.fetchFullContent(any(), any()) }
+        coVerify(exactly = 0) { articleDao.setFullContent(any(), any()) }
+    }
+
+    @Test
+    fun `an empty feed entry still falls back to the page`() = runBlocking {
+        prefersFeedContent = true
+        coEvery { articleContentDao.getArticleContent(entryId) } returns null
+        coEvery { articleDao.getArticlesImmediate(any()) } returns listOf(article(content = ""))
+        coEvery { backend.fetchFullContent(entryId, articleUrl) } returns "<p>The page</p>"
+
+        assertTrue(repository.getArticleContent(entryId, articleUrl).html.contains("The page"))
+    }
 
     @Test
     fun `a fetched article is stored ready to read`() = runBlocking {

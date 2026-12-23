@@ -1,5 +1,9 @@
 package com.hiosdra.hreader.adapter.persistence
 
+import com.hiosdra.hreader.adapter.persistence.room.dao.ArticleContentDao
+import com.hiosdra.hreader.core.domain.model.FeedContentAssessment
+import com.hiosdra.hreader.core.domain.model.FeedContentMode
+import java.time.Instant
 import androidx.room.withTransaction
 import com.hiosdra.hreader.adapter.persistence.room.AppDatabase
 import com.hiosdra.hreader.adapter.persistence.room.dao.ArticleRecordDao
@@ -25,6 +29,8 @@ class FeedRepository(
     private val feedDao: FeedDao,
     private val articleStatsDao: ArticleStatsDao,
     private val articleRecordDao: ArticleRecordDao,
+    private val articleContentDao: ArticleContentDao,
+    private val contentAdvisor: FeedContentAdvisor,
     private val db: AppDatabase
 ) : FeedStore {
     override suspend fun getCachedFeeds(): List<Feed> = feedDao.getAllFeeds().first().map { it.toFeed() }
@@ -43,12 +49,7 @@ class FeedRepository(
             val existingSettings = feedDao.getAllFeedsImmediate()
                 .associateBy { it.id }
             val persistedFeeds = feeds.map { feed ->
-                val existing = existingSettings[feed.id]
-                feed.toFeedEntity().copy(
-                    preloadAiOverview = existing?.preloadAiOverview ?: feed.preloadAiOverview,
-                    autoMarkRead = existing?.autoMarkRead ?: feed.autoMarkRead,
-                    preloadAiArticleSummary = existing?.preloadAiArticleSummary ?: feed.preloadAiArticleSummary
-                )
+                feed.toFeedEntity().withLocalSettings(existingSettings[feed.id])
             }
             val incomingIds = persistedFeeds.mapTo(hashSetOf()) { it.id }
             val staleIds = feedDao.getAllIds().filterNot(incomingIds::contains)
@@ -94,6 +95,20 @@ class FeedRepository(
         feedDao.updateAutoMarkRead(feedId, enabled)
     }
 
+    override suspend fun setContentMode(feedId: Long, mode: FeedContentMode) {
+        val feed = feedDao.getFeedById(feedId) ?: return
+        if (feed.contentMode == null || feed.contentMode == mode) return
+        if (feed.contentMode.usesCrawler() != mode.usesCrawler()) {
+            backend.setFullContentFetching(feedId, mode.usesCrawler())
+        }
+        db.withTransaction {
+            feedDao.updateContentMode(feedId, mode, feed.crawlerChangedAtFor(mode, Instant.now()))
+            articleContentDao.deleteByFeedId(feedId)
+        }
+    }
+
+    override suspend fun assessContent(feedId: Long): FeedContentAssessment? = contentAdvisor.assess(feedId)
+
     override suspend fun exportOpml(title: String): String = buildOpml(getCachedFeeds(), title)
 
     override suspend fun importOpml(xml: String): OpmlImportResult {
@@ -133,7 +148,8 @@ private fun FeedEntity.toFeed(): Feed = Feed(
     feedUrl = feedUrl,
     preloadAiOverview = preloadAiOverview,
     autoMarkRead = autoMarkRead,
-    preloadAiArticleSummary = preloadAiArticleSummary
+    preloadAiArticleSummary = preloadAiArticleSummary,
+    contentMode = contentMode
 )
 
 private fun Feed.toFeedEntity(): FeedEntity = FeedEntity(
@@ -143,5 +159,6 @@ private fun Feed.toFeedEntity(): FeedEntity = FeedEntity(
     feedUrl = feedUrl,
     preloadAiOverview = preloadAiOverview,
     autoMarkRead = autoMarkRead,
-    preloadAiArticleSummary = preloadAiArticleSummary
+    preloadAiArticleSummary = preloadAiArticleSummary,
+    contentMode = contentMode
 )

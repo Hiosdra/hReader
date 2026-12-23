@@ -1,5 +1,7 @@
 package com.hiosdra.hreader.adapter.persistence.room.dao
 
+import com.hiosdra.hreader.core.domain.model.FeedContentMode
+import java.time.Instant
 import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
@@ -38,6 +40,9 @@ interface FeedDao {
 
     @Query("UPDATE feeds SET autoMarkRead = :enabled WHERE id = :feedId")
     suspend fun updateAutoMarkRead(feedId: Long, enabled: Boolean)
+
+    @Query("UPDATE feeds SET contentMode = :mode, crawlerChangedAt = :crawlerChangedAt WHERE id = :feedId")
+    suspend fun updateContentMode(feedId: Long, mode: FeedContentMode, crawlerChangedAt: Instant?)
 
     @Query("DELETE FROM feeds WHERE id = :feedId")
     suspend fun deleteById(feedId: Long)

@@ -34,6 +34,8 @@ interface FeedBackend {
 
     suspend fun renameFeed(feedId: Long, title: String)
 
+    suspend fun setFullContentFetching(feedId: Long, enabled: Boolean)
+
     suspend fun discoverFeeds(url: String): List<DiscoveredFeed>
 
     suspend fun updateEntriesStatus(entryIds: List<Long>, status: ArticleStatus)

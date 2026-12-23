@@ -20,14 +20,16 @@ internal sealed interface ArticleContentSelection {
     data class Acquired(
         val content: String,
         val source: ArticleContentSource,
-        val delivery: ArticleContentDelivery
+        val delivery: ArticleContentDelivery,
+        val isFeedContent: Boolean = false
     ) : ArticleContentSelection
 }
 
 internal class ArticleContentReader(
     private val backend: FeedBackend,
     private val articleContentDao: ArticleContentDao,
-    private val articleRecordDao: ArticleRecordDao
+    private val articleRecordDao: ArticleRecordDao,
+    private val contentPolicy: FeedContentPolicy
 ) {
     suspend fun read(entryId: Long, url: String, allowNetwork: Boolean): ArticleContentSelection {
         val stored = articleContentDao.getArticleContent(entryId)
@@ -37,6 +39,7 @@ internal class ArticleContentReader(
                     ?: ArticleContentSelection.Stored(stored)
             }
 
+            preferredFeedContent(entryId)?.let { return it }
             if (allowNetwork) {
                 fetchFullContent(entryId, url)?.let { content ->
                     return ArticleContentSelection.Acquired(
@@ -57,6 +60,7 @@ internal class ArticleContentReader(
             return ArticleContentSelection.Stored(stored)
         }
 
+        preferredFeedContent(entryId)?.let { return it }
         if (allowNetwork) {
             fetchFullContent(entryId, url)?.let { content ->
                 return ArticleContentSelection.Acquired(
@@ -73,6 +77,18 @@ internal class ArticleContentReader(
             content = cached.content,
             source = cached.source,
             delivery = ArticleContentDelivery.LOCAL_STORAGE
+        )
+    }
+
+    private suspend fun preferredFeedContent(entryId: Long): ArticleContentSelection.Acquired? {
+        val article = articleRecordDao.getArticlesImmediate(listOf(entryId.toString())).firstOrNull() ?: return null
+        val content = article.content?.takeIf { it.isNotBlank() } ?: return null
+        if (!contentPolicy.prefersFeedContent(article.feedId)) return null
+        return ArticleContentSelection.Acquired(
+            content = withContext(Dispatchers.Default) { picturePostOrNull(content) ?: content },
+            source = ArticleContentSource.FULL,
+            delivery = ArticleContentDelivery.LOCAL_STORAGE,
+            isFeedContent = true
         )
     }
 

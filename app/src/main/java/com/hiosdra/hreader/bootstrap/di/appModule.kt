@@ -1,5 +1,6 @@
 package com.hiosdra.hreader.bootstrap.di
 
+import com.hiosdra.hreader.adapter.persistence.FeedContentAdvisor
 import com.hiosdra.hreader.adapter.ai.gemma.GemmaBriefWriter
 import com.hiosdra.hreader.adapter.persistence.BriefingRepository
 import com.hiosdra.hreader.core.application.port.out.BriefWriter
@@ -305,7 +306,8 @@ val appModule = module {
         ArticleContentReader(
             backend = get(),
             articleContentDao = get(),
-            articleRecordDao = get()
+            articleRecordDao = get(),
+            contentPolicy = get<FeedContentAdvisor>()
         )
     }
     single {
@@ -339,7 +341,8 @@ val appModule = module {
     single<ArticleReadingPositionStore> { get<ArticleReadingPositionRepository>() }
     single { OfflineReadinessRepository(get(), get(), get(), get(), get()) }
     single<OfflineReadinessStore> { get<OfflineReadinessRepository>() }
-    single<FeedRepository> { FeedRepository(get(), get(), get(), get(), get()) }
+    single { FeedContentAdvisor(get(), get()) }
+    single<FeedRepository> { FeedRepository(get(), get(), get(), get(), get(), get(), get()) }
     single<FeedStore> { get<FeedRepository>() }
     single {
         CacheDataCleaner(

@@ -1,5 +1,7 @@
 package com.hiosdra.hreader.presentation.feeds
 
+import com.hiosdra.hreader.core.domain.model.FeedContentAssessment
+import com.hiosdra.hreader.core.domain.model.FeedContentMode
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -26,7 +28,8 @@ data class FeedsUiState(
     val messageIsError: Boolean = false,
     val messageCanRetry: Boolean = false,
     val isBusy: Boolean = false,
-    val isOnline: Boolean = true
+    val isOnline: Boolean = true,
+    val contentAssessments: Map<Long, FeedContentAssessment> = emptyMap()
 )
 
 class FeedsViewModel(
@@ -228,8 +231,8 @@ class FeedsViewModel(
     fun setAiOverviewPreloading(feedId: Long, enabled: Boolean) {
         updateFeedSetting(
             feedId = feedId,
-            enabled = enabled,
-            isEnabled = Feed::preloadAiOverview,
+            value = enabled,
+            current = Feed::preloadAiOverview,
             update = { feed, value -> feed.copy(preloadAiOverview = value) },
             action = { feeds.setAiOverviewPreloading(feedId, enabled) },
             errorRes = R.string.feeds_preload_ai_overview_error,
@@ -240,8 +243,8 @@ class FeedsViewModel(
     fun setAiArticleSummaryPreloading(feedId: Long, enabled: Boolean) {
         updateFeedSetting(
             feedId = feedId,
-            enabled = enabled,
-            isEnabled = Feed::preloadAiArticleSummary,
+            value = enabled,
+            current = Feed::preloadAiArticleSummary,
             update = { feed, value -> feed.copy(preloadAiArticleSummary = value) },
             action = { feeds.setAiArticleSummaryPreloading(feedId, enabled) },
             errorRes = R.string.feeds_preload_ai_article_summary_error,
@@ -252,13 +255,34 @@ class FeedsViewModel(
     fun setAutoMarkRead(feedId: Long, enabled: Boolean) {
         updateFeedSetting(
             feedId = feedId,
-            enabled = enabled,
-            isEnabled = Feed::autoMarkRead,
+            value = enabled,
+            current = Feed::autoMarkRead,
             update = { feed, value -> feed.copy(autoMarkRead = value) },
             action = { feeds.setAutoMarkRead(feedId, enabled) },
             errorRes = R.string.feeds_auto_mark_read_error,
             retry = { setAutoMarkRead(feedId, enabled) }
         )
+    }
+
+    fun setContentMode(feedId: Long, mode: FeedContentMode) {
+        updateFeedSetting(
+            feedId = feedId,
+            value = mode,
+            current = Feed::contentMode,
+            update = { feed, value -> feed.copy(contentMode = value) },
+            action = { feeds.setContentMode(feedId, mode) },
+            errorRes = R.string.feeds_content_error,
+            retry = { setContentMode(feedId, mode) }
+        )
+    }
+
+    fun assessContent(feedId: Long) {
+        viewModelScope.launch {
+            val assessment = runCatchingCancellable { feeds.assessContent(feedId) }.getOrNull() ?: return@launch
+            _uiState.value = _uiState.value.copy(
+                contentAssessments = _uiState.value.contentAssessments + (feedId to assessment)
+            )
+        }
     }
 
     fun importOpml(xml: String) {
@@ -405,26 +429,27 @@ class FeedsViewModel(
         }
     }
 
-    private fun updateFeedSetting(
+    private fun <T> updateFeedSetting(
         feedId: Long,
-        enabled: Boolean,
-        isEnabled: (Feed) -> Boolean,
-        update: (Feed, Boolean) -> Feed,
+        value: T,
+        current: (Feed) -> T,
+        update: (Feed, T) -> Feed,
         action: suspend () -> Unit,
         errorRes: Int,
         retry: () -> Unit
     ) {
         if (_uiState.value.isBusy) return
-        val current = _uiState.value.feeds.firstOrNull { it.id == feedId } ?: return
-        if (isEnabled(current) == enabled) return
+        val feed = _uiState.value.feeds.firstOrNull { it.id == feedId } ?: return
+        val previous = current(feed)
+        if (previous == value) return
 
-        updateFeed(feedId) { feed -> update(feed, enabled) }
+        updateFeed(feedId) { update(it, value) }
         retryAction = null
         _uiState.value = _uiState.value.copy(isBusy = true, message = null)
         viewModelScope.launch {
             val result = runCatchingCancellable { action() }
             val failed = result.isFailure
-            if (failed) updateFeed(feedId) { feed -> update(feed, isEnabled(current)) }
+            if (failed) updateFeed(feedId) { update(it, previous) }
             retryAction = retry.takeIf { failed }
             _uiState.value = _uiState.value.copy(
                 isBusy = false,

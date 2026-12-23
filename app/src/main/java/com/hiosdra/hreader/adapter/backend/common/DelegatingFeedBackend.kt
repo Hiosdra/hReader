@@ -42,6 +42,9 @@ class DelegatingFeedBackend(
 
     override suspend fun renameFeed(feedId: Long, title: String) = active.renameFeed(feedId, title)
 
+    override suspend fun setFullContentFetching(feedId: Long, enabled: Boolean) =
+        active.setFullContentFetching(feedId, enabled)
+
     override suspend fun discoverFeeds(url: String): List<DiscoveredFeed> = active.discoverFeeds(url)
 
     override suspend fun updateEntriesStatus(entryIds: List<Long>, status: ArticleStatus) =

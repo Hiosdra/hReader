@@ -370,6 +370,13 @@ val MIGRATION_28_29 = object : Migration(28, 29) {
     }
 }
 
+val MIGRATION_29_30 = object : Migration(29, 30) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE `feeds` ADD COLUMN `contentMode` TEXT")
+        db.execSQL("ALTER TABLE `feeds` ADD COLUMN `crawlerChangedAt` INTEGER")
+    }
+}
+
 private fun migrateSyncTables(db: SupportSQLiteDatabase) {
     db.execSQL("DROP TABLE IF EXISTS full_sync_seen")
     db.execSQL("CREATE TABLE IF NOT EXISTS sync_run (slot INTEGER NOT NULL PRIMARY KEY, runId TEXT NOT NULL)")
@@ -400,7 +407,8 @@ val APP_MIGRATIONS = arrayOf(
     MIGRATION_25_26,
     MIGRATION_26_27,
     MIGRATION_27_28,
-    MIGRATION_28_29
+    MIGRATION_28_29,
+    MIGRATION_29_30
 )
 
 private const val ENCLOSURE_RECORD_SEPARATOR = "\u001e"

@@ -221,6 +221,19 @@
     <string name="feeds_auto_mark_read">Okurken makaleleri okundu olarak işaretle</string>
     <string name="feeds_auto_mark_read_description">Makaleler arasında ilerledikçe onları okundu olarak işaretler. Durumu yine elle değiştirebilirsiniz.</string>
     <string name="feeds_auto_mark_read_error">Otomatik okundu işaretleme ayarı kaydedilemedi.</string>
+    <string name="feeds_content_title">Makale içeriği</string>
+    <string name="feeds_content_recommended">Önerilen</string>
+    <string name="feeds_content_automatic">Otomatik</string>
+    <string name="feeds_content_automatic_uses_full">hReader daha iyi sürümü seçer. Şu an: tam sayfalar.</string>
+    <string name="feeds_content_automatic_uses_feed">hReader daha iyi sürümü seçer. Şu an: RSS.</string>
+    <string name="feeds_content_full">Tam sayfalar</string>
+    <string name="feeds_content_full_description">Miniflux her yeni makalenin tüm sayfasını indirir.</string>
+    <string name="feeds_content_feed">Yalnızca RSS</string>
+    <string name="feeds_content_feed_description">Kaynağın gönderdiğini aynen gösterir.</string>
+    <string name="feeds_content_reason_teaser">RSS, makalenin yaklaşık %%%1$d kadarını içeriyor (incelenen: %2$d).</string>
+    <string name="feeds_content_reason_complete">RSS zaten makalenin neredeyse tamamını içeriyor (incelenen: %1$d).</string>
+    <string name="feeds_content_reason_pictures">Çoğunlukla görsel ve RSS bunları zaten içeriyor (incelenen: %1$d).</string>
+    <string name="feeds_content_error">Makale içeriği ayarı kaydedilemedi.</string>
     <string name="feeds_imported">İçe aktarıldı: %1$s, %2$s, %3$s</string>
     <plurals name="feeds_imported_added"><item quantity="one">%1$d eklendi</item><item quantity="other">%1$d eklendi</item></plurals>
     <plurals name="feeds_imported_subscribed"><item quantity="one">%1$d zaten abonelikte</item><item quantity="other">%1$d zaten abonelikte</item></plurals>

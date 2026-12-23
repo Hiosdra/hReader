@@ -221,6 +221,19 @@
     <string name="feeds_auto_mark_read">Marquer les articles comme lus pendant la lecture</string>
     <string name="feeds_auto_mark_read_description">Marque les articles comme lus au fil de la lecture. Leur état reste modifiable à la main.</string>
     <string name="feeds_auto_mark_read_error">Impossible d’enregistrer le réglage du marquage automatique comme lu.</string>
+    <string name="feeds_content_title">Contenu des articles</string>
+    <string name="feeds_content_recommended">Recommandé</string>
+    <string name="feeds_content_automatic">Automatique</string>
+    <string name="feeds_content_automatic_uses_full">hReader choisit la meilleure version. Actuellement : pages complètes.</string>
+    <string name="feeds_content_automatic_uses_feed">hReader choisit la meilleure version. Actuellement : RSS.</string>
+    <string name="feeds_content_full">Pages complètes</string>
+    <string name="feeds_content_full_description">Miniflux télécharge la page entière de chaque nouvel article.</string>
+    <string name="feeds_content_feed">RSS uniquement</string>
+    <string name="feeds_content_feed_description">Affiche exactement ce que la source envoie.</string>
+    <string name="feeds_content_reason_teaser">Le RSS contient environ %1$d %% d’un article (vérifiés : %2$d).</string>
+    <string name="feeds_content_reason_complete">Le RSS contient déjà presque tout l’article (vérifiés : %1$d).</string>
+    <string name="feeds_content_reason_pictures">Surtout des images, déjà présentes dans le RSS (vérifiés : %1$d).</string>
+    <string name="feeds_content_error">Impossible d’enregistrer le réglage du contenu des articles.</string>
     <string name="feeds_imported">Importés : %1$s, %2$s, %3$s</string>
     <plurals name="feeds_imported_added"><item quantity="one">%1$d ajouté</item><item quantity="many">%1$d ajoutés</item><item quantity="other">%1$d ajoutés</item></plurals>
     <plurals name="feeds_imported_subscribed"><item quantity="one">%1$d déjà abonné</item><item quantity="many">%1$d déjà abonnés</item><item quantity="other">%1$d déjà abonnés</item></plurals>

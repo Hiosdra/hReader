@@ -221,6 +221,19 @@
     <string name="feeds_auto_mark_read">閲覧中に記事を既読にする</string>
     <string name="feeds_auto_mark_read_description">記事を移動すると既読になります。状態は手動でも変更できます。</string>
     <string name="feeds_auto_mark_read_error">自動既読設定を保存できませんでした。</string>
+    <string name="feeds_content_title">記事の内容</string>
+    <string name="feeds_content_recommended">おすすめ</string>
+    <string name="feeds_content_automatic">自動</string>
+    <string name="feeds_content_automatic_uses_full">hReader が適した方を選びます。現在: ページ全体</string>
+    <string name="feeds_content_automatic_uses_feed">hReader が適した方を選びます。現在: RSS</string>
+    <string name="feeds_content_full">ページ全体</string>
+    <string name="feeds_content_full_description">新しい記事ごとに Miniflux がページ全体を取得します。</string>
+    <string name="feeds_content_feed">RSS のみ</string>
+    <string name="feeds_content_feed_description">配信元が送る内容をそのまま表示します。</string>
+    <string name="feeds_content_reason_teaser">RSS に含まれるのは記事の約 %1$d%% です（確認: %2$d 件）。</string>
+    <string name="feeds_content_reason_complete">RSS に記事のほぼ全文が含まれています（確認: %1$d 件）。</string>
+    <string name="feeds_content_reason_pictures">主に画像で、RSS にすでに含まれています（確認: %1$d 件）。</string>
+    <string name="feeds_content_error">記事の内容の設定を保存できませんでした。</string>
     <string name="feeds_imported">インポート完了：%1$s、%2$s、%3$s</string>
     <plurals name="feeds_imported_added"><item quantity="other">%1$d 件追加</item></plurals>
     <plurals name="feeds_imported_subscribed"><item quantity="other">%1$d 件は購読済み</item></plurals>

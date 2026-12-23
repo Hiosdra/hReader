@@ -215,14 +215,7 @@ internal class ArticleSyncPersistence(
 
     private suspend fun List<FeedEntity>.preservingFeedSettings(): List<FeedEntity> {
         val existingSettings = feedDao.getAllFeedsImmediate().associateBy { it.id }
-        return map { feed ->
-            val existing = existingSettings[feed.id]
-            feed.copy(
-                preloadAiOverview = existing?.preloadAiOverview ?: feed.preloadAiOverview,
-                autoMarkRead = existing?.autoMarkRead ?: feed.autoMarkRead,
-                preloadAiArticleSummary = existing?.preloadAiArticleSummary ?: feed.preloadAiArticleSummary
-            )
-        }
+        return map { feed -> feed.withLocalSettings(existingSettings[feed.id]) }
     }
 
     private fun ArticleEntity.mutedAt(now: java.time.Instant): ArticleEntity =

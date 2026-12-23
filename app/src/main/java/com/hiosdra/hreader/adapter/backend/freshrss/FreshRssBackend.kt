@@ -102,6 +102,10 @@ class FreshRssBackend(
         }
     }
 
+    override suspend fun setFullContentFetching(feedId: Long, enabled: Boolean) {
+        throw UnsupportedOperationException("The Google Reader API cannot change how FreshRSS fetches articles")
+    }
+
     override suspend fun discoverFeeds(url: String): List<DiscoveredFeed> = withFeedFailureMapping {
         feedDiscoveryService.discoverFeeds(url)
     }

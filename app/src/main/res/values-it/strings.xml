@@ -221,6 +221,19 @@
     <string name="feeds_auto_mark_read">Segna gli articoli come letti durante la lettura</string>
     <string name="feeds_auto_mark_read_description">Contrassegna gli articoli come letti man mano che li scorri. Lo stato si può sempre cambiare a mano.</string>
     <string name="feeds_auto_mark_read_error">Impossibile salvare l’impostazione per il contrassegno automatico come letto.</string>
+    <string name="feeds_content_title">Contenuto degli articoli</string>
+    <string name="feeds_content_recommended">Consigliato</string>
+    <string name="feeds_content_automatic">Automatico</string>
+    <string name="feeds_content_automatic_uses_full">hReader sceglie la versione migliore. Ora: pagine complete.</string>
+    <string name="feeds_content_automatic_uses_feed">hReader sceglie la versione migliore. Ora: RSS.</string>
+    <string name="feeds_content_full">Pagine complete</string>
+    <string name="feeds_content_full_description">Miniflux scarica l’intera pagina di ogni nuovo articolo.</string>
+    <string name="feeds_content_feed">Solo RSS</string>
+    <string name="feeds_content_feed_description">Mostra esattamente ciò che invia la fonte.</string>
+    <string name="feeds_content_reason_teaser">L’RSS contiene circa il %1$d%% di un articolo (controllati: %2$d).</string>
+    <string name="feeds_content_reason_complete">L’RSS contiene già quasi tutto l’articolo (controllati: %1$d).</string>
+    <string name="feeds_content_reason_pictures">Sono soprattutto immagini e l’RSS le contiene già (controllati: %1$d).</string>
+    <string name="feeds_content_error">Impossibile salvare l’impostazione del contenuto degli articoli.</string>
     <string name="feeds_imported">Importati: %1$s, %2$s, %3$s</string>
     <plurals name="feeds_imported_added"><item quantity="one">%1$d aggiunto</item><item quantity="many">%1$d aggiunti</item><item quantity="other">%1$d aggiunti</item></plurals>
     <plurals name="feeds_imported_subscribed"><item quantity="one">%1$d già presente</item><item quantity="many">%1$d già presenti</item><item quantity="other">%1$d già presenti</item></plurals>

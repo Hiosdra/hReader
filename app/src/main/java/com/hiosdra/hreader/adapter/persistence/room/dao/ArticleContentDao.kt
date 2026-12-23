@@ -46,6 +46,12 @@ interface ArticleContentDao {
     @Query("DELETE FROM article_contents WHERE entryId IN (:entryIds)")
     suspend fun deleteArticlesContent(entryIds: List<Long>)
 
+    @Query(
+        "DELETE FROM article_contents WHERE entryId IN " +
+            "(SELECT CAST(id AS INTEGER) FROM articles WHERE feedId = :feedId)"
+    )
+    suspend fun deleteByFeedId(feedId: Long)
+
     @Query("SELECT entryId FROM article_contents")
     suspend fun getAllContentEntryIds(): List<Long>
 

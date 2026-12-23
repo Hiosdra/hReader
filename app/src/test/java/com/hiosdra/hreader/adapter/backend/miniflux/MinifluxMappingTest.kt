@@ -1,5 +1,11 @@
 package com.hiosdra.hreader.adapter.backend.miniflux
 
+import kotlinx.coroutines.runBlocking
+import io.mockk.mockk
+import io.mockk.coEvery
+import com.squareup.moshi.Moshi
+import com.hiosdra.hreader.adapter.backend.miniflux.dto.UpdateFeedRequest
+import com.hiosdra.hreader.core.domain.model.FeedContentMode
 import com.hiosdra.hreader.core.domain.model.ArticleStatus
 import com.hiosdra.hreader.adapter.backend.miniflux.dto.MinifluxEnclosure
 import com.hiosdra.hreader.adapter.backend.miniflux.dto.MinifluxEntriesResponse
@@ -12,6 +18,28 @@ import org.junit.Test
 import java.time.Instant
 
 class MinifluxMappingTest {
+
+    @Test
+    fun `the crawler setting becomes the content mode`() = runBlocking {
+        val api = mockk<MinifluxApiService>()
+        coEvery { api.getFeeds() } returns listOf(
+            MinifluxFeed(id = 1, crawler = true),
+            MinifluxFeed(id = 2, crawler = false)
+        )
+
+        assertEquals(
+            listOf(FeedContentMode.FULL_ARTICLE, FeedContentMode.AUTOMATIC),
+            MinifluxBackend(api).getFeeds().map { it.contentMode }
+        )
+    }
+
+    @Test
+    fun `changing the crawler leaves the title out of the request`() {
+        val json = Moshi.Builder().build().adapter(UpdateFeedRequest::class.java)
+            .toJson(UpdateFeedRequest(crawler = true))
+
+        assertEquals("""{"crawler":true}""", json)
+    }
 
     @Test
     fun `absent cursor starts before the first entry id`() {

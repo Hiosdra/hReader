@@ -230,6 +230,19 @@
     <string name="feeds_auto_mark_read">Artikel beim Lesen als gelesen markieren</string>
     <string name="feeds_auto_mark_read_description">Markiert Artikel beim Weiterblättern als gelesen. Der Status lässt sich weiterhin selbst ändern.</string>
     <string name="feeds_auto_mark_read_error">Die Einstellung zum automatischen Markieren als gelesen konnte nicht gespeichert werden.</string>
+    <string name="feeds_content_title">Artikelinhalt</string>
+    <string name="feeds_content_recommended">Empfohlen</string>
+    <string name="feeds_content_automatic">Automatisch</string>
+    <string name="feeds_content_automatic_uses_full">hReader wählt die bessere Version. Derzeit: ganze Seiten.</string>
+    <string name="feeds_content_automatic_uses_feed">hReader wählt die bessere Version. Derzeit: RSS.</string>
+    <string name="feeds_content_full">Ganze Seiten</string>
+    <string name="feeds_content_full_description">Miniflux lädt für jeden neuen Artikel die ganze Seite.</string>
+    <string name="feeds_content_feed">Nur RSS</string>
+    <string name="feeds_content_feed_description">Zeigt genau das, was die Quelle sendet.</string>
+    <string name="feeds_content_reason_teaser">RSS enthält etwa %1$d %% eines Artikels (geprüft: %2$d).</string>
+    <string name="feeds_content_reason_complete">RSS enthält bereits fast den ganzen Artikel (geprüft: %1$d).</string>
+    <string name="feeds_content_reason_pictures">Überwiegend Bilder, die RSS bereits enthält (geprüft: %1$d).</string>
+    <string name="feeds_content_error">Die Einstellung für den Artikelinhalt konnte nicht gespeichert werden.</string>
     <string name="feeds_imported">Importiert: %1$s, %2$s, %3$s</string>
     <plurals name="feeds_imported_added"><item quantity="one">%1$d hinzugefügt</item><item quantity="other">%1$d hinzugefügt</item></plurals>
     <plurals name="feeds_imported_subscribed"><item quantity="one">%1$d bereits abonniert</item><item quantity="other">%1$d bereits abonniert</item></plurals>

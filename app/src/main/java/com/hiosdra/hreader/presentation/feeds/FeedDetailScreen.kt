@@ -1,5 +1,6 @@
 package com.hiosdra.hreader.presentation.feeds
 
+import androidx.compose.runtime.LaunchedEffect
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -57,6 +58,11 @@ fun FeedDetailScreen(feedId: Long, navController: NavController, viewModel: Feed
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     val copiedMessage = stringResource(R.string.article_copied)
+
+    val hasContentModes = feed?.contentMode != null
+    LaunchedEffect(feedId, hasContentModes) {
+        if (hasContentModes) viewModel.assessContent(feedId)
+    }
 
     Scaffold(
         snackbarHost = { SnackbarHost(snackbarHostState) },
@@ -121,6 +127,15 @@ fun FeedDetailScreen(feedId: Long, navController: NavController, viewModel: Feed
                     }
                 }
                 Spacer(modifier = Modifier.height(16.dp))
+                feed.contentMode?.let { mode ->
+                    FeedContentModeCard(
+                        selected = mode,
+                        assessment = uiState.contentAssessments[feed.id],
+                        enabled = !uiState.isBusy,
+                        onSelect = { viewModel.setContentMode(feed.id, it) }
+                    )
+                    Spacer(modifier = Modifier.height(16.dp))
+                }
                 SettingsCard {
                     Column {
                         FeedSwitchSetting(

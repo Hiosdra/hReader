@@ -221,6 +221,19 @@
     <string name="feeds_auto_mark_read">읽는 동안 기사 읽음으로 표시</string>
     <string name="feeds_auto_mark_read_description">기사를 넘기면 읽음으로 표시합니다. 상태는 직접 바꿀 수도 있습니다.</string>
     <string name="feeds_auto_mark_read_error">자동 읽음 표시 설정을 저장할 수 없습니다.</string>
+    <string name="feeds_content_title">기사 내용</string>
+    <string name="feeds_content_recommended">추천</string>
+    <string name="feeds_content_automatic">자동</string>
+    <string name="feeds_content_automatic_uses_full">hReader가 더 나은 버전을 선택합니다. 현재: 전체 페이지</string>
+    <string name="feeds_content_automatic_uses_feed">hReader가 더 나은 버전을 선택합니다. 현재: RSS</string>
+    <string name="feeds_content_full">전체 페이지</string>
+    <string name="feeds_content_full_description">Miniflux가 새 기사마다 전체 페이지를 가져옵니다.</string>
+    <string name="feeds_content_feed">RSS만</string>
+    <string name="feeds_content_feed_description">소스가 보내는 내용을 그대로 표시합니다.</string>
+    <string name="feeds_content_reason_teaser">RSS에는 기사의 약 %1$d%%만 있습니다(확인: %2$d개).</string>
+    <string name="feeds_content_reason_complete">RSS에 이미 기사 거의 전체가 있습니다(확인: %1$d개).</string>
+    <string name="feeds_content_reason_pictures">대부분 이미지이며 RSS에 이미 포함되어 있습니다(확인: %1$d개).</string>
+    <string name="feeds_content_error">기사 내용 설정을 저장할 수 없습니다.</string>
     <string name="feeds_imported">가져옴: %1$s, %2$s, %3$s</string>
     <plurals name="feeds_imported_added"><item quantity="other">%1$d개 추가</item></plurals>
     <plurals name="feeds_imported_subscribed"><item quantity="other">%1$d개 이미 구독</item></plurals>

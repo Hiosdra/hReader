@@ -70,7 +70,8 @@ internal fun FeedEntity.toArticleFeed(): Feed = Feed(
     feedUrl = feedUrl,
     preloadAiOverview = preloadAiOverview,
     autoMarkRead = autoMarkRead,
-    preloadAiArticleSummary = preloadAiArticleSummary
+    preloadAiArticleSummary = preloadAiArticleSummary,
+    contentMode = contentMode
 )
 
 internal fun Entry.toEntity(local: ArticleEntity? = null): ArticleEntity = ArticleEntity(
@@ -99,5 +100,6 @@ internal fun Feed.toArticleFeedEntity(): FeedEntity = FeedEntity(
     feedUrl = feedUrl,
     preloadAiOverview = preloadAiOverview,
     autoMarkRead = autoMarkRead,
-    preloadAiArticleSummary = preloadAiArticleSummary
+    preloadAiArticleSummary = preloadAiArticleSummary,
+    contentMode = contentMode
 )

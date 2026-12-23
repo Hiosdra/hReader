@@ -221,6 +221,19 @@
     <string name="feeds_auto_mark_read">Marcar artigos como lidos durante a leitura</string>
     <string name="feeds_auto_mark_read_description">Marca os artigos como lidos conforme você avança. O status ainda pode ser alterado manualmente.</string>
     <string name="feeds_auto_mark_read_error">Não foi possível salvar a configuração de marcação automática como lido.</string>
+    <string name="feeds_content_title">Conteúdo dos artigos</string>
+    <string name="feeds_content_recommended">Recomendado</string>
+    <string name="feeds_content_automatic">Automático</string>
+    <string name="feeds_content_automatic_uses_full">O hReader escolhe a melhor versão. Agora: páginas completas.</string>
+    <string name="feeds_content_automatic_uses_feed">O hReader escolhe a melhor versão. Agora: RSS.</string>
+    <string name="feeds_content_full">Páginas completas</string>
+    <string name="feeds_content_full_description">O Miniflux baixa a página inteira de cada novo artigo.</string>
+    <string name="feeds_content_feed">Somente RSS</string>
+    <string name="feeds_content_feed_description">Mostra exatamente o que a fonte envia.</string>
+    <string name="feeds_content_reason_teaser">O RSS traz cerca de %1$d%% de um artigo (verificados: %2$d).</string>
+    <string name="feeds_content_reason_complete">O RSS já traz quase todo o artigo (verificados: %1$d).</string>
+    <string name="feeds_content_reason_pictures">São principalmente imagens, e o RSS já as inclui (verificados: %1$d).</string>
+    <string name="feeds_content_error">Não foi possível salvar a configuração do conteúdo dos artigos.</string>
     <string name="feeds_imported">Importados: %1$s, %2$s, %3$s</string>
     <plurals name="feeds_imported_added"><item quantity="one">%1$d adicionado</item><item quantity="many">%1$d adicionados</item><item quantity="other">%1$d adicionados</item></plurals>
     <plurals name="feeds_imported_subscribed"><item quantity="one">%1$d já assinado</item><item quantity="many">%1$d já assinados</item><item quantity="other">%1$d já assinados</item></plurals>
