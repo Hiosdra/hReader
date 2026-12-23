@@ -329,7 +329,6 @@ internal fun MainTopBar(bindings: MainTopBarBindings) {
         ArticleScopeBar(
             onOpenBriefing = bindings.onOpenBriefing,
             feedId = bindings.feedId,
-            feedTitle = uiState.feedTitle,
             searchQuery = uiState.searchQuery,
             showReadArticles = uiState.showReadArticles,
             onShowReadArticles = bindings.onShowReadArticles,

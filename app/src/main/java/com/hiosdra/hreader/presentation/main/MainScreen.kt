@@ -6,6 +6,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListState
@@ -66,6 +67,11 @@ internal fun MainScreen(
     val unreadCount = if (isSearching) 0 else uiState.unreadCount
     val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior()
     val listState = rememberSaveable(feedId, saver = LazyListState.Saver) { LazyListState() }
+    val markReadVisible by remember(listState) {
+        derivedStateOf {
+            !listState.lastScrolledForward || !listState.canScrollForward || !listState.canScrollBackward
+        }
+    }
     val searchActive = rememberSaveable { mutableStateOf(false) }
     val searchFocusRequester = remember { androidx.compose.ui.focus.FocusRequester() }
     val keyboardController = androidx.compose.ui.platform.LocalSoftwareKeyboardController.current
@@ -278,6 +284,7 @@ internal fun MainScreen(
             snackbarHostState = snackbarHostState,
             onMarkRead = { viewModel.markAllAsRead(onFeedMarkedRead) },
             modifier = Modifier.align(Alignment.BottomCenter),
+            markReadVisible = markReadVisible,
             onHeightChanged = { dockHeight = with(density) { it.toDp() } }
         )
     }

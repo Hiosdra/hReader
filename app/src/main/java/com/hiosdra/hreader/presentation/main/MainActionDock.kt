@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -61,6 +62,7 @@ internal fun MainActionDock(
     snackbarHostState: SnackbarHostState,
     onMarkRead: () -> Unit,
     modifier: Modifier = Modifier,
+    markReadVisible: Boolean = true,
     onHeightChanged: (Int) -> Unit = {}
 ) {
     Row(
@@ -75,10 +77,10 @@ internal fun MainActionDock(
         SnackbarHost(snackbarHostState, Modifier.weight(1f)) { data ->
             MainFeedbackCard(data)
         }
-        Box(Modifier.width(112.dp)) {
+        Box(Modifier.size(width = 112.dp, height = 56.dp)) {
             val shownCount = rememberLastNonNull(unreadCount.takeIf { it > 0 }) ?: 0
             androidx.compose.animation.AnimatedVisibility(
-                visible = unreadCount > 0 || busy,
+                visible = busy || markReadVisible && unreadCount > 0,
                 enter = Motion.surfaceIn(),
                 exit = Motion.surfaceOut()
             ) {
@@ -102,8 +104,7 @@ private fun MarkReadButton(count: Int, busy: Boolean, enabled: Boolean, onClick:
             disabledContentColor = MaterialTheme.colorScheme.onPrimary
         ),
         modifier = Modifier
-            .width(112.dp)
-            .height(64.dp)
+            .fillMaxSize()
             .semantics { contentDescription = label }
     ) {
         Row(

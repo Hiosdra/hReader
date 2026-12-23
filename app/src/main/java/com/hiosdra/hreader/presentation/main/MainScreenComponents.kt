@@ -6,6 +6,7 @@ import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkHorizontally
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -34,6 +35,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.InputChip
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedIconButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -252,7 +254,6 @@ internal fun InitialSyncState(modifier: Modifier) {
 internal fun ArticleScopeBar(
     onOpenBriefing: () -> Unit,
     feedId: Long?,
-    feedTitle: String?,
     searchQuery: String,
     showReadArticles: Boolean,
     onShowReadArticles: (Boolean) -> Unit,
@@ -270,11 +271,7 @@ internal fun ArticleScopeBar(
                 .padding(horizontal = HReaderSpacing.space4, vertical = HReaderSpacing.space1),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            ScopeInputChip(
-                label = feedTitle ?: stringResource(R.string.main_scope_feed),
-                visible = feedId != null,
-                onRemove = onLeaveFeed
-            )
+            LeaveFeedChip(visible = feedId != null, onClick = onLeaveFeed)
             ScopeInputChip(
                 label = stringResource(
                     R.string.main_scope_search,
@@ -294,7 +291,7 @@ internal fun ArticleScopeBar(
                 selected = showReadArticles,
                 onClick = { onShowReadArticles(true) }
             )
-            if (searchQuery.isBlank()) {
+            if (searchQuery.isBlank() && feedId == null) {
                 Spacer(Modifier.width(HReaderSpacing.space2))
                 AssistChip(
                     onClick = onOpenBriefing,
@@ -312,12 +309,38 @@ private fun ScopeFilterChip(label: String, selected: Boolean, onClick: () -> Uni
 }
 
 @Composable
-private fun RowScope.ScopeInputChip(label: String, visible: Boolean, onRemove: () -> Unit) {
+private fun RowScope.LeaveFeedChip(visible: Boolean, onClick: () -> Unit) {
+    ScopeVisibility(visible) {
+        OutlinedIconButton(
+            onClick = onClick,
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+            modifier = Modifier
+                .padding(end = HReaderSpacing.space2)
+                .size(32.dp)
+        ) {
+            Icon(
+                Icons.Filled.Close,
+                contentDescription = stringResource(R.string.main_all_articles),
+                modifier = Modifier.size(18.dp)
+            )
+        }
+    }
+}
+
+@Composable
+private fun RowScope.ScopeVisibility(visible: Boolean, content: @Composable () -> Unit) {
     AnimatedVisibility(
         visible = visible,
         enter = expandHorizontally(Motion.standard()) + fadeIn(Motion.standard()),
         exit = shrinkHorizontally(Motion.standard()) + fadeOut(Motion.exit())
     ) {
+        content()
+    }
+}
+
+@Composable
+private fun RowScope.ScopeInputChip(label: String, visible: Boolean, onRemove: () -> Unit) {
+    ScopeVisibility(visible) {
         InputChip(
             selected = false,
             onClick = onRemove,
