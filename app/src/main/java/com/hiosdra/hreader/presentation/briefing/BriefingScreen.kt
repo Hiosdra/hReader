@@ -2,6 +2,8 @@ package com.hiosdra.hreader.presentation.briefing
 
 import android.text.format.DateUtils
 import androidx.annotation.StringRes
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -19,15 +21,15 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyItemScope
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CornerSize
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Refresh
@@ -72,9 +74,13 @@ import com.hiosdra.hreader.core.application.briefing.Reason
 import com.hiosdra.hreader.core.application.briefing.Response
 import com.hiosdra.hreader.core.application.usecase.briefing.Playback
 import com.hiosdra.hreader.presentation.components.ArticleListSkeleton
+import com.hiosdra.hreader.presentation.components.CompletionMark
 import com.hiosdra.hreader.presentation.theme.HReaderSpacing
+import com.hiosdra.hreader.presentation.theme.Motion
 
 private typealias ArticleImage = @Composable (BriefArticle, String, Modifier) -> Unit
+
+private enum class BriefPhase { LOADING, FAILED, READY }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -110,71 +116,84 @@ internal fun BriefingScreen(
             }
         )
     }) { padding ->
-        if (edition == null) {
-            if (state.failed) LoadFailure(Modifier.padding(padding), viewModel::reload)
-            else ArticleListSkeleton(Modifier.padding(padding))
-            return@Scaffold
+        val phase = when {
+            edition != null -> BriefPhase.READY
+            state.failed -> BriefPhase.FAILED
+            else -> BriefPhase.LOADING
         }
-        LazyColumn(
-            modifier = Modifier.padding(padding),
-            contentPadding = PaddingValues(bottom = HReaderSpacing.space8)
-        ) {
-            item("tools") {
-                BriefTools(state, playback, { viewModel.play(title) }, viewModel::pause, viewModel::stop, viewModel::write,
-                    viewModel::previousStory, viewModel::nextStory)
-            }
-            if (edition.saved.isNotEmpty()) {
-                section(
-                    "later", R.string.brief_later, edition.saved, showSaved, { showSaved = !showSaved }
-                ) { article ->
-                    SourceRow(article, open) {
-                        SaveButton(saved = true) { viewModel.save(article) }
-                    }
-                }
-            }
-            if (edition.picks.isEmpty()) {
-                item("empty") { EmptyBriefing() }
-            }
-            edition.picks.forEachIndexed { index, pick ->
-                val response = state.responses[pick.lead.id]
-                val hidden = response == Response.LESS || response == Response.KNOWN
-                item(pick.lead.id) {
-                    Column(Modifier.animateItem()) {
-                        if (index > 0) {
-                            HorizontalDivider(
-                                Modifier.padding(horizontal = HReaderSpacing.space4),
-                                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)
-                            )
+        AnimatedContent(
+            targetState = phase,
+            transitionSpec = { Motion.contentFade() },
+            modifier = Modifier.fillMaxSize().padding(padding),
+            label = "briefing phase"
+        ) { shownPhase ->
+            when (shownPhase) {
+                BriefPhase.FAILED -> LoadFailure(Modifier, viewModel::reload)
+                BriefPhase.LOADING -> ArticleListSkeleton()
+                BriefPhase.READY -> if (edition != null) {
+                    LazyColumn(
+                        modifier = Modifier.fillMaxSize(),
+                        contentPadding = PaddingValues(bottom = HReaderSpacing.space8)
+                    ) {
+                        item("tools") {
+                            BriefTools(state, playback, { viewModel.play(title) }, viewModel::pause, viewModel::stop, viewModel::write,
+                                viewModel::previousStory, viewModel::nextStory)
                         }
-                        if (hidden) {
-                            HiddenPick { viewModel.respond(pick, Response.RESET) }
-                        } else {
-                            PickItem(
-                                pick, featured = index == 0, state.summary(pick), pick.lead.id in state.summaries,
-                                edition.saved.any { it.key == pick.lead.key }, edition.personalized, response, image,
-                                open, { viewModel.save(pick.lead) }, { viewModel.respond(pick, it) },
-                                { expandedPicks = expandedPicks.toggled(pick.lead.id) }
-                            )
+                        if (edition.saved.isNotEmpty()) {
+                            section(
+                                "later", R.string.brief_later, edition.saved, showSaved, { showSaved = !showSaved }
+                            ) { article ->
+                                SourceRow(article, open) {
+                                    SaveButton(saved = true) { viewModel.save(article) }
+                                }
+                            }
+                        }
+                        if (edition.picks.isEmpty()) {
+                            item("empty") { EmptyBriefing() }
+                        }
+                        edition.picks.forEachIndexed { index, pick ->
+                            val response = state.responses[pick.lead.id]
+                            val hidden = response == Response.LESS || response == Response.KNOWN
+                            item(pick.lead.id) {
+                                Column(Modifier.animateItem(Motion.standard(), Motion.enter(), Motion.exit())) {
+                                    if (index > 0) {
+                                        HorizontalDivider(
+                                            Modifier.padding(horizontal = HReaderSpacing.space4),
+                                            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)
+                                        )
+                                    }
+                                    if (hidden) {
+                                        HiddenPick { viewModel.respond(pick, Response.RESET) }
+                                    } else {
+                                        PickItem(
+                                            pick, featured = index == 0, state.summary(pick), pick.lead.id in state.summaries,
+                                            edition.saved.any { it.key == pick.lead.key }, edition.personalized, response, image,
+                                            open, { viewModel.save(pick.lead) }, { viewModel.respond(pick, it) },
+                                            { expandedPicks = expandedPicks.toggled(pick.lead.id) }
+                                        )
+                                    }
+                                }
+                            }
+                            if (!hidden && pick.lead.id in expandedPicks) {
+                                items(pick.sources, key = { "source-${pick.lead.id}-${it.id}" }) { source ->
+                                    Box(Modifier.animateItem(Motion.standard(), Motion.enter(), Motion.exit()).padding(horizontal = HReaderSpacing.space4)) { SourceRow(source, open) }
+                                }
+                            }
+                        }
+                        if (edition.promotions.isNotEmpty()) {
+                            section(
+                                "promotions", R.string.brief_promotions, edition.promotions,
+                                showPromotions, { showPromotions = !showPromotions },
+                                footer = { ReadAction(state, ReadGroup.PROMOTIONS, viewModel::markRead, viewModel::restoreUnread) }
+                            ) { SourceRow(it, open) }
+                        }
+                        item("finish") {
+                            FinishSection(state, viewModel::markRead, viewModel::restoreUnread) {
+                                viewModel.finish()
+                                onBack()
+                            }
                         }
                     }
-                }
-                if (!hidden && pick.lead.id in expandedPicks) {
-                    items(pick.sources, key = { "source-${pick.lead.id}-${it.id}" }) { source ->
-                        Box(Modifier.animateItem().padding(horizontal = HReaderSpacing.space4)) { SourceRow(source, open) }
-                    }
-                }
-            }
-            if (edition.promotions.isNotEmpty()) {
-                section(
-                    "promotions", R.string.brief_promotions, edition.promotions,
-                    showPromotions, { showPromotions = !showPromotions },
-                    footer = { ReadAction(state, ReadGroup.PROMOTIONS, viewModel::markRead, viewModel::restoreUnread) }
-                ) { SourceRow(it, open) }
-            }
-            item("finish") {
-                FinishSection(state, viewModel::markRead, viewModel::restoreUnread) {
-                    viewModel.finish()
-                    onBack()
                 }
             }
         }
@@ -200,10 +219,7 @@ private fun EmptyBriefing() {
         verticalArrangement = Arrangement.spacedBy(HReaderSpacing.space4),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Icon(
-            Icons.Filled.CheckCircle, contentDescription = null,
-            modifier = Modifier.size(48.dp), tint = MaterialTheme.colorScheme.primary
-        )
+        CompletionMark()
         Text(
             stringResource(R.string.brief_empty), textAlign = TextAlign.Center,
             style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -237,28 +253,35 @@ private fun LazyListScope.section(
     row: @Composable (BriefArticle) -> Unit
 ) {
     item(key) {
-        SectionPart(first = true, last = !expanded && footer == null) {
+        SectionPart(first = true, last = !expanded && footer == null, modifier = sectionMotion()) {
             SectionHeader(stringResource(title), articles.size, expanded, toggle)
         }
     }
     if (expanded) {
         itemsIndexed(articles, key = { _, article -> "$key-${article.id}" }) { index, article ->
-            SectionPart(first = false, last = footer == null && index == articles.lastIndex) {
+            SectionPart(
+                first = false,
+                last = footer == null && index == articles.lastIndex,
+                modifier = sectionMotion()
+            ) {
                 Box(Modifier.padding(horizontal = HReaderSpacing.space4)) { row(article) }
             }
         }
     }
     if (footer != null) {
-        item("$key-footer") { SectionPart(first = false, last = true) { footer() } }
+        item("$key-footer") { SectionPart(first = false, last = true, modifier = sectionMotion()) { footer() } }
     }
 }
 
+private fun LazyItemScope.sectionMotion(): Modifier =
+    Modifier.animateItem(Motion.standard(), Motion.enter(), Motion.exit())
+
 @Composable
-private fun SectionPart(first: Boolean, last: Boolean, content: @Composable () -> Unit) {
+private fun SectionPart(first: Boolean, last: Boolean, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
     val square = CornerSize(0.dp)
     val rounded = MaterialTheme.shapes.large
     Surface(
-        modifier = Modifier.fillMaxWidth().padding(
+        modifier = modifier.fillMaxWidth().padding(
             start = HReaderSpacing.space4,
             top = if (first) HReaderSpacing.space3 else 0.dp,
             end = HReaderSpacing.space4,
@@ -277,6 +300,11 @@ private fun SectionPart(first: Boolean, last: Boolean, content: @Composable () -
 
 @Composable
 private fun SectionHeader(title: String, count: Int, expanded: Boolean, toggle: () -> Unit) {
+    val chevronRotation by animateFloatAsState(
+        targetValue = if (expanded) 180f else 0f,
+        animationSpec = Motion.standard(),
+        label = "section chevron"
+    )
     Row(
         Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = toggle).heightIn(min = 56.dp)
             .padding(horizontal = HReaderSpacing.space4),
@@ -289,8 +317,8 @@ private fun SectionHeader(title: String, count: Int, expanded: Boolean, toggle: 
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
         Icon(
-            Icons.Filled.ArrowDropDown, contentDescription = null,
-            modifier = Modifier.rotate(if (expanded) 180f else 0f), tint = MaterialTheme.colorScheme.onSurfaceVariant
+            Icons.Filled.KeyboardArrowDown, contentDescription = null,
+            modifier = Modifier.rotate(chevronRotation), tint = MaterialTheme.colorScheme.onSurfaceVariant
         )
     }
 }
@@ -512,11 +540,13 @@ private fun BriefArticle.metadata(): String {
 @Composable
 private fun SaveButton(saved: Boolean, save: () -> Unit) {
     IconButton(onClick = save) {
-        Icon(
-            painterResource(if (saved) R.drawable.ic_bookmark_24 else R.drawable.ic_bookmark_border_24),
-            stringResource(if (saved) R.string.brief_remove else R.string.brief_save),
-            tint = if (saved) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
-        )
+        AnimatedContent(saved, transitionSpec = { Motion.iconSwap() }, label = "bookmark") { kept ->
+            Icon(
+                painterResource(if (kept) R.drawable.ic_bookmark_24 else R.drawable.ic_bookmark_border_24),
+                stringResource(if (kept) R.string.brief_remove else R.string.brief_save),
+                tint = if (kept) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
     }
 }
 
