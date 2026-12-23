@@ -2,7 +2,6 @@ package com.hiosdra.hreader.presentation.article
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -17,34 +16,35 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.hiosdra.hreader.R
+import com.hiosdra.hreader.presentation.components.ReadToggle
 import com.hiosdra.hreader.presentation.theme.HReaderSpacing
-import com.hiosdra.hreader.presentation.theme.MotionDuration
+import com.hiosdra.hreader.presentation.theme.Motion
 
 @Composable
 internal fun ArticleRow(
     entry: ArticleRowModel,
     onOpen: (Long) -> Unit,
     onCheckedChange: (entryId: Long, checked: Boolean) -> Unit,
-    readStateAnimationEnabled: Boolean
+    readStateAnimationEnabled: Boolean,
+    modifier: Modifier = Modifier
 ) {
     val checked = entry.isRead
     val readStateDescription = stringResource(
@@ -56,7 +56,7 @@ internal fun ArticleRow(
     val contentAlpha = if (readStateAnimationEnabled) {
         animateFloatAsState(
             targetValue = targetAlpha,
-            animationSpec = tween(MotionDuration.scaled(MotionDuration.QUICK)),
+            animationSpec = Motion.standard(),
             label = "alpha"
         ).value
     } else {
@@ -71,16 +71,26 @@ internal fun ArticleRow(
     val indicatorColor = if (readStateAnimationEnabled) {
         animateColorAsState(
             targetValue = targetIndicatorColor,
-            animationSpec = tween(MotionDuration.scaled(MotionDuration.QUICK)),
+            animationSpec = Motion.standard(),
             label = "indicator"
         ).value
     } else {
         targetIndicatorColor
     }
+    val targetIndicatorScale = if (checked) 0.6f else 1f
+    val indicatorScale = if (readStateAnimationEnabled) {
+        animateFloatAsState(
+            targetValue = targetIndicatorScale,
+            animationSpec = Motion.standard(),
+            label = "indicator scale"
+        ).value
+    } else {
+        targetIndicatorScale
+    }
 
     Card(
         onClick = { onOpen(entry.id) },
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .semantics {
                 stateDescription = readStateDescription
@@ -93,7 +103,12 @@ internal fun ArticleRow(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = HReaderSpacing.space4, vertical = HReaderSpacing.space3),
+                    .padding(
+                        start = HReaderSpacing.space4,
+                        top = HReaderSpacing.space3,
+                        end = HReaderSpacing.space2,
+                        bottom = HReaderSpacing.space4
+                    ),
                 horizontalArrangement = Arrangement.spacedBy(HReaderSpacing.space2),
                 verticalAlignment = Alignment.Top
             ) {
@@ -105,6 +120,7 @@ internal fun ArticleRow(
                         Box(
                             modifier = Modifier
                                 .size(8.dp)
+                                .scale(indicatorScale)
                                 .clip(CircleShape)
                                 .background(indicatorColor)
                                 .clearAndSetSemantics { }
@@ -159,12 +175,11 @@ internal fun ArticleRow(
                         )
                     }
                 }
-                Checkbox(
-                    checked = checked,
-                    onCheckedChange = { onCheckedChange(entry.id, it) },
-                    modifier = Modifier.semantics {
-                        contentDescription = readStatusActionDescription
-                    }
+                ReadToggle(
+                    isRead = checked,
+                    actionLabel = readStatusActionDescription,
+                    animated = readStateAnimationEnabled,
+                    onChange = { onCheckedChange(entry.id, it) }
                 )
             }
             HorizontalDivider(

@@ -1,11 +1,13 @@
 package com.hiosdra.hreader.presentation.main
 
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -32,6 +34,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onSizeChanged
@@ -42,12 +45,14 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.hiosdra.hreader.R
+import com.hiosdra.hreader.presentation.components.AnimatedCount
+import com.hiosdra.hreader.presentation.components.rememberLastNonNull
 import com.hiosdra.hreader.presentation.feedback.FeedbackKind
 import com.hiosdra.hreader.presentation.feedback.FeedbackSnackbarVisuals
 import com.hiosdra.hreader.presentation.theme.Green80
+import com.hiosdra.hreader.presentation.theme.Motion
 import java.text.NumberFormat
 
 @Composable
@@ -71,49 +76,61 @@ internal fun MainActionDock(
         SnackbarHost(snackbarHostState, Modifier.weight(1f)) { data ->
             MainFeedbackCard(data)
         }
-        Box(Modifier.width(112.dp)) {
-            if (unreadCount > 0 || busy) {
-                val label = pluralStringResource(
-                    R.plurals.main_mark_articles_read, unreadCount, unreadCount
-                )
-                Button(
-                    onClick = onMarkRead,
-                    enabled = !busy && unreadCount > 0,
-                    shape = RoundedCornerShape(20.dp),
-                    contentPadding = PaddingValues(horizontal = 12.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        disabledContainerColor = MaterialTheme.colorScheme.primary,
-                        disabledContentColor = MaterialTheme.colorScheme.onPrimary
-                    ),
-                    modifier = Modifier
-                        .width(112.dp)
-                        .height(64.dp)
-                        .semantics { contentDescription = label }
-                ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        modifier = Modifier.clearAndSetSemantics {}
-                    ) {
-                        if (busy) {
-                            CircularProgressIndicator(
-                                Modifier.size(24.dp),
-                                color = MaterialTheme.colorScheme.onPrimary,
-                                strokeWidth = 2.dp
-                            )
-                        } else {
-                            Icon(Icons.Default.Done, contentDescription = null)
-                        }
-                        Text(
-                            text = if (unreadCount > 999) "999+" else NumberFormat.getIntegerInstance().format(unreadCount),
-                            style = MaterialTheme.typography.titleMedium,
-                            maxLines = 1,
-                            softWrap = false,
-                            overflow = TextOverflow.Clip
-                        )
-                    }
+        Box(Modifier.size(width = 112.dp, height = 56.dp)) {
+            val shownCount = rememberLastNonNull(unreadCount.takeIf { it > 0 }) ?: 0
+            androidx.compose.animation.AnimatedVisibility(
+                visible = busy || unreadCount > 0,
+                enter = Motion.surfaceIn(),
+                exit = Motion.surfaceOut()
+            ) {
+                MarkReadButton(count = shownCount, busy = busy, enabled = !busy && unreadCount > 0, onClick = onMarkRead)
+            }
+        }
+    }
+}
+
+@Composable
+private fun MarkReadButton(count: Int, busy: Boolean, enabled: Boolean, onClick: () -> Unit) {
+    val label = pluralStringResource(R.plurals.main_mark_articles_read, count, count)
+    val numberFormat = remember { NumberFormat.getIntegerInstance() }
+    Button(
+        onClick = onClick,
+        enabled = enabled,
+        shape = RoundedCornerShape(20.dp),
+        contentPadding = PaddingValues(horizontal = 12.dp),
+        colors = ButtonDefaults.buttonColors(
+            disabledContainerColor = MaterialTheme.colorScheme.primary,
+            disabledContentColor = MaterialTheme.colorScheme.onPrimary
+        ),
+        modifier = Modifier
+            .fillMaxSize()
+            .semantics { contentDescription = label }
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier.clearAndSetSemantics {}
+        ) {
+            AnimatedContent(
+                targetState = busy,
+                transitionSpec = { Motion.iconSwap() },
+                label = "mark read icon"
+            ) { working ->
+                if (working) {
+                    CircularProgressIndicator(
+                        Modifier.size(24.dp),
+                        color = MaterialTheme.colorScheme.onPrimary,
+                        strokeWidth = 2.dp
+                    )
+                } else {
+                    Icon(Icons.Default.Done, contentDescription = null)
                 }
             }
+            AnimatedCount(
+                count = count,
+                style = MaterialTheme.typography.titleMedium,
+                format = { if (it > 999) "999+" else numberFormat.format(it) }
+            )
         }
     }
 }

@@ -1,5 +1,7 @@
 package com.hiosdra.hreader.presentation.article
 
+import androidx.compose.material3.OutlinedIconButton
+import androidx.compose.material3.LocalContentColor
 import androidx.annotation.StringRes
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -18,6 +20,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDropDown
@@ -96,6 +99,30 @@ internal fun ArticleSourceActions(
 }
 
 @Composable
+internal fun ArticleOpenOriginalButton(isOnline: Boolean, onOpenInChrome: () -> Unit) {
+    val description = stringResource(R.string.article_open_original_in_chrome)
+    val offlineDescription = stringResource(R.string.article_external_actions_requires_connection)
+    OutlinedIconButton(
+        onClick = onOpenInChrome,
+        enabled = isOnline,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        modifier = Modifier
+            .size(32.dp)
+            .semantics {
+                contentDescription = description
+                if (!isOnline) stateDescription = offlineDescription
+            }
+    ) {
+        Icon(
+            painter = painterResource(R.drawable.ic_open_in_new_24),
+            contentDescription = null,
+            tint = if (isOnline) MaterialTheme.colorScheme.primary else LocalContentColor.current,
+            modifier = Modifier.size(18.dp)
+        )
+    }
+}
+
+@Composable
 internal fun ArticleOpenInChromeChip(
     isOnline: Boolean,
     onOpenInChrome: () -> Unit,
@@ -111,11 +138,12 @@ internal fun ArticleOpenInChromeChip(
         label = { Text(stringResource(R.string.article_original_short)) },
         leadingIcon = {
             Icon(
-                painter = painterResource(R.drawable.ic_chrome_logo),
+                painter = painterResource(R.drawable.ic_open_in_new_24),
                 contentDescription = null,
                 modifier = Modifier.size(18.dp)
             )
         },
+        shape = CircleShape,
         modifier = modifier.semantics {
             contentDescription = openOriginalDescription
             if (!isOnline) stateDescription = externalActionOfflineDescription

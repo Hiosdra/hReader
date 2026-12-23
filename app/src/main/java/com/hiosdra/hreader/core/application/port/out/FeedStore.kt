@@ -1,5 +1,7 @@
 package com.hiosdra.hreader.core.application.port.out
 
+import com.hiosdra.hreader.core.domain.model.FeedContentAssessment
+import com.hiosdra.hreader.core.domain.model.FeedContentMode
 import com.hiosdra.hreader.core.domain.model.DiscoveredFeed
 import com.hiosdra.hreader.core.domain.model.Feed
 import com.hiosdra.hreader.core.application.feeds.OpmlImportResult
@@ -19,6 +21,8 @@ interface FeedStore {
     suspend fun setAiOverviewPreloading(feedId: Long, enabled: Boolean)
     suspend fun setAiArticleSummaryPreloading(feedId: Long, enabled: Boolean)
     suspend fun setAutoMarkRead(feedId: Long, enabled: Boolean)
+    suspend fun setContentMode(feedId: Long, mode: FeedContentMode)
+    suspend fun assessContent(feedId: Long): FeedContentAssessment?
     suspend fun exportOpml(title: String): String
     suspend fun importOpml(xml: String): OpmlImportResult
 }

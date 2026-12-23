@@ -1,11 +1,13 @@
 package com.hiosdra.hreader.presentation.settings
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -17,7 +19,9 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.hiosdra.hreader.R
 import com.hiosdra.hreader.core.domain.model.BackendType
+import com.hiosdra.hreader.presentation.components.rememberLastNonNull
 import com.hiosdra.hreader.presentation.text.resolve
+import com.hiosdra.hreader.presentation.theme.Motion
 
 @Composable
 fun BackendServerFields(
@@ -73,6 +77,11 @@ fun BackendServerFields(
         Button(
             onClick = onTestConnection,
             enabled = !state.isTesting && !state.isApplying && state.hasAllFields,
+            colors = if (state.isConnected) {
+                ButtonDefaults.filledTonalButtonColors()
+            } else {
+                ButtonDefaults.buttonColors()
+            },
             modifier = Modifier.fillMaxWidth()
         ) {
             Text(stringResource(if (state.isTesting) R.string.server_testing else R.string.server_test_connection))
@@ -86,9 +95,14 @@ fun BackendServerFields(
                 Text(stringResource(R.string.settings_save_server_settings))
             }
         }
-        state.statusMessage?.let { message ->
+        val message = rememberLastNonNull(state.statusMessage)
+        AnimatedVisibility(
+            visible = state.statusMessage != null,
+            enter = Motion.expand(),
+            exit = Motion.collapse()
+        ) {
             Text(
-                text = message.resolve(),
+                text = message?.resolve().orEmpty(),
                 style = MaterialTheme.typography.bodyMedium,
                 color = if (state.isConnected) {
                     MaterialTheme.colorScheme.primary

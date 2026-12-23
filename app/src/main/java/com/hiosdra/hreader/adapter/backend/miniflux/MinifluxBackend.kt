@@ -1,5 +1,6 @@
 package com.hiosdra.hreader.adapter.backend.miniflux
 
+import com.hiosdra.hreader.core.domain.model.FeedContentMode
 import com.hiosdra.hreader.core.application.exception.IncompleteSyncException
 import com.hiosdra.hreader.core.domain.model.ArticleStatus
 import com.hiosdra.hreader.core.domain.model.DiscoveredFeed
@@ -77,6 +78,10 @@ class MinifluxBackend(private val apiService: MinifluxApiService) : FeedBackend 
         withRetries { apiService.updateFeed(feedId, UpdateFeedRequest(title = title)) }
     }
 
+    override suspend fun setFullContentFetching(feedId: Long, enabled: Boolean) {
+        withRetries { apiService.updateFeed(feedId, UpdateFeedRequest(crawler = enabled)) }
+    }
+
     override suspend fun discoverFeeds(url: String): List<DiscoveredFeed> = withFeedFailureMapping {
         apiService.discoverFeeds(DiscoverRequest(url)).map { it.toDomain() }
     }
@@ -145,7 +150,8 @@ private fun MinifluxFeed?.toDomain(): Feed = Feed(
     id = this?.id ?: 0L,
     title = this?.title.orEmpty(),
     siteUrl = this?.siteUrl?.takeIf { it.isNotBlank() },
-    feedUrl = this?.feedUrl.orEmpty()
+    feedUrl = this?.feedUrl.orEmpty(),
+    contentMode = this?.crawler?.let { if (it) FeedContentMode.FULL_ARTICLE else FeedContentMode.AUTOMATIC }
 )
 
 private fun MinifluxEnclosure.toDomain(): Enclosure? {

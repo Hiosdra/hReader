@@ -1,10 +1,6 @@
 package com.hiosdra.hreader.presentation.navigation
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.animation.AnimatedContentTransitionScope
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.CircularProgressIndicator
@@ -64,9 +60,9 @@ import com.hiosdra.hreader.presentation.settings.SettingsScreen
 import com.hiosdra.hreader.presentation.settings.LicensesScreen
 import com.hiosdra.hreader.presentation.settings.TtsSettingsScreen
 import com.hiosdra.hreader.presentation.sync.SyncHealthScreen
-import com.hiosdra.hreader.presentation.theme.MotionDuration
 import com.hiosdra.hreader.R
 import androidx.compose.ui.res.stringResource
+import com.hiosdra.hreader.presentation.theme.Motion
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import org.koin.androidx.compose.koinViewModel
@@ -133,34 +129,10 @@ fun AppNavigation(
     NavHost(
         navController = navController,
         startDestination = startDestination,
-        enterTransition = {
-            fadeIn(animationSpec = tween(MotionDuration.scaled(MotionDuration.STANDARD))) +
-                slideIntoContainer(
-                    AnimatedContentTransitionScope.SlideDirection.Left,
-                    animationSpec = tween(MotionDuration.scaled(MotionDuration.STANDARD))
-                )
-        },
-        exitTransition = {
-            fadeOut(animationSpec = tween(MotionDuration.scaled(MotionDuration.EXIT))) +
-                slideOutOfContainer(
-                    AnimatedContentTransitionScope.SlideDirection.Left,
-                    animationSpec = tween(MotionDuration.scaled(MotionDuration.EXIT))
-                )
-        },
-        popEnterTransition = {
-            fadeIn(animationSpec = tween(MotionDuration.scaled(MotionDuration.STANDARD))) +
-                slideIntoContainer(
-                    AnimatedContentTransitionScope.SlideDirection.Right,
-                    animationSpec = tween(MotionDuration.scaled(MotionDuration.STANDARD))
-                )
-        },
-        popExitTransition = {
-            fadeOut(animationSpec = tween(MotionDuration.scaled(MotionDuration.EXIT))) +
-                slideOutOfContainer(
-                    AnimatedContentTransitionScope.SlideDirection.Right,
-                    animationSpec = tween(MotionDuration.scaled(MotionDuration.EXIT))
-                )
-        }
+        enterTransition = { Motion.screenEnter(forward = true) },
+        exitTransition = { Motion.screenExit(forward = true) },
+        popEnterTransition = { Motion.screenEnter(forward = false) },
+        popExitTransition = { Motion.screenExit(forward = false) }
     ) {
         composable(Routes.SERVER_SETUP) {
             ServerSetupScreen(

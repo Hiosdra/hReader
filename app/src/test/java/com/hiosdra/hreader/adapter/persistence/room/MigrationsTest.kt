@@ -57,8 +57,8 @@ class MigrationsTest {
 
     @Test
     fun migrationsFormAContinuousChainToTheCurrentSchema() {
-        assertEquals((15..28).toList(), APP_MIGRATIONS.map { it.startVersion })
-        assertEquals((16..29).toList(), APP_MIGRATIONS.map { it.endVersion })
+        assertEquals((15..29).toList(), APP_MIGRATIONS.map { it.startVersion })
+        assertEquals((16..30).toList(), APP_MIGRATIONS.map { it.endVersion })
         APP_MIGRATIONS.asList().zipWithNext().forEach { (current, next) ->
             assertEquals(current.endVersion, next.startVersion)
         }
@@ -73,7 +73,7 @@ class MigrationsTest {
                 database.close()
             }
 
-            migrationHelper.runMigrationsAndValidate(databaseName, 29, true, *APP_MIGRATIONS).also {
+            migrationHelper.runMigrationsAndValidate(databaseName, 30, true, *APP_MIGRATIONS).also {
                 assertMigratedData(it, startVersion)
                 it.close()
             }
@@ -111,7 +111,7 @@ class MigrationsTest {
                 it.execSQL("INSERT INTO article_triage VALUES (42, 'keep', NULL, NULL, 1$flag)")
                 it.version = 27
             }
-            migrationHelper.runMigrationsAndValidate(name, 29, true, *APP_MIGRATIONS).use {
+            migrationHelper.runMigrationsAndValidate(name, 30, true, *APP_MIGRATIONS).use {
                 assertMigratedData(it, 27)
                 assertEquals(if (hasFlag) 1 else 0, scalarInt(it, "SELECT keptByUser FROM article_triage WHERE entryId = 42"))
             }

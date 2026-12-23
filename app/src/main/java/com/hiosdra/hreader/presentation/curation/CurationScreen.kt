@@ -40,6 +40,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.hiosdra.hreader.R
 import com.hiosdra.hreader.core.application.curation.MuteRule
 import com.hiosdra.hreader.core.application.curation.MuteRuleProposal
+import com.hiosdra.hreader.presentation.theme.Motion
 import com.hiosdra.hreader.presentation.theme.sectionCardColors
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -52,7 +53,7 @@ fun CurationScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(R.string.curation_title), style = MaterialTheme.typography.titleMedium) },
+                title = { Text(stringResource(R.string.curation_title), style = MaterialTheme.typography.titleLarge) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(
@@ -79,7 +80,11 @@ fun CurationScreen(
                 )
             }
             state.message?.let { message ->
-                item(key = "message") { CurationMessageCard(message, onDismiss = viewModel::dismissMessage) }
+                item(key = "message") { CurationMessageCard(
+                        message,
+                        onDismiss = viewModel::dismissMessage,
+                        modifier = Modifier.animateItem(Motion.standard(), Motion.enter(), Motion.exit())
+                    ) }
             }
             proposalSection(
                 proposals = state.curation.proposals,
@@ -116,7 +121,12 @@ private fun LazyListScope.proposalSection(
         return
     }
     items(proposals, key = { "proposal-${it.id}" }) { proposal ->
-        ProposalCard(proposal, onAccept = { onAccept(proposal.id) }, onReject = { onReject(proposal.id) })
+        ProposalCard(
+            proposal,
+            onAccept = { onAccept(proposal.id) },
+            onReject = { onReject(proposal.id) },
+            modifier = Modifier.animateItem(Motion.standard(), Motion.enter(), Motion.exit())
+        )
     }
 }
 
@@ -132,7 +142,9 @@ private fun LazyListScope.ruleSection(rules: List<MuteRule>, onRemove: (String) 
         item(key = "rules-empty") { EmptyText(stringResource(R.string.curation_rules_empty)) }
         return
     }
-    items(rules, key = { "rule-${it.id}" }) { rule -> RuleRow(rule, onRemove = { onRemove(rule.id) }) }
+    items(rules, key = { "rule-${it.id}" }) { rule ->
+        RuleRow(rule, onRemove = { onRemove(rule.id) }, modifier = Modifier.animateItem(Motion.standard(), Motion.enter(), Motion.exit()))
+    }
 }
 
 @Composable
@@ -164,8 +176,8 @@ private fun EmptyText(text: String) {
 }
 
 @Composable
-private fun ProposalCard(proposal: MuteRuleProposal, onAccept: () -> Unit, onReject: () -> Unit) {
-    Card(modifier = Modifier.fillMaxWidth(), colors = sectionCardColors()) {
+private fun ProposalCard(proposal: MuteRuleProposal, onAccept: () -> Unit, onReject: () -> Unit, modifier: Modifier = Modifier) {
+    Card(modifier = modifier.fillMaxWidth(), colors = sectionCardColors()) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(
                 text = stringResource(R.string.curation_proposal_heading, proposal.name, proposal.feedTitle),
@@ -200,8 +212,8 @@ private fun ProposalCard(proposal: MuteRuleProposal, onAccept: () -> Unit, onRej
 }
 
 @Composable
-private fun RuleRow(rule: MuteRule, onRemove: () -> Unit) {
-    Card(modifier = Modifier.fillMaxWidth(), colors = sectionCardColors()) {
+private fun RuleRow(rule: MuteRule, onRemove: () -> Unit, modifier: Modifier = Modifier) {
+    Card(modifier = modifier.fillMaxWidth(), colors = sectionCardColors()) {
         Row(modifier = Modifier.padding(start = 16.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(modifier = Modifier
                 .weight(1f)
@@ -224,7 +236,7 @@ private fun RuleRow(rule: MuteRule, onRemove: () -> Unit) {
 }
 
 @Composable
-private fun CurationMessageCard(message: CurationMessage, onDismiss: () -> Unit) {
+private fun CurationMessageCard(message: CurationMessage, onDismiss: () -> Unit, modifier: Modifier = Modifier) {
     val text = when (message) {
         is CurationMessage.SuggestionsReady -> pluralStringResource(
             R.plurals.curation_message_suggestions_ready,
@@ -243,7 +255,7 @@ private fun CurationMessageCard(message: CurationMessage, onDismiss: () -> Unit)
             message.mutedArticles
         )
     }
-    Card(modifier = Modifier.fillMaxWidth()) {
+    Card(modifier = modifier.fillMaxWidth(), colors = sectionCardColors()) {
         Row(modifier = Modifier.padding(start = 16.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(text = text, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
             TextButton(onClick = onDismiss) { Text(stringResource(R.string.curation_dismiss)) }

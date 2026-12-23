@@ -2,31 +2,13 @@ package com.hiosdra.hreader.presentation.article
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.scaleIn
-import androidx.compose.animation.scaleOut
-import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutVertically
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Info
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Card
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -37,8 +19,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import com.hiosdra.hreader.R
@@ -47,7 +27,7 @@ import com.hiosdra.hreader.core.application.ai.ArticleAiProgress
 import com.hiosdra.hreader.core.application.ai.AiProvider
 import com.hiosdra.hreader.core.domain.model.CredibilityReport
 import com.hiosdra.hreader.presentation.theme.HReaderSpacing
-import com.hiosdra.hreader.presentation.theme.MotionDuration
+import com.hiosdra.hreader.presentation.theme.Motion
 
 private enum class CloudAiAction {
     SUMMARY,
@@ -55,6 +35,7 @@ private enum class CloudAiAction {
     CREDIBILITY
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun ArticleMetadata(
     author: String?,
@@ -73,7 +54,9 @@ internal fun ArticleMetadata(
     aiArticleSummary: String? = null,
     isGeneratingArticleSummary: Boolean = false,
     aiArticleSummaryProgress: ArticleAiProgress? = null,
-    onAiArticleSummaryClick: (() -> Unit)? = null
+    onAiArticleSummaryClick: (() -> Unit)? = null,
+    leadingActions: @Composable () -> Unit = {},
+    trailingActions: @Composable () -> Unit = {}
 ) {
     var isAiExpanded by rememberSaveable { mutableStateOf(false) }
     var isArticleSummaryExpanded by rememberSaveable { mutableStateOf(false) }
@@ -107,101 +90,48 @@ internal fun ArticleMetadata(
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
-        if (aiOverviewClick != null || aiArticleSummaryClick != null || analyzeCredibility != null) {
-            Spacer(modifier = Modifier.height(HReaderSpacing.space2))
-        }
-        @OptIn(ExperimentalLayoutApi::class)
         FlowRow(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = HReaderSpacing.space2),
             horizontalArrangement = Arrangement.spacedBy(HReaderSpacing.space2),
-            verticalArrangement = Arrangement.spacedBy(HReaderSpacing.space2)
+            itemVerticalAlignment = Alignment.CenterVertically
         ) {
+            leadingActions()
             if (aiOverviewClick != null) {
-                androidx.compose.material3.AssistChip(
-                    onClick = {
-                        if (aiOverview == null) {
-                            if (isGeneratingOverview) {
-                                isAiExpanded = !isAiExpanded
-                            } else {
-                                isAiExpanded = true
-                                startAiAction(CloudAiAction.SUMMARY, aiOverviewClick)
-                            }
-                        } else {
-                            isAiExpanded = !isAiExpanded
-                        }
-                    },
-                    label = {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(
-                                Icons.Filled.Info,
-                                contentDescription = stringResource(R.string.article_ai_summary),
-                                modifier = Modifier.size(16.dp),
-                                tint = MaterialTheme.colorScheme.primary
-                            )
-                            Spacer(modifier = Modifier.width(4.dp))
-                            val chipText = when {
-                                aiOverview == null && isGeneratingOverview -> articleAiProgressLabel(aiOverviewProgress)
-                                aiOverview == null -> stringResource(R.string.article_ai_summary)
-                                isAiExpanded -> stringResource(R.string.article_hide_summary)
-                                else -> stringResource(R.string.article_show_summary)
-                            }
-                            Text(chipText)
-                        }
-                    },
+                AiActionChip(
+                    label = stringResource(R.string.article_ai_summary),
+                    iconRes = R.drawable.ic_auto_awesome_24,
+                    expanded = isAiExpanded,
+                    available = aiOverview != null,
+                    generating = isGeneratingOverview,
                     enabled = isGeneratingOverview || aiOverview != null || isOnline || isLocalAi,
-                    colors = androidx.compose.material3.AssistChipDefaults.assistChipColors(
-                        containerColor = if (aiOverview != null || isGeneratingOverview) {
-                            MaterialTheme.colorScheme.primaryContainer
+                    onClick = {
+                        if (aiOverview != null || isGeneratingOverview) {
+                            isAiExpanded = !isAiExpanded
                         } else {
-                            MaterialTheme.colorScheme.surfaceContainerLow
+                            isAiExpanded = true
+                            startAiAction(CloudAiAction.SUMMARY, aiOverviewClick)
                         }
-                    )
+                    }
                 )
             }
             if (aiArticleSummaryClick != null) {
-                androidx.compose.material3.AssistChip(
-                    onClick = {
-                        if (aiArticleSummary == null) {
-                            if (isGeneratingArticleSummary) {
-                                isArticleSummaryExpanded = !isArticleSummaryExpanded
-                            } else {
-                                isArticleSummaryExpanded = true
-                                startAiAction(CloudAiAction.ARTICLE_SUMMARY, aiArticleSummaryClick)
-                            }
-                        } else {
-                            isArticleSummaryExpanded = !isArticleSummaryExpanded
-                        }
-                    },
-                    label = {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(
-                                Icons.Filled.Info,
-                                contentDescription = stringResource(R.string.article_ai_article_summary),
-                                modifier = Modifier.size(16.dp),
-                                tint = MaterialTheme.colorScheme.primary
-                            )
-                            Spacer(modifier = Modifier.width(4.dp))
-                            val chipText = when {
-                                aiArticleSummary == null && isGeneratingArticleSummary ->
-                                    articleAiProgressLabel(
-                                        aiArticleSummaryProgress,
-                                        R.string.article_generating_article_summary
-                                    )
-                                aiArticleSummary == null -> stringResource(R.string.article_ai_article_summary)
-                                isArticleSummaryExpanded -> stringResource(R.string.article_hide_article_summary)
-                                else -> stringResource(R.string.article_show_article_summary)
-                            }
-                            Text(chipText)
-                        }
-                    },
+                AiActionChip(
+                    label = stringResource(R.string.article_ai_article_summary),
+                    iconRes = R.drawable.ic_subject_24,
+                    expanded = isArticleSummaryExpanded,
+                    available = aiArticleSummary != null,
+                    generating = isGeneratingArticleSummary,
                     enabled = isGeneratingArticleSummary || aiArticleSummary != null || isOnline || isLocalAi,
-                    colors = androidx.compose.material3.AssistChipDefaults.assistChipColors(
-                        containerColor = if (aiArticleSummary != null || isGeneratingArticleSummary) {
-                            MaterialTheme.colorScheme.primaryContainer
+                    onClick = {
+                        if (aiArticleSummary != null || isGeneratingArticleSummary) {
+                            isArticleSummaryExpanded = !isArticleSummaryExpanded
                         } else {
-                            MaterialTheme.colorScheme.surfaceContainerLow
+                            isArticleSummaryExpanded = true
+                            startAiAction(CloudAiAction.ARTICLE_SUMMARY, aiArticleSummaryClick)
                         }
-                    )
+                    }
                 )
             }
             if (analyzeCredibility != null) {
@@ -219,125 +149,42 @@ internal fun ArticleMetadata(
                     }
                 )
             }
+            trailingActions()
         }
 
-        if (aiOverview != null || isGeneratingOverview) {
-            AnimatedVisibility(
-                visible = isAiExpanded,
-                enter = aiPanelEnter(),
-                exit = aiPanelExit()
-            ) {
-                Card(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(top = HReaderSpacing.space2),
-                    colors = androidx.compose.material3.CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.surfaceContainerLow
-                    )
-                ) {
-                    Column(
-                        modifier = Modifier.padding(HReaderSpacing.space4)
-                    ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            Icon(
-                                Icons.Filled.Info,
-                                contentDescription = stringResource(R.string.article_ai_summary),
-                                tint = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.size(20.dp)
-                            )
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Text(
-                                text = stringResource(R.string.article_ai_summary),
-                                style = MaterialTheme.typography.titleSmall,
-                                fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.primary
-                            )
-                        }
-                        Spacer(modifier = Modifier.height(HReaderSpacing.space2))
-                        AnimatedContent(
-                            targetState = isGeneratingOverview,
-                            transitionSpec = { aiContentTransition() },
-                            label = "AI summary content"
-                        ) { generating ->
-                            if (generating) {
-                                Column {
-                                    Row(
-                                        verticalAlignment = Alignment.CenterVertically
-                                    ) {
-                                        CircularProgressIndicator(
-                                            modifier = Modifier.size(16.dp),
-                                            strokeWidth = 2.dp
-                                        )
-                                        Spacer(modifier = Modifier.width(8.dp))
-                                        Text(
-                                            text = articleAiProgressLabel(aiOverviewProgress),
-                                            style = MaterialTheme.typography.bodyMedium,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                                        )
-                                    }
-                                    aiOverviewProgress?.draft
-                                        ?.takeIf(String::isNotBlank)
-                                        ?.let { draft ->
-                                            Spacer(modifier = Modifier.height(8.dp))
-                                            Text(
-                                                text = stringResource(R.string.article_ai_working_summary),
-                                                style = MaterialTheme.typography.labelMedium,
-                                                fontWeight = FontWeight.Medium,
-                                                color = MaterialTheme.colorScheme.primary
-                                            )
-                                            Spacer(modifier = Modifier.height(4.dp))
-                                            Text(
-                                                text = draft,
-                                                style = MaterialTheme.typography.bodyMedium,
-                                                lineHeight = MaterialTheme.typography.bodyMedium.lineHeight * 1.2,
-                                                color = MaterialTheme.colorScheme.onSurface
-                                            )
-                                        }
-                                }
-                            } else {
-                                Text(
-                                    text = aiOverview ?: "",
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    lineHeight = MaterialTheme.typography.bodyMedium.lineHeight * 1.2,
-                                    color = MaterialTheme.colorScheme.onSurface
-                                )
-                            }
-                        }
-                    }
-                }
-            }
-        }
-
-        if (aiArticleSummary != null || isGeneratingArticleSummary) {
-            AiArticleSummaryCard(
-                summary = aiArticleSummary,
-                isGenerating = isGeneratingArticleSummary,
-                progress = aiArticleSummaryProgress,
-                expanded = isArticleSummaryExpanded
-            )
-        }
-
-        if (!isLocalAi && (aiOverviewClick != null || aiArticleSummaryClick != null || analyzeCredibility != null)) {
-            Text(
-                text = stringResource(R.string.article_ai_cloud_processing),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(top = HReaderSpacing.space1)
-            )
-        }
+        AiPanel(
+            visible = isAiExpanded && (aiOverview != null || isGeneratingOverview),
+            title = stringResource(R.string.article_ai_summary),
+            iconRes = R.drawable.ic_auto_awesome_24,
+            text = aiOverview,
+            generating = isGeneratingOverview,
+            progressLabel = articleAiProgressLabel(aiOverviewProgress),
+            draftTitle = stringResource(R.string.article_ai_working_summary),
+            draft = aiOverviewProgress?.draft
+        )
+        AiPanel(
+            visible = isArticleSummaryExpanded && (aiArticleSummary != null || isGeneratingArticleSummary),
+            title = stringResource(R.string.article_ai_article_summary),
+            iconRes = R.drawable.ic_subject_24,
+            text = aiArticleSummary,
+            generating = isGeneratingArticleSummary,
+            progressLabel = articleAiProgressLabel(
+                aiArticleSummaryProgress,
+                R.string.article_generating_article_summary
+            ),
+            draftTitle = stringResource(R.string.article_ai_working_article_summary),
+            draft = aiArticleSummaryProgress?.draft
+        )
 
         if (credibilityEnabled && (credibilityReport != null || isAnalyzingCredibility)) {
             AnimatedVisibility(
                 visible = isCredibilityExpanded,
-                enter = aiPanelEnter(),
-                exit = aiPanelExit()
+                enter = Motion.expand(),
+                exit = Motion.collapse()
             ) {
                 AnimatedContent(
                     targetState = isAnalyzingCredibility,
-                    transitionSpec = { aiContentTransition() },
+                    transitionSpec = { Motion.contentFade() },
                     label = "credibility content"
                 ) { analyzing ->
                     CredibilityCard(
@@ -391,113 +238,6 @@ internal fun ArticleMetadata(
         }
     }
 }
-
-@Composable
-private fun AiArticleSummaryCard(
-    summary: String?,
-    isGenerating: Boolean,
-    progress: ArticleAiProgress?,
-    expanded: Boolean
-) {
-    AnimatedVisibility(
-        visible = expanded,
-        enter = aiPanelEnter(),
-        exit = aiPanelExit()
-    ) {
-        Card(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(top = HReaderSpacing.space2),
-            colors = androidx.compose.material3.CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.surfaceContainerLow
-            )
-        ) {
-            Column(modifier = Modifier.padding(HReaderSpacing.space4)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(
-                        Icons.Filled.Info,
-                        contentDescription = stringResource(R.string.article_ai_article_summary),
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(20.dp)
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(
-                        text = stringResource(R.string.article_ai_article_summary),
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.primary
-                    )
-                }
-                Spacer(modifier = Modifier.height(HReaderSpacing.space2))
-                AnimatedContent(
-                    targetState = isGenerating,
-                    transitionSpec = { aiContentTransition() },
-                    label = "AI article summary content"
-                ) { generating ->
-                    if (generating) {
-                        Column {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
-                                Spacer(modifier = Modifier.width(8.dp))
-                                Text(
-                                    text = articleAiProgressLabel(
-                                        progress,
-                                        R.string.article_generating_article_summary
-                                    ),
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                            }
-                            progress?.draft?.takeIf(String::isNotBlank)?.let { draft ->
-                                Spacer(modifier = Modifier.height(8.dp))
-                                Text(
-                                    text = stringResource(R.string.article_ai_working_article_summary),
-                                    style = MaterialTheme.typography.labelMedium,
-                                    fontWeight = FontWeight.Medium,
-                                    color = MaterialTheme.colorScheme.primary
-                                )
-                                Spacer(modifier = Modifier.height(4.dp))
-                                Text(
-                                    text = draft,
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    lineHeight = MaterialTheme.typography.bodyMedium.lineHeight * 1.2,
-                                    color = MaterialTheme.colorScheme.onSurface
-                                )
-                            }
-                        }
-                    } else {
-                        Text(
-                            text = summary.orEmpty(),
-                            style = MaterialTheme.typography.bodyMedium,
-                            lineHeight = MaterialTheme.typography.bodyMedium.lineHeight * 1.2,
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
-                    }
-                }
-            }
-        }
-    }
-}
-
-private fun aiPanelEnter() = slideInVertically(
-    animationSpec = tween(MotionDuration.scaled(MotionDuration.STANDARD))
-) + fadeIn(animationSpec = tween(MotionDuration.scaled(MotionDuration.STANDARD)))
-
-private fun aiPanelExit() = slideOutVertically(
-    animationSpec = tween(MotionDuration.scaled(MotionDuration.EXIT))
-) + fadeOut(animationSpec = tween(MotionDuration.scaled(MotionDuration.EXIT)))
-
-private fun aiContentTransition() = (fadeIn(
-    animationSpec = tween(MotionDuration.scaled(MotionDuration.QUICK))
-) + scaleIn(
-    initialScale = 0.98f,
-    animationSpec = tween(MotionDuration.scaled(MotionDuration.QUICK))
-)) togetherWith (fadeOut(
-    animationSpec = tween(MotionDuration.scaled(MotionDuration.EXIT))
-) + scaleOut(
-    targetScale = 0.98f,
-    animationSpec = tween(MotionDuration.scaled(MotionDuration.EXIT))
-))
 
 @Composable
 private fun articleAiProgressLabel(

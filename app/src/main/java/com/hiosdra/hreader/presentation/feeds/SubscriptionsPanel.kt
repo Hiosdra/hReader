@@ -3,6 +3,8 @@ package com.hiosdra.hreader.presentation.feeds
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
@@ -13,6 +15,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -58,11 +61,13 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.hiosdra.hreader.core.domain.model.Feed
 import com.hiosdra.hreader.R
+import com.hiosdra.hreader.presentation.components.AnimatedCount
 import com.hiosdra.hreader.presentation.text.resolve
 import com.hiosdra.hreader.presentation.text.UiText
 import com.hiosdra.hreader.core.application.port.out.NetworkStatus
 import com.hiosdra.hreader.core.application.util.runCatchingCancellable
 import com.hiosdra.hreader.core.domain.service.displayUrl
+import com.hiosdra.hreader.presentation.theme.Motion
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -287,7 +292,12 @@ fun SubscriptionsPanel(
                             onClick = { onSelectFeed(feed.id) },
                             onDetailsClick = { onFeedDetails(feed.id) },
                             onRename = { feedPendingRename = feed },
-                            onUnsubscribe = { feedPendingDeletion = feed }
+                            onUnsubscribe = { feedPendingDeletion = feed },
+                            modifier = Modifier.animateItem(
+                                fadeInSpec = Motion.standard(),
+                                placementSpec = Motion.enter(),
+                                fadeOutSpec = Motion.exit()
+                            )
                         )
                     }
                 }
@@ -389,47 +399,38 @@ private fun PanelRow(
     onUnsubscribe: (() -> Unit)? = null
 ) {
     var menuOpen by remember { mutableStateOf(false) }
+    val containerColor by animateColorAsState(
+        targetValue = if (selected) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent,
+        animationSpec = Motion.standard(),
+        label = "subscription container"
+    )
 
     Row(
         modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = 12.dp, vertical = 2.dp)
             .clip(MaterialTheme.shapes.extraLarge)
-            .background(
-                if (selected) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent
-            )
+            .background(containerColor)
             .combinedClickable(
                 onClick = onClick,
                 onLongClick = { if (onRename != null || onUnsubscribe != null) menuOpen = true }
             )
-            .padding(horizontal = 16.dp, vertical = 12.dp),
+            .heightIn(min = 56.dp)
+            .padding(start = 16.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Column(modifier = Modifier.weight(1f)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    text = title,
-                    style = MaterialTheme.typography.titleSmall,
-                    modifier = Modifier.weight(1f),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    color = if (selected) {
-                        MaterialTheme.colorScheme.onSecondaryContainer
-                    } else {
-                        MaterialTheme.colorScheme.onSurface
-                    }
-                )
-                if (unreadCount > 0) {
-                    Text(
-                        text = stringResource(R.string.feeds_unread_count, unreadCount),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.padding(start = 4.dp),
-                        maxLines = 1,
-                        softWrap = false
-                    )
+        Column(modifier = Modifier.weight(1f).padding(vertical = 8.dp)) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleSmall,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                color = if (selected) {
+                    MaterialTheme.colorScheme.onSecondaryContainer
+                } else {
+                    MaterialTheme.colorScheme.onSurface
                 }
-            }
+            )
             subtitle?.let {
                 Text(
                     text = displayUrl(it),
@@ -440,7 +441,15 @@ private fun PanelRow(
                 )
             }
         }
-        Box {
+        AnimatedVisibility(visible = unreadCount > 0, enter = Motion.surfaceIn(), exit = Motion.surfaceOut()) {
+            AnimatedCount(
+                count = unreadCount,
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.padding(start = 8.dp)
+            )
+        }
+        Box(modifier = Modifier.size(48.dp)) {
             if (onDetailsClick != null || onRename != null || onUnsubscribe != null) {
                 IconButton(onClick = { menuOpen = true }) {
                     Icon(

@@ -1,5 +1,7 @@
 package com.hiosdra.hreader.adapter.persistence.room.dao
 
+import com.hiosdra.hreader.core.application.content.FeedContentSample
+import java.time.Instant
 import androidx.room.Dao
 import androidx.room.Query
 import androidx.room.Upsert
@@ -25,6 +27,13 @@ interface ArticleRecordDao {
 
     @Query("UPDATE articles SET fullContent = :content WHERE id = :id")
     suspend fun setFullContent(id: String, content: String)
+
+    @Query(
+        "SELECT COALESCE(content, '') AS feedHtml, fullContent AS pageHtml FROM articles " +
+            "WHERE feedId = :feedId AND fullContent IS NOT NULL AND fullContent != '' " +
+            "AND publishedAt >= :from AND publishedAt < :until ORDER BY publishedAt DESC, id DESC LIMIT :limit"
+    )
+    suspend fun getContentSamples(feedId: Long, from: Instant, until: Instant, limit: Int): List<FeedContentSample>
 
     @Upsert
     suspend fun insertArticles(articles: List<ArticleEntity>)

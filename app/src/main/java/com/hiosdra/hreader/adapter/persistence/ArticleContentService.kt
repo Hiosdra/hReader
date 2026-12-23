@@ -40,6 +40,7 @@ internal class ArticleContentService(
             selection.content,
             selection.source,
             selection.delivery,
+            selection.isFeedContent,
             allowNetwork,
             downloadAllImages,
             imageLimiter
@@ -95,6 +96,7 @@ internal class ArticleContentService(
         sourceContent: String,
         source: ArticleContentSource,
         delivery: ArticleContentDelivery,
+        isFeedContent: Boolean,
         allowNetwork: Boolean,
         downloadAllImages: Boolean,
         imageLimiter: Semaphore?
@@ -121,7 +123,7 @@ internal class ArticleContentService(
                 imageUrls = ArticleContentImageManifest.encode(prepared.imageUrls)
             )
         )
-        if (source == ArticleContentSource.FULL) {
+        if (source == ArticleContentSource.FULL && !isFeedContent) {
             articleRecordDao.setFullContent(entryId.toString(), sourceContent)
         }
         return ArticleText(

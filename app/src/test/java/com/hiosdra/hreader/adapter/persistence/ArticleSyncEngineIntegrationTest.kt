@@ -504,6 +504,8 @@ private class TestFeedBackend : FeedBackend {
 
     override suspend fun renameFeed(feedId: Long, title: String) = Unit
 
+    override suspend fun setFullContentFetching(feedId: Long, enabled: Boolean) = Unit
+
     override suspend fun discoverFeeds(url: String): List<DiscoveredFeed> = emptyList()
 
     override suspend fun updateEntriesStatus(entryIds: List<Long>, status: ArticleStatus) {

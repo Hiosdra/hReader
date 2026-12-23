@@ -28,7 +28,8 @@ data class MinifluxFeed(
     val id: Long,
     val title: String? = null,
     @Json(name = "site_url") val siteUrl: String? = null,
-    @Json(name = "feed_url") val feedUrl: String? = null
+    @Json(name = "feed_url") val feedUrl: String? = null,
+    val crawler: Boolean? = null
 )
 
 @JsonClass(generateAdapter = true)

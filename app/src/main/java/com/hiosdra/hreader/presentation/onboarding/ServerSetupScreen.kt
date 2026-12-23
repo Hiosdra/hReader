@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
@@ -44,7 +45,7 @@ fun ServerSetupScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(R.string.onboarding_connect_server), style = MaterialTheme.typography.titleMedium) },
+                title = { Text(stringResource(R.string.onboarding_connect_server), style = MaterialTheme.typography.titleLarge) },
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = MaterialTheme.colorScheme.surface,
                     titleContentColor = MaterialTheme.colorScheme.onSurface
@@ -106,17 +107,22 @@ fun ServerSetupScreen(
                     )
                 }
             }
-            TextButton(
-                onClick = { settingsViewModel.onSetupFinished(onSetupFinished) },
-                enabled = serverSettings.hasAllFields,
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Text(
-                    stringResource(
-                        if (serverSettings.isConnected) R.string.onboarding_start_reading
-                        else R.string.onboarding_continue_without_testing
-                    )
-                )
+            if (serverSettings.isConnected) {
+                Button(
+                    onClick = { settingsViewModel.onSetupFinished(onSetupFinished) },
+                    enabled = serverSettings.hasAllFields,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(stringResource(R.string.onboarding_start_reading))
+                }
+            } else {
+                TextButton(
+                    onClick = { settingsViewModel.onSetupFinished(onSetupFinished) },
+                    enabled = serverSettings.hasAllFields,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(stringResource(R.string.onboarding_continue_without_testing))
+                }
             }
         }
     }

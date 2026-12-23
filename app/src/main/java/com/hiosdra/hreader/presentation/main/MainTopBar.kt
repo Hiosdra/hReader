@@ -2,15 +2,8 @@ package com.hiosdra.hreader.presentation.main
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.expandVertically
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.scaleIn
-import androidx.compose.animation.scaleOut
-import androidx.compose.animation.shrinkVertically
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -44,17 +37,25 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.SoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.hiosdra.hreader.R
+import com.hiosdra.hreader.presentation.components.AnimatedCount
+import com.hiosdra.hreader.presentation.components.rememberLastNonNull
 import com.hiosdra.hreader.presentation.feedback.FeedbackRequest
 import com.hiosdra.hreader.presentation.feedback.showFeedback
-import com.hiosdra.hreader.presentation.theme.MotionDuration
+import com.hiosdra.hreader.presentation.theme.HReaderSpacing
+import com.hiosdra.hreader.presentation.theme.Motion
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
@@ -89,39 +90,43 @@ internal data class MainTopBarBindings(
 internal fun MainTopBar(bindings: MainTopBarBindings) {
     val uiState = bindings.uiState
     Column(modifier = Modifier.fillMaxWidth()) {
-        if (!uiState.isOnline && !bindings.offlineBannerDismissed) {
+        AnimatedVisibility(
+            visible = !uiState.isOnline && !bindings.offlineBannerDismissed,
+            enter = Motion.expand(),
+            exit = Motion.collapse()
+        ) {
             OfflineBanner(onDismiss = bindings.onDismissOfflineBanner)
         }
-        uiState.unavailableAiModelId?.let { modelId ->
+        val unavailableModelId = rememberLastNonNull(uiState.unavailableAiModelId)
+        AnimatedVisibility(
+            visible = uiState.unavailableAiModelId != null,
+            enter = Motion.expand(),
+            exit = Motion.collapse()
+        ) {
             AiModelUnavailableBanner(
-                modelId = modelId,
+                modelId = unavailableModelId.orEmpty(),
                 onOpenSettings = bindings.onOpenSettings,
                 onDismiss = bindings.onDismissAiModelWarning
             )
         }
-        if (uiState.offlinePreparation.isRunning) {
-            OfflinePreparationProgressBanner(uiState.offlinePreparation)
+        val offlineProgress = rememberLastNonNull(uiState.offlinePreparation.takeIf { it.isRunning })
+        AnimatedVisibility(
+            visible = uiState.offlinePreparation.isRunning,
+            enter = Motion.expand(),
+            exit = Motion.collapse()
+        ) {
+            offlineProgress?.let { OfflinePreparationProgressBanner(it) }
         }
         TopAppBar(
             title = {
-                val listTitle = uiState.feedTitle ?: stringResource(R.string.main_all_articles)
-                Text(
-                    if (bindings.unreadCount > 0) {
-                        stringResource(
-                            R.string.main_title_with_unread_count,
-                            listTitle,
-                            bindings.unreadCount
-                        )
-                    } else {
-                        listTitle
-                    },
-                    style = MaterialTheme.typography.titleMedium
+                MainTitle(
+                    title = uiState.feedTitle ?: stringResource(R.string.main_all_articles),
+                    unreadCount = bindings.unreadCount
                 )
             },
             navigationIcon = {
                 IconButton(
-                    onClick = bindings.onOpenSubscriptions,
-                    modifier = Modifier.padding(8.dp)
+                    onClick = bindings.onOpenSubscriptions
                 ) {
                     Icon(
                         Icons.Filled.Menu,
@@ -139,24 +144,11 @@ internal fun MainTopBar(bindings: MainTopBarBindings) {
                             bindings.onSearchQueryChange("")
                             bindings.keyboardController?.hide()
                         }
-                    },
-                    modifier = Modifier.padding(horizontal = 4.dp)
+                    }
                 ) {
                     AnimatedContent(
                         targetState = bindings.searchActive.value,
-                        transitionSpec = {
-                            (fadeIn(
-                                animationSpec = tween(MotionDuration.scaled(MotionDuration.QUICK))
-                            ) + scaleIn(
-                                initialScale = 0.8f,
-                                animationSpec = tween(MotionDuration.scaled(MotionDuration.QUICK))
-                            )) togetherWith (fadeOut(
-                                animationSpec = tween(MotionDuration.scaled(MotionDuration.EXIT))
-                            ) + scaleOut(
-                                targetScale = 0.8f,
-                                animationSpec = tween(MotionDuration.scaled(MotionDuration.EXIT))
-                            ))
-                        },
+                        transitionSpec = { Motion.iconSwap() },
                         label = "search action icon"
                     ) { active ->
                         Icon(
@@ -174,28 +166,33 @@ internal fun MainTopBar(bindings: MainTopBarBindings) {
                             bindings.onRefresh()
                         }
                     },
-                    enabled = !uiState.isRefreshing,
-                    modifier = Modifier.padding(horizontal = 4.dp)
+                    enabled = !uiState.isRefreshing
                 ) {
-                    if (uiState.isRefreshing) {
-                        CircularProgressIndicator(
-                            modifier = Modifier.size(20.dp),
-                            strokeWidth = 2.dp,
-                            color = MaterialTheme.colorScheme.primary
-                        )
-                    } else {
-                        Icon(
-                            Icons.Filled.Refresh,
-                            contentDescription = stringResource(R.string.action_refresh),
-                            tint = MaterialTheme.colorScheme.onSurface
-                        )
+                    AnimatedContent(
+                        targetState = uiState.isRefreshing,
+                        transitionSpec = { Motion.iconSwap() },
+                        contentAlignment = Alignment.Center,
+                        label = "refresh action icon"
+                    ) { refreshing ->
+                        if (refreshing) {
+                            CircularProgressIndicator(
+                                modifier = Modifier.size(20.dp),
+                                strokeWidth = 2.dp,
+                                color = MaterialTheme.colorScheme.primary
+                            )
+                        } else {
+                            Icon(
+                                Icons.Filled.Refresh,
+                                contentDescription = stringResource(R.string.action_refresh),
+                                tint = MaterialTheme.colorScheme.onSurface
+                            )
+                        }
                     }
                 }
                 val expanded = remember { mutableStateOf(false) }
                 Box {
                     IconButton(
-                        onClick = { expanded.value = true },
-                        modifier = Modifier.padding(horizontal = 4.dp)
+                        onClick = { expanded.value = true }
                     ) {
                         Icon(
                             Icons.Filled.MoreVert,
@@ -206,7 +203,7 @@ internal fun MainTopBar(bindings: MainTopBarBindings) {
                     DropdownMenu(
                         expanded = expanded.value,
                         onDismissRequest = { expanded.value = false },
-                        modifier = Modifier.background(MaterialTheme.colorScheme.surfaceContainer)
+                        containerColor = MaterialTheme.colorScheme.surfaceContainer
                     ) {
                         if (uiState.readCount > 0 || uiState.showReadArticles) {
                             DropdownMenuItem(
@@ -294,16 +291,8 @@ internal fun MainTopBar(bindings: MainTopBarBindings) {
         )
         AnimatedVisibility(
             visible = bindings.searchActive.value,
-            enter = expandVertically(
-                animationSpec = tween(MotionDuration.scaled(MotionDuration.STANDARD))
-            ) + fadeIn(
-                animationSpec = tween(MotionDuration.scaled(MotionDuration.STANDARD))
-            ),
-            exit = shrinkVertically(
-                animationSpec = tween(MotionDuration.scaled(MotionDuration.EXIT))
-            ) + fadeOut(
-                animationSpec = tween(MotionDuration.scaled(MotionDuration.EXIT))
-            )
+            enter = Motion.expand(),
+            exit = Motion.collapse()
         ) {
             Row(
                 modifier = Modifier
@@ -340,12 +329,49 @@ internal fun MainTopBar(bindings: MainTopBarBindings) {
         ArticleScopeBar(
             onOpenBriefing = bindings.onOpenBriefing,
             feedId = bindings.feedId,
-            feedTitle = uiState.feedTitle,
             searchQuery = uiState.searchQuery,
             showReadArticles = uiState.showReadArticles,
             onShowReadArticles = bindings.onShowReadArticles,
             onClearSearch = { bindings.onSearchQueryChange("") },
             onLeaveFeed = bindings.onLeaveFeed
         )
+    }
+}
+
+@Composable
+private fun MainTitle(title: String, unreadCount: Int) {
+    val description = if (unreadCount > 0) {
+        stringResource(R.string.main_title_with_unread_count, title, unreadCount)
+    } else {
+        title
+    }
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(HReaderSpacing.space2),
+        modifier = Modifier.clearAndSetSemantics {
+            heading()
+            contentDescription = description
+        }
+    ) {
+        AnimatedContent(
+            targetState = title,
+            transitionSpec = { Motion.contentFade() },
+            modifier = Modifier.weight(1f, fill = false),
+            label = "list title"
+        ) { shownTitle ->
+            Text(
+                text = shownTitle,
+                style = MaterialTheme.typography.titleMedium,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
+        AnimatedVisibility(visible = unreadCount > 0, enter = Motion.surfaceIn(), exit = Motion.surfaceOut()) {
+            AnimatedCount(
+                count = unreadCount,
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.primary
+            )
+        }
     }
 }

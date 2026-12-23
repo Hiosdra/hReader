@@ -51,6 +51,7 @@ fun OfflineReadinessSection(
     showDownloadOptions: Boolean = true
 ) {
     val readiness = state.readiness
+    val hasTarget = readiness.offlineTargetCount > 0
     Column(modifier = modifier.fillMaxWidth()) {
         Text(
             text = state.headline(),
@@ -58,25 +59,27 @@ fun OfflineReadinessSection(
             fontWeight = FontWeight.Medium,
             color = MaterialTheme.colorScheme.onSurface
         )
-        Spacer(modifier = Modifier.height(8.dp))
-        LinearProgressIndicator(
-            progress = { state.contentProgress() },
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(4.dp)
-        )
-        Spacer(modifier = Modifier.height(8.dp))
-        Text(
-            text = readiness.detailLine(),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
+        if (hasTarget) {
+            Spacer(modifier = Modifier.height(8.dp))
+            LinearProgressIndicator(
+                progress = { state.contentProgress() },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(4.dp)
+            )
+            Spacer(modifier = Modifier.height(8.dp))
+            Text(
+                text = readiness.detailLine(),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
         Text(
             text = stringResource(R.string.offline_last_sync, readiness.lastSyncLabel()),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
-        estimateSummary?.let {
+        estimateSummary?.takeIf { hasTarget }?.let {
             Text(
                 text = it,
                 style = MaterialTheme.typography.bodySmall,
@@ -104,7 +107,7 @@ fun OfflineReadinessSection(
                 Text(stringResource(R.string.offline_download_reading))
             }
         }
-        fullPagesEstimateSummary?.let {
+        fullPagesEstimateSummary?.takeIf { hasTarget }?.let {
             Text(
                 text = it,
                 style = MaterialTheme.typography.bodySmall,
@@ -117,7 +120,7 @@ fun OfflineReadinessSection(
             enabled = !state.isPreparing && canPrepare,
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(top = if (fullPagesEstimateSummary == null) 8.dp else 4.dp)
+                .padding(top = if (fullPagesEstimateSummary == null || !hasTarget) 8.dp else 4.dp)
         ) {
             if (state.isPreparing && state.isFullOfflinePreparation) {
                 PreparationProgressContent(state)

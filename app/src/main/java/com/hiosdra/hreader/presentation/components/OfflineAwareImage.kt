@@ -12,10 +12,14 @@ import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.DefaultAlpha
 import androidx.compose.ui.graphics.painter.ColorPainter
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import coil3.ImageLoader as CoilImageLoader
 import coil3.compose.AsyncImage
+import coil3.request.ImageRequest
+import coil3.request.crossfade
 import com.hiosdra.hreader.core.application.port.out.ArticleImageLoader
 import com.hiosdra.hreader.core.application.port.out.RemoteResourcePolicy
+import com.hiosdra.hreader.presentation.theme.MotionDuration
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -53,15 +57,23 @@ fun OfflineAwareImage(
             }))
     }
 
+    val context = LocalContext.current
+    val source = localImageUrl ?: imageUrl.takeIf { isOnline && remoteImageAllowed }
+    val request = remember(context, source) {
+        ImageRequest.Builder(context)
+            .data(source)
+            .crossfade(MotionDuration.scaled(MotionDuration.STANDARD))
+            .build()
+    }
     AsyncImage(
-        model = localImageUrl ?: imageUrl.takeIf { isOnline && remoteImageAllowed },
+        model = request,
         imageLoader = coilImageLoader,
         contentDescription = contentDescription,
         modifier = modifier,
         contentScale = contentScale,
         alpha = alpha,
         colorFilter = colorFilter,
-        placeholder = ColorPainter(MaterialTheme.colorScheme.surfaceVariant),
-        error = ColorPainter(MaterialTheme.colorScheme.surfaceVariant)
+        placeholder = ColorPainter(MaterialTheme.colorScheme.surfaceContainer),
+        error = ColorPainter(MaterialTheme.colorScheme.surfaceContainer)
     )
 }

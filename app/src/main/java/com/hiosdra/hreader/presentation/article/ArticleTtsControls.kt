@@ -2,8 +2,9 @@ package com.hiosdra.hreader.presentation.article
 
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
@@ -54,6 +55,8 @@ import com.hiosdra.hreader.core.application.port.out.ArticleTtsState
 import com.hiosdra.hreader.core.application.tts.TtsModel
 import com.hiosdra.hreader.core.application.tts.TtsModelCatalog
 import com.hiosdra.hreader.core.application.tts.TtsModelStatus
+import com.hiosdra.hreader.presentation.components.rememberLastNonNull
+import com.hiosdra.hreader.presentation.theme.Motion
 import com.hiosdra.hreader.presentation.theme.MotionDuration
 
 @Composable
@@ -68,23 +71,23 @@ internal fun ArticleTtsMiniPlayer(
     onSkipToNextParagraph: () -> Unit = {},
     onSizeChanged: (Int) -> Unit = {}
 ) {
+    val shown = rememberLastNonNull(state.takeIf { it.articleId != null }) ?: state
+    val progress by animateFloatAsState(
+        targetValue = shown.progress.coerceIn(0f, 1f),
+        animationSpec = Motion.standard(),
+        label = "reading aloud progress"
+    )
     val playbackAction = stringResource(
-        if (state.isPaused) R.string.article_resume else R.string.article_pause
+        if (shown.isPaused) R.string.article_resume else R.string.article_pause
     )
     val openPlayerAction = stringResource(R.string.article_open_tts_player)
     val stopAction = stringResource(R.string.article_stop_reading)
-    val playbackEnabled = state.isPaused || state.isPlaying
+    val playbackEnabled = shown.isPaused || shown.isPlaying
     AnimatedVisibility(
         visible = state.articleId != null,
         modifier = modifier.fillMaxWidth(),
-        enter = slideInVertically(
-            animationSpec = tween(MotionDuration.scaled(MotionDuration.STANDARD)),
-            initialOffsetY = { it / 2 }
-        ) + fadeIn(animationSpec = tween(MotionDuration.scaled(MotionDuration.STANDARD))),
-        exit = slideOutVertically(
-            animationSpec = tween(MotionDuration.scaled(MotionDuration.EXIT)),
-            targetOffsetY = { it / 2 }
-        ) + fadeOut(animationSpec = tween(MotionDuration.scaled(MotionDuration.EXIT)))
+        enter = slideInVertically(Motion.enter(MotionDuration.SCREEN)) { it / 2 } + fadeIn(Motion.standard()),
+        exit = slideOutVertically(Motion.standard()) { it / 2 } + fadeOut(Motion.exit())
     ) {
         Column(
             modifier = Modifier
@@ -107,38 +110,44 @@ internal fun ArticleTtsMiniPlayer(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = state.title.ifBlank {
+                                text = shown.title.ifBlank {
                                     stringResource(R.string.article_read_aloud)
                                 },
                                 style = MaterialTheme.typography.titleSmall,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis
                             )
-                            ArticleTtsStatusText(state = state, maxLines = 1)
+                            ArticleTtsStatusText(state = shown, maxLines = 1)
                         }
                         ArticleTtsParagraphButton(
                             iconRes = R.drawable.ic_skip_previous_24,
                             labelRes = R.string.tts_previous_paragraph,
-                            enabled = state.canSkipParagraphs,
+                            enabled = shown.canSkipParagraphs,
                             onClick = onSkipToPreviousParagraph
                         )
                         IconButton(
-                            onClick = if (state.isPaused) onResume else onPause,
+                            onClick = if (shown.isPaused) onResume else onPause,
                             enabled = playbackEnabled,
                             modifier = Modifier.semantics {
                                 contentDescription = playbackAction
                             }
                         ) {
-                            if (state.isPaused) {
-                                Icon(Icons.Filled.PlayArrow, contentDescription = null)
-                            } else {
-                                Text("Ⅱ")
+                            AnimatedContent(
+                                targetState = shown.isPaused,
+                                transitionSpec = { Motion.iconSwap() },
+                                label = "playback icon"
+                            ) { paused ->
+                                if (paused) {
+                                    Icon(Icons.Filled.PlayArrow, contentDescription = null)
+                                } else {
+                                    Icon(painterResource(R.drawable.ic_pause_24), contentDescription = null)
+                                }
                             }
                         }
                         ArticleTtsParagraphButton(
                             iconRes = R.drawable.ic_skip_next_24,
                             labelRes = R.string.tts_next_paragraph,
-                            enabled = state.hasNextParagraph,
+                            enabled = shown.hasNextParagraph,
                             onClick = onSkipToNextParagraph
                         )
                         IconButton(
@@ -151,7 +160,7 @@ internal fun ArticleTtsMiniPlayer(
                         }
                     }
                     LinearProgressIndicator(
-                        progress = { state.progress.coerceIn(0f, 1f) },
+                        progress = { progress },
                         modifier = Modifier.fillMaxWidth()
                     )
                 }

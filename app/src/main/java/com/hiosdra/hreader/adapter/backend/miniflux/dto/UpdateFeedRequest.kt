@@ -4,5 +4,6 @@ import com.squareup.moshi.JsonClass
 
 @JsonClass(generateAdapter = true)
 data class UpdateFeedRequest(
-    val title: String
+    val title: String? = null,
+    val crawler: Boolean? = null
 )

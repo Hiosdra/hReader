@@ -4,7 +4,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Info
@@ -21,6 +23,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLocale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -74,11 +77,13 @@ internal fun ArticleContentProvenanceStatus(
         onClick = { detailsVisible = true },
         label = { Text(label) },
         leadingIcon = {
-            Icon(
-                imageVector = Icons.Filled.Info,
-                contentDescription = null
-            )
+            if (contentState == ArticleContentLoadState.FULL) {
+                Icon(painterResource(R.drawable.ic_description_24), contentDescription = null, Modifier.size(18.dp))
+            } else {
+                Icon(Icons.Filled.Info, contentDescription = null, Modifier.size(18.dp))
+            }
         },
+        shape = CircleShape,
         modifier = modifier.semantics {
             contentDescription = detailsDescription
             stateDescription = label

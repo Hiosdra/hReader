@@ -1,6 +1,9 @@
 package com.hiosdra.hreader.presentation.article
 
 import android.app.Application
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
@@ -63,6 +66,26 @@ class ArticleTtsControlsTest {
         assertEquals(1, opens.get())
         assertEquals(1, pauses.get())
         assertEquals(1, stops.get())
+    }
+
+    @Test
+    fun `mini player keeps its title while leaving and then disappears`() {
+        var state by mutableStateOf(ArticleTtsState(articleId = 42L, title = "Article title", isPlaying = true))
+        composeTestRule.setContent {
+            HReaderTheme {
+                ArticleTtsMiniPlayer(state = state, onOpen = {}, onPause = {}, onResume = {}, onStop = {})
+            }
+        }
+        composeTestRule.waitForIdle()
+
+        composeTestRule.mainClock.autoAdvance = false
+        composeTestRule.runOnUiThread { state = ArticleTtsState() }
+        composeTestRule.mainClock.advanceTimeBy(48)
+        composeTestRule.onNodeWithText("Article title", useUnmergedTree = true).assertExists()
+
+        composeTestRule.mainClock.autoAdvance = true
+        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithText("Article title", useUnmergedTree = true).assertDoesNotExist()
     }
 
     @Test

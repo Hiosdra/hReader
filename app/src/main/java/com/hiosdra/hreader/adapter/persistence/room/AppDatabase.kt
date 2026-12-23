@@ -61,7 +61,7 @@ import com.hiosdra.hreader.adapter.persistence.room.entity.ArticleTriageEntity
         ArticleStoryLink::class,
         SavedArticle::class
     ],
-    version = 29
+    version = 30
 )
 @TypeConverters(Converters::class)
 abstract class AppDatabase : RoomDatabase() {

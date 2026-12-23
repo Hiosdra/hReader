@@ -11,6 +11,7 @@ import com.hiosdra.hreader.core.application.port.out.FeedStore
 import com.hiosdra.hreader.core.application.port.out.NetworkStatus
 import com.hiosdra.hreader.core.application.usecase.feeds.FeedUseCase
 import com.hiosdra.hreader.core.domain.model.Feed
+import com.hiosdra.hreader.core.domain.model.FeedContentMode
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
@@ -23,6 +24,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import java.io.IOException
 
 @RunWith(RobolectricTestRunner::class)
 @Config(application = FeedsUnreadCountsTestApplication::class, sdk = [35])
@@ -62,6 +64,34 @@ class FeedsUnreadCountsTest {
 
         composeTestRule.waitForIdle()
         composeTestRule.onNodeWithText("0").assertIsDisplayed()
+    }
+
+    @Test
+    fun `content mode is saved and returns to the previous one when saving fails`() {
+        val feed = Feed(7L, "Feed", null, "https://example.com/feed", contentMode = FeedContentMode.AUTOMATIC)
+        val feedStore = mockk<FeedStore>(relaxed = true)
+        every { feedStore.observeUnreadCounts() } returns MutableStateFlow(emptyMap())
+        coEvery { feedStore.getCachedFeeds() } returns listOf(feed)
+        coEvery { feedStore.refreshFeeds() } returns listOf(feed)
+        coEvery { feedStore.setContentMode(7L, FeedContentMode.FULL_ARTICLE) } throws IOException("offline")
+        val network = object : NetworkStatus {
+            override val isOnline: StateFlow<Boolean> = MutableStateFlow(true)
+        }
+        val viewModel = FeedsViewModel(FeedUseCase(feedStore, network), MutableStateFlow(false))
+        composeTestRule.setContent {
+            val state by viewModel.uiState.collectAsStateWithLifecycle()
+            Text(state.feeds.firstOrNull()?.contentMode?.name.orEmpty())
+        }
+        composeTestRule.waitForIdle()
+
+        viewModel.setContentMode(7L, FeedContentMode.FEED_ONLY)
+        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithText(FeedContentMode.FEED_ONLY.name).assertIsDisplayed()
+
+        viewModel.setContentMode(7L, FeedContentMode.FULL_ARTICLE)
+        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithText(FeedContentMode.FEED_ONLY.name).assertIsDisplayed()
+        assertEquals(true, viewModel.uiState.value.messageIsError)
     }
 
     @Test

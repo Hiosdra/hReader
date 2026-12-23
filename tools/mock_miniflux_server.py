@@ -251,6 +251,7 @@ def make_state(base_url):
             "title": value["title"],
             "site_url": f"{base_url}{value['site_url']}",
             "feed_url": f"{base_url}{value['feed_url']}",
+            "crawler": False,
         }
         for feed_id, value in FEEDS.items()
     }
@@ -531,6 +532,7 @@ class MockMinifluxHandler(BaseHTTPRequestHandler):
                 if feed is None:
                     return self.send_json(HTTPStatus.NOT_FOUND, {"error_message": "Feed not found"})
                 feed["title"] = str(body.get("title", feed["title"]))
+                feed["crawler"] = bool(body.get("crawler", feed["crawler"]))
                 return self.send_json(HTTPStatus.OK, copy.deepcopy(feed))
         return self.send_json(HTTPStatus.NOT_FOUND, {"error_message": "Not found"})
 
@@ -562,6 +564,7 @@ class MockMinifluxHandler(BaseHTTPRequestHandler):
                     "title": title or f"Kanał {feed_id}",
                     "site_url": feed_url,
                     "feed_url": feed_url,
+                    "crawler": bool(body.get("crawler", False)),
                 }
             return self.send_empty(HTTPStatus.CREATED)
         return self.send_json(HTTPStatus.NOT_FOUND, {"error_message": "Not found"})
