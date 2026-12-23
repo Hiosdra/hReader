@@ -14,12 +14,13 @@ The project currently has the building blocks required for a Play upload:
 - release signing supplied through environment variables or an ignored local keystore;
 - release HTTPS-only network policy;
 - a public privacy policy linked from the app;
-- CI artifacts for both a signed `hreader-release.aab` and a sideloadable `hreader-release.apk`;
-- a SHA-256 checksum for each release artifact.
+- a signed, sideloadable `hreader-release.apk` from every CI run on `master`, kept for 24 hours;
+- a signed `hreader-release.aab` from a manually started CI run on `master`, kept for 24 hours;
+- a SHA-256 checksum for each release artifact in the run summary.
 
 Google Play uses the Android App Bundle as the publishing format. The CI
-release job builds the AAB when a commit reaches `master`; download it from the
-workflow run rather than uploading the debug APK.
+release job builds the AAB for every commit on `master`, but uploads it only when
+the workflow is started by hand (**Actions → CI → Run workflow**).
 
 References:
 
@@ -157,8 +158,8 @@ work. See Google's [foreground service requirements](https://support.google.com/
 2. Run the repository validation with JDK 21:
    `./gradlew lint test assembleDebug bundleRelease`.
 3. Merge the verified change to `master`.
-4. Wait for the `release` job to finish and download `hreader-release.aab` plus `hreader-release.aab.sha256`.
-5. Verify the checksum and upload the AAB to the **Internal testing** track first.
+4. Start the CI workflow by hand on `master`, wait for the `release` job, and download `hreader-release.aab` within 24 hours.
+5. Compare its checksum with the one in the run summary and upload the AAB to the **Internal testing** track first.
 6. Install the Play-delivered build and test a fresh install, an update, sign-in to both supported backends, sync, notifications, TTS, offline reading, and local cleanup.
 7. Promote the tested bundle through closed/open testing and then production when the Play Console review requirements are complete.
 
