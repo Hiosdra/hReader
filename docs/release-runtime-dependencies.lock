@@ -273,17 +273,17 @@ org.jspecify:jspecify:1.0.0
 
 [releaseNoticeInputsSha256]
 d8a6cc31abc16b6748c7a21f21611f5a1ec33f67d22ca23d7da1c19b95496bee  LICENSE
-c64c99393f026bdbaed2c8ba8acefbe1a4adf359dab1d522005fbc814ab20a8f  NOTICE.md
+694902e85891e0754f16f0245696bb34ff3db808943f9eb5bcf6d8738a89effe  NOTICE.md
 eaf71494b5246b5338091683868cfeed00b3a6325a893380f9c72f01224e6748  app/libs/sherpa-onnx-1.13.4-arm64.aar
 426e67f2ea604bd795a7fc5584fc92a3ce81a89dc02ef40e0b7bccc4361f5396  app/src/main/assets/licenses/README.md
 ec40a2da15ab0e8b44a9f787ab210203d3cad32572f5f99744a88eb90ff9ba4e  app/src/main/assets/licenses/litert/LICENSE
 4f80053d5cf256a9bd1093372f2a61fbbae1ac5a496ca800c916848a893b83f4  app/src/main/assets/licenses/litert/THIRD_PARTY_NOTICE.txt
 ec40a2da15ab0e8b44a9f787ab210203d3cad32572f5f99744a88eb90ff9ba4e  app/src/main/assets/licenses/localagents-rag/LICENSE
-3975a11685bac6812f7f8cc1821a0b92bbae0a7a854ad659bb020cb309d4204e  app/src/main/assets/licenses/models/README.md
+869c74a79d05c9231fb5576495d86308b478b65ac04c7c45fb26731abfaa1be0  app/src/main/assets/licenses/models/README.md
 5a93d5831e1297ab10fe643e1a631e83be392896da14ee2951285a79012df69d  app/src/main/assets/licenses/models/coqui-pl-mai-female/LICENSE
 d323ad90905543442a2d6d006b1114692231237f788540b5ebc608daaa6dcad8  app/src/main/assets/licenses/models/coqui-pl-mai-female/NOTICE.md
 fc67666c7b3943d8fdd74f8ba91131ec75693527d8cca63055f3e70a0bdfa29f  app/src/main/assets/licenses/models/embeddinggemma/GEMMA_TERMS_OF_USE.md
-214d8c7fac0b791f18932977c9072bee532f60a0567804cd0694c5756786182a  app/src/main/assets/licenses/models/embeddinggemma/NOTICE.md
+6663ebeb240bcf3953b43faee35d68a3034b0c17de805615b3039f6a39e0f36d  app/src/main/assets/licenses/models/embeddinggemma/NOTICE.md
 c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4  app/src/main/assets/licenses/models/gemma-4/LICENSE
 175391634f4fb0a633d150b7845ac315485263d59d420133b5e42c0c08e7160d  app/src/main/assets/licenses/models/gemma-4/MODEL_CARD.md
 a9fa9cbc109f25fd27bafb169b0806a7ad152c450700bad6d5db856a3aa59ab9  app/src/main/assets/licenses/models/gemma-4/NOTICE.md
@@ -302,4 +302,4 @@ cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30  app/src/main/a
 380ded27bf18a599508fae933f2b6333e45cd7812a42604ce9292b74ac0e0277  app/src/main/assets/tts/NOTICE
 84c5d0da67b877f179bc0b88109258c74ddfd71bd90acb57cf1b1354b5faa74a  app/src/main/java/com/hiosdra/hreader/adapter/ai/gemma/Gemma4E2bModel.kt
 f9ff4e0f7919f91c400353072a35dbbe89a6f515a66736a21708689514387c2c  app/src/main/java/com/hiosdra/hreader/adapter/tts/TtsModelPackageCatalog.kt
-3667938798ed7f9ce025e2af440d77fc40948c194d18e40fea61533645ac7cac  docs/third-party-notices-inventory-2026-09-27.md
+906ce58aaabc1b99c00209ad96cbae14d1144b7f15dbe926744beb6f1501e16d  docs/third-party-notices-inventory-2026-09-27.md

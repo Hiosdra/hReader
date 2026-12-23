@@ -1,17 +1,21 @@
 package com.hiosdra.hreader.adapter.persistence
 
+import com.hiosdra.hreader.adapter.persistence.history.room.GlanceRow
 import com.hiosdra.hreader.adapter.persistence.history.room.ReadingHistoryDao
 import com.hiosdra.hreader.adapter.persistence.room.dao.ArticleHistorySourceDao
 import com.hiosdra.hreader.adapter.persistence.room.dao.ArticleMutationDao
 import com.hiosdra.hreader.adapter.persistence.room.dao.ArticleStoryDao
 import com.hiosdra.hreader.adapter.persistence.room.entity.BriefRow
 import com.hiosdra.hreader.core.application.briefing.BriefArticle
+import com.hiosdra.hreader.core.application.briefing.Glance
 import com.hiosdra.hreader.core.application.briefing.ItemKey
 import com.hiosdra.hreader.core.application.briefing.Response
 import com.hiosdra.hreader.core.application.briefing.Signal
+import com.hiosdra.hreader.core.application.briefing.TOPIC_SAMPLE
 import com.hiosdra.hreader.core.application.briefing.isPromotion
 import com.hiosdra.hreader.core.application.content.credibleFeedMinutes
 import com.hiosdra.hreader.core.application.history.ArticleInteraction
+import com.hiosdra.hreader.core.application.history.ArticleOpenSource
 import com.hiosdra.hreader.core.application.port.out.BriefingSource
 import com.hiosdra.hreader.core.application.port.out.TextEmbedder
 import com.hiosdra.hreader.core.domain.model.ArticleStatus
@@ -21,6 +25,14 @@ import kotlinx.coroutines.withContext
 
 private const val CANDIDATE_LIMIT = 500
 private const val STATUS_CHUNK = 400
+private const val GLANCE_LIMIT = 3000
+private const val ENGAGED_MILLIS = 10_000L
+
+private val readMarks = listOf(
+    ArticleInteraction.MARKED_READ.name,
+    ArticleInteraction.MARKED_READ_IN_BULK.name,
+    ArticleInteraction.MARKED_READ_UP_TO.name
+)
 
 private val responses = mapOf(
     ArticleInteraction.BRIEF_MORE.name to Response.MORE,
@@ -92,6 +104,25 @@ internal class BriefingRepository(
             )
         }
         return (explicit + implicit).distinctBy { it.key }
+    }
+
+    override suspend fun glances(since: Instant, settledBefore: Instant): List<Glance> {
+        val skipped = history.skippedImpressions(
+            since.toEpochMilli(), settledBefore.toEpochMilli(), readMarks,
+            ArticleOpenSource.LIST.name, ENGAGED_MILLIS, GLANCE_LIMIT
+        )
+        val coveredSince = skipped.lastOrNull()?.at?.takeIf { skipped.size == GLANCE_LIMIT } ?: since.toEpochMilli()
+        val engaged = history.engagedArticles(coveredSince, ENGAGED_MILLIS, GLANCE_LIMIT)
+        val rows = (engaged.map { it to true } + skipped.map { it to false }).sortedByDescending { it.first.at }
+        val cached = byIds(rows.take(TOPIC_SAMPLE).map { it.first.entryId }.distinct()).associateBy { it.key }
+        return rows.map { (row, opened) -> row.glance(opened, cached) }
+            .filterNot { isPromotion(it.title, cached[it.key]?.preview.orEmpty()) }
+    }
+
+    private fun GlanceRow.glance(opened: Boolean, cached: Map<ItemKey, BriefArticle>): Glance {
+        val key = ItemKey(feedUrl, articleUrl)
+        val article = cached[key]
+        return Glance(key, title.orEmpty(), Instant.ofEpochMilli(at), opened, article?.vector, article?.storyId)
     }
 
     override suspend fun dismissed(since: Instant): Set<ItemKey> =

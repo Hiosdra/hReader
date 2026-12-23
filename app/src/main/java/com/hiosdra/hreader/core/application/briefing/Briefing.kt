@@ -46,10 +46,11 @@ internal data class Pick(
 
 private const val REPEATED_TITLE = 0.78
 private const val RELATED_TITLE = 0.52
+private const val DISCOVERY_RELUCTANCE = 0.05
 private val word = Regex("""[\p{L}\p{N}]+(?:\.\d+)*""")
 private val common = setOf("the", "and", "for", "from", "this", "with", "jak", "czy", "się", "dla", "jest", "nie")
 
-private fun keywords(title: String) = word.findAll(title.lowercase())
+internal fun keywords(title: String) = word.findAll(title.lowercase())
     .map { it.value }.filter { (it.length > 2 || it.any(Char::isDigit)) && it !in common }.toSet()
 
 private fun overlap(a: Set<String>, b: Set<String>): Double {
@@ -76,26 +77,26 @@ private fun sameTitle(title: String, words: Set<String>, other: String, otherWor
     title.equals(other, ignoreCase = true) ||
         (words.size >= 4 && otherWords.size >= 4 && overlap(words, otherWords) >= threshold)
 
-private fun BriefArticle.similarity(signal: Signal): Double {
-    val lexical = overlap(words, signal.words)
-    val semantic = if (vector != null && signal.vector != null) {
-        ((cosineSimilarity(vector, signal.vector) - 0.45) / 0.55).coerceIn(0.0, 1.0)
+internal fun BriefArticle.similarity(otherWords: Set<String>, otherVector: FloatArray?): Double {
+    val lexical = overlap(words, otherWords)
+    val semantic = if (vector != null && otherVector != null) {
+        ((cosineSimilarity(vector, otherVector) - 0.45) / 0.55).coerceIn(0.0, 1.0)
     } else 0.0
     return maxOf(lexical, semantic)
 }
 
-private data class Candidate(val pick: Pick, val score: Double, val interest: Double)
+private data class Candidate(val pick: Pick, val score: Double, val interest: Double, val reluctance: Double)
 
-private fun rank(article: BriefArticle, signals: List<Signal>, now: Instant): Candidate {
+private fun rank(article: BriefArticle, signals: List<Signal>, habits: Habits, now: Instant): Candidate {
     var positive = 0.0
     var negative = 0.0
     var affinity = 0.0
     var previous: Signal? = null
     var closest = 0.0
     for (signal in signals) {
-        val similarity = article.similarity(signal)
+        val similarity = article.similarity(signal.words, signal.vector)
         val days = Duration.between(signal.at, now).toDays().coerceAtLeast(0)
-        val weight = 1.0 / (1 + days / 30.0)
+        val weight = recency(signal.at, now)
         when (signal.response) {
             Response.LESS -> negative = maxOf(negative, weight * similarity)
             Response.MORE -> positive = maxOf(positive, weight * similarity * 1.6)
@@ -137,7 +138,8 @@ private fun rank(article: BriefArticle, signals: List<Signal>, now: Instant): Ca
         affinity >= 1 -> Reason.FAMILIAR
         else -> Reason.FRESH
     }
-    return Candidate(Pick(article, listOf(article), reason, update?.title), score, interest)
+    val reluctance = habits.reluctance(article)
+    return Candidate(Pick(article, listOf(article), reason, update?.title), score - reluctance, interest, reluctance)
 }
 
 internal fun List<Signal>.hiddenKeys() = filter { it.response == Response.KNOWN || it.response == Response.LESS }
@@ -146,12 +148,13 @@ internal fun List<Signal>.hiddenKeys() = filter { it.response == Response.KNOWN 
 internal fun selectBriefing(
     articles: List<BriefArticle>,
     signals: List<Signal>,
-    now: Instant
+    now: Instant,
+    habits: Habits = Habits(emptyList(), now)
 ): List<Pick> {
     val hidden = signals.hiddenKeys()
     val groups = mutableListOf<MutableList<Candidate>>()
     articles.asSequence().filter { it.key !in hidden && it.title.isNotBlank() }
-        .map { rank(it, signals, now) }
+        .map { rank(it, signals, habits, now) }
         .sortedByDescending { it.score }
         .forEach { candidate ->
             val group = groups.firstOrNull { it.first().pick.lead.matches(candidate.pick.lead) }
@@ -166,7 +169,7 @@ internal fun selectBriefing(
             pick = best.pick.copy(sources = sources, reason = reason),
             score = best.score + 0.09 * (count - 1).coerceAtMost(4)
         )
-    }.filter { it.score > 0 }.toMutableList()
+    }.filter { it.score + it.reluctance > 0 }.toMutableList()
     val picks = mutableListOf<Pick>()
     while (pool.isNotEmpty() && picks.size < 10) {
         fun adjusted(candidate: Candidate): Double {
@@ -178,6 +181,7 @@ internal fun selectBriefing(
         val discovery = if (picks.size == 4 && signals.any { it.response == null || it.response == Response.MORE }) {
             pool.filter { candidate ->
                 candidate.interest in 0.0..0.12 && candidate.pick.previous == null &&
+                    candidate.reluctance < DISCOVERY_RELUCTANCE &&
                     signals.none { it.key.feed == candidate.pick.lead.key.feed }
             }.maxByOrNull(::adjusted)
         } else null

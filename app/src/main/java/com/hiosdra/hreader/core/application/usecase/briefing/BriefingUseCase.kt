@@ -2,6 +2,7 @@ package com.hiosdra.hreader.core.application.usecase.briefing
 
 import com.hiosdra.hreader.core.application.ai.GemmaModelStatus
 import com.hiosdra.hreader.core.application.briefing.BriefArticle
+import com.hiosdra.hreader.core.application.briefing.Habits
 import com.hiosdra.hreader.core.application.briefing.Pick
 import com.hiosdra.hreader.core.application.briefing.Response
 import com.hiosdra.hreader.core.application.briefing.isPromotion
@@ -23,6 +24,8 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 
 private const val BRIEF_AUDIO_ID = Long.MIN_VALUE
+private val HABIT_WINDOW: Duration = Duration.ofDays(60)
+private val SETTLED_AFTER: Duration = Duration.ofDays(1)
 
 internal data class Edition(
     val picks: List<Pick>,
@@ -52,6 +55,9 @@ internal class BriefingUseCase(
         val enabled = history.isEnabled()
         val remembered = now.minus(Duration.ofDays(180))
         val signals = if (enabled) source.signals(remembered) else emptyList()
+        val glances = if (enabled) {
+            source.glances(now.minus(HABIT_WINDOW), now.minus(SETTLED_AFTER))
+        } else emptyList()
         val excluded = if (enabled) {
             source.dismissed(remembered) + source.reviewed(now.minus(Duration.ofHours(24)))
         } else emptySet()
@@ -60,7 +66,7 @@ internal class BriefingUseCase(
         val (promotions, articles) = source.candidates(now.minus(Duration.ofDays(7)), feedId, excluded, setAside)
             .partition(setAside)
         Edition(
-            selectBriefing(articles, signals, now),
+            selectBriefing(articles, signals, now, Habits(glances, now)),
             enabled, model.status.value == GemmaModelStatus.Available, promotions
         )
     }

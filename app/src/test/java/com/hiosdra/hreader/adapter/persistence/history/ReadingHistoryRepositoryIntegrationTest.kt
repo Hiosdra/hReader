@@ -274,6 +274,43 @@ class ReadingHistoryRepositoryIntegrationTest {
         }
     }
 
+    @Test
+    fun onlyListedArticlesLeftWithoutAReactionCountAsSkipped() = runBlocking {
+        val storage = PreferenceStorage(RuntimeEnvironment.getApplication())
+        try {
+            val embedder = mockk<TextEmbedder>()
+            every { embedder.modelId } returns "test"
+            val source = BriefingRepository(cache.articleHistorySourceDao(), history, embedder, cache.articleMutationDao(), cache.articleStoryDao())
+            val seen = Instant.parse("2026-12-01T10:00:00Z")
+            val ids = (10L..19L).toList()
+            cache.articleRecordDao().insertArticles(ids.map {
+                val title = if (it == 19L) "Save \$80 on a watch" else "Entry $it"
+                article(it.toString(), "https://example.com/$it", title)
+            })
+            repository.recordImpressions(ids, seen)
+            repository.recordSession(session(11))
+            repository.recordSession(session(12).copy(activeDuration = Duration.ofSeconds(3)))
+            repository.recordSession(
+                session(13).copy(activeDuration = Duration.ofSeconds(3), source = ArticleOpenSource.PAGER)
+            )
+            repository.recordSession(session(14).copy(source = ArticleOpenSource.PAGER))
+            repository.recordInteraction(15, ArticleInteraction.MARKED_READ_IN_BULK, seen)
+            repository.recordInteraction(16, ArticleInteraction.BRIEF_REVIEWED, seen)
+            repository.recordInteraction(17, ArticleInteraction.MARKED_UNREAD, seen)
+            repository.recordImpressions(listOf(18L), seen.plusSeconds(60))
+
+            suspend fun titles(settledBefore: Instant, opened: Boolean) = source.glances(Instant.EPOCH, settledBefore)
+                .filter { it.opened == opened }.map { it.title }.toSet()
+
+            assertEquals(setOf("Entry 10", "Entry 13", "Entry 15"), titles(seen, opened = false))
+            assertEquals(setOf("Entry 11", "Entry 14"), titles(seen, opened = true))
+            assertEquals(setOf("Entry 15"), titles(seen.minusSeconds(1), opened = false))
+            assertTrue(source.glances(seen.plusSeconds(86400), seen.plusSeconds(86400)).isEmpty())
+        } finally {
+            storage.close()
+        }
+    }
+
     private fun article(id: String, url: String, title: String, readAt: Instant? = null) = ArticleEntity(
         id = id,
         title = title,

@@ -37,6 +37,7 @@ class BriefingUseCaseTest {
         every { player.state } returns MutableStateFlow(ArticleTtsState(articleId = 32, isPlaying = true))
         every { gateway.status } returns MutableStateFlow(GemmaModelStatus.Available)
         coEvery { source.dismissed(any()) } returns emptySet()
+        coEvery { source.glances(any(), any()) } returns emptyList()
         coEvery { source.candidates(any(), 4L, any(), any()) } answers {
             val excluded = thirdArg<Set<ItemKey>>()
             listOf(lead).filterNot { it.key in excluded }
@@ -52,6 +53,7 @@ class BriefingUseCaseTest {
         assertEquals(lead, edition.picks.single().lead)
         coVerify(exactly = 0) { source.signals(any()) }
         coVerify(exactly = 0) { source.reviewed(any()) }
+        coVerify(exactly = 0) { source.glances(any(), any()) }
     }
 
     @Test
@@ -92,6 +94,19 @@ class BriefingUseCaseTest {
             Signal(ItemKey("feed", "read$it"), "Headphones are $it% off", now)
         }
         assertEquals(emptyList<BriefArticle>(), useCase.edition(4).promotions)
+    }
+
+    @Test
+    fun skippedSourcesMoveDownInTheEdition() = runBlocking {
+        every { history.isEnabled() } returns true
+        coEvery { source.reviewed(any()) } returns emptySet()
+        coEvery { source.signals(any()) } returns emptyList()
+        val other = lead.copy(id = 2, key = ItemKey("read", "other"), title = "Another story")
+        coEvery { source.candidates(any(), null, any(), any()) } returns listOf(lead, other)
+        coEvery { source.glances(now.minusSeconds(60 * 86400L), now.minusSeconds(86400)) } returns
+            (1..30).map { Glance(ItemKey("feed", "skipped$it"), "", now, false) } +
+            (1..10).map { Glance(ItemKey("read", "opened$it"), "", now, true) }
+        assertEquals(listOf(other, lead), useCase.edition(null).picks.map { it.lead })
     }
 
     @Test

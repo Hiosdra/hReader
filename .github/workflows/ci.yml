@@ -41,8 +41,6 @@ jobs:
           packages: platform-tools
 
       - name: Run lint, tests and release notice snapshot check
-        env:
-          HF_TOKEN: ${{ secrets.HF_TOKEN }}
         run: |
           ./gradlew lint test :app:writeReleaseRuntimeDependencyReport
           python3 tools/verify_release_notices.py --check
@@ -92,21 +90,20 @@ jobs:
 
       - name: Assemble debug APK
         env:
-          HF_TOKEN: ${{ secrets.HF_TOKEN }}
           SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
         run: ./gradlew --configuration-cache assembleDebug
 
       - name: Verify the debug APK signature
         run: |
           APKSIGNER=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)
-          "$APKSIGNER" verify --print-certs app/build/outputs/apk/debug/app-debug.apk
+          "$APKSIGNER" verify --print-certs app/build/outputs/apk/debug/app-arm64-v8a-debug.apk
 
       # `archive: false` uploads the APK as-is instead of wrapping it in a zip,
       # but it takes the artifact name from the file name, hence the rename.
       - name: Name the debug APK
         run: |
           mkdir -p artifacts
-          cp app/build/outputs/apk/debug/app-debug.apk artifacts/hreader-debug.apk
+          cp app/build/outputs/apk/debug/app-arm64-v8a-debug.apk artifacts/hreader-debug.apk
 
       - name: Upload debug APK
         id: upload_debug_apk
@@ -238,13 +235,14 @@ jobs:
           SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
           SENTRY_ORG: ${{ secrets.SENTRY_ORG }}
           SENTRY_PROJECT: ${{ secrets.SENTRY_PROJECT }}
-          HF_TOKEN: ${{ secrets.HF_TOKEN }}
-        run: ./gradlew --no-build-cache assembleRelease bundleRelease :app:writeReleaseRuntimeDependencyReport
+        run: |
+          ./gradlew --no-build-cache assembleRelease :app:writeReleaseRuntimeDependencyReport
+          ./gradlew --no-build-cache bundleRelease
 
       - name: Verify the release APK is signed
         run: |
           APKSIGNER=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)
-          "$APKSIGNER" verify --verbose app/build/outputs/apk/release/*.apk
+          "$APKSIGNER" verify --verbose app/build/outputs/apk/release/app-arm64-v8a-release.apk
 
       - name: Verify the App Bundle is signed
         run: jarsigner -verify -verbose -certs app/build/outputs/bundle/release/app-release.aab
@@ -255,7 +253,7 @@ jobs:
       - name: Name the release artifacts
         run: |
           mkdir -p artifacts
-          cp app/build/outputs/apk/release/app-release.apk artifacts/hreader-release.apk
+          cp app/build/outputs/apk/release/app-arm64-v8a-release.apk artifacts/hreader-release.apk
           cp app/build/outputs/bundle/release/app-release.aab artifacts/hreader-release.aab
 
       - name: Upload release APK

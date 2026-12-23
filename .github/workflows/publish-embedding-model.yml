@@ -1,0 +1,50 @@
+name: Publish embedding model
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      TAG: embedding-model-v1
+      SOURCE: https://huggingface.co/litert-community/embeddinggemma-300m/resolve/459f1d37fec9635eb1730ebdbc219bfc3226c8e7
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Download the pinned model files
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: |
+          mkdir model
+          cd model
+          for file in embeddinggemma-300M_seq256_mixed-precision.tflite sentencepiece.model; do
+            curl --fail --silent --show-error --location --retry 3 \
+              --header "Authorization: Bearer $HF_TOKEN" --output "$file" "$SOURCE/$file"
+          done
+          sha256sum --check --strict <<'SUMS'
+          37115ef7bff76cd37dd86abe503ff511b1032bf85fc624a85c49c84899e92bc5  embeddinggemma-300M_seq256_mixed-precision.tflite
+          d6daa52d93d7aad10e8388bd526c4e501d914b47177398d1d9621f1fe48438c7  sentencepiece.model
+          SUMS
+
+      - name: Add the Gemma terms and notice
+        run: |
+          cp app/src/main/assets/licenses/models/embeddinggemma/GEMMA_TERMS_OF_USE.md model/
+          cp app/src/main/assets/licenses/models/embeddinggemma/NOTICE.md model/NOTICE.txt
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$TAG" model/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "Embedding model v1" --notes-file .github/embedding-model-release.md --latest=false
