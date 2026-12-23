@@ -18,8 +18,25 @@ fun truncateAndNormalize(vector: FloatArray, dimensions: Int = STORY_EMBEDDING_D
 }
 
 fun cosineSimilarity(left: FloatArray, right: FloatArray): Float {
-    var dot = 0f
-    for (index in 0 until minOf(left.size, right.size)) dot += left[index] * right[index]
+    val size = minOf(left.size, right.size)
+    val unrolled = size - size % 4
+    var first = 0f
+    var second = 0f
+    var third = 0f
+    var fourth = 0f
+    var index = 0
+    while (index < unrolled) {
+        first += left[index] * right[index]
+        second += left[index + 1] * right[index + 1]
+        third += left[index + 2] * right[index + 2]
+        fourth += left[index + 3] * right[index + 3]
+        index += 4
+    }
+    var dot = first + second + third + fourth
+    while (index < size) {
+        dot += left[index] * right[index]
+        index++
+    }
     return dot
 }
 
