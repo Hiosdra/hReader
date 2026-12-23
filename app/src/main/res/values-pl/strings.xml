@@ -62,7 +62,6 @@
     <string name="main_search_articles">Szukaj artykułów</string>
     <string name="main_scope_unread">Nieprzeczytane</string>
     <string name="main_scope_all">Wszystkie</string>
-    <string name="main_scope_feed">Ten kanał</string>
     <string name="main_scope_search">Wyszukiwanie: %1$s</string>
     <string name="main_clear_filters">Wyczyść filtry</string>
     <string name="main_clear_search">Wyczyść wyszukiwanie</string>
@@ -181,8 +180,6 @@
     <string name="article_ai_thinking">Model analizuje (część %1$d z %2$d)…</string>
     <string name="article_ai_streaming">Odbieranie odpowiedzi (część %1$d z %2$d)…</string>
     <string name="article_ai_finalizing">Finalizowanie skrótu…</string>
-    <string name="article_hide_summary">Ukryj przegląd</string>
-    <string name="article_show_summary">Pokaż przegląd</string>
     <string name="article_analyzing">Analizowanie…</string>
     <string name="article_check_credibility">Przejrzyj sygnały do weryfikacji</string>
     <string name="article_credibility">Sygnały do weryfikacji</string>
@@ -250,10 +247,10 @@
     <string name="feeds_site_url">URL witryny</string>
     <string name="feeds_feed_url">URL kanału</string>
     <string name="feeds_preload_ai_overview">Wstępnie generuj podsumowania AI</string>
-    <string name="feeds_preload_ai_overview_description">Po synchronizacji generuj podsumowania nieprzeczytanych artykułów z tego źródła. Gemma działa offline, a modele chmurowe wysyłają tekst do wybranego dostawcy i wymagają sieci.</string>
+    <string name="feeds_preload_ai_overview_description">Po synchronizacji tworzy krótki przegląd każdego nieprzeczytanego artykułu.</string>
     <string name="feeds_preload_ai_overview_error">Nie można zapisać ustawienia wstępnego generowania podsumowań AI.</string>
     <string name="feeds_auto_mark_read">Oznaczaj artykuły jako przeczytane podczas czytania</string>
-    <string name="feeds_auto_mark_read_description">Po włączeniu przechodzenie między artykułami z tego kanału automatycznie oznacza je jako przeczytane. Status można nadal zmieniać ręcznie.</string>
+    <string name="feeds_auto_mark_read_description">Oznacza artykuły, gdy przechodzisz do kolejnych. Status można nadal zmieniać ręcznie.</string>
     <string name="feeds_auto_mark_read_error">Nie można zapisać ustawienia automatycznego oznaczania artykułów.</string>
     <string name="feeds_imported">Zaimportowano: %1$s, %2$s, %3$s</string>
     <plurals name="feeds_imported_added"><item quantity="one">dodano: %1$d</item><item quantity="few">dodano: %1$d</item><item quantity="many">dodano: %1$d</item><item quantity="other">dodano: %1$d</item></plurals>
@@ -324,7 +321,6 @@
     <string name="settings_credibility_disclaimer">To ocena AI tekstu artykułu, a nie fact-checking — model nie może przeglądać internetu ani weryfikować twierdzeń. Lokalny model zachowuje artykuł na urządzeniu; OpenRouter wysyła go do wybranego dostawcy i przechowuje wynik do ponownej analizy.</string>
     <string name="ai_backend_summary_label">Backend</string>
     <string name="article_ai_on_device_processing">AI na urządzeniu — tekst artykułu pozostaje na tym urządzeniu i działa offline, gdy model jest gotowy.</string>
-    <string name="article_ai_cloud_processing">AI w chmurze — po potwierdzeniu tekst artykułu zostanie wysłany do wybranego dostawcy.</string>
     <string name="article_ai_cloud_summary_privacy">Tekst artykułu wyślemy po potwierdzeniu.</string>
     <string name="article_ai_cloud_confirmation_title">Wysłać tekst artykułu do chmurowego AI?</string>
     <string name="article_ai_cloud_summary_confirmation">Tekst artykułu opuści to urządzenie i zostanie wysłany do wybranego dostawcy OpenRouter, aby wygenerować krótki przegląd. Kontynuować?</string>
@@ -696,10 +692,9 @@ Zsynchronizuj artykuły, aby zobaczyć statystyki.</string>
     <string name="article_ai_article_summary">Skrót artykułu</string>
     <string name="article_generating_article_summary">Tworzenie skrótu artykułu…</string>
     <string name="article_ai_working_article_summary">Roboczy skrót artykułu — to jeszcze nie jest wersja finalna</string>
-    <string name="article_show_article_summary">Pokaż skrót artykułu</string>
-    <string name="article_hide_article_summary">Ukryj skrót artykułu</string>
     <string name="article_ai_cloud_article_summary_confirmation">Tekst artykułu opuści to urządzenie i zostanie wysłany do wybranego dostawcy OpenRouter, aby utworzyć skrót całego artykułu. Kontynuować?</string>
     <string name="feeds_preload_ai_article_summary">Wstępnie generuj skróty artykułów</string>
-    <string name="feeds_preload_ai_article_summary_description">Po synchronizacji generuj skróty obejmujące całą treść, o długości do jednej dziesiątej oryginału, dla nieprzeczytanych artykułów z tego źródła. Gemma działa na urządzeniu; modele chmurowe wysyłają tekst artykułu do wybranego dostawcy i wymagają sieci.</string>
+    <string name="feeds_preload_ai_article_summary_description">Tworzy pełniejszy skrót, do jednej dziesiątej długości oryginału.</string>
+    <string name="feeds_preload_ai_note">Gemma działa na tym urządzeniu. Modele chmurowe wysyłają tekst artykułu do wybranego dostawcy i wymagają połączenia.</string>
     <string name="feeds_preload_ai_article_summary_error">Nie można zapisać ustawienia wstępnego generowania streszczeń AI.</string>
 </resources>

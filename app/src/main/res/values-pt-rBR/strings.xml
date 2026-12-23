@@ -151,8 +151,6 @@
     <string name="article_ai_thinking">O modelo está pensando (parte %1$d de %2$d)…</string>
     <string name="article_ai_streaming">Recebendo a resposta (parte %1$d de %2$d)…</string>
     <string name="article_ai_finalizing">Finalizando o resumo…</string>
-    <string name="article_hide_summary">Ocultar visão geral</string>
-    <string name="article_show_summary">Mostrar visão geral</string>
     <string name="article_analyzing">Analisando…</string>
     <string name="article_check_credibility">Revisar sinais de verificação</string>
     <string name="article_credibility">Sinais de verificação</string>
@@ -218,10 +216,10 @@
     <string name="feeds_site_url">URL do site</string>
     <string name="feeds_feed_url">URL do feed</string>
     <string name="feeds_preload_ai_overview">Pré-carregar resumos de IA</string>
-    <string name="feeds_preload_ai_overview_description">Após a sincronização, gere resumos para os artigos não lidos desta fonte. O Gemma funciona offline; modelos em nuvem enviam o texto do artigo ao provedor selecionado e precisam de conexão de rede.</string>
+    <string name="feeds_preload_ai_overview_description">Cria uma visão geral curta de cada artigo não lido após a sincronização.</string>
     <string name="feeds_preload_ai_overview_error">Não foi possível salvar a configuração de pré-carregamento dos resumos de IA.</string>
     <string name="feeds_auto_mark_read">Marcar artigos como lidos durante a leitura</string>
-    <string name="feeds_auto_mark_read_description">Quando ativada, passar pelos artigos deste feed os marca automaticamente como lidos. O status ainda pode ser alterado manualmente.</string>
+    <string name="feeds_auto_mark_read_description">Marca os artigos como lidos conforme você avança. O status ainda pode ser alterado manualmente.</string>
     <string name="feeds_auto_mark_read_error">Não foi possível salvar a configuração de marcação automática como lido.</string>
     <string name="feeds_imported">Importados: %1$s, %2$s, %3$s</string>
     <plurals name="feeds_imported_added"><item quantity="one">%1$d adicionado</item><item quantity="many">%1$d adicionados</item><item quantity="other">%1$d adicionados</item></plurals>
@@ -284,7 +282,6 @@
     <string name="settings_credibility_disclaimer">Esta é uma impressão da IA sobre o texto do artigo, não uma checagem de fatos — o modelo não pode navegar na Web nem verificar afirmações. Modelos locais mantêm o artigo no dispositivo; a OpenRouter o envia ao provedor escolhido e mantém o resultado em cache até uma nova análise.</string>
     <string name="ai_backend_summary_label">Backend local</string>
     <string name="article_ai_on_device_processing">IA no dispositivo — o texto permanece neste dispositivo e funciona offline quando o modelo está pronto.</string>
-    <string name="article_ai_cloud_processing">IA na nuvem — o texto é enviado ao provedor escolhido após sua confirmação.</string>
     <string name="article_ai_cloud_summary_privacy">O texto do artigo será enviado após sua confirmação.</string>
     <string name="article_ai_cloud_confirmation_title">Enviar o texto do artigo para a IA na nuvem?</string>
     <string name="article_ai_cloud_summary_confirmation">O texto do artigo sairá deste dispositivo e será enviado ao provedor OpenRouter escolhido para gerar uma visão geral rápida. Continuar?</string>
@@ -572,7 +569,6 @@
     <string name="sync_article_content_failed">Não foi possível baixar o conteúdo dos artigos.</string>
     <string name="main_scope_unread">Não lidos</string>
     <string name="main_scope_all">Todos</string>
-    <string name="main_scope_feed">Este feed</string>
     <string name="main_scope_search">Pesquisa: %1$s</string>
     <string name="main_clear_filters">Limpar filtros</string>
     <string name="main_no_unread_articles">Não há artigos não lidos neste escopo</string>
@@ -627,10 +623,9 @@
     <string name="article_ai_article_summary">Resumo completo do artigo</string>
     <string name="article_generating_article_summary">Gerando resumo completo do artigo…</string>
     <string name="article_ai_working_article_summary">Resumo completo provisório — ainda não é final</string>
-    <string name="article_show_article_summary">Mostrar resumo completo</string>
-    <string name="article_hide_article_summary">Ocultar resumo completo</string>
     <string name="article_ai_cloud_article_summary_confirmation">O texto do artigo será enviado ao provedor OpenRouter selecionado para criar um resumo completo do artigo. Continuar?</string>
     <string name="feeds_preload_ai_article_summary">Pré-gerar resumos completos de artigos</string>
-    <string name="feeds_preload_ai_article_summary_description">Após a sincronização, gere resumos completos de até um décimo do tamanho original para artigos não lidos desta fonte. O Gemma funciona no dispositivo; modelos em nuvem enviam o texto ao provedor selecionado e precisam de conexão.</string>
+    <string name="feeds_preload_ai_article_summary_description">Cria um resumo mais completo, com até um décimo do original.</string>
+    <string name="feeds_preload_ai_note">O Gemma funciona neste dispositivo. Os modelos na nuvem enviam o texto do artigo ao provedor escolhido e precisam de conexão.</string>
     <string name="feeds_preload_ai_article_summary_error">Não foi possível salvar a configuração de pré-geração de resumos de artigos.</string>
 </resources>

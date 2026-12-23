@@ -44,6 +44,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -103,7 +104,7 @@ internal fun BriefingScreen(
     }
     Scaffold(topBar = {
         TopAppBar(
-            title = { Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold) },
+            title = { Text(title, style = MaterialTheme.typography.titleLarge) },
             navigationIcon = {
                 IconButton(onClick = onBack) {
                     Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.action_back))
@@ -437,7 +438,11 @@ private fun BriefTools(
                 }
             }
             if (edition.canSummarize && !state.writing && picks.any { it.lead.id !in state.summaries }) {
-                TextButton(onClick = write, contentPadding = PaddingValues(HReaderSpacing.space1)) { Text(stringResource(R.string.brief_write)) }
+                OutlinedButton(onClick = write, contentPadding = ButtonDefaults.ButtonWithIconContentPadding) {
+                    Icon(painterResource(R.drawable.ic_auto_awesome_24), contentDescription = null, Modifier.size(ButtonDefaults.IconSize))
+                    Spacer(Modifier.width(ButtonDefaults.IconSpacing))
+                    Text(stringResource(R.string.brief_write))
+                }
             }
         }
         if (state.writing) LinearProgressIndicator(Modifier.fillMaxWidth())

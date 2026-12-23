@@ -151,8 +151,6 @@
     <string name="article_ai_thinking">Model düşünüyor (%2$d bölümden %1$d. bölüm)…</string>
     <string name="article_ai_streaming">Yanıt alınıyor (%2$d bölümden %1$d. bölüm)…</string>
     <string name="article_ai_finalizing">Özet tamamlanıyor…</string>
-    <string name="article_hide_summary">Genel bakışı gizle</string>
-    <string name="article_show_summary">Genel bakışı göster</string>
     <string name="article_analyzing">Analiz ediliyor…</string>
     <string name="article_check_credibility">Doğrulama işaretlerini incele</string>
     <string name="article_credibility">Doğrulama işaretleri</string>
@@ -218,10 +216,10 @@
     <string name="feeds_site_url">Site URL’si</string>
     <string name="feeds_feed_url">Akış URL’si</string>
     <string name="feeds_preload_ai_overview">Yapay zekâ özetlerini önceden yükle</string>
-    <string name="feeds_preload_ai_overview_description">Senkronizasyondan sonra bu kaynaktaki okunmamış makaleler için özet oluşturun. Gemma çevrimdışı çalışır; bulut modelleri makale metnini seçilen sağlayıcıya gönderir ve ağ bağlantısı gerektirir.</string>
+    <string name="feeds_preload_ai_overview_description">Eşitlemeden sonra her okunmamış makale için kısa bir özet oluşturur.</string>
     <string name="feeds_preload_ai_overview_error">Yapay zekâ özeti ön yükleme ayarı kaydedilemedi.</string>
     <string name="feeds_auto_mark_read">Okurken makaleleri okundu olarak işaretle</string>
-    <string name="feeds_auto_mark_read_description">Etkinleştirildiğinde bu akıştaki makaleler arasında gezinmek onları otomatik olarak okundu işaretler. Durum yine de elle değiştirilebilir.</string>
+    <string name="feeds_auto_mark_read_description">Makaleler arasında ilerledikçe onları okundu olarak işaretler. Durumu yine elle değiştirebilirsiniz.</string>
     <string name="feeds_auto_mark_read_error">Otomatik okundu işaretleme ayarı kaydedilemedi.</string>
     <string name="feeds_imported">İçe aktarıldı: %1$s, %2$s, %3$s</string>
     <plurals name="feeds_imported_added"><item quantity="one">%1$d eklendi</item><item quantity="other">%1$d eklendi</item></plurals>
@@ -284,7 +282,6 @@
     <string name="settings_credibility_disclaimer">Bu, makale metnine dair yapay zekâ izlenimidir; doğrulama değildir. Model web’de gezemez veya iddiaları doğrulayamaz. Yerel modeller makaleyi cihazda tutar; OpenRouter seçilen sağlayıcıya gönderir ve sonucu yeniden analize kadar önbelleğe alır.</string>
     <string name="ai_backend_summary_label">Yerel arka uç</string>
     <string name="article_ai_on_device_processing">Cihaz içi AI — model hazır olduğunda makale metni bu cihazda kalır ve çevrimdışı çalışır.</string>
-    <string name="article_ai_cloud_processing">Bulut AI — onayınızdan sonra makale metni seçilen sağlayıcıya gönderilir.</string>
     <string name="article_ai_cloud_summary_privacy">Makale metni onayınızdan sonra gönderilir.</string>
     <string name="article_ai_cloud_confirmation_title">Makale metni bulut AI’ya gönderilsin mi?</string>
     <string name="article_ai_cloud_summary_confirmation">Kısa bir genel bakış oluşturmak için makale metni bu cihazdan ayrılıp seçilen OpenRouter sağlayıcısına gönderilecek. Devam edilsin mi?</string>
@@ -568,7 +565,6 @@
     <string name="sync_article_content_failed">Makale içeriği indirilemedi.</string>
     <string name="main_scope_unread">Okunmamış</string>
     <string name="main_scope_all">Tümü</string>
-    <string name="main_scope_feed">Bu akış</string>
     <string name="main_scope_search">Arama: %1$s</string>
     <string name="main_clear_filters">Filtreleri temizle</string>
     <string name="main_no_unread_articles">Bu kapsamda okunmamış makale yok</string>
@@ -623,10 +619,9 @@
     <string name="article_ai_article_summary">Makalenin tam özeti</string>
     <string name="article_generating_article_summary">Makalenin tam özeti oluşturuluyor…</string>
     <string name="article_ai_working_article_summary">Makalenin tam özeti taslağı — henüz son hâli değil</string>
-    <string name="article_show_article_summary">Tam özeti göster</string>
-    <string name="article_hide_article_summary">Tam özeti gizle</string>
     <string name="article_ai_cloud_article_summary_confirmation">Makalenin tam özetini oluşturmak için makale metni seçilen OpenRouter sağlayıcısına gönderilecek. Devam edilsin mi?</string>
     <string name="feeds_preload_ai_article_summary">Makale özetlerini önceden oluştur</string>
-    <string name="feeds_preload_ai_article_summary_description">Eşitlemeden sonra bu kaynaktaki okunmamış makaleler için özgün uzunluğun en fazla onda biri kadar tam özet oluşturun. Gemma cihazda çalışır; bulut modelleri makale metnini seçilen sağlayıcıya gönderir ve ağ bağlantısı gerektirir.</string>
+    <string name="feeds_preload_ai_article_summary_description">Özgün metnin en fazla onda biri uzunluğunda daha kapsamlı bir özet oluşturur.</string>
+    <string name="feeds_preload_ai_note">Gemma bu cihazda çalışır. Bulut modelleri makale metnini seçtiğiniz sağlayıcıya gönderir ve bağlantı gerektirir.</string>
     <string name="feeds_preload_ai_article_summary_error">Makale özeti ön oluşturma ayarı kaydedilemedi.</string>
 </resources>

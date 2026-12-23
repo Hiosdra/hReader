@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDropDown
@@ -111,11 +112,12 @@ internal fun ArticleOpenInChromeChip(
         label = { Text(stringResource(R.string.article_original_short)) },
         leadingIcon = {
             Icon(
-                painter = painterResource(R.drawable.ic_chrome_logo),
+                painter = painterResource(R.drawable.ic_open_in_new_24),
                 contentDescription = null,
                 modifier = Modifier.size(18.dp)
             )
         },
+        shape = CircleShape,
         modifier = modifier.semantics {
             contentDescription = openOriginalDescription
             if (!isOnline) stateDescription = externalActionOfflineDescription

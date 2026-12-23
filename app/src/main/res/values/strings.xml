@@ -65,7 +65,6 @@
     <string name="main_search_articles">Search articles</string>
     <string name="main_scope_unread">Unread</string>
     <string name="main_scope_all">All</string>
-    <string name="main_scope_feed">This feed</string>
     <string name="main_scope_search">Search: %1$s</string>
     <string name="main_clear_filters">Clear filters</string>
     <string name="main_clear_search">Clear search</string>
@@ -178,8 +177,6 @@
     <string name="article_ai_thinking">Model is thinking (part %1$d of %2$d)…</string>
     <string name="article_ai_streaming">Receiving answer (part %1$d of %2$d)…</string>
     <string name="article_ai_finalizing">Finishing summary…</string>
-    <string name="article_hide_summary">Hide overview</string>
-    <string name="article_show_summary">Show overview</string>
     <string name="article_analyzing">Analyzing…</string>
     <string name="article_check_credibility">Review verification signals</string>
     <string name="article_credibility">Verification signals</string>
@@ -247,10 +244,10 @@
     <string name="feeds_site_url">Site URL</string>
     <string name="feeds_feed_url">Feed URL</string>
     <string name="feeds_preload_ai_overview">Preload AI overviews</string>
-    <string name="feeds_preload_ai_overview_description">After sync, generate overviews for unread articles from this source. Gemma works offline; cloud models send article text to the selected provider and need a network connection.</string>
+    <string name="feeds_preload_ai_overview_description">Creates a short overview of each unread article after sync.</string>
     <string name="feeds_preload_ai_overview_error">Could not save the AI overview preload setting.</string>
     <string name="feeds_auto_mark_read">Mark articles as read while reading</string>
-    <string name="feeds_auto_mark_read_description">When enabled, moving through articles in this feed marks them as read automatically. You can still change the status manually.</string>
+    <string name="feeds_auto_mark_read_description">Marks articles as read as you move through them. You can still change the status yourself.</string>
     <string name="feeds_auto_mark_read_error">Could not save the automatic read marking setting.</string>
     <string name="feeds_imported">Imported: %1$s, %2$s, %3$s</string>
     <plurals name="feeds_imported_added">
@@ -328,7 +325,6 @@
     <string name="settings_credibility_disclaimer">This is an AI impression of the article text, not a fact check — the model cannot browse the web or verify claims. Local models keep the article on this device; OpenRouter sends it to the selected provider and caches the result until you re-analyze it.</string>
     <string name="ai_backend_summary_label">Backend</string>
     <string name="article_ai_on_device_processing">On-device AI — article text stays on this device and works offline when the model is ready.</string>
-    <string name="article_ai_cloud_processing">Cloud AI — article text is sent to the selected provider after you confirm.</string>
     <string name="article_ai_cloud_summary_privacy">Article text is sent after you confirm.</string>
     <string name="article_ai_cloud_confirmation_title">Send article text to cloud AI?</string>
     <string name="article_ai_cloud_summary_confirmation">The article text will leave this device and be sent to the selected OpenRouter provider to generate a quick overview. Continue?</string>
@@ -733,10 +729,9 @@
     <string name="article_ai_article_summary">Full article summary</string>
     <string name="article_generating_article_summary">Generating full article summary…</string>
     <string name="article_ai_working_article_summary">Working full article summary — not final yet</string>
-    <string name="article_show_article_summary">Show full summary</string>
-    <string name="article_hide_article_summary">Hide full summary</string>
     <string name="article_ai_cloud_article_summary_confirmation">Article text will leave this device and be sent to the selected OpenRouter provider to create a full article summary. Continue?</string>
     <string name="feeds_preload_ai_article_summary">Pre-generate full article summaries</string>
-    <string name="feeds_preload_ai_article_summary_description">After sync, generate full article summaries of up to one tenth of the original length for unread articles from this source. Gemma runs on device; cloud models send article text to the selected provider and need a network connection.</string>
+    <string name="feeds_preload_ai_article_summary_description">Creates a fuller summary, up to a tenth of the original length.</string>
+    <string name="feeds_preload_ai_note">Gemma works on this device. Cloud models send article text to the provider you chose and need a connection.</string>
     <string name="feeds_preload_ai_article_summary_error">Could not save the AI article summary preload setting.</string>
 </resources>

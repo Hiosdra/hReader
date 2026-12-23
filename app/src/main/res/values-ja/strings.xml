@@ -151,8 +151,6 @@
     <string name="article_ai_thinking">モデルが思考中（%2$d個中%1$d個目）…</string>
     <string name="article_ai_streaming">回答を受信中（%2$d個中%1$d個目）…</string>
     <string name="article_ai_finalizing">要約を仕上げ中…</string>
-    <string name="article_hide_summary">概要を非表示</string>
-    <string name="article_show_summary">概要を表示</string>
     <string name="article_analyzing">分析中…</string>
     <string name="article_check_credibility">検証すべき兆候を確認</string>
     <string name="article_credibility">検証すべき兆候</string>
@@ -218,10 +216,10 @@
     <string name="feeds_site_url">サイトURL</string>
     <string name="feeds_feed_url">フィードURL</string>
     <string name="feeds_preload_ai_overview">AI概要を事前生成</string>
-    <string name="feeds_preload_ai_overview_description">同期後、このソースの未読記事の概要を生成します。Gemmaはオフラインで動作します。クラウドモデルは記事本文を選択したプロバイダーに送信し、ネットワーク接続を必要とします。</string>
+    <string name="feeds_preload_ai_overview_description">同期後、未読記事ごとに短い概要を作成します。</string>
     <string name="feeds_preload_ai_overview_error">AI概要の事前生成設定を保存できませんでした。</string>
     <string name="feeds_auto_mark_read">閲覧中に記事を既読にする</string>
-    <string name="feeds_auto_mark_read_description">有効にすると、このフィードの記事を移動したときに自動的に既読になります。状態は手動でも変更できます。</string>
+    <string name="feeds_auto_mark_read_description">記事を移動すると既読になります。状態は手動でも変更できます。</string>
     <string name="feeds_auto_mark_read_error">自動既読設定を保存できませんでした。</string>
     <string name="feeds_imported">インポート完了：%1$s、%2$s、%3$s</string>
     <plurals name="feeds_imported_added"><item quantity="other">%1$d 件追加</item></plurals>
@@ -284,7 +282,6 @@
     <string name="settings_credibility_disclaimer">これは記事本文に対するAIの印象であり、ファクトチェックではありません。モデルはウェブを閲覧したり主張を検証したりできません。ローカルモデルは記事を端末内に保持し、OpenRouterは選択したプロバイダーへ送信して再分析まで結果をキャッシュします。</string>
     <string name="ai_backend_summary_label">バックエンド</string>
     <string name="article_ai_on_device_processing">端末上のAI — モデルの準備ができていれば、記事本文は端末内に留まりオフラインで動作します。</string>
-    <string name="article_ai_cloud_processing">クラウドAI — 確認後、記事本文が選択したプロバイダーに送信されます。</string>
     <string name="article_ai_cloud_summary_privacy">記事本文は確認後に送信されます。</string>
     <string name="article_ai_cloud_confirmation_title">記事本文をクラウドAIに送信しますか？</string>
     <string name="article_ai_cloud_summary_confirmation">記事本文はこの端末から送信され、選択した OpenRouter プロバイダーで短い概要を生成します。続行しますか？</string>
@@ -564,7 +561,6 @@
     <string name="sync_article_content_failed">記事の内容をダウンロードできませんでした。</string>
     <string name="main_scope_unread">未読</string>
     <string name="main_scope_all">すべて</string>
-    <string name="main_scope_feed">このフィード</string>
     <string name="main_scope_search">検索: %1$s</string>
     <string name="main_clear_filters">フィルターをクリア</string>
     <string name="main_no_unread_articles">この範囲に未読の記事はありません</string>
@@ -619,10 +615,9 @@
     <string name="article_ai_article_summary">記事全体の要約</string>
     <string name="article_generating_article_summary">記事全体の要約を生成中…</string>
     <string name="article_ai_working_article_summary">記事全体の要約を作成中 — まだ最終版ではありません</string>
-    <string name="article_show_article_summary">記事全体の要約を表示</string>
-    <string name="article_hide_article_summary">記事全体の要約を非表示</string>
     <string name="article_ai_cloud_article_summary_confirmation">記事本文を選択した OpenRouter プロバイダーに送信して、記事全体の要約を作成します。続行しますか？</string>
     <string name="feeds_preload_ai_article_summary">記事全体の要約を事前生成</string>
-    <string name="feeds_preload_ai_article_summary_description">同期後、このソースの未読記事について、原文の最大10分の1の長さで記事全体の要約を生成します。Gemma は端末上で動作します。クラウドモデルは記事本文を選択したプロバイダーに送信し、ネットワーク接続が必要です。</string>
+    <string name="feeds_preload_ai_article_summary_description">原文の最大10分の1の長さで、より詳しい要約を作成します。</string>
+    <string name="feeds_preload_ai_note">Gemmaはこの端末上で動作します。クラウドモデルは記事本文を選択したプロバイダーに送信し、接続が必要です。</string>
     <string name="feeds_preload_ai_article_summary_error">記事要約の事前生成設定を保存できませんでした。</string>
 </resources>

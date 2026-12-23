@@ -160,8 +160,6 @@
     <string name="article_ai_thinking">Modell denkt nach (Teil %1$d von %2$d)…</string>
     <string name="article_ai_streaming">Antwort wird empfangen (Teil %1$d von %2$d)…</string>
     <string name="article_ai_finalizing">Zusammenfassung wird abgeschlossen…</string>
-    <string name="article_hide_summary">Überblick ausblenden</string>
-    <string name="article_show_summary">Überblick anzeigen</string>
     <string name="article_analyzing">Analyse läuft…</string>
     <string name="article_check_credibility">Verifizierungssignale prüfen</string>
     <string name="article_credibility">Verifizierungssignale</string>
@@ -227,10 +225,10 @@
     <string name="feeds_site_url">Webseiten-URL</string>
     <string name="feeds_feed_url">Feed-URL</string>
     <string name="feeds_preload_ai_overview">KI-Zusammenfassungen vorab erstellen</string>
-    <string name="feeds_preload_ai_overview_description">Nach der Synchronisierung Zusammenfassungen für ungelesene Artikel aus dieser Quelle erstellen. Gemma funktioniert offline; Cloud-Modelle senden den Artikeltext an den ausgewählten Anbieter und benötigen eine Netzwerkverbindung.</string>
+    <string name="feeds_preload_ai_overview_description">Erstellt nach der Synchronisierung einen kurzen Überblick zu jedem ungelesenen Artikel.</string>
     <string name="feeds_preload_ai_overview_error">Die Einstellung für KI-Zusammenfassungen konnte nicht gespeichert werden.</string>
     <string name="feeds_auto_mark_read">Artikel beim Lesen als gelesen markieren</string>
-    <string name="feeds_auto_mark_read_description">Wenn aktiviert, werden Artikel aus diesem Feed beim Wechseln automatisch als gelesen markiert. Der Status kann weiterhin manuell geändert werden.</string>
+    <string name="feeds_auto_mark_read_description">Markiert Artikel beim Weiterblättern als gelesen. Der Status lässt sich weiterhin selbst ändern.</string>
     <string name="feeds_auto_mark_read_error">Die Einstellung zum automatischen Markieren als gelesen konnte nicht gespeichert werden.</string>
     <string name="feeds_imported">Importiert: %1$s, %2$s, %3$s</string>
     <plurals name="feeds_imported_added"><item quantity="one">%1$d hinzugefügt</item><item quantity="other">%1$d hinzugefügt</item></plurals>
@@ -295,7 +293,6 @@
     <string name="settings_credibility_disclaimer">Dies ist ein KI-Eindruck des Artikeltexts, kein Faktencheck — das Modell kann nicht im Web suchen oder Behauptungen prüfen. Lokale Modelle behalten den Artikel auf dem Gerät; OpenRouter sendet ihn an den ausgewählten Anbieter und speichert das Ergebnis bis zur erneuten Analyse.</string>
     <string name="ai_backend_summary_label">Backend</string>
     <string name="article_ai_on_device_processing">KI auf dem Gerät — der Artikeltext bleibt auf diesem Gerät und funktioniert offline, sobald das Modell bereit ist.</string>
-    <string name="article_ai_cloud_processing">Cloud-KI — der Artikeltext wird nach deiner Bestätigung an den ausgewählten Anbieter gesendet.</string>
     <string name="article_ai_cloud_summary_privacy">Artikeltext senden wir erst nach Bestätigung.</string>
     <string name="article_ai_cloud_confirmation_title">Artikeltext an Cloud-KI senden?</string>
     <string name="article_ai_cloud_summary_confirmation">Der Artikeltext verlässt dieses Gerät und wird zur Erstellung eines kurzen Überblicks an den ausgewählten OpenRouter-Anbieter gesendet. Fortfahren?</string>
@@ -580,7 +577,6 @@ Artikel synchronisieren, um Leistungswerte zu sehen.</string>
     <string name="sync_article_content_failed">Artikelinhalte konnten nicht heruntergeladen werden.</string>
     <string name="main_scope_unread">Ungelesen</string>
     <string name="main_scope_all">Alle</string>
-    <string name="main_scope_feed">Dieser Feed</string>
     <string name="main_scope_search">Suche: %1$s</string>
     <string name="main_clear_filters">Filter löschen</string>
     <string name="main_no_unread_articles">Keine ungelesenen Artikel in diesem Bereich</string>
@@ -635,10 +631,9 @@ Artikel synchronisieren, um Leistungswerte zu sehen.</string>
     <string name="article_ai_article_summary">Ausführliche Artikelzusammenfassung</string>
     <string name="article_generating_article_summary">Ausführliche Artikelzusammenfassung wird erstellt…</string>
     <string name="article_ai_working_article_summary">Vorläufige ausführliche Artikelzusammenfassung — noch nicht final</string>
-    <string name="article_show_article_summary">Ausführliche Zusammenfassung anzeigen</string>
-    <string name="article_hide_article_summary">Ausführliche Zusammenfassung ausblenden</string>
     <string name="article_ai_cloud_article_summary_confirmation">Der Artikeltext wird an den ausgewählten OpenRouter-Anbieter gesendet, um eine ausführliche Zusammenfassung des ganzen Artikels zu erstellen. Fortfahren?</string>
     <string name="feeds_preload_ai_article_summary">Ausführliche Artikelzusammenfassungen vorab erstellen</string>
-    <string name="feeds_preload_ai_article_summary_description">Nach der Synchronisierung ausführliche Zusammenfassungen mit höchstens einem Zehntel der Originallänge für ungelesene Artikel aus dieser Quelle erstellen. Gemma läuft auf dem Gerät; Cloud-Modelle senden den Artikeltext an den ausgewählten Anbieter und benötigen eine Netzwerkverbindung.</string>
+    <string name="feeds_preload_ai_article_summary_description">Erstellt eine ausführlichere Zusammenfassung, höchstens ein Zehntel der Originallänge.</string>
+    <string name="feeds_preload_ai_note">Gemma läuft auf diesem Gerät. Cloud-Modelle senden den Artikeltext an den gewählten Anbieter und benötigen eine Verbindung.</string>
     <string name="feeds_preload_ai_article_summary_error">Die Einstellung zum Vorab-Erstellen von KI-Artikelzusammenfassungen konnte nicht gespeichert werden.</string>
 </resources>

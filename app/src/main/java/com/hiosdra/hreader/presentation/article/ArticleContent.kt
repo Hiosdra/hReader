@@ -82,7 +82,6 @@ internal fun ArticleContent(
     val onReadingCompleted = bindings.onReadingCompleted
     val onRetryContent = { bindings.onRetryContent(entry.id) }
     val locale = LocalLocale.current.platformLocale
-    val feedTitle = entry.feed.title.ifBlank { stringResource(R.string.article_unknown_feed) }
     val dateText = remember(entry.publishedAt, locale) { formatArticleDate(entry.publishedAt, locale) }
     val readableArticleContent = articleContent
     val leadImageUrl = content.leadImages[entry.id]?.takeUnless { imageUrl ->
@@ -335,7 +334,6 @@ internal fun ArticleContent(
                 }
                 ArticleContentHeader(
                     entry = entry,
-                    feedTitle = feedTitle.uppercase(locale),
                     dateText = dateText,
                     contentProvenance = contentProvenance,
                     contentState = contentState,
@@ -370,8 +368,7 @@ internal fun ArticleContent(
                 ) {
                     ArticleContentHeader(
                         entry = entry,
-                        feedTitle = feedTitle.uppercase(locale),
-                        dateText = dateText,
+                            dateText = dateText,
                         contentProvenance = contentProvenance,
                         contentState = contentState,
                         mainImageUrl = leadImageUrl,

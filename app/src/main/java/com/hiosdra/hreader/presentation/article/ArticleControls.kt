@@ -88,7 +88,9 @@ internal fun ArticleTopBar(
                     Text(
                         text = stringResource(R.string.article_position, listPosition, listSize),
                         style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
                     )
                 }
             }

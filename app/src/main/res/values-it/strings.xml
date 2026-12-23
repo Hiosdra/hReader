@@ -151,8 +151,6 @@
     <string name="article_ai_thinking">Il modello sta riflettendo (parte %1$d di %2$d)…</string>
     <string name="article_ai_streaming">Ricezione della risposta (parte %1$d di %2$d)…</string>
     <string name="article_ai_finalizing">Completamento del riepilogo…</string>
-    <string name="article_hide_summary">Nascondi panoramica</string>
-    <string name="article_show_summary">Mostra panoramica</string>
     <string name="article_analyzing">Analisi…</string>
     <string name="article_check_credibility">Esamina i segnali da verificare</string>
     <string name="article_credibility">Segnali da verificare</string>
@@ -218,10 +216,10 @@
     <string name="feeds_site_url">URL sito</string>
     <string name="feeds_feed_url">URL feed</string>
     <string name="feeds_preload_ai_overview">Precarica i riepiloghi IA</string>
-    <string name="feeds_preload_ai_overview_description">Dopo la sincronizzazione, genera riepiloghi per gli articoli non letti di questa fonte. Gemma funziona offline; i modelli cloud inviano il testo dell’articolo al provider selezionato e richiedono una connessione di rete.</string>
+    <string name="feeds_preload_ai_overview_description">Crea una breve panoramica di ogni articolo non letto dopo la sincronizzazione.</string>
     <string name="feeds_preload_ai_overview_error">Impossibile salvare l’impostazione di precaricamento dei riepiloghi IA.</string>
     <string name="feeds_auto_mark_read">Segna gli articoli come letti durante la lettura</string>
-    <string name="feeds_auto_mark_read_description">Quando è attiva, passare da un articolo all’altro di questo feed li contrassegna automaticamente come letti. Lo stato può comunque essere modificato manualmente.</string>
+    <string name="feeds_auto_mark_read_description">Contrassegna gli articoli come letti man mano che li scorri. Lo stato si può sempre cambiare a mano.</string>
     <string name="feeds_auto_mark_read_error">Impossibile salvare l’impostazione per il contrassegno automatico come letto.</string>
     <string name="feeds_imported">Importati: %1$s, %2$s, %3$s</string>
     <plurals name="feeds_imported_added"><item quantity="one">%1$d aggiunto</item><item quantity="many">%1$d aggiunti</item><item quantity="other">%1$d aggiunti</item></plurals>
@@ -284,7 +282,6 @@
     <string name="settings_credibility_disclaimer">Questa è un’impressione dell’IA sul testo dell’articolo, non una verifica dei fatti — il modello non può navigare sul Web né verificare le affermazioni. I modelli locali conservano l’articolo sul dispositivo; OpenRouter lo invia al fornitore scelto e memorizza il risultato fino a una nuova analisi.</string>
     <string name="ai_backend_summary_label">Backend locale</string>
     <string name="article_ai_on_device_processing">IA sul dispositivo — il testo resta su questo dispositivo e funziona offline quando il modello è pronto.</string>
-    <string name="article_ai_cloud_processing">IA cloud — il testo viene inviato al fornitore scelto dopo la tua conferma.</string>
     <string name="article_ai_cloud_summary_privacy">Il testo dell’articolo viene inviato dopo la conferma.</string>
     <string name="article_ai_cloud_confirmation_title">Inviare il testo dell’articolo all’IA cloud?</string>
     <string name="article_ai_cloud_summary_confirmation">Il testo dell’articolo lascerà questo dispositivo e verrà inviato al fornitore OpenRouter scelto per generare una panoramica rapida. Continuare?</string>
@@ -572,7 +569,6 @@
     <string name="sync_article_content_failed">Impossibile scaricare il contenuto degli articoli.</string>
     <string name="main_scope_unread">Non letti</string>
     <string name="main_scope_all">Tutti</string>
-    <string name="main_scope_feed">Questo feed</string>
     <string name="main_scope_search">Ricerca: %1$s</string>
     <string name="main_clear_filters">Cancella filtri</string>
     <string name="main_no_unread_articles">Nessun articolo non letto in questo ambito</string>
@@ -627,10 +623,9 @@
     <string name="article_ai_article_summary">Riepilogo completo dell’articolo</string>
     <string name="article_generating_article_summary">Generazione del riepilogo completo…</string>
     <string name="article_ai_working_article_summary">Riepilogo completo provvisorio — non è ancora definitivo</string>
-    <string name="article_show_article_summary">Mostra riepilogo completo</string>
-    <string name="article_hide_article_summary">Nascondi riepilogo completo</string>
     <string name="article_ai_cloud_article_summary_confirmation">Il testo dell’articolo sarà inviato al provider OpenRouter selezionato per creare un riepilogo completo dell’articolo. Continuare?</string>
     <string name="feeds_preload_ai_article_summary">Pre-genera i riepiloghi completi</string>
-    <string name="feeds_preload_ai_article_summary_description">Dopo la sincronizzazione, genera riepiloghi completi lunghi al massimo un decimo dell’originale per gli articoli non letti di questa fonte. Gemma funziona sul dispositivo; i modelli cloud inviano il testo al provider selezionato e richiedono una connessione.</string>
+    <string name="feeds_preload_ai_article_summary_description">Crea un riepilogo più completo, al massimo un decimo dell’originale.</string>
+    <string name="feeds_preload_ai_note">Gemma funziona su questo dispositivo. I modelli cloud inviano il testo dell’articolo al provider scelto e richiedono una connessione.</string>
     <string name="feeds_preload_ai_article_summary_error">Impossibile salvare l’impostazione di pre-generazione dei riepiloghi degli articoli.</string>
 </resources>

@@ -151,8 +151,6 @@
     <string name="article_ai_thinking">모델이 생각하는 중(%2$d개 중 %1$d번째)…</string>
     <string name="article_ai_streaming">답변 수신 중(%2$d개 중 %1$d번째)…</string>
     <string name="article_ai_finalizing">요약 마무리 중…</string>
-    <string name="article_hide_summary">개요 숨기기</string>
-    <string name="article_show_summary">개요 표시</string>
     <string name="article_analyzing">분석 중…</string>
     <string name="article_check_credibility">검증 신호 검토</string>
     <string name="article_credibility">검증 신호</string>
@@ -218,10 +216,10 @@
     <string name="feeds_site_url">사이트 URL</string>
     <string name="feeds_feed_url">피드 URL</string>
     <string name="feeds_preload_ai_overview">AI 요약 미리 생성</string>
-    <string name="feeds_preload_ai_overview_description">동기화 후 이 소스의 읽지 않은 기사 요약을 생성합니다. Gemma는 오프라인에서 작동하며, 클라우드 모델은 기사 텍스트를 선택한 제공업체로 보내고 네트워크 연결이 필요합니다.</string>
+    <string name="feeds_preload_ai_overview_description">동기화 후 읽지 않은 기사마다 짧은 개요를 만듭니다.</string>
     <string name="feeds_preload_ai_overview_error">AI 요약 미리 생성 설정을 저장할 수 없습니다.</string>
     <string name="feeds_auto_mark_read">읽는 동안 기사 읽음으로 표시</string>
-    <string name="feeds_auto_mark_read_description">켜면 이 피드의 기사를 이동할 때 자동으로 읽음으로 표시합니다. 상태는 계속 수동으로 변경할 수 있습니다.</string>
+    <string name="feeds_auto_mark_read_description">기사를 넘기면 읽음으로 표시합니다. 상태는 직접 바꿀 수도 있습니다.</string>
     <string name="feeds_auto_mark_read_error">자동 읽음 표시 설정을 저장할 수 없습니다.</string>
     <string name="feeds_imported">가져옴: %1$s, %2$s, %3$s</string>
     <plurals name="feeds_imported_added"><item quantity="other">%1$d개 추가</item></plurals>
@@ -284,7 +282,6 @@
     <string name="settings_credibility_disclaimer">이는 기사 텍스트에 대한 AI의 인상이며 사실 확인이 아닙니다. 모델은 웹을 탐색하거나 주장을 검증할 수 없습니다. 로컬 모델은 기사를 기기에 보관하고, OpenRouter는 선택한 제공업체로 보내 다시 분석할 때까지 결과를 캐시합니다.</string>
     <string name="ai_backend_summary_label">백엔드</string>
     <string name="article_ai_on_device_processing">온디바이스 AI — 모델이 준비되면 기사 텍스트가 기기에 남고 오프라인으로 작동합니다.</string>
-    <string name="article_ai_cloud_processing">클라우드 AI — 확인 후 기사 텍스트가 선택한 제공업체로 전송됩니다.</string>
     <string name="article_ai_cloud_summary_privacy">기사 텍스트는 확인 후 전송됩니다.</string>
     <string name="article_ai_cloud_confirmation_title">기사 텍스트를 클라우드 AI로 보낼까요?</string>
     <string name="article_ai_cloud_summary_confirmation">간단한 개요를 만들기 위해 기사 텍스트가 이 기기를 떠나 선택한 OpenRouter 제공업체로 전송됩니다. 계속할까요?</string>
@@ -564,7 +561,6 @@
     <string name="sync_article_content_failed">기사 콘텐츠를 다운로드할 수 없습니다.</string>
     <string name="main_scope_unread">읽지 않음</string>
     <string name="main_scope_all">전체</string>
-    <string name="main_scope_feed">이 피드</string>
     <string name="main_scope_search">검색: %1$s</string>
     <string name="main_clear_filters">필터 지우기</string>
     <string name="main_no_unread_articles">이 범위에 읽지 않은 기사가 없습니다</string>
@@ -619,10 +615,9 @@
     <string name="article_ai_article_summary">기사 전체 요약</string>
     <string name="article_generating_article_summary">기사 전체 요약 생성 중…</string>
     <string name="article_ai_working_article_summary">기사 전체 요약 작성 중 — 아직 최종본이 아닙니다</string>
-    <string name="article_show_article_summary">전체 요약 표시</string>
-    <string name="article_hide_article_summary">전체 요약 숨기기</string>
     <string name="article_ai_cloud_article_summary_confirmation">기사 전체 요약을 만들기 위해 기사 본문을 선택한 OpenRouter 제공업체로 전송합니다. 계속할까요?</string>
     <string name="feeds_preload_ai_article_summary">기사 전체 요약 미리 생성</string>
-    <string name="feeds_preload_ai_article_summary_description">동기화 후 이 소스의 읽지 않은 기사에 대해 원문의 최대 10분의 1 길이로 전체 요약을 생성합니다. Gemma는 기기에서 실행되고, 클라우드 모델은 기사 본문을 선택한 제공업체로 전송하며 네트워크가 필요합니다.</string>
+    <string name="feeds_preload_ai_article_summary_description">원문의 최대 10분의 1 길이로 더 자세한 요약을 만듭니다.</string>
+    <string name="feeds_preload_ai_note">Gemma는 이 기기에서 작동합니다. 클라우드 모델은 기사 본문을 선택한 제공업체로 보내며 연결이 필요합니다.</string>
     <string name="feeds_preload_ai_article_summary_error">기사 요약 미리 생성 설정을 저장할 수 없습니다.</string>
 </resources>
