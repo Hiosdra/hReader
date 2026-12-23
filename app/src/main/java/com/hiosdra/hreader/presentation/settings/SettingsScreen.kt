@@ -2,7 +2,9 @@ package com.hiosdra.hreader.presentation.settings
 
 import android.text.format.Formatter
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Column
@@ -49,6 +51,7 @@ import com.hiosdra.hreader.presentation.components.rememberNotificationPermissio
 import com.hiosdra.hreader.core.application.observability.SyncPerformanceOperation
 import com.hiosdra.hreader.core.application.observability.SyncPerformanceRecord
 import com.hiosdra.hreader.presentation.navigation.Routes
+import com.hiosdra.hreader.presentation.theme.Motion
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -126,10 +129,16 @@ fun SettingsScreen(
         topBar = {
             TopAppBar(
                 title = {
-                    Text(
-                        stringResource(openPage?.titleRes ?: R.string.settings_title),
-                        style = MaterialTheme.typography.titleLarge
-                    )
+                    AnimatedContent(
+                        targetState = openPage,
+                        transitionSpec = { Motion.contentFade() },
+                        label = "settings title"
+                    ) { page ->
+                        Text(
+                            stringResource(page?.titleRes ?: R.string.settings_title),
+                            style = MaterialTheme.typography.titleLarge
+                        )
+                    }
                 },
                 navigationIcon = {
                     IconButton(onClick = { if (openPage != null) openPageName = null else navController?.popBackStack() }) {
@@ -148,134 +157,142 @@ fun SettingsScreen(
         }
     ) { paddingValues ->
         val pagePadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 24.dp)
-        if (openPage == null) {
-            SettingsHome(
-                summaries = summaries,
-                onOpen = { page ->
-                    if (page == SettingsPage.LICENSES) navController?.navigate(Routes.LICENSES)
-                    else openPageName = page.name
-                },
-                contentPadding = pagePadding,
-                modifier = Modifier.padding(paddingValues)
-            )
-        } else {
-            Column(
-                modifier = Modifier
-                    .padding(paddingValues)
-                    .imePadding()
-                    .verticalScroll(rememberScrollState())
-                    .padding(pagePadding),
-                verticalArrangement = Arrangement.spacedBy(16.dp)
-            ) {
-                when (openPage) {
-                    SettingsPage.SERVER -> {
-                        SettingsCard {
-                            BackendServerFields(
-                                state = serverSettings,
-                                onBackendTypeChange = { backendType ->
-                                    requestNotificationPermission {
-                                        actions.server.onBackendTypeRequested(backendType)
-                                    }
+        val homeListState = rememberLazyListState()
+        AnimatedContent(
+            targetState = openPage,
+            transitionSpec = { Motion.screen(forward = targetState != null) },
+            label = "settings page"
+        ) { page ->
+            if (page == null) {
+                SettingsHome(
+                    summaries = summaries,
+                    onOpen = { selected ->
+                        if (selected == SettingsPage.LICENSES) navController?.navigate(Routes.LICENSES)
+                        else openPageName = selected.name
+                    },
+                    contentPadding = pagePadding,
+                    listState = homeListState,
+                    modifier = Modifier.padding(paddingValues)
+                )
+            } else {
+                Column(
+                    modifier = Modifier
+                        .padding(paddingValues)
+                        .imePadding()
+                        .verticalScroll(rememberScrollState())
+                        .padding(pagePadding),
+                    verticalArrangement = Arrangement.spacedBy(16.dp)
+                ) {
+                    when (page) {
+                        SettingsPage.SERVER -> {
+                            SettingsCard {
+                                BackendServerFields(
+                                    state = serverSettings,
+                                    onBackendTypeChange = { backendType ->
+                                        requestNotificationPermission {
+                                            actions.server.onBackendTypeRequested(backendType)
+                                        }
+                                    },
+                                    onServerUrlChange = actions.server.onServerUrlChange,
+                                    onUsernameChange = actions.server.onUsernameChange,
+                                    onSecretChange = actions.server.onSecretChange,
+                                    onTestConnection = actions.server.onTestConnection,
+                                    onApplySettings = actions.server.onApplySettings,
+                                    modifier = Modifier.padding(16.dp)
+                                )
+                            }
+                            LocalDataSection(
+                                state = sync,
+                                canSignOut = serverSettings.hasAllFields,
+                                isBusy = serverSettings.isSwitchingBackend,
+                                onResyncFromScratch = {
+                                    requestNotificationPermission(actions.localData.onResyncFromScratch)
                                 },
-                                onServerUrlChange = actions.server.onServerUrlChange,
-                                onUsernameChange = actions.server.onUsernameChange,
-                                onSecretChange = actions.server.onSecretChange,
-                                onTestConnection = actions.server.onTestConnection,
-                                onApplySettings = actions.server.onApplySettings,
-                                modifier = Modifier.padding(16.dp)
+                                onSignOut = { showSignOutDialog = true }
                             )
                         }
-                        LocalDataSection(
-                            state = sync,
-                            canSignOut = serverSettings.hasAllFields,
-                            isBusy = serverSettings.isSwitchingBackend,
-                            onResyncFromScratch = {
-                                requestNotificationPermission(actions.localData.onResyncFromScratch)
-                            },
-                            onSignOut = { showSignOutDialog = true }
+
+                        SettingsPage.SYNC -> SettingsCard {
+                            SyncSection(
+                                state = sync,
+                                onIntervalChange = actions.sync.onIntervalChange,
+                                onSyncModeChange = actions.sync.onSyncModeChange,
+                                onUnmeteredOnlyChange = actions.sync.onUnmeteredOnlyChange,
+                                onSyncWhileRoamingChange = actions.sync.onSyncWhileRoamingChange,
+                                onQuietHoursEnabledChange = actions.sync.onQuietHoursEnabledChange,
+                                onQuietHoursChange = actions.sync.onQuietHoursChange,
+                                onOpenFreshness = { navController?.navigate(Routes.SYNC_HEALTH) }
+                            )
+                        }
+
+                        SettingsPage.TRAVEL -> TravelModeSettingsSection(
+                            offline = offline,
+                            sync = sync,
+                            isOnline = isOnline,
+                            actions = actions.offline,
+                            requestNotificationPermission = requestNotificationPermission
                         )
+
+                        SettingsPage.READING -> ReadingSettingsSection(
+                            bionicReadingEnabled = preferences.bionicReadingEnabled,
+                            onBionicReadingChange = actions.preferences.onBionicReadingChange,
+                            selectedTtsModel = preferences.ttsModel,
+                            selectedBypassMethod = preferences.paywallBypassMethod,
+                            onOpenTts = { navController?.navigate(Routes.TTS_SETTINGS) },
+                            onOpenBypass = { showBypassDialog = true }
+                        )
+
+                        SettingsPage.LOCAL_AI -> GemmaSettingsSection(
+                            state = gemma,
+                            backend = preferences.gemmaBackend,
+                            onBackendChange = actions.preferences.onGemmaBackendChange,
+                            unmeteredOnly = preferences.gemmaDownloadOnUnmeteredOnly,
+                            onUnmeteredOnlyChange = actions.preferences.onGemmaDownloadOnUnmeteredOnlyChange,
+                            actions = actions.gemma,
+                            onRequestNotifications = requestNotificationPermission
+                        )
+
+                        SettingsPage.CLOUD_AI -> {
+                            Text(
+                                text = stringResource(R.string.article_ai_cloud_summary_privacy),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                            AiSettingsSection(
+                                credibilityScoreEnabled = preferences.credibilityScoreEnabled,
+                                onCredibilityScoreChange = actions.preferences.onCredibilityScoreChange,
+                                openRouterApiKey = openRouterApiKey,
+                                onOpenRouterApiKeyChange = actions.ai.onOpenRouterApiKeyChange,
+                                aiModels = aiModels,
+                                onOpenModelPicker = { showModelSheet = true }
+                            )
+                        }
+
+                        SettingsPage.PRIVACY -> {
+                            DiagnosticsSettingsSection(
+                                errorReportingEnabled = preferences.errorReportingEnabled,
+                                onErrorReportingChange = actions.preferences.onErrorReportingChange,
+                                onShowPerformance = {
+                                    actions.preferences.onLoadPerformanceRecords()
+                                    showPerformanceDialog = true
+                                }
+                            )
+                            ReadingHistorySection(
+                                state = readingHistory,
+                                onEnabledChange = readingHistoryViewModel::setEnabled,
+                                onExport = readingHistoryViewModel::exportTo,
+                                onClear = readingHistoryViewModel::clear
+                            )
+                        }
+
+                        SettingsPage.STORAGE -> StorageSettingsSection(
+                            state = storage,
+                            onRefresh = actions.storage.onRefresh,
+                            onCleanup = actions.storage.onCleanup
+                        )
+
+                        SettingsPage.LICENSES -> Unit
                     }
-
-                    SettingsPage.SYNC -> SettingsCard {
-                        SyncSection(
-                            state = sync,
-                            onIntervalChange = actions.sync.onIntervalChange,
-                            onSyncModeChange = actions.sync.onSyncModeChange,
-                            onUnmeteredOnlyChange = actions.sync.onUnmeteredOnlyChange,
-                            onSyncWhileRoamingChange = actions.sync.onSyncWhileRoamingChange,
-                            onQuietHoursEnabledChange = actions.sync.onQuietHoursEnabledChange,
-                            onQuietHoursChange = actions.sync.onQuietHoursChange,
-                            onOpenFreshness = { navController?.navigate(Routes.SYNC_HEALTH) }
-                        )
-                    }
-
-                    SettingsPage.TRAVEL -> TravelModeSettingsSection(
-                        offline = offline,
-                        sync = sync,
-                        isOnline = isOnline,
-                        actions = actions.offline,
-                        requestNotificationPermission = requestNotificationPermission
-                    )
-
-                    SettingsPage.READING -> ReadingSettingsSection(
-                        bionicReadingEnabled = preferences.bionicReadingEnabled,
-                        onBionicReadingChange = actions.preferences.onBionicReadingChange,
-                        selectedTtsModel = preferences.ttsModel,
-                        selectedBypassMethod = preferences.paywallBypassMethod,
-                        onOpenTts = { navController?.navigate(Routes.TTS_SETTINGS) },
-                        onOpenBypass = { showBypassDialog = true }
-                    )
-
-                    SettingsPage.LOCAL_AI -> GemmaSettingsSection(
-                        state = gemma,
-                        backend = preferences.gemmaBackend,
-                        onBackendChange = actions.preferences.onGemmaBackendChange,
-                        unmeteredOnly = preferences.gemmaDownloadOnUnmeteredOnly,
-                        onUnmeteredOnlyChange = actions.preferences.onGemmaDownloadOnUnmeteredOnlyChange,
-                        actions = actions.gemma,
-                        onRequestNotifications = requestNotificationPermission
-                    )
-
-                    SettingsPage.CLOUD_AI -> {
-                        Text(
-                            text = stringResource(R.string.article_ai_cloud_summary_privacy),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                        AiSettingsSection(
-                            credibilityScoreEnabled = preferences.credibilityScoreEnabled,
-                            onCredibilityScoreChange = actions.preferences.onCredibilityScoreChange,
-                            openRouterApiKey = openRouterApiKey,
-                            onOpenRouterApiKeyChange = actions.ai.onOpenRouterApiKeyChange,
-                            aiModels = aiModels,
-                            onOpenModelPicker = { showModelSheet = true }
-                        )
-                    }
-
-                    SettingsPage.PRIVACY -> {
-                        DiagnosticsSettingsSection(
-                            errorReportingEnabled = preferences.errorReportingEnabled,
-                            onErrorReportingChange = actions.preferences.onErrorReportingChange,
-                            onShowPerformance = {
-                                actions.preferences.onLoadPerformanceRecords()
-                                showPerformanceDialog = true
-                            }
-                        )
-                        ReadingHistorySection(
-                            state = readingHistory,
-                            onEnabledChange = readingHistoryViewModel::setEnabled,
-                            onExport = readingHistoryViewModel::exportTo,
-                            onClear = readingHistoryViewModel::clear
-                        )
-                    }
-
-                    SettingsPage.STORAGE -> StorageSettingsSection(
-                        state = storage,
-                        onRefresh = actions.storage.onRefresh,
-                        onCleanup = actions.storage.onCleanup
-                    )
-
-                    SettingsPage.LICENSES -> Unit
                 }
             }
         }

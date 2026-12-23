@@ -12,6 +12,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
@@ -67,11 +69,13 @@ internal fun SettingsHome(
     summaries: Map<SettingsPage, String>,
     onOpen: (SettingsPage) -> Unit,
     contentPadding: PaddingValues,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    listState: LazyListState = rememberLazyListState()
 ) {
     val pagesByCategory = SettingsPage.entries.groupBy { it.category }
     LazyColumn(
         modifier = modifier,
+        state = listState,
         contentPadding = contentPadding,
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
@@ -105,7 +109,10 @@ private fun SettingsPageCard(
         colors = sectionCardColors()
     ) {
         pages.forEachIndexed { index, page ->
-            if (index > 0) HorizontalDivider(modifier = Modifier.padding(start = 72.dp))
+            if (index > 0) HorizontalDivider(
+                    modifier = Modifier.padding(start = 72.dp),
+                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)
+                )
             SettingsPageRow(page = page, summary = summaries[page].orEmpty(), onClick = { onOpen(page) })
         }
     }

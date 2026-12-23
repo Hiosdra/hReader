@@ -45,6 +45,7 @@ import com.hiosdra.hreader.core.application.sync.SyncFailureReason
 import com.hiosdra.hreader.core.application.sync.SyncFailureStage
 import com.hiosdra.hreader.core.application.sync.SyncFreshnessState
 import com.hiosdra.hreader.core.application.sync.SyncRunState
+import com.hiosdra.hreader.presentation.theme.sectionCardColors
 import java.time.Duration
 import java.time.Instant
 import java.time.ZoneId
@@ -157,11 +158,12 @@ private fun SyncHealthSummary(
         MaterialTheme.colorScheme.primary
     }
     Card(
+        modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(
             containerColor = if (state.freshness == SyncFreshnessState.FAILED) {
                 MaterialTheme.colorScheme.errorContainer
             } else {
-                MaterialTheme.colorScheme.surfaceVariant
+                MaterialTheme.colorScheme.surfaceContainer
             }
         )
     ) {
@@ -202,26 +204,35 @@ private fun SyncHealthSummary(
 
 @Composable
 private fun SyncHealthTimes(state: SyncHealthUiState) {
-    Card {
+    Card(modifier = Modifier.fillMaxWidth(), colors = sectionCardColors()) {
         Column(modifier = Modifier.padding(16.dp)) {
             SyncHealthTimestampRow(
                 label = stringResource(R.string.sync_health_last_successful),
                 timestamp = state.snapshot.lastSuccessfulSyncAt,
                 now = state.now
             )
-            HorizontalDivider(modifier = Modifier.padding(vertical = 10.dp))
+            HorizontalDivider(
+                modifier = Modifier.padding(vertical = 10.dp),
+                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)
+            )
             SyncHealthTimestampRow(
                 label = stringResource(R.string.sync_health_last_attempted),
                 timestamp = state.snapshot.lastAttemptedSyncAt,
                 now = state.now
             )
-            HorizontalDivider(modifier = Modifier.padding(vertical = 10.dp))
+            HorizontalDivider(
+                modifier = Modifier.padding(vertical = 10.dp),
+                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)
+            )
             SyncHealthTimestampRow(
                 label = stringResource(R.string.sync_health_next_scheduled),
                 timestamp = state.nextScheduledSyncAt ?: 0L,
                 now = state.now
             )
-            HorizontalDivider(modifier = Modifier.padding(vertical = 10.dp))
+            HorizontalDivider(
+                modifier = Modifier.padding(vertical = 10.dp),
+                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)
+            )
             Text(
                 text = stringResource(
                     R.string.sync_health_interval,
@@ -237,7 +248,7 @@ private fun SyncHealthTimes(state: SyncHealthUiState) {
 @Composable
 private fun SyncHealthLatestRun(state: SyncHealthUiState) {
     val run = state.snapshot.lastRun ?: return
-    Card {
+    Card(modifier = Modifier.fillMaxWidth(), colors = sectionCardColors()) {
         Column(modifier = Modifier.padding(16.dp)) {
             Text(
                 text = stringResource(R.string.sync_health_latest_run),
@@ -286,7 +297,7 @@ private fun SyncHealthFeedCard(
     isSyncing: Boolean,
     onRetry: () -> Unit
 ) {
-    Card {
+    Card(modifier = Modifier.fillMaxWidth(), colors = sectionCardColors()) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(
                 modifier = Modifier.fillMaxWidth(),

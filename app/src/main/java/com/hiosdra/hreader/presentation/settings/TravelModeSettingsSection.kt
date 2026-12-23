@@ -12,6 +12,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.hiosdra.hreader.R
+import com.hiosdra.hreader.presentation.theme.sectionCardColors
 import com.hiosdra.hreader.presentation.travel.estimateTravelMode
 import com.hiosdra.hreader.presentation.travel.formatTravelModeSize
 
@@ -45,7 +46,7 @@ internal fun TravelModeSettingsSection(
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
-        Card(modifier = Modifier.fillMaxWidth()) {
+        Card(modifier = Modifier.fillMaxWidth(), colors = sectionCardColors()) {
             OfflineReadinessSection(
                 state = offline,
                 onPrepare = {

@@ -1,7 +1,6 @@
 package com.hiosdra.hreader.presentation.settings
 
 import android.content.Context
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -39,6 +38,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import com.hiosdra.hreader.R
+import com.hiosdra.hreader.presentation.theme.sectionCardColors
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -118,9 +118,9 @@ fun LicensesScreen(navController: NavController) {
             }
             items(LICENSE_DOCUMENTS, key = { it.path }) { document ->
                 Card(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clickable { selectedDocument = document.path }
+                    onClick = { selectedDocument = document.path },
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = sectionCardColors()
                 ) {
                     Column(modifier = Modifier.padding(16.dp)) {
                         Text(
