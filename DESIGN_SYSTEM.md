@@ -1,6 +1,6 @@
 # hReader Visual Design System
 
-Draft 1.3 · dark theme only
+Draft 1.4 · dark theme only
 
 ## Principles
 
@@ -54,13 +54,14 @@ Material 3 corner sizes are 4, 8, 12, 16, and 28 dp. Use full rounding for filte
 
 ## Components
 
-- **List:** Keep unread/all filters in one selection group. Retain date headings and subtle dividers.
-- **Article row:** Show source and time, a title up to two lines, and a preview up to two lines. Use an 80 dp `Crop` thumbnail.
-- **Read state:** Use SemiBold and an accent marker for unread titles; keep read titles legible. Give the read-state control a separate 48 dp touch target.
+- **List:** Keep filters in one horizontally scrolling row, with removable source and search chips first. Show the unread count beside a single-line title. Retain date headings and subtle dividers.
+- **Article row:** Show source and time, a title up to two lines, and a preview up to two lines. Rows have no thumbnail.
+- **Read state:** Use SemiBold and an accent marker for unread titles; keep read titles legible. The read-state control is a round toggle with its own 48 dp touch target.
 - **Reader:** Keep the title, source, and metadata in a compact header. Put original-page, share, and external-tool actions in the app-bar menu.
 - **AI:** Keep summaries collapsed until a result is available. Explain cloud processing and request confirmation before sending article text.
 - **Images:** If the lead-image URL already occurs in the article HTML, omit the duplicate header image. App styling must not override source HTML.
 - **Settings:** Group related settings in cards. A collapsed group shows a title and a summary of up to two lines; controls share the same surface.
+- **Loading:** Use a quiet skeleton shaped like the content it replaces. Reserve spinners for actions in progress.
 - **States and actions:** Distinguish empty results, missing subscriptions, and errors, and provide the relevant next action. Use filled, tonal, and text buttons for primary, secondary, and tertiary actions. Confirm destructive actions when their effects are hard to reverse.
 
 ## Accessibility and motion
@@ -68,7 +69,9 @@ Material 3 corner sizes are 4, 8, 12, 16, and 28 dp. Use full rounding for filte
 - Touch targets are at least 48 × 48 dp. State is not communicated through color alone.
 - Primary text has at least 4.5:1 contrast. Action names and status text remain readable with system text scaling.
 - The list and reader were checked on API 37 at 130% system font scale.
-- `MotionDuration`: 120 ms for exit, 140 ms for quick changes, and 180 ms for standard changes. Respect the system's reduced-animation setting.
+- `MotionDuration`: 120 ms for exit, 140 ms for quick changes, 240 ms for standard changes, and 320 ms for screens and moving rows. Respect the system's animation scale, including off.
+- Take transitions from `Motion` instead of writing new ones: `screen` for navigation, `contentFade` for replaced content, `expand`/`collapse` for panels, `iconSwap` for icons, and `count` for numbers.
+- Motion explains a change of state and never delays an action. Do not loop, bounce, or animate content the reader is reading; only loading states may repeat.
 
 ## Product, UX, and engineering review
 
@@ -78,4 +81,4 @@ Material 3 corner sizes are 4, 8, 12, 16, and 28 dp. Use full rounding for filte
 
 ## Scope and validation
 
-Draft 1.3 covers shared tokens and the main list and reader patterns. Next, apply them to settings, empty and error states, and offline flows. The populated article flow was checked on an API 37 emulator with the local [Miniflux mock](docs/local-testing.md).
+Draft 1.4 covers shared tokens and the list, reader, settings, subscriptions, briefing, and loading states. The populated article flow was checked on an API 37 emulator with the local [Miniflux mock](docs/local-testing.md).
