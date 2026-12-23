@@ -246,7 +246,6 @@
     <string name="feeds_need_connection_subscribe">Abone olmak için internet bağlantısı gerekir.</string>
     <string name="feeds_invalid_url">Geçerli bir akış veya web sitesi URL’si girin.</string>
     <string name="feeds_already_subscribed">Bu akışa zaten abonesiniz.</string>
-    <string name="feeds_unread_count">  (%1$d)</string>
     <string name="label_not_available">Kullanılamıyor</string>
     <string name="onboarding_connect_server">RSS sunucunuzu bağlayın</string>
     <string name="onboarding_description">hReader kendi FreshRSS veya Miniflux örneğinizle senkronize olur. Sunucu türünü seçin, adresini girin ve %2$s içindeki %1$s değerini yapıştırın.</string>

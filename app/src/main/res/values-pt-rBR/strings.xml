@@ -246,7 +246,6 @@
     <string name="feeds_need_connection_subscribe">É necessário ter conexão com a internet para assinar.</string>
     <string name="feeds_invalid_url">Digite uma URL válida de feed ou site.</string>
     <string name="feeds_already_subscribed">Você já assina este feed.</string>
-    <string name="feeds_unread_count">  (%1$d)</string>
     <string name="label_not_available">Não disponível</string>
     <string name="onboarding_connect_server">Conecte seu servidor RSS</string>
     <string name="onboarding_description">O hReader sincroniza com sua própria instância do FreshRSS ou Miniflux. Escolha o tipo de servidor, informe o endereço e cole o %1$s de %2$s.</string>

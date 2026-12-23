@@ -9,11 +9,15 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -41,6 +45,7 @@ import com.hiosdra.hreader.presentation.feedback.FeedbackRequest
 import com.hiosdra.hreader.presentation.feedback.showFeedback
 import com.hiosdra.hreader.R
 import com.hiosdra.hreader.core.domain.service.cleanUrl
+import com.hiosdra.hreader.presentation.settings.SettingsCard
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -70,7 +75,8 @@ fun FeedDetailScreen(feedId: Long, navController: NavController, viewModel: Feed
             modifier = Modifier
                 .padding(paddingValues)
                 .fillMaxSize()
-                .padding(16.dp)
+                .verticalScroll(rememberScrollState())
+                .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 24.dp)
         ) {
             uiState.message?.let { message ->
                 FeedActionFeedback(
@@ -82,54 +88,65 @@ fun FeedDetailScreen(feedId: Long, navController: NavController, viewModel: Feed
                 )
             }
             if (feed != null) {
-                FeedAddress(
-                    label = stringResource(R.string.feeds_site_url),
-                    value = feed.siteUrl,
-                    onCopy = {
-                        copyUrl(context, feed.siteUrl.orEmpty())
-                        scope.launch {
-                            snackbarHostState.showFeedback(FeedbackRequest(message = copiedMessage))
-                        }
+                SettingsCard {
+                    Column {
+                        FeedAddress(
+                            label = stringResource(R.string.feeds_site_url),
+                            value = feed.siteUrl,
+                            onCopy = {
+                                copyUrl(context, feed.siteUrl.orEmpty())
+                                scope.launch {
+                                    snackbarHostState.showFeedback(FeedbackRequest(message = copiedMessage))
+                                }
+                            }
+                        )
+                        FeedDivider()
+                        FeedAddress(
+                            label = stringResource(R.string.feeds_feed_url),
+                            value = feed.feedUrl,
+                            onCopy = {
+                                copyUrl(context, feed.feedUrl.orEmpty())
+                                scope.launch {
+                                    snackbarHostState.showFeedback(FeedbackRequest(message = copiedMessage))
+                                }
+                            }
+                        )
                     }
-                )
-                Spacer(modifier = Modifier.height(8.dp))
-                FeedAddress(
-                    label = stringResource(R.string.feeds_feed_url),
-                    value = feed.feedUrl,
-                    onCopy = {
-                        copyUrl(context, feed.feedUrl.orEmpty())
-                        scope.launch {
-                            snackbarHostState.showFeedback(FeedbackRequest(message = copiedMessage))
-                        }
+                }
+                Spacer(modifier = Modifier.height(16.dp))
+                SettingsCard {
+                    Column {
+                        FeedSwitchSetting(
+                            title = stringResource(R.string.feeds_preload_ai_overview),
+                            description = stringResource(R.string.feeds_preload_ai_overview_description),
+                            checked = feed.preloadAiOverview,
+                            enabled = !uiState.isBusy,
+                            onCheckedChange = { enabled ->
+                                viewModel.setAiOverviewPreloading(feed.id, enabled)
+                            }
+                        )
+                        FeedDivider()
+                        FeedSwitchSetting(
+                            title = stringResource(R.string.feeds_preload_ai_article_summary),
+                            description = stringResource(R.string.feeds_preload_ai_article_summary_description),
+                            checked = feed.preloadAiArticleSummary,
+                            enabled = !uiState.isBusy,
+                            onCheckedChange = { enabled ->
+                                viewModel.setAiArticleSummaryPreloading(feed.id, enabled)
+                            }
+                        )
+                        FeedDivider()
+                        FeedSwitchSetting(
+                            title = stringResource(R.string.feeds_auto_mark_read),
+                            description = stringResource(R.string.feeds_auto_mark_read_description),
+                            checked = feed.autoMarkRead,
+                            enabled = !uiState.isBusy,
+                            onCheckedChange = { enabled ->
+                                viewModel.setAutoMarkRead(feed.id, enabled)
+                            }
+                        )
                     }
-                )
-                FeedSwitchSetting(
-                    title = stringResource(R.string.feeds_preload_ai_overview),
-                    description = stringResource(R.string.feeds_preload_ai_overview_description),
-                    checked = feed.preloadAiOverview,
-                    enabled = !uiState.isBusy,
-                    onCheckedChange = { enabled ->
-                        viewModel.setAiOverviewPreloading(feed.id, enabled)
-                    }
-                )
-                FeedSwitchSetting(
-                    title = stringResource(R.string.feeds_preload_ai_article_summary),
-                    description = stringResource(R.string.feeds_preload_ai_article_summary_description),
-                    checked = feed.preloadAiArticleSummary,
-                    enabled = !uiState.isBusy,
-                    onCheckedChange = { enabled ->
-                        viewModel.setAiArticleSummaryPreloading(feed.id, enabled)
-                    }
-                )
-                FeedSwitchSetting(
-                    title = stringResource(R.string.feeds_auto_mark_read),
-                    description = stringResource(R.string.feeds_auto_mark_read_description),
-                    checked = feed.autoMarkRead,
-                    enabled = !uiState.isBusy,
-                    onCheckedChange = { enabled ->
-                        viewModel.setAutoMarkRead(feed.id, enabled)
-                    }
-                )
+                }
             } else {
                 Text(text = stringResource(R.string.feeds_not_found), color = MaterialTheme.colorScheme.error)
             }
@@ -148,19 +165,19 @@ private fun FeedSwitchSetting(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = 16.dp)
             .toggleable(
                 value = checked,
                 enabled = enabled,
                 role = Role.Switch,
                 onValueChange = onCheckedChange
-            ),
+            )
+            .padding(16.dp),
         verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
     ) {
-        Column(modifier = Modifier.weight(1f)) {
+        Column(modifier = Modifier.weight(1f).padding(end = 16.dp)) {
             Text(
                 text = title,
-                style = MaterialTheme.typography.titleSmall
+                style = MaterialTheme.typography.bodyLarge
             )
             Text(
                 text = description,
@@ -178,25 +195,45 @@ private fun FeedSwitchSetting(
 
 @Composable
 private fun FeedAddress(label: String, value: String?, onCopy: () -> Unit) {
-    val displayedValue = value ?: stringResource(R.string.label_not_available)
-    Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+    val context = LocalContext.current
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 4.dp)
+    ) {
         Text(
-            text = stringResource(R.string.feeds_label_value, label, displayedValue),
-            style = MaterialTheme.typography.bodyMedium,
-            maxLines = 3,
+            text = label,
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Text(
+            text = value?.takeIf(String::isNotBlank) ?: stringResource(R.string.label_not_available),
+            style = MaterialTheme.typography.bodyLarge,
+            maxLines = 2,
             overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f)
+            modifier = Modifier.padding(top = 2.dp)
         )
         if (!value.isNullOrBlank()) {
-            TextButton(onClick = onCopy) {
-                Text(stringResource(R.string.action_copy_url))
+            Row(modifier = Modifier.offset(x = (-12).dp)) {
+                TextButton(onClick = onCopy) {
+                    Text(stringResource(R.string.action_copy_url))
+                }
+                TextButton(onClick = { openChromeCustomTab(context, cleanUrl(value)) }) {
+                    Text(stringResource(R.string.action_open_url))
+                }
             }
-            val context = LocalContext.current
-            TextButton(onClick = { openChromeCustomTab(context, cleanUrl(value)) }) {
-                Text(stringResource(R.string.action_open_url))
-            }
+        } else {
+            Spacer(modifier = Modifier.height(8.dp))
         }
     }
+}
+
+@Composable
+private fun FeedDivider() {
+    HorizontalDivider(
+        modifier = Modifier.padding(horizontal = 16.dp),
+        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)
+    )
 }
 
 private fun copyUrl(context: Context, value: String) {

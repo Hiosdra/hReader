@@ -284,7 +284,6 @@
     <string name="feeds_need_connection_subscribe">You need an internet connection to subscribe.</string>
     <string name="feeds_invalid_url">Enter a valid feed or website URL.</string>
     <string name="feeds_already_subscribed">You are already subscribed to this feed.</string>
-    <string name="feeds_unread_count">  (%1$d)</string>
     <string name="label_not_available">Not available</string>
 
     <string name="onboarding_connect_server">Connect your RSS server</string>

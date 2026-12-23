@@ -246,7 +246,6 @@
     <string name="feeds_need_connection_subscribe">購読するにはインターネット接続が必要です。</string>
     <string name="feeds_invalid_url">有効なフィードまたはウェブサイトのURLを入力してください。</string>
     <string name="feeds_already_subscribed">このフィードはすでに購読しています。</string>
-    <string name="feeds_unread_count">  （%1$d）</string>
     <string name="label_not_available">利用できません</string>
     <string name="onboarding_connect_server">RSSサーバーに接続</string>
     <string name="onboarding_description">hReaderは自分のFreshRSSまたはMinifluxインスタンスと同期します。サーバーの種類を選び、アドレスを入力して、%2$s の %1$s を貼り付けてください。</string>
