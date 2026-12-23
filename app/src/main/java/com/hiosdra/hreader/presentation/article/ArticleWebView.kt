@@ -237,7 +237,8 @@ private fun articleHtml(
             h2 { font-size:1.3em; }
             h3 { font-size:1.15em; }
             p, li { margin:0 0 1em; }
-            div, section, article, figure, p, ul, ol, blockquote { max-width:100% !important; box-sizing:border-box; }
+            div, section, article, figure, p, ul, ol, blockquote, ins, svg, canvas, video { max-width:100% !important; box-sizing:border-box; }
+            svg, canvas, video { height:auto; }
             figure img:not([height]), body > img:first-child:not([height]) { width:100%; aspect-ratio:auto 16/9; object-fit:contain; }
             img, video, figure { max-width:100%; height:auto; border-radius:12px; display:block; margin:16px auto; }
             img[src*=".svg"] { background:$IMAGE_PLATE_CSS_COLOR; }

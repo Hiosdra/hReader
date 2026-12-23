@@ -42,4 +42,18 @@ class ReaderDocumentTest {
         assertTrue(question.contains("Why now?"))
         assertFalse(question.contains("<button"))
     }
+
+    @Test
+    fun `share icons and empty advert slots disappear while drawings stay`() {
+        val html = prepared(
+            "<p><a href='https://example.com/share'><svg width='1200'><path d='M0 0'/></svg></a></p>" +
+                "<ins class='adsbygoogle'></ins><figure><svg width='300'><path d='M1 1'/></svg></figure><p>Body</p>"
+        )
+
+        assertFalse(html.contains("1200"))
+        assertFalse(html.contains("adsbygoogle"))
+        assertFalse(html.contains("example.com/share"))
+        assertTrue(html.contains("300"))
+        assertTrue(html.contains("Body"))
+    }
 }

@@ -7,6 +7,7 @@ internal const val INLINE_IMAGE_CLASS = "hreader-inline"
 
 private const val MAX_INLINE_IMAGE_SIZE = 40
 private const val CONTROL_SELECTOR = "button, input, select, textarea"
+private const val DECORATION_SELECTOR = "svg[aria-hidden=true], a svg, ins.adsbygoogle"
 private const val MEDIA_SELECTOR = "img, picture, svg, canvas, hr, table"
 private val HEADING_TAGS = setOf("h1", "h2", "h3", "h4", "h5", "h6", "dt")
 private val ICON_CLASSES = setOf("emoji", "wp-smiley", "twemoji", "smiley", "emoticon")
@@ -14,6 +15,7 @@ private val ICON_PATHS = listOf("/emoji/", "/twemoji/", "/smilies/", "/smileys/"
 
 internal fun prepareReaderDocument(document: Document) {
     removePageControls(document)
+    removePageDecorations(document)
     document.select("img").filter(Element::belongsInText).forEach { it.addClass(INLINE_IMAGE_CLASS) }
 }
 
@@ -21,6 +23,14 @@ private fun removePageControls(document: Document) {
     document.select(CONTROL_SELECTOR).toList().forEach { control ->
         val parent = control.parent()
         if (control.wrapsContent()) control.unwrap() else control.remove()
+        parent?.removeWhileEmpty()
+    }
+}
+
+private fun removePageDecorations(document: Document) {
+    document.select(DECORATION_SELECTOR).toList().forEach { decoration ->
+        val parent = decoration.parent()
+        decoration.remove()
         parent?.removeWhileEmpty()
     }
 }

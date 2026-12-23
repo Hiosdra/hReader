@@ -12,6 +12,9 @@ import androidx.navigation.NavController
 import androidx.paging.LoadState
 import androidx.paging.LoadStates
 import androidx.paging.PagingData
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeDown
 import com.hiosdra.hreader.R
 import com.hiosdra.hreader.core.application.sync.SyncOperationState
 import com.hiosdra.hreader.core.domain.model.ArticleListEntry
@@ -184,6 +187,49 @@ class MainScreenTest {
             route.captured
         )
     }
+
+    @Test
+    fun `source name is shown only when the list mixes sources`() {
+        val articles = PagingData.from(listOf<ArticleListItem>(probeArticle()))
+        val feedId = mutableStateOf<Long?>(null)
+        val viewModel = viewModel(MainUiState(), articles)
+        composeTestRule.setContent {
+            HReaderTheme {
+                MainScreen(mockk(relaxed = true), {}, feedId = feedId.value, viewModel = viewModel)
+            }
+        }
+        composeTestRule.onNodeWithText("Probe source", substring = true).assertIsDisplayed()
+
+        composeTestRule.runOnIdle { feedId.value = 1L }
+        composeTestRule.onAllNodesWithText("Probe source", substring = true).assertCountEquals(0)
+        composeTestRule.onNodeWithText("Probe article", substring = true).assertIsDisplayed()
+    }
+
+    @Test
+    fun `pulling the list while offline asks for a refresh`() {
+        val viewModel = viewModel(
+            MainUiState(isOnline = false),
+            PagingData.from(listOf<ArticleListItem>(probeArticle()))
+        )
+        setContent(viewModel)
+        composeTestRule.onNodeWithText("Probe article", substring = true).performTouchInput {
+            swipeDown(startY = 0f, endY = 1500f)
+        }
+        composeTestRule.waitForIdle()
+        verify(exactly = 1) { viewModel.refreshFromNetwork() }
+    }
+
+    private fun probeArticle() = ArticleListItem.Article(
+        ArticleListEntry(
+            id = 7L,
+            title = "Probe article",
+            preview = null,
+            author = null,
+            publishedAt = Instant.ofEpochSecond(7L),
+            feed = Feed(1L, "Probe source", null, "https://example.com/feed"),
+            imageUrl = null
+        )
+    )
 
     private fun viewModel(
         state: MainUiState,
