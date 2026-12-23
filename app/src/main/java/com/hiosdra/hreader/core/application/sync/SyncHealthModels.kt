@@ -22,7 +22,8 @@ enum class SyncFailureStage {
     ARTICLE_SYNC,
     FEED_SYNC,
     ARTICLE_CONTENT,
-    FULL_PAGE
+    FULL_PAGE,
+    STATUS_UPLOAD
 }
 
 enum class SyncFailureReason {
@@ -48,7 +49,8 @@ data class ArticleSyncResult(
     val newArticles: Int = 0,
     val latestPublishedAtByFeed: Map<Long, Long> = emptyMap(),
     val isPartial: Boolean = false,
-    val failure: SyncFailure? = null
+    val failure: SyncFailure? = null,
+    val statusUploadError: Throwable? = null
 )
 
 data class SyncFeedStatus(

@@ -131,6 +131,7 @@ class MainViewModel(
     }
 
     fun refreshFromNetwork() {
+        if (_uiState.value.offlinePreparation.isRunning) return
         if (!_uiState.value.isOnline) {
             _uiState.update { it.copy(error = UiText.Resource(R.string.error_need_connection_refresh)) }
             return

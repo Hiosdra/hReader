@@ -1,5 +1,6 @@
 package com.hiosdra.hreader.adapter.persistence
 
+import android.database.SQLException
 import com.hiosdra.hreader.core.application.exception.IncompleteSyncException
 import com.hiosdra.hreader.core.application.exception.StaleSyncSessionException
 import com.hiosdra.hreader.core.application.observability.SyncPerformanceOperation
@@ -11,6 +12,9 @@ import com.hiosdra.hreader.core.application.port.out.SyncPerformanceTracker
 import com.hiosdra.hreader.core.application.port.out.SyncPreferences
 import com.hiosdra.hreader.core.application.sync.ArticleSyncResult
 import com.hiosdra.hreader.core.application.sync.ArticleSyncCoordinator
+import com.hiosdra.hreader.core.application.sync.ArticleSyncRunResult
+import com.hiosdra.hreader.core.application.sync.SyncCheckpointMode
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
@@ -41,29 +45,17 @@ internal class ArticleSyncEngine(
         checkSession(currentOwner)
         val pending = pendingStatusUploader.snapshot()
 
-        val run = performance.measureSyncTime(SyncPerformanceOperation.ARTICLE_PAGES) {
-            syncCoordinator.run(forceFullSync, currentOwner) { entries, runId ->
-                checkSession(currentOwner)
-                persistence.stagePage(entries, runId)
+        val (run, published) = try {
+            downloadAndPublish(forceFullSync, currentOwner)
+        } catch (error: Exception) {
+            if (error !is CancellationException && error !is SQLException) {
+                pendingStatusUploader.push(currentOwner, pending)
             }
-        }
-        val useIncremental = run.isIncremental
-
-        checkSession(currentOwner)
-        val feeds = api.getFeeds().map { it.toArticleFeedEntity() }
-        checkSession(currentOwner)
-        val unreadCounts = if (useIncremental) null else api.getUnreadCounts()
-        val published = try {
-            persistence.publish(checkNotNull(run.checkpoint.runId), feeds, unreadCounts) {
-                checkSession(currentOwner)
-            }
-        } catch (error: IncompleteSyncException) {
-            checkSession(currentOwner)
-            preferences.setLastFullSyncTimestamp(0L)
             throw error
         }
+        val useIncremental = run.isIncremental
         checkSession(currentOwner)
-        pendingStatusUploader.push(currentOwner, pending)
+        val uploadError = pendingStatusUploader.push(currentOwner, pending)
         checkSession(currentOwner)
         val activeFeedIds = published.activeFeedIds
         if (!useIncremental) preferences.setLastFullSyncTimestamp(run.checkpoint.startedAt)
@@ -81,8 +73,47 @@ internal class ArticleSyncEngine(
             updatedFeedIds = updatedFeedIds,
             skippedFeedIds = activeFeedIds - updatedFeedIds,
             newArticles = published.stats.inserted,
-            latestPublishedAtByFeed = published.latestByFeed
+            latestPublishedAtByFeed = published.latestByFeed,
+            isPartial = uploadError != null,
+            statusUploadError = uploadError
         )
+    }
+
+    private suspend fun downloadAndPublish(
+        forceFullSync: Boolean,
+        ownerKey: String
+    ): Pair<ArticleSyncRunResult, ArticleSyncPersistence.PublishedSync> {
+        var unreadBefore = emptyMap<Long, Int>()
+        val run = performance.measureSyncTime(SyncPerformanceOperation.ARTICLE_PAGES) {
+            syncCoordinator.run(
+                forceFullSync = forceFullSync,
+                ownerKey = ownerKey,
+                onStart = { checkpoint ->
+                    if (checkpoint.mode == SyncCheckpointMode.FULL) unreadBefore = api.getUnreadCounts()
+                }
+            ) { entries, runId ->
+                checkSession(ownerKey)
+                persistence.stagePage(entries, runId)
+            }
+        }
+        checkSession(ownerKey)
+        val feeds = api.getFeeds().map { it.toArticleFeedEntity() }
+        checkSession(ownerKey)
+        val unreadThroughout = if (run.isIncremental) {
+            null
+        } else {
+            api.getUnreadCounts().mapValues { (feedId, count) -> minOf(count, unreadBefore[feedId] ?: 0) }
+        }
+        val published = try {
+            persistence.publish(checkNotNull(run.checkpoint.runId), feeds, unreadThroughout) {
+                checkSession(ownerKey)
+            }
+        } catch (error: IncompleteSyncException) {
+            checkSession(ownerKey)
+            preferences.setLastFullSyncTimestamp(0L)
+            throw error
+        }
+        return run to published
     }
 
     private fun checkSession(ownerKey: String) {

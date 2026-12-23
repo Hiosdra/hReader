@@ -6,6 +6,7 @@ import com.hiosdra.hreader.core.application.port.out.ArticleMutationStore
 import com.hiosdra.hreader.core.application.port.out.BulkReadMarker
 import com.hiosdra.hreader.core.application.port.out.ArticleQueryStore
 import com.hiosdra.hreader.core.application.port.out.CacheStore
+import com.hiosdra.hreader.core.application.port.out.FeedBackend
 import com.hiosdra.hreader.core.application.port.out.NetworkStatus
 import com.hiosdra.hreader.core.application.port.out.SyncHealthStore
 import com.hiosdra.hreader.core.application.port.out.SyncRequester
@@ -29,6 +30,7 @@ class MainReaderUseCase(
     private val aiModels: AiModelCatalog,
     private val syncHealth: SyncHealthStore,
     private val sync: SyncRequester,
+    private val backend: FeedBackend,
     network: NetworkStatus
 ) {
     val isOnline: StateFlow<Boolean> = network.isOnline
@@ -39,7 +41,8 @@ class MainReaderUseCase(
 
     suspend fun ensureCacheOwner() = cache.ensureCacheOwner()
 
-    fun requestRefresh(): SyncOperationId? = sync.request(SyncIntent.User(forceFullSync = true, userVisible = true))
+    fun requestRefresh(): SyncOperationId? =
+        sync.request(SyncIntent.User(forceFullSync = !backend.reportsReadChanges, userVisible = true))
 
     fun observeSync(): Flow<SyncOperationStatus> = sync.observeRequestedSync()
 

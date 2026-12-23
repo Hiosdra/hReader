@@ -173,6 +173,26 @@ class ContentSyncWorkerTest {
     }
 
     @Test
+    fun `refused status upload is recorded without repeating the download`() = runBlocking {
+        val health = mockk<SyncHealthStore>(relaxed = true)
+        val worker = createWorker(
+            repository = RecordingArticleSyncStore(
+                result = ArticleSyncResult(isPartial = true, statusUploadError = IOException("refused"))
+            ),
+            syncHealth = health
+        )
+
+        assertEquals(ListenableWorker.Result.success(), worker.doWork())
+        verify {
+            health.recordSyncFinished(
+                any(),
+                match { it.failure?.stage == SyncFailureStage.STATUS_UPLOAD && it.isPartial },
+                any()
+            )
+        }
+    }
+
+    @Test
     fun `nonretryable failure reports and returns localized failure`() = runBlocking {
         val failure = IllegalArgumentException("invalid configuration")
         val repository = RecordingArticleSyncStore(failure)

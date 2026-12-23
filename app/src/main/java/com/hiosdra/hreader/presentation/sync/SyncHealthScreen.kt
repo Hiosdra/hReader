@@ -456,6 +456,7 @@ private fun failureStageLabel(stage: SyncFailureStage): String = when (stage) {
     SyncFailureStage.FEED_SYNC -> stringResource(R.string.sync_health_stage_feed)
     SyncFailureStage.ARTICLE_CONTENT -> stringResource(R.string.sync_health_stage_content)
     SyncFailureStage.FULL_PAGE -> stringResource(R.string.sync_health_stage_full_page)
+    SyncFailureStage.STATUS_UPLOAD -> stringResource(R.string.sync_health_stage_status_upload)
 }
 
 @Composable

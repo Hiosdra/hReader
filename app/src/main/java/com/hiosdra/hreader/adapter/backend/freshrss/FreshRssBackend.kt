@@ -48,6 +48,7 @@ class FreshRssBackend(
     private val httpClient: OkHttpClient,
     private val serverConfig: ServerConfig
 ) : FeedBackend {
+    override val reportsReadChanges = false
 
     override suspend fun getUnreadEntries(limit: Int, cursor: String?): EntriesPage =
         withCursorRetries(cursor) { streamContents(limit, cursor, startTimeSeconds = null) }

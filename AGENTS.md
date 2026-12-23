@@ -36,6 +36,15 @@ resolves the active implementation per call from `ServerConfig`.
 
 - Exactly one backend is active at a time. Switching wipes every article, feed, content and image
   downloaded from the previous one, then resyncs.
+- A full sync is complete when every feed has at least as many entries as were unread both before and after the
+  download, so articles arriving or read elsewhere meanwhile do not discard it.
+- Queued read states are sent after the inbox is published, and also when the download fails. A refused upload stays
+  queued and marks the run as partial; it never repeats the download.
+- Pull to refresh fetches only changes when the server reports read changes (`FeedBackend.reportsReadChanges`, true
+  for Miniflux). FreshRSS needs the whole unread list.
+- Reconnecting never replaces running sync work, so an offline download continues where it stopped.
+- The reader pages through the list it was opened from: the feed, the search results, or the briefing picks in their
+  order. `ArticleListCoordinator` loads more articles at either end and keeps at most 300.
 - `EntriesPage.cursor` is opaque: a Google Reader continuation token for FreshRSS, an offset for
   Miniflux.
 - Full article text always comes from the server — `fetch-content` on Miniflux, the per-feed

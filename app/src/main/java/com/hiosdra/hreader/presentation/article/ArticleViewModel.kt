@@ -3,7 +3,6 @@ package com.hiosdra.hreader.presentation.article
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.hiosdra.hreader.R
 import com.hiosdra.hreader.core.application.content.articlePreviewHtml
 import com.hiosdra.hreader.core.application.history.ArticleInteraction
 import com.hiosdra.hreader.core.application.history.ArticleOpenSource
@@ -13,13 +12,11 @@ import com.hiosdra.hreader.core.application.usecase.article.ArticleDisplayPrefer
 import com.hiosdra.hreader.core.application.usecase.article.ArticleDisplayPreferences
 import com.hiosdra.hreader.core.application.util.runCatchingCancellable
 import com.hiosdra.hreader.core.domain.model.ArticleContentProvenance
-import com.hiosdra.hreader.core.domain.model.ArticleListQuery
 import com.hiosdra.hreader.core.domain.model.ArticleStatus
 import com.hiosdra.hreader.core.domain.model.Entry
 import com.hiosdra.hreader.core.domain.model.OfflinePage
 import com.hiosdra.hreader.core.domain.model.isRead
 import com.hiosdra.hreader.presentation.text.UiText
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -27,9 +24,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import java.time.Instant
 
-private const val PAGER_WINDOW_RADIUS = 50
 private const val BULK_READ_TAG = "ArticleViewModel"
 
 internal fun mergeReaderEntries(
@@ -69,8 +64,12 @@ class ArticleViewModel(
         loadCachedCredibility = aiCoordinator::loadCachedCredibility
     )
 
-    private var listResolved = false
-    private var listResolutionJob: Job? = null
+    private val listCoordinator = ArticleListCoordinator(
+        reader = reader,
+        uiState = _uiState,
+        scope = viewModelScope,
+        onEntriesChanged = { contentCoordinator.loadAround(it) }
+    )
     private val readingPositionWriteJobs = mutableMapOf<Long, Job>()
     private val readingSession = history.newSessionTracker()
     private var hasShownArticle = false
@@ -112,6 +111,7 @@ class ArticleViewModel(
             ).trimReaderState(index)
         }
         contentCoordinator.loadAround(index)
+        listCoordinator.extendAround(index)
     }
 
     fun onArticleShown(index: Int) {
@@ -183,74 +183,7 @@ class ArticleViewModel(
         }
     }
 
-    fun openList(
-        feedId: Long?,
-        startArticleId: Long,
-        includeRead: Boolean,
-        sessionStartMillis: Long
-    ) {
-        if (listResolved || listResolutionJob?.isActive == true) return
-        _uiState.update {
-            it.copy(
-                navigation = it.navigation.copy(isLoading = true),
-                ai = it.ai.copy(credibilityEnabled = reader.credibilityEnabled())
-            )
-        }
-        listResolutionJob = viewModelScope.launch {
-            try {
-                val window = reader.getArticleListWindow(
-                    ArticleListQuery(
-                        feedId = feedId,
-                        includeRead = includeRead,
-                        sessionStart = Instant.ofEpochMilli(sessionStartMillis)
-                    ),
-                    articleId = startArticleId,
-                    radius = PAGER_WINDOW_RADIUS
-                )
-                val ids = window.ids.ifEmpty { listOf(startArticleId) }
-                val startIndex = window.currentIndex.coerceIn(0, ids.lastIndex.coerceAtLeast(0))
-                _uiState.update {
-                    it.copy(
-                        navigation = it.navigation.resolveList(
-                            currentIndex = startIndex,
-                            windowStartIndex = window.windowStartIndex,
-                            totalCount = window.totalCount.coerceAtLeast(ids.size),
-                            entryCount = ids.size
-                        )
-                    )
-                }
-                listResolved = true
-                observeArticles(ids)
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                listResolved = false
-                _uiState.update {
-                    it.copy(
-                        navigation = it.navigation.copy(
-                            isLoading = false,
-                            error = UiText.Resource(R.string.article_load_error)
-                        )
-                    )
-                }
-            }
-        }
-    }
-
-    private suspend fun observeArticles(ids: List<Long>) {
-        reader.observeArticles(ids).collect { articles ->
-            _uiState.update { state ->
-                state.copy(
-                    navigation = state.navigation.copy(
-                        entries = mergeReaderEntries(ids, articles, state.navigation.entries),
-                        isLoading = false,
-                        error = null
-                    )
-                )
-            }
-            contentCoordinator.loadAround(_uiState.value.navigation.currentIndex)
-        }
-    }
+    internal fun openList(source: ArticleListSource) = listCoordinator.open(source)
 
     fun getContentForEntry(entryId: Long): String? = contentCoordinator.getContentForEntry(entryId)
 

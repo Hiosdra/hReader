@@ -14,6 +14,8 @@ import com.hiosdra.hreader.core.application.sync.SyncOperationStatus
 import com.hiosdra.hreader.core.application.sync.SyncIntent
 import io.mockk.every
 import io.mockk.mockk
+import io.mockk.verifyOrder
+import com.hiosdra.hreader.core.application.port.out.FeedBackend
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
@@ -29,15 +31,24 @@ import org.junit.Test
 @OptIn(ExperimentalCoroutinesApi::class)
 class MainReaderUseCaseTest {
     @Test
-    fun `manual refresh requests all unread pages`() {
+    fun `manual refresh asks for all unread pages only when the server hides read changes`() {
         val network = mockk<NetworkStatus>()
         every { network.isOnline } returns MutableStateFlow(true)
         val sync = mockk<SyncRequester>()
         val operation = SyncOperationId("manual")
-        every { sync.request(SyncIntent.User(forceFullSync = true, userVisible = true)) } returns operation
-        val reader = MainReaderUseCase(mockk(), mockk(), mockk(), mockk(), mockk(), sync, network)
+        every { sync.request(any()) } returns operation
+        val backend = mockk<FeedBackend>()
+        val reader = MainReaderUseCase(mockk(), mockk(), mockk(), mockk(), mockk(), sync, backend, network)
 
+        every { backend.reportsReadChanges } returns true
         assertEquals(operation, reader.requestRefresh())
+        every { backend.reportsReadChanges } returns false
+        assertEquals(operation, reader.requestRefresh())
+
+        verifyOrder {
+            sync.request(SyncIntent.User(forceFullSync = false, userVisible = true))
+            sync.request(SyncIntent.User(forceFullSync = true, userVisible = true))
+        }
     }
 
     @Test
@@ -55,6 +66,7 @@ class MainReaderUseCaseTest {
             aiModels = mockk<AiModelCatalog>(relaxed = true),
             syncHealth = syncHealth,
             sync = mockk<SyncRequester>(relaxed = true),
+            backend = mockk<FeedBackend>(relaxed = true),
             network = network
         )
         val values = mutableListOf<Boolean>()
@@ -87,6 +99,7 @@ class MainReaderUseCaseTest {
             aiModels = mockk<AiModelCatalog>(relaxed = true),
             syncHealth = mockk<SyncHealthStore>(relaxed = true),
             sync = sync,
+            backend = mockk<FeedBackend>(relaxed = true),
             network = mockk<NetworkStatus> {
                 every { isOnline } returns MutableStateFlow(true)
             }

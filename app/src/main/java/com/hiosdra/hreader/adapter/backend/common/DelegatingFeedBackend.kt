@@ -20,6 +20,9 @@ class DelegatingFeedBackend(
             BackendType.MINIFLUX -> minifluxBackend
         }
 
+    override val reportsReadChanges: Boolean
+        get() = active.reportsReadChanges
+
     override suspend fun getUnreadEntries(limit: Int, cursor: String?): EntriesPage =
         active.getUnreadEntries(limit, cursor)
 

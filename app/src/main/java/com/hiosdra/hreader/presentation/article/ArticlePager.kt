@@ -60,6 +60,7 @@ internal fun ArticlePager(
     Box(modifier = Modifier.fillMaxSize()) {
         HorizontalPager(
             state = pagerState,
+            key = { page -> entries.getOrNull(page)?.id ?: "page-$page" },
             modifier = Modifier.fillMaxSize(),
             beyondViewportPageCount = 0,
             flingBehavior = PagerDefaults.flingBehavior(

@@ -90,7 +90,7 @@ internal fun BriefingScreen(
     viewModel: BriefingViewModel,
     onBack: () -> Unit,
     image: @Composable (BriefArticle, String, Modifier) -> Unit,
-    onOpen: (Long) -> Unit
+    onOpen: (Long, List<Long>) -> Unit
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val playback by viewModel.playback.collectAsStateWithLifecycle()
@@ -100,7 +100,7 @@ internal fun BriefingScreen(
     var expandedPicks by rememberSaveable { mutableStateOf(emptyList<Long>()) }
     val open: (Long) -> Unit = {
         viewModel.opened(it)
-        onOpen(it)
+        onOpen(it, state.readingOrder(it))
     }
     Scaffold(topBar = {
         TopAppBar(
@@ -577,7 +577,7 @@ private fun SourceRow(article: BriefArticle, open: (Long) -> Unit) {
     }
 }
 
-private val Pick.otherSources get() = sources.filter { it.id != lead.id }
+internal val Pick.otherSources get() = sources.filter { it.id != lead.id }
 
 private fun Reason.label() = when (this) {
     Reason.UPDATE -> R.string.brief_update

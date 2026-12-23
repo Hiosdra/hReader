@@ -33,9 +33,11 @@ internal class ArticleSyncCoordinator(
     suspend fun run(
         forceFullSync: Boolean,
         ownerKey: String,
+        onStart: suspend (SyncCheckpoint) -> Unit = {},
         onPage: suspend (entries: List<Entry>, runId: String) -> ArticleSyncStats
     ): ArticleSyncRunResult {
         val checkpoint = selectRun(forceFullSync, ownerKey)
+        onStart(checkpoint)
         val runId = checkNotNull(checkpoint.runId)
         val useIncremental = checkpoint.mode == SyncCheckpointMode.INCREMENTAL
         var stats = ArticleSyncStats()

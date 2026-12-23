@@ -3,6 +3,7 @@ package com.hiosdra.hreader.bootstrap.di
 import com.hiosdra.hreader.adapter.persistence.FeedContentAdvisor
 import com.hiosdra.hreader.adapter.ai.gemma.GemmaBriefWriter
 import com.hiosdra.hreader.adapter.persistence.BriefingRepository
+import com.hiosdra.hreader.core.application.port.out.FeedBackend
 import com.hiosdra.hreader.core.application.port.out.BriefWriter
 import com.hiosdra.hreader.core.application.port.out.BriefingSource
 import com.hiosdra.hreader.core.application.usecase.briefing.BriefingUseCase
@@ -521,6 +522,7 @@ val appModule = module {
             aiModels = get<AiModelCatalog>(),
             syncHealth = get<SyncHealthStore>(),
             sync = get<SyncRequester>(),
+            backend = get<FeedBackend>(),
             network = get<NetworkStatus>()
         )
     }
