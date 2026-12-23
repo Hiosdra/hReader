@@ -50,7 +50,6 @@
     <string name="main_all_articles">모든 기사</string>
     <string name="main_feeds">피드</string>
     <string name="main_close_search">검색 닫기</string>
-    <string name="main_show_all_articles">모든 기사 표시</string>
     <string name="main_unread_only">읽지 않은 항목만</string>
     <string name="main_show_read_articles">읽은 기사 표시(%1$d)</string>
     <string name="main_title_with_unread_count">%1$s  •  %2$d</string>
@@ -59,7 +58,6 @@
     <string name="main_clear_search">검색 지우기</string>
     <plurals name="main_mark_articles_read"><item quantity="other">기사 %1$d개를 읽음으로 표시</item></plurals>
     <string name="main_could_not_read_stored_articles">저장된 기사를 읽을 수 없습니다</string>
-    <string name="main_offline_refresh">오프라인입니다. 새로고침하려면 네트워크에 연결하세요.</string>
     <string name="main_nothing_matches_search">검색 결과가 없습니다</string>
     <string name="main_no_articles">아직 기사가 없습니다</string>
     <string name="main_no_feed_articles">이 피드에 기사가 없습니다</string>
@@ -174,7 +172,6 @@
     <string name="article_share_image">이미지 공유</string>
     <string name="article_copied">복사됨</string>
     <string name="article_image_downloaded">이미지를 다운로드했습니다</string>
-    <string name="article_downloading">다운로드 중</string>
     <string name="article_download_failed">다운로드를 시작할 수 없습니다</string>
     <string name="article_image">이미지</string>
     <string name="article_link">링크</string>
@@ -213,7 +210,6 @@
     <string name="feeds_details">피드 세부정보</string>
     <string name="feeds_not_found">피드를 찾을 수 없습니다.</string>
     <string name="feeds_detail_title">피드 세부정보</string>
-    <string name="feeds_label_value">%1$s: %2$s</string>
     <string name="feeds_site_url">사이트 URL</string>
     <string name="feeds_feed_url">피드 URL</string>
     <string name="feeds_preload_ai_overview">AI 요약 미리 생성</string>
@@ -279,7 +275,6 @@
     <string name="licenses_load_error">이 문서를 불러올 수 없습니다.</string>
     <string name="settings_rss_server">RSS 서버</string>
     <string name="settings_sync">동기화</string>
-    <string name="settings_offline_reading">오프라인 읽기</string>
     <string name="settings_reading_experience">읽기 환경</string>
     <string name="settings_bionic_reading">바이오닉 리딩</string>
     <string name="settings_state_enabled">켜짐</string>
@@ -291,8 +286,6 @@
     <string name="settings_rating_meaning">신호 읽는 방법:</string>
     <string name="settings_rating_values">• 강한 신호: 출처와 근거가 있고 균형 잡힘\n• 혼합 신호: 의존하기 전에 확인\n• 약한 신호: 선정적이거나 근거 없는 주장</string>
     <string name="settings_credibility_disclaimer">이는 기사 텍스트에 대한 AI의 인상이며 사실 확인이 아닙니다. 모델은 웹을 탐색하거나 주장을 검증할 수 없습니다. 로컬 모델은 기사를 기기에 보관하고, OpenRouter는 선택한 제공업체로 보내 다시 분석할 때까지 결과를 캐시합니다.</string>
-    <string name="ai_backend_summary_label">백엔드</string>
-    <string name="article_ai_on_device_processing">온디바이스 AI — 모델이 준비되면 기사 텍스트가 기기에 남고 오프라인으로 작동합니다.</string>
     <string name="article_ai_cloud_summary_privacy">기사 텍스트는 확인 후 전송됩니다.</string>
     <string name="article_ai_cloud_confirmation_title">기사 텍스트를 클라우드 AI로 보낼까요?</string>
     <string name="article_ai_cloud_summary_confirmation">간단한 개요를 만들기 위해 기사 텍스트가 이 기기를 떠나 선택한 OpenRouter 제공업체로 전송됩니다. 계속할까요?</string>
@@ -497,7 +490,6 @@
     <string name="tts_changes_next_start">변경 사항은 다음 읽기 시작 시 적용됩니다.</string>
     <string name="tts_reset_settings">음성 설정 재설정</string>
     <string name="tts_setting_value">%1$s · %2$s</string>
-    <string name="tts_integer_value">%1$s · %2$d</string>
     <string name="tts_decrease">−</string>
     <string name="tts_increase">+</string>
     <string name="tts_no_article_text">소리 내어 읽을 기사 텍스트가 없습니다.</string>
@@ -567,36 +559,22 @@
     <string name="main_scope_unread">읽지 않음</string>
     <string name="main_scope_all">전체</string>
     <string name="main_scope_search">검색: %1$s</string>
-    <string name="main_clear_filters">필터 지우기</string>
-    <string name="main_no_unread_articles">이 범위에 읽지 않은 기사가 없습니다</string>
     <string name="main_all_caught_up">모두 확인했습니다</string>
     <string name="main_all_caught_up_message">지금은 새로운 기사가 없습니다. 다음 동기화 후 새 기사가 여기에 표시됩니다.</string>
     <string name="main_show_all_from_empty">모든 기사 보기</string>
     <string name="main_syncing_first_time">첫 동기화가 진행 중입니다. 다운로드가 완료되면 기사가 여기에 표시됩니다.</string>
     <string name="onboarding_optional_settings">선택 설정</string>
     <string name="onboarding_optional_settings_summary">AI 요약은 나중에 설정할 수 있습니다</string>
-    <string name="settings_group_reading_summary">텍스트 표시, 음성 및 링크 옵션</string>
-    <string name="settings_group_ai_summary">클라우드 요약 및 신뢰도 신호</string>
-    <string name="settings_group_local_ai_summary">선택적 온디바이스 모델 및 다운로드 제어</string>
-    <string name="settings_group_privacy_summary">오류 보고서, 성능 데이터 및 로컬 캐시</string>
     <string name="settings_group_expand">섹션 펼치기</string>
     <string name="settings_group_collapse">섹션 접기</string>
     <string name="settings_group_expanded">펼침</string>
     <string name="settings_group_collapsed">접힘</string>
     <string name="settings_operation_article_reconciliation">기사 조정</string>
     <string name="settings_network_metrics">네트워크: 요청 %1$d개, 오류 %2$d개, 전송 %3$dB, %4$dB/s, 평균 %5$dms, 최대 동시 실행 %6$d개.</string>
-    <string name="main_travel_mode">여행 모드</string>
     <string name="offline_download_partial">오프라인 항목 %1$d개가 아직 완전하지 않습니다. 누락된 항목을 채우려면 다시 시도하세요.</string>
     <string name="travel_mode_title">여행 모드</string>
     <string name="travel_mode_download_options">다운로드 옵션</string>
     <string name="travel_mode_download_details">다운로드 세부정보</string>
-    <string name="travel_mode_presets">보관할 항목 선택</string>
-    <string name="travel_mode_presets_description">이 프리셋은 기존 오프라인 대상을 사용합니다. 읽지 않은 글을 먼저 받고, 선택한 총 개수에 도달할 때까지 최근에 읽은 글을 추가합니다.</string>
-    <string name="travel_mode_preset_unread">읽지 않은 항목만</string>
-    <string name="travel_mode_preset_200">최대 200개</string>
-    <string name="travel_mode_preset_500">최대 500개</string>
-    <string name="travel_mode_preset_1000">최대 1,000개</string>
-    <string name="travel_mode_unavailable_selection">현재 오프라인 대상 계약에서는 별표 표시 및 선택한 피드 프리셋을 사용할 수 없으므로 이 화면에서 제공하지 않습니다.</string>
     <string name="travel_mode_estimate_title">시작하기 전에</string>
     <string name="travel_mode_estimate_network">예상 추가 네트워크 사용량: %1$s</string>
     <string name="travel_mode_estimate_storage">예상 추가 저장공간: %1$s</string>
@@ -611,7 +589,6 @@
     <string name="travel_mode_offline_required">다운로드를 준비하려면 설정된 서버 네트워크에 연결하세요. 이미 저장된 콘텐츠는 오프라인에서도 읽을 수 있습니다.</string>
     <string name="travel_mode_snapshot_title">저장된 페이지는 정적인 스냅샷입니다</string>
     <string name="travel_mode_snapshot_description">JavaScript, 로그인 또는 쿠키, 페이월, 양식, 실시간 업데이트, 삽입된 프레임 및 스트리밍 미디어는 오프라인에서 작동하지 않을 수 있습니다. 외부 링크는 링크로 유지되며, 리더는 오프라인에서 제한 없는 네트워크 로딩을 몰래 활성화하지 않습니다.</string>
-    <string name="travel_mode_advanced">고급 오프라인 제어</string>
     <string name="secret_configured">구성됨</string>
     <string name="secret_not_configured">구성되지 않음</string>
     <string name="secret_editor_placeholder">비밀 값 입력</string>
@@ -634,4 +611,6 @@
     <string name="licenses_document_libraries">라이브러리</string>
     <string name="licenses_document_models">모델</string>
     <string name="licenses_document_voices">음성</string>
+    <string name="article_no_longer_available">이 글은 더 이상 기기에 저장되어 있지 않습니다. 목록으로 돌아가 다른 글을 선택하세요.</string>
+    <string name="sync_health_stage_status_upload">읽음 상태 전송</string>
 </resources>

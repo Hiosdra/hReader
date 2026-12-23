@@ -50,7 +50,6 @@
     <string name="main_all_articles">Tüm makaleler</string>
     <string name="main_feeds">Akışlar</string>
     <string name="main_close_search">Aramayı kapat</string>
-    <string name="main_show_all_articles">Tüm makaleleri göster</string>
     <string name="main_unread_only">Yalnızca okunmamış</string>
     <string name="main_show_read_articles">Okunmuş makaleleri göster (%1$d)</string>
     <string name="main_title_with_unread_count">%1$s  •  %2$d</string>
@@ -59,7 +58,6 @@
     <string name="main_clear_search">Aramayı temizle</string>
     <plurals name="main_mark_articles_read"><item quantity="one">%1$d makaleyi okundu olarak işaretle</item><item quantity="other">%1$d makaleyi okundu olarak işaretle</item></plurals>
     <string name="main_could_not_read_stored_articles">Kayıtlı makaleler okunamadı</string>
-    <string name="main_offline_refresh">Çevrimdışısınız — yenilemek için bir ağa bağlanın.</string>
     <string name="main_nothing_matches_search">Bu aramayla eşleşen bir şey yok</string>
     <string name="main_no_articles">Henüz makale yok</string>
     <string name="main_no_feed_articles">Bu akışta makale yok</string>
@@ -174,7 +172,6 @@
     <string name="article_share_image">Görseli paylaş</string>
     <string name="article_copied">Kopyalandı</string>
     <string name="article_image_downloaded">Görsel indirildi</string>
-    <string name="article_downloading">İndiriliyor</string>
     <string name="article_download_failed">İndirme başlatılamadı</string>
     <string name="article_image">Görsel</string>
     <string name="article_link">Bağlantı</string>
@@ -213,7 +210,6 @@
     <string name="feeds_details">Akış ayrıntıları</string>
     <string name="feeds_not_found">Akış bulunamadı.</string>
     <string name="feeds_detail_title">Akış ayrıntıları</string>
-    <string name="feeds_label_value">%1$s: %2$s</string>
     <string name="feeds_site_url">Site URL’si</string>
     <string name="feeds_feed_url">Akış URL’si</string>
     <string name="feeds_preload_ai_overview">Yapay zekâ özetlerini önceden yükle</string>
@@ -279,7 +275,6 @@
     <string name="licenses_load_error">Bu belge yüklenemedi.</string>
     <string name="settings_rss_server">RSS sunucusu</string>
     <string name="settings_sync">Senkronizasyon</string>
-    <string name="settings_offline_reading">Çevrimdışı okuma</string>
     <string name="settings_reading_experience">Okuma deneyimi</string>
     <string name="settings_bionic_reading">Biyonik okuma</string>
     <string name="settings_state_enabled">Açık</string>
@@ -291,8 +286,6 @@
     <string name="settings_rating_meaning">İşaretleri okuma:</string>
     <string name="settings_rating_values">• Güçlü işaretler: kaynaklı, kanıtlı, dengeli\n• Karışık işaretler: güvenmeden önce doğrula\n• Zayıf işaretler: sansasyonel veya desteksiz iddialar</string>
     <string name="settings_credibility_disclaimer">Bu, makale metnine dair yapay zekâ izlenimidir; doğrulama değildir. Model web’de gezemez veya iddiaları doğrulayamaz. Yerel modeller makaleyi cihazda tutar; OpenRouter seçilen sağlayıcıya gönderir ve sonucu yeniden analize kadar önbelleğe alır.</string>
-    <string name="ai_backend_summary_label">Yerel arka uç</string>
-    <string name="article_ai_on_device_processing">Cihaz içi AI — model hazır olduğunda makale metni bu cihazda kalır ve çevrimdışı çalışır.</string>
     <string name="article_ai_cloud_summary_privacy">Makale metni onayınızdan sonra gönderilir.</string>
     <string name="article_ai_cloud_confirmation_title">Makale metni bulut AI’ya gönderilsin mi?</string>
     <string name="article_ai_cloud_summary_confirmation">Kısa bir genel bakış oluşturmak için makale metni bu cihazdan ayrılıp seçilen OpenRouter sağlayıcısına gönderilecek. Devam edilsin mi?</string>
@@ -501,7 +494,6 @@
     <string name="tts_changes_next_start">Değişiklikler bir sonraki sesli okuma başlangıcında uygulanır.</string>
     <string name="tts_reset_settings">Ses ayarlarını sıfırla</string>
     <string name="tts_setting_value">%1$s · %2$s</string>
-    <string name="tts_integer_value">%1$s · %2$d</string>
     <string name="tts_decrease">−</string>
     <string name="tts_increase">+</string>
     <string name="tts_no_article_text">Sesli okunacak makale metni yok.</string>
@@ -571,36 +563,22 @@
     <string name="main_scope_unread">Okunmamış</string>
     <string name="main_scope_all">Tümü</string>
     <string name="main_scope_search">Arama: %1$s</string>
-    <string name="main_clear_filters">Filtreleri temizle</string>
-    <string name="main_no_unread_articles">Bu kapsamda okunmamış makale yok</string>
     <string name="main_all_caught_up">Hepsini okudunuz</string>
     <string name="main_all_caught_up_message">Şu anda yeni bir şey yok. Yeni makaleler bir sonraki senkronizasyondan sonra burada görünecek.</string>
     <string name="main_show_all_from_empty">Tüm makaleleri göster</string>
     <string name="main_syncing_first_time">İlk senkronizasyon çalışıyor. Makaleler indirildikçe burada görünecek.</string>
     <string name="onboarding_optional_settings">İsteğe bağlı ayarlar</string>
     <string name="onboarding_optional_settings_summary">Yapay zekâ özetleri daha sonra ayarlanabilir</string>
-    <string name="settings_group_reading_summary">Metin görünümü, ses ve bağlantı seçenekleri</string>
-    <string name="settings_group_ai_summary">Bulut özetleri ve güvenilirlik sinyalleri</string>
-    <string name="settings_group_local_ai_summary">İsteğe bağlı cihaz içi model ve indirme denetimleri</string>
-    <string name="settings_group_privacy_summary">Hata raporları, performans verileri ve yerel önbellek</string>
     <string name="settings_group_expand">Bölümü genişlet</string>
     <string name="settings_group_collapse">Bölümü daralt</string>
     <string name="settings_group_expanded">Genişletildi</string>
     <string name="settings_group_collapsed">Daraltıldı</string>
     <string name="settings_operation_article_reconciliation">Makale uzlaştırma</string>
     <string name="settings_network_metrics">Ağ: %1$d istek, %2$d hata, %3$d B aktarıldı, %4$d B/sn, ortalama %5$d ms, en fazla %6$d eşzamanlı.</string>
-    <string name="main_travel_mode">Seyahat modu</string>
     <string name="offline_download_partial">%1$d çevrimdışı öğe hâlâ eksik. Eksikleri tamamlamak için tekrar deneyin.</string>
     <string name="travel_mode_title">Seyahat modu</string>
     <string name="travel_mode_download_options">İndirme seçenekleri</string>
     <string name="travel_mode_download_details">İndirme ayrıntıları</string>
-    <string name="travel_mode_presets">Nelerin saklanacağını seçin</string>
-    <string name="travel_mode_presets_description">Bu hazır ayarlar mevcut çevrimdışı hedefi kullanır: önce okunmamış makaleler, ardından seçilen toplam sayıya ulaşılana kadar yakın zamanda okunan makaleler.</string>
-    <string name="travel_mode_preset_unread">Yalnızca okunmamışlar</string>
-    <string name="travel_mode_preset_200">En fazla 200</string>
-    <string name="travel_mode_preset_500">En fazla 500</string>
-    <string name="travel_mode_preset_1000">En fazla 1.000</string>
-    <string name="travel_mode_unavailable_selection">Yıldızlı ve seçili akış hazır ayarları mevcut çevrimdışı hedef sözleşmesinde kullanılamıyor; bu nedenle bu ekran bunları sunuyormuş gibi davranmaz.</string>
     <string name="travel_mode_estimate_title">Başlamadan önce</string>
     <string name="travel_mode_estimate_network">Yaklaşık ek ağ kullanımı: %1$s</string>
     <string name="travel_mode_estimate_storage">Yaklaşık ek depolama: %1$s</string>
@@ -615,7 +593,6 @@
     <string name="travel_mode_offline_required">İndirmeleri hazırlamak için yapılandırılmış sunucu ağına bağlanın. Daha önce kaydedilen içerikler çevrimdışı okunabilir.</string>
     <string name="travel_mode_snapshot_title">Kaydedilmiş sayfalar statik anlık görüntülerdir</string>
     <string name="travel_mode_snapshot_description">JavaScript, giriş veya çerezler, ödeme duvarları, formlar, canlı güncellemeler, gömülü çerçeveler ve akış medyası çevrimdışı çalışmayabilir. Harici bağlantılar bağlantı olarak kalır; okuyucu çevrimdışıyken sınırsız ağ yüklemesini gizlice etkinleştirmez.</string>
-    <string name="travel_mode_advanced">Gelişmiş çevrimdışı denetimleri</string>
     <string name="secret_configured">Yapılandırıldı</string>
     <string name="secret_not_configured">Yapılandırılmadı</string>
     <string name="secret_editor_placeholder">Gizli değeri girin</string>
@@ -638,4 +615,6 @@
     <string name="licenses_document_libraries">Kitaplıklar</string>
     <string name="licenses_document_models">Modeller</string>
     <string name="licenses_document_voices">Sesler</string>
+    <string name="article_no_longer_available">Bu makale artık cihazda kayıtlı değil. Listeye dönüp başka bir makale seçin.</string>
+    <string name="sync_health_stage_status_upload">okundu durumunun gönderilmesi</string>
 </resources>

@@ -50,7 +50,6 @@
     <string name="main_all_articles">Todos os artigos</string>
     <string name="main_feeds">Feeds</string>
     <string name="main_close_search">Fechar pesquisa</string>
-    <string name="main_show_all_articles">Mostrar todos os artigos</string>
     <string name="main_unread_only">Somente não lidos</string>
     <string name="main_show_read_articles">Mostrar artigos lidos (%1$d)</string>
     <string name="main_title_with_unread_count">%1$s  •  %2$d</string>
@@ -59,7 +58,6 @@
     <string name="main_clear_search">Limpar pesquisa</string>
     <plurals name="main_mark_articles_read"><item quantity="one">Marcar %1$d artigo como lido</item><item quantity="many">Marcar %1$d artigos como lidos</item><item quantity="other">Marcar %1$d artigos como lidos</item></plurals>
     <string name="main_could_not_read_stored_articles">Não foi possível ler os artigos armazenados</string>
-    <string name="main_offline_refresh">Offline — conecte-se a uma rede para atualizar.</string>
     <string name="main_nothing_matches_search">Nada corresponde a essa pesquisa</string>
     <string name="main_no_articles">Ainda não há artigos</string>
     <string name="main_no_feed_articles">Não há artigos neste feed</string>
@@ -174,7 +172,6 @@
     <string name="article_share_image">Compartilhar imagem</string>
     <string name="article_copied">Copiado</string>
     <string name="article_image_downloaded">Imagem baixada</string>
-    <string name="article_downloading">Baixando</string>
     <string name="article_download_failed">Não foi possível iniciar o download</string>
     <string name="article_image">Imagem</string>
     <string name="article_link">Link</string>
@@ -213,7 +210,6 @@
     <string name="feeds_details">Detalhes do feed</string>
     <string name="feeds_not_found">Feed não encontrado.</string>
     <string name="feeds_detail_title">Detalhes do feed</string>
-    <string name="feeds_label_value">%1$s: %2$s</string>
     <string name="feeds_site_url">URL do site</string>
     <string name="feeds_feed_url">URL do feed</string>
     <string name="feeds_preload_ai_overview">Pré-carregar resumos de IA</string>
@@ -279,7 +275,6 @@
     <string name="licenses_load_error">Não foi possível carregar este documento.</string>
     <string name="settings_rss_server">Servidor RSS</string>
     <string name="settings_sync">Sincronização</string>
-    <string name="settings_offline_reading">Leitura offline</string>
     <string name="settings_reading_experience">Experiência de leitura</string>
     <string name="settings_bionic_reading">Leitura biônica</string>
     <string name="settings_state_enabled">Sim</string>
@@ -291,8 +286,6 @@
     <string name="settings_rating_meaning">Como ler os sinais:</string>
     <string name="settings_rating_values">• Sinais fortes: com fontes, comprovados, equilibrados\n• Sinais mistos: verifique antes de confiar\n• Sinais fracos: afirmações sensacionalistas ou sem apoio</string>
     <string name="settings_credibility_disclaimer">Esta é uma impressão da IA sobre o texto do artigo, não uma checagem de fatos — o modelo não pode navegar na Web nem verificar afirmações. Modelos locais mantêm o artigo no dispositivo; a OpenRouter o envia ao provedor escolhido e mantém o resultado em cache até uma nova análise.</string>
-    <string name="ai_backend_summary_label">Backend local</string>
-    <string name="article_ai_on_device_processing">IA no dispositivo — o texto permanece neste dispositivo e funciona offline quando o modelo está pronto.</string>
     <string name="article_ai_cloud_summary_privacy">O texto do artigo será enviado após sua confirmação.</string>
     <string name="article_ai_cloud_confirmation_title">Enviar o texto do artigo para a IA na nuvem?</string>
     <string name="article_ai_cloud_summary_confirmation">O texto do artigo sairá deste dispositivo e será enviado ao provedor OpenRouter escolhido para gerar uma visão geral rápida. Continuar?</string>
@@ -505,7 +498,6 @@
     <string name="tts_changes_next_start">As alterações serão aplicadas na próxima vez que a leitura iniciar.</string>
     <string name="tts_reset_settings">Redefinir configurações de voz</string>
     <string name="tts_setting_value">%1$s · %2$s</string>
-    <string name="tts_integer_value">%1$s · %2$d</string>
     <string name="tts_decrease">−</string>
     <string name="tts_increase">+</string>
     <string name="tts_no_article_text">Não há texto de artigo para ler em voz alta.</string>
@@ -575,36 +567,22 @@
     <string name="main_scope_unread">Não lidos</string>
     <string name="main_scope_all">Todos</string>
     <string name="main_scope_search">Pesquisa: %1$s</string>
-    <string name="main_clear_filters">Limpar filtros</string>
-    <string name="main_no_unread_articles">Não há artigos não lidos neste escopo</string>
     <string name="main_all_caught_up">Você está em dia</string>
     <string name="main_all_caught_up_message">Nada novo por enquanto. Novos artigos aparecerão aqui após a próxima sincronização.</string>
     <string name="main_show_all_from_empty">Mostrar todos os artigos</string>
     <string name="main_syncing_first_time">A primeira sincronização está em andamento. Os artigos aparecerão aqui assim que forem baixados.</string>
     <string name="onboarding_optional_settings">Configurações opcionais</string>
     <string name="onboarding_optional_settings_summary">Os resumos de IA podem ser configurados depois</string>
-    <string name="settings_group_reading_summary">Exibição de texto, voz e opções de links</string>
-    <string name="settings_group_ai_summary">Resumos na nuvem e sinais de credibilidade</string>
-    <string name="settings_group_local_ai_summary">Modelo opcional no dispositivo e controles de download</string>
-    <string name="settings_group_privacy_summary">Relatórios de erros, dados de desempenho e cache local</string>
     <string name="settings_group_expand">Expandir seção</string>
     <string name="settings_group_collapse">Recolher seção</string>
     <string name="settings_group_expanded">Expandida</string>
     <string name="settings_group_collapsed">Recolhida</string>
     <string name="settings_operation_article_reconciliation">Reconciliação de artigos</string>
     <string name="settings_network_metrics">Rede: %1$d solicitações, %2$d erros, %3$d B transferidos, %4$d B/s, média de %5$d ms, máximo de %6$d simultâneas.</string>
-    <string name="main_travel_mode">Modo viagem</string>
     <string name="offline_download_partial">%1$d itens offline ainda estão incompletos. Tente novamente para preencher as lacunas.</string>
     <string name="travel_mode_title">Modo viagem</string>
     <string name="travel_mode_download_options">Opções de download</string>
     <string name="travel_mode_download_details">Detalhes do download</string>
-    <string name="travel_mode_presets">Escolha o que manter</string>
-    <string name="travel_mode_presets_description">Essas predefinições usam o objetivo offline existente: primeiro os artigos não lidos e depois os artigos lidos mais recentemente até atingir o total escolhido.</string>
-    <string name="travel_mode_preset_unread">Somente não lidos</string>
-    <string name="travel_mode_preset_200">Até 200</string>
-    <string name="travel_mode_preset_500">Até 500</string>
-    <string name="travel_mode_preset_1000">Até 1.000</string>
-    <string name="travel_mode_unavailable_selection">As predefinições de favoritos e feeds selecionados não estão disponíveis no contrato atual do objetivo offline, então esta tela não finge oferecê-las.</string>
     <string name="travel_mode_estimate_title">Antes de começar</string>
     <string name="travel_mode_estimate_network">Rede adicional aproximada: %1$s</string>
     <string name="travel_mode_estimate_storage">Armazenamento adicional aproximado: %1$s</string>
@@ -619,7 +597,6 @@
     <string name="travel_mode_offline_required">Conecte-se à rede do servidor configurado para preparar os downloads. O conteúdo já salvo continua legível offline.</string>
     <string name="travel_mode_snapshot_title">Páginas salvas são instantâneos estáticos</string>
     <string name="travel_mode_snapshot_description">JavaScript, login ou cookies, paywalls, formulários, atualizações ao vivo, frames incorporados e mídia em streaming podem não funcionar offline. Links externos continuam sendo links; o leitor nunca ativa silenciosamente o acesso irrestrito à rede quando está offline.</string>
-    <string name="travel_mode_advanced">Controles offline avançados</string>
     <string name="secret_configured">Configurado</string>
     <string name="secret_not_configured">Não configurado</string>
     <string name="secret_editor_placeholder">Insira o segredo</string>
@@ -642,4 +619,6 @@
     <string name="licenses_document_libraries">Bibliotecas</string>
     <string name="licenses_document_models">Modelos</string>
     <string name="licenses_document_voices">Vozes</string>
+    <string name="article_no_longer_available">Este artigo não está mais salvo no dispositivo. Volte à lista e escolha outro.</string>
+    <string name="sync_health_stage_status_upload">envio do status de leitura</string>
 </resources>

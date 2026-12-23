@@ -50,7 +50,6 @@
     <string name="main_all_articles">Todos los artículos</string>
     <string name="main_feeds">Fuentes</string>
     <string name="main_close_search">Cerrar búsqueda</string>
-    <string name="main_show_all_articles">Mostrar todos los artículos</string>
     <string name="main_unread_only">Solo no leídos</string>
     <string name="main_show_read_articles">Mostrar artículos leídos (%1$d)</string>
     <string name="main_title_with_unread_count">%1$s  •  %2$d</string>
@@ -59,7 +58,6 @@
     <string name="main_clear_search">Borrar búsqueda</string>
     <plurals name="main_mark_articles_read"><item quantity="one">Marcar %1$d artículo como leído</item><item quantity="many">Marcar %1$d artículos como leídos</item><item quantity="other">Marcar %1$d artículos como leídos</item></plurals>
     <string name="main_could_not_read_stored_articles">No se pudieron leer los artículos guardados</string>
-    <string name="main_offline_refresh">Sin conexión — conecta una red para actualizar.</string>
     <string name="main_nothing_matches_search">No hay coincidencias</string>
     <string name="main_no_articles">Aún no hay artículos</string>
     <string name="main_no_feed_articles">No hay artículos para esta fuente</string>
@@ -174,7 +172,6 @@
     <string name="article_share_image">Compartir imagen</string>
     <string name="article_copied">Copiado</string>
     <string name="article_image_downloaded">Imagen descargada</string>
-    <string name="article_downloading">Descargando</string>
     <string name="article_download_failed">No se pudo iniciar la descarga</string>
     <string name="article_image">Imagen</string>
     <string name="article_link">Enlace</string>
@@ -213,7 +210,6 @@
     <string name="feeds_details">Detalles de la fuente</string>
     <string name="feeds_not_found">Fuente no encontrada.</string>
     <string name="feeds_detail_title">Detalles de la fuente</string>
-    <string name="feeds_label_value">%1$s: %2$s</string>
     <string name="feeds_site_url">URL del sitio</string>
     <string name="feeds_feed_url">URL de la fuente</string>
     <string name="feeds_preload_ai_overview">Precargar resúmenes de IA</string>
@@ -279,7 +275,6 @@
     <string name="licenses_load_error">No se pudo cargar este documento.</string>
     <string name="settings_rss_server">Servidor RSS</string>
     <string name="settings_sync">Sincronización</string>
-    <string name="settings_offline_reading">Lectura sin conexión</string>
     <string name="settings_reading_experience">Experiencia de lectura</string>
     <string name="settings_bionic_reading">Lectura biónica</string>
     <string name="settings_state_enabled">Sí</string>
@@ -293,8 +288,6 @@
 • Señales mixtas: verifica antes de confiar
 • Señales débiles: afirmaciones sensacionalistas o sin apoyo</string>
     <string name="settings_credibility_disclaimer">Es una impresión de IA del texto, no una verificación de hechos — el modelo no puede navegar por la web ni comprobar afirmaciones. Los modelos locales conservan el artículo en el dispositivo; OpenRouter lo envía al proveedor elegido y guarda el resultado hasta volver a analizarlo.</string>
-    <string name="ai_backend_summary_label">Motor local</string>
-    <string name="article_ai_on_device_processing">IA en el dispositivo — el texto permanece aquí y funciona sin conexión cuando el modelo está listo.</string>
     <string name="article_ai_cloud_summary_privacy">El texto del artículo se envía tras tu confirmación.</string>
     <string name="article_ai_cloud_confirmation_title">¿Enviar el texto del artículo a la IA en la nube?</string>
     <string name="article_ai_cloud_summary_confirmation">El texto saldrá de este dispositivo y se enviará al proveedor de OpenRouter seleccionado para generar un resumen breve. ¿Continuar?</string>
@@ -508,7 +501,6 @@ Sincroniza artículos para ver las métricas.</string>
     <string name="tts_changes_next_start">Los cambios se aplicarán la próxima vez que empiece la lectura.</string>
     <string name="tts_reset_settings">Restablecer ajustes de voz</string>
     <string name="tts_setting_value">%1$s · %2$s</string>
-    <string name="tts_integer_value">%1$s · %2$d</string>
     <string name="tts_decrease">−</string>
     <string name="tts_increase">+</string>
     <string name="tts_no_article_text">No hay texto del artículo para leer.</string>
@@ -578,36 +570,22 @@ Sincroniza artículos para ver las métricas.</string>
     <string name="main_scope_unread">No leídos</string>
     <string name="main_scope_all">Todos</string>
     <string name="main_scope_search">Búsqueda: %1$s</string>
-    <string name="main_clear_filters">Borrar filtros</string>
-    <string name="main_no_unread_articles">No hay artículos sin leer en este ámbito</string>
     <string name="main_all_caught_up">Estás al día</string>
     <string name="main_all_caught_up_message">No hay nada nuevo por ahora. Los nuevos artículos aparecerán aquí después de la próxima sincronización.</string>
     <string name="main_show_all_from_empty">Mostrar todos los artículos</string>
     <string name="main_syncing_first_time">La primera sincronización está en curso. Los artículos aparecerán aquí en cuanto se descarguen.</string>
     <string name="onboarding_optional_settings">Ajustes opcionales</string>
     <string name="onboarding_optional_settings_summary">Los resúmenes de IA se pueden configurar más tarde</string>
-    <string name="settings_group_reading_summary">Visualización del texto, voz y opciones de enlaces</string>
-    <string name="settings_group_ai_summary">Resúmenes en la nube y señales de credibilidad</string>
-    <string name="settings_group_local_ai_summary">Modelo opcional en el dispositivo y controles de descarga</string>
-    <string name="settings_group_privacy_summary">Informes de errores, datos de rendimiento y caché local</string>
     <string name="settings_group_expand">Expandir sección</string>
     <string name="settings_group_collapse">Contraer sección</string>
     <string name="settings_group_expanded">Expandida</string>
     <string name="settings_group_collapsed">Contraída</string>
     <string name="settings_operation_article_reconciliation">Conciliación de artículos</string>
     <string name="settings_network_metrics">Red: %1$d solicitudes, %2$d errores, %3$d B transferidos, %4$d B/s, media %5$d ms, máximo %6$d simultáneas.</string>
-    <string name="main_travel_mode">Modo viaje</string>
     <string name="offline_download_partial">Aún faltan %1$d elementos sin conexión. Reintenta para completar los faltantes.</string>
     <string name="travel_mode_title">Modo viaje</string>
     <string name="travel_mode_download_options">Opciones de descarga</string>
     <string name="travel_mode_download_details">Detalles de descarga</string>
-    <string name="travel_mode_presets">Elige qué conservar</string>
-    <string name="travel_mode_presets_description">Estos ajustes usan el objetivo sin conexión existente: primero los artículos no leídos y después los leídos más recientes hasta alcanzar el total elegido.</string>
-    <string name="travel_mode_preset_unread">Solo no leídos</string>
-    <string name="travel_mode_preset_200">Hasta 200</string>
-    <string name="travel_mode_preset_500">Hasta 500</string>
-    <string name="travel_mode_preset_1000">Hasta 1.000</string>
-    <string name="travel_mode_unavailable_selection">Los ajustes para destacados y feeds seleccionados no están disponibles en el contrato actual del objetivo sin conexión, así que esta pantalla no finge ofrecerlos.</string>
     <string name="travel_mode_estimate_title">Antes de empezar</string>
     <string name="travel_mode_estimate_network">Red adicional aproximada: %1$s</string>
     <string name="travel_mode_estimate_storage">Almacenamiento adicional aproximado: %1$s</string>
@@ -622,7 +600,6 @@ Sincroniza artículos para ver las métricas.</string>
     <string name="travel_mode_offline_required">Conéctate a la red del servidor configurado para preparar las descargas. El contenido guardado seguirá disponible sin conexión.</string>
     <string name="travel_mode_snapshot_title">Las páginas guardadas son instantáneas estáticas</string>
     <string name="travel_mode_snapshot_description">Es posible que JavaScript, el inicio de sesión o las cookies, los muros de pago, los formularios, las actualizaciones en directo, los marcos incrustados y el contenido multimedia en streaming no funcionen sin conexión. Los enlaces externos siguen siendo enlaces; el lector nunca activa silenciosamente un acceso de red sin restricciones mientras estás sin conexión.</string>
-    <string name="travel_mode_advanced">Controles sin conexión avanzados</string>
     <string name="secret_configured">Configurado</string>
     <string name="secret_not_configured">Sin configurar</string>
     <string name="secret_editor_placeholder">Introduce el secreto</string>
@@ -645,4 +622,6 @@ Sincroniza artículos para ver las métricas.</string>
     <string name="licenses_document_libraries">Bibliotecas</string>
     <string name="licenses_document_models">Modelos</string>
     <string name="licenses_document_voices">Voces</string>
+    <string name="article_no_longer_available">Este artículo ya no está guardado en el dispositivo. Vuelve a la lista y elige otro.</string>
+    <string name="sync_health_stage_status_upload">envío del estado de lectura</string>
 </resources>
