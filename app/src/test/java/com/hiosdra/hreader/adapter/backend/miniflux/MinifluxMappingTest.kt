@@ -11,6 +11,8 @@ import com.hiosdra.hreader.adapter.backend.miniflux.dto.MinifluxEnclosure
 import com.hiosdra.hreader.adapter.backend.miniflux.dto.MinifluxEntriesResponse
 import com.hiosdra.hreader.adapter.backend.miniflux.dto.MinifluxEntry
 import com.hiosdra.hreader.adapter.backend.miniflux.dto.MinifluxFeed
+import com.hiosdra.hreader.adapter.backend.miniflux.dto.MinifluxFeedIcon
+import com.hiosdra.hreader.adapter.backend.miniflux.dto.MinifluxIcon
 import com.hiosdra.hreader.core.application.exception.IncompleteSyncException
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -31,6 +33,22 @@ class MinifluxMappingTest {
             listOf(FeedContentMode.FULL_ARTICLE, FeedContentMode.AUTOMATIC),
             MinifluxBackend(api).getFeeds().map { it.contentMode }
         )
+    }
+
+    @Test
+    fun `icons are taken from the server that stores them`() = runBlocking {
+        val api = mockk<MinifluxApiService>()
+        coEvery { api.getFeeds() } returns listOf(
+            MinifluxFeed(id = 1, icon = MinifluxFeedIcon(iconId = 7)),
+            MinifluxFeed(id = 2, icon = MinifluxFeedIcon(iconId = 0)),
+            MinifluxFeed(id = 3)
+        )
+        coEvery { api.getIcon(7) } returns MinifluxIcon(data = "image/png;base64,AQID")
+        val backend = MinifluxBackend(api)
+
+        assertEquals(mapOf(1L to "7"), backend.getFeedIconSources())
+        assertEquals(listOf<Byte>(1, 2, 3), backend.fetchFeedIcon("7")?.toList())
+        assertNull(decodeIconData("not an icon"))
     }
 
     @Test

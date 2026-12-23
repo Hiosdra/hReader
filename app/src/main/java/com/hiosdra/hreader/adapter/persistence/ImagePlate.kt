@@ -4,7 +4,6 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Canvas
 import android.graphics.Color
-import com.hiosdra.hreader.core.application.port.out.PLATED_IMAGE_SUFFIX
 import java.io.File
 
 internal const val IMAGE_PLATE_COLOR = 0xFFF4F1EA.toInt()

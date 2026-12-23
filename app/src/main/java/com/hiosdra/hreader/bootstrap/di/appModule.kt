@@ -18,7 +18,10 @@ import com.hiosdra.hreader.adapter.ai.embedding.EmbeddingGemmaEmbedder
 import com.hiosdra.hreader.core.application.port.out.StoryStore
 import com.hiosdra.hreader.core.application.port.out.TextEmbedder
 import com.hiosdra.hreader.core.application.usecase.story.StoryGroupingUseCase
+import com.hiosdra.hreader.entrypoint.worker.FeedIconWorker
 import com.hiosdra.hreader.entrypoint.worker.StoryGroupingWorker
+import com.hiosdra.hreader.adapter.persistence.FeedIconRepository
+import com.hiosdra.hreader.core.application.port.out.FeedIconStore
 import com.hiosdra.hreader.adapter.preferences.CurationPreferencesStore
 import com.hiosdra.hreader.core.application.port.out.CurationArticleSource
 import com.hiosdra.hreader.core.application.port.out.CurationAssistant
@@ -126,7 +129,6 @@ import com.hiosdra.hreader.core.application.port.out.ArticleRetentionStore
 import com.hiosdra.hreader.core.application.port.out.ArticleSyncStore
 import com.hiosdra.hreader.core.application.port.out.ArticleTtsPlayer
 import com.hiosdra.hreader.core.application.port.out.ArticleTtsPlaybackServiceControl
-import com.hiosdra.hreader.core.application.port.out.BackendIdentity
 import com.hiosdra.hreader.core.application.port.out.BackendPreferences
 import com.hiosdra.hreader.core.application.port.out.BackendSessionStore
 import com.hiosdra.hreader.core.application.port.out.CacheStore
@@ -348,7 +350,16 @@ val appModule = module {
             db = get(),
             imagesDir = File(androidApplication().filesDir, "article_images"),
             pagesDir = File(androidApplication().filesDir, "article_pages"),
-            maintenance = get()
+            maintenance = get(),
+            feedIcons = get()
+        )
+    }
+    single<FeedIconStore> {
+        FeedIconRepository(
+            directory = File(androidApplication().filesDir, "feed_icons"),
+            feeds = get(),
+            backend = get(),
+            scope = get(named("applicationScope"))
         )
     }
     single { CacheMaintenanceRepository(get(), get(), get(), get(), get(), get(), get()) }
@@ -544,6 +555,7 @@ val appModule = module {
     worker { GemmaModelDownloadWorker(get(), get(), get(), get()) }
     worker { FeedCurationWorker(get(), get(), get()) }
     worker { StoryGroupingWorker(get(), get(), get()) }
+    worker { FeedIconWorker(get(), get(), get()) }
     viewModel { CurationViewModel(get()) }
     viewModel { MainViewModel(get(), get(), get(), get()) }
     viewModel { FeedsViewModel(get(), get<SyncHealthUseCase>().observeSyncActivity()) }

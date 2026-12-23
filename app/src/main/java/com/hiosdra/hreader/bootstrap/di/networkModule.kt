@@ -39,7 +39,6 @@ import com.hiosdra.hreader.core.application.port.out.GemmaModelLifecycle
 import com.hiosdra.hreader.core.application.port.out.BackendIdentity
 import com.hiosdra.hreader.core.application.port.out.BackendSessionStore
 import com.hiosdra.hreader.core.application.port.out.FeedBackend
-import com.hiosdra.hreader.core.application.port.out.RemoteResourcePolicy
 import com.hiosdra.hreader.core.application.sync.SyncMode
 import com.squareup.moshi.Moshi
 import com.squareup.moshi.kotlin.reflect.KotlinJsonAdapterFactory
@@ -132,7 +131,7 @@ val networkModule = module {
 
     single { FeedDiscoveryService(get()) }
 
-    single<FeedBackend>(named(FRESHRSS_RETROFIT)) { FreshRssBackend(get(), get(), get()) }
+    single<FeedBackend>(named(FRESHRSS_RETROFIT)) { FreshRssBackend(get(), get(), get(), get()) }
     single<FeedBackend>(named(MINIFLUX_RETROFIT)) { MinifluxBackend(get()) }
     single<FeedBackend> {
         DelegatingFeedBackend(

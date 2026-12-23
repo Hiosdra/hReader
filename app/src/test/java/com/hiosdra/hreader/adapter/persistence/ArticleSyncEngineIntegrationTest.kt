@@ -3,7 +3,6 @@ package com.hiosdra.hreader.adapter.persistence
 import android.app.Application
 import android.content.Context
 import androidx.room.Room
-import androidx.room.withTransaction
 import com.hiosdra.hreader.adapter.persistence.room.AppDatabase
 import com.hiosdra.hreader.adapter.persistence.room.entity.ArticleEntity
 import com.hiosdra.hreader.adapter.persistence.room.entity.FeedEntity
@@ -31,8 +30,6 @@ import io.mockk.mockk
 import java.time.Instant
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import org.junit.After
@@ -478,6 +475,10 @@ private class TestFeedBackend : FeedBackend {
     }
 
     override suspend fun fetchFullContent(entryId: Long, articleUrl: String?): String? = null
+
+    override suspend fun getFeedIconSources(): Map<Long, String> = emptyMap()
+
+    override suspend fun fetchFeedIcon(source: String): ByteArray? = null
 
     override suspend fun verifyConnection(): Int = 200
 }

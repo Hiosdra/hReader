@@ -20,7 +20,9 @@ internal const val MAX_REMOTE_BODY_BYTES = 100L * 1024L * 1024L
 internal suspend fun OkHttpClient.fetchHtml(
     url: String,
     maxBytes: Long = MAX_REMOTE_BODY_BYTES
-): String = withNetworkRetries {
+): String = fetchBytes(url, maxBytes).toString(UTF_8)
+
+internal suspend fun OkHttpClient.fetchBytes(url: String, maxBytes: Long): ByteArray = withNetworkRetries {
     withContext(Dispatchers.IO) {
         val request = Request.Builder()
             .url(url)
@@ -31,12 +33,15 @@ internal suspend fun OkHttpClient.fetchHtml(
                 throw HttpStatusException(response.code, response.header(RETRY_AFTER_HEADER))
             }
             val body = response.body
-            readBoundedBody(body, maxBytes)
+            readBoundedBytes(body, maxBytes)
         }
     }
 }
 
-internal fun readBoundedBody(body: ResponseBody, maxBytes: Long): String {
+internal fun readBoundedBody(body: ResponseBody, maxBytes: Long): String =
+    readBoundedBytes(body, maxBytes).toString(UTF_8)
+
+internal fun readBoundedBytes(body: ResponseBody, maxBytes: Long): ByteArray {
     require(maxBytes > 0) { "maxBytes must be positive" }
     if (body.contentLength() > maxBytes) {
         throw IOException("Remote response exceeds the ${maxBytes}-byte limit")
@@ -53,5 +58,5 @@ internal fun readBoundedBody(body: ResponseBody, maxBytes: Long): String {
     if (totalBytes > maxBytes) {
         throw IOException("Remote response exceeds the ${maxBytes}-byte limit")
     }
-    return buffer.readByteArray().toString(UTF_8)
+    return buffer.readByteArray()
 }

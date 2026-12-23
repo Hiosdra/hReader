@@ -9,6 +9,8 @@ import com.hiosdra.hreader.core.application.port.out.ENTRIES_PAGE_LIMIT
 import com.hiosdra.hreader.core.application.port.out.EntriesPage
 import com.hiosdra.hreader.core.application.port.out.FeedBackend
 import com.hiosdra.hreader.adapter.backend.common.FeedDiscoveryService
+import com.hiosdra.hreader.adapter.backend.common.ServerConfig
+import com.hiosdra.hreader.adapter.backend.common.fetchBytes
 import com.hiosdra.hreader.adapter.backend.common.fetchHtml
 import com.hiosdra.hreader.adapter.backend.freshrss.dto.StreamContentsResponse
 import com.hiosdra.hreader.adapter.backend.freshrss.dto.StreamEnclosure
@@ -36,11 +38,15 @@ private const val UNSUBSCRIBE_ACTION = "unsubscribe"
 private const val FEED_STREAM_PREFIX = "feed/"
 private const val ITEM_ID_TAG_PREFIX = "tag:google.com,2005:reader/item/"
 private const val WORDS_PER_MINUTE = 250
+private const val ICON_ENDPOINT = "f.php"
+private const val ICON_ENDPOINT_FROM_API = "../../$ICON_ENDPOINT"
+private const val MAX_ICON_BYTES = 1024L * 1024L
 
 class FreshRssBackend(
     private val apiService: FreshRssApiService,
     private val feedDiscoveryService: FeedDiscoveryService,
-    private val httpClient: OkHttpClient
+    private val httpClient: OkHttpClient,
+    private val serverConfig: ServerConfig
 ) : FeedBackend {
 
     override suspend fun getUnreadEntries(limit: Int, cursor: String?): EntriesPage =
@@ -145,6 +151,17 @@ class FreshRssBackend(
         }
     }
 
+    override suspend fun getFeedIconSources(): Map<Long, String> = withRetries {
+        apiService.getSubscriptions(JSON_OUTPUT).subscriptions.mapNotNull { subscription ->
+            subscription.iconUrl?.let(::iconQuery)?.let { streamIdToFeedId(subscription.id) to it }
+        }.toMap()
+    }
+
+    override suspend fun fetchFeedIcon(source: String): ByteArray? =
+        serverConfig.googleReaderBaseUrl()
+            ?.resolve("$ICON_ENDPOINT_FROM_API?$source")
+            ?.let { httpClient.fetchBytes(it.toString(), MAX_ICON_BYTES) }
+
     private suspend fun streamContents(limit: Int, cursor: String?, startTimeSeconds: Long?): EntriesPage =
         apiService.getStreamContents(
             output = JSON_OUTPUT,
@@ -160,6 +177,9 @@ class FreshRssBackend(
 
     private suspend fun writeToken(): String = apiService.getWriteToken().use { it.string().trim() }
 }
+
+internal fun iconQuery(iconUrl: String): String? =
+    iconUrl.substringAfter("$ICON_ENDPOINT?", "").takeIf { it.isNotBlank() }
 
 private val HEX_ITEM_ID = Regex("[0-9a-fA-F]{16}")
 

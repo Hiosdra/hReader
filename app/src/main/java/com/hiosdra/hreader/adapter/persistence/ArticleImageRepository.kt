@@ -20,7 +20,6 @@ import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
 import java.io.File
 import java.net.URI
-import java.nio.charset.StandardCharsets.UTF_8
 import java.time.Instant
 
 internal class ArticleImageRepository(

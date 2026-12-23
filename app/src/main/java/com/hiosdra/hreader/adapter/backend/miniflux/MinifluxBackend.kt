@@ -23,6 +23,7 @@ import com.hiosdra.hreader.adapter.backend.common.withCursorRetries
 import com.hiosdra.hreader.adapter.backend.common.withFeedFailureMapping
 import java.time.Instant
 import java.time.OffsetDateTime
+import java.util.Base64
 
 private const val UNREAD_STATUS = "unread"
 private const val READ_STATUS = "read"
@@ -94,6 +95,16 @@ class MinifluxBackend(private val apiService: MinifluxApiService) : FeedBackend 
     override suspend fun fetchFullContent(entryId: Long, articleUrl: String?): String? =
         withRetries { apiService.fetchOriginalContent(entryId).content.takeIf { it.isNotBlank() } }
 
+    override suspend fun getFeedIconSources(): Map<Long, String> = withRetries {
+        apiService.getFeeds().mapNotNull { feed ->
+            feed.icon?.iconId?.takeIf { it > 0 }?.let { feed.id to it.toString() }
+        }.toMap()
+    }
+
+    override suspend fun fetchFeedIcon(source: String): ByteArray? = withRetries {
+        apiService.getIcon(source.toLong()).data?.let(::decodeIconData)
+    }
+
     private suspend fun fetchFeeds(): List<Feed> = apiService.getFeeds().map { it.toDomain() }
 
     private suspend fun fetchEntries(
@@ -112,6 +123,11 @@ class MinifluxBackend(private val apiService: MinifluxApiService) : FeedBackend 
         ).toEntriesPage(limit)
     }
 }
+
+internal fun decodeIconData(data: String): ByteArray? =
+    runCatching { Base64.getDecoder().decode(data.substringAfter("base64,", "").trim()) }
+        .getOrNull()
+        ?.takeIf { it.isNotEmpty() }
 
 private fun ArticleStatus.toWire(): String = when (this) {
     ArticleStatus.READ -> READ_STATUS

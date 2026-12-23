@@ -34,6 +34,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.hiosdra.hreader.R
+import com.hiosdra.hreader.presentation.components.FeedIcon
 import com.hiosdra.hreader.presentation.components.ReadToggle
 import com.hiosdra.hreader.presentation.theme.HReaderSpacing
 import com.hiosdra.hreader.presentation.theme.Motion
@@ -44,6 +45,7 @@ internal fun ArticleRow(
     onOpen: (Long) -> Unit,
     onCheckedChange: (entryId: Long, checked: Boolean) -> Unit,
     readStateAnimationEnabled: Boolean,
+    showFeed: Boolean,
     modifier: Modifier = Modifier
 ) {
     val checked = entry.isRead
@@ -126,15 +128,19 @@ internal fun ArticleRow(
                                 .clearAndSetSemantics { }
                         )
                         Spacer(modifier = Modifier.width(HReaderSpacing.space2))
-                        Text(
-                            text = entry.feedTitle,
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.primary,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.weight(1f, fill = false)
-                        )
-                        Spacer(modifier = Modifier.width(HReaderSpacing.space2))
+                        if (showFeed) {
+                            FeedIcon(entry.feedId, entry.feedTitle, size = 18.dp)
+                            Spacer(modifier = Modifier.width(HReaderSpacing.space2))
+                            Text(
+                                text = entry.feedTitle,
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.primary,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.weight(1f, fill = false)
+                            )
+                            Spacer(modifier = Modifier.width(HReaderSpacing.space2))
+                        }
                         Text(
                             text = entry.publishedTime,
                             style = MaterialTheme.typography.labelSmall,

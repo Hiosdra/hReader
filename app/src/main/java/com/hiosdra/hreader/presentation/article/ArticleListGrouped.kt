@@ -1,5 +1,7 @@
 package com.hiosdra.hreader.presentation.article
 
+import androidx.compose.foundation.layout.wrapContentSize
+import com.hiosdra.hreader.presentation.components.ReadableWidth
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.PaddingValues
@@ -56,6 +58,7 @@ internal fun ArticleListGrouped(
     onOpen: (Long) -> Unit,
     onCheckedChange: (entryId: Long, checked: Boolean) -> Unit,
     readStateAnimationEnabled: Boolean,
+    showFeed: Boolean,
     contentPadding: PaddingValues = PaddingValues(),
     onImpressions: (Set<Long>) -> Unit = {},
 ) {
@@ -96,11 +99,11 @@ internal fun ArticleListGrouped(
         }
     }
 
-    Box(modifier = modifier.background(MaterialTheme.colorScheme.background)) {
+    ReadableWidth(modifier.background(MaterialTheme.colorScheme.background), contentPadding) { readablePadding ->
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
             state = listState,
-            contentPadding = contentPadding
+            contentPadding = readablePadding
         ) {
             var rangeStart = 0
             separatorIndices.forEach { separatorIndex ->
@@ -112,6 +115,7 @@ internal fun ArticleListGrouped(
                     onOpen = onOpen,
                     onCheckedChange = onCheckedChange,
                     readStateAnimationEnabled = readStateAnimationEnabled,
+                    showFeed = showFeed,
                     timeFormatter = timeFormatter,
                     unknownFeedTitle = unknownFeedTitle
                 )
@@ -132,6 +136,7 @@ internal fun ArticleListGrouped(
                 onOpen = onOpen,
                 onCheckedChange = onCheckedChange,
                 readStateAnimationEnabled = readStateAnimationEnabled,
+                showFeed = showFeed,
                 timeFormatter = timeFormatter,
                 unknownFeedTitle = unknownFeedTitle
             )
@@ -170,7 +175,8 @@ internal fun ArticleListGrouped(
         VerticalScrollbar(
             metrics = scrollbarMetrics,
             modifier = Modifier
-                .align(Alignment.CenterEnd)
+                .fillMaxSize()
+                .wrapContentSize(Alignment.CenterEnd)
                 .padding(end = 2.dp)
         )
     }
@@ -184,6 +190,7 @@ private fun LazyListScope.articleRange(
     onOpen: (Long) -> Unit,
     onCheckedChange: (entryId: Long, checked: Boolean) -> Unit,
     readStateAnimationEnabled: Boolean,
+    showFeed: Boolean,
     timeFormatter: DateTimeFormatter,
     unknownFeedTitle: String
 ) {
@@ -206,6 +213,7 @@ private fun LazyListScope.articleRange(
                 onOpen = onOpen,
                 onCheckedChange = onCheckedChange,
                 readStateAnimationEnabled = readStateAnimationEnabled,
+                showFeed = showFeed,
                 modifier = animatedRow(readStateAnimationEnabled)
             )
 
@@ -236,6 +244,7 @@ private fun ArticleListEntry.toArticleRowModel(
     id = id,
     title = title,
     preview = preview,
+    feedId = feed.id,
     feedTitle = feed.title.ifBlank { unknownFeedTitle },
     publishedTime = timeFormatter.format(publishedAt),
     isRead = isRead,

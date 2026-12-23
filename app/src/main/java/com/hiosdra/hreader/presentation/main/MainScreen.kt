@@ -242,9 +242,7 @@ internal fun MainScreen(
                     )
                     MainPhase.ARTICLES -> PullToRefreshBox(
                         isRefreshing = uiState.isRefreshing,
-                        onRefresh = {
-                            if (uiState.isOnline) viewModel.refreshFromNetwork()
-                        },
+                        onRefresh = viewModel::refreshFromNetwork,
                         modifier = Modifier.fillMaxSize()
                     ) {
                         ArticleListGrouped(
@@ -265,6 +263,7 @@ internal fun MainScreen(
                             onCheckedChange = viewModel::updateEntryReadStatus,
                             readStateAnimationEnabled = !uiState.isBulkReadStateUpdating &&
                                 uiState.syncState != com.hiosdra.hreader.core.application.sync.SyncOperationState.RUNNING,
+                            showFeed = feedId == null,
                             contentPadding = PaddingValues(bottom = dockHeight + 32.dp),
                             onImpressions = viewModel::recordImpressions,
                         )

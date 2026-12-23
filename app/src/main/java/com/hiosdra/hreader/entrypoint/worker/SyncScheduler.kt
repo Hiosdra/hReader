@@ -55,6 +55,8 @@ private const val SYNC_PIPELINE_WORK = "SyncPipeline"
 private const val MAINTENANCE_WORK = "SyncMaintenance"
 private const val CURATION_WORK = "FeedCuration"
 private const val STORY_GROUPING_WORK = "StoryGrouping"
+private const val FEED_ICON_WORK = "FeedIcons"
+private const val FEED_ICON_DELAY_SECONDS = 20L
 private const val STORY_GROUPING_DELAY_MINUTES = 3L
 private const val CURATION_INTERVAL_HOURS = 3L
 private const val OFFLINE_PREPARATION_TAG = "OfflinePreparation"
@@ -183,6 +185,14 @@ class SyncScheduler(
         workManager.enqueueUniqueWork(STORY_GROUPING_WORK, ExistingWorkPolicy.REPLACE, request)
     }
 
+    private fun enqueueFeedIcons() {
+        val request = OneTimeWorkRequestBuilder<FeedIconWorker>()
+            .setInitialDelay(FEED_ICON_DELAY_SECONDS, TimeUnit.SECONDS)
+            .setConstraints(networkConstraints())
+            .build()
+        workManager.enqueueUniqueWork(FEED_ICON_WORK, ExistingWorkPolicy.REPLACE, request)
+    }
+
     private fun scheduleCuration() {
         val request = PeriodicWorkRequestBuilder<FeedCurationWorker>(CURATION_INTERVAL_HOURS, TimeUnit.HOURS)
             .setConstraints(
@@ -204,6 +214,7 @@ class SyncScheduler(
             prefetchRequest(runId = syncRunId)
         ).then(aiOverviewPreloadRequest()).then(maintenanceRequest()).enqueue()
         enqueueStoryGrouping()
+        enqueueFeedIcons()
     }
 
     override fun request(intent: SyncIntent): SyncOperationId? {
@@ -246,6 +257,7 @@ class SyncScheduler(
         }
         continuation.then(maintenanceRequest()).enqueue()
         enqueueStoryGrouping()
+        enqueueFeedIcons()
         return SyncOperationId(syncWork.id.toString())
     }
 

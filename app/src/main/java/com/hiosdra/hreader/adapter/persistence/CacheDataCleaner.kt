@@ -3,6 +3,7 @@ package com.hiosdra.hreader.adapter.persistence
 import androidx.room.withTransaction
 import com.hiosdra.hreader.adapter.persistence.room.AppDatabase
 import com.hiosdra.hreader.core.application.port.out.CacheMaintenanceStore
+import com.hiosdra.hreader.core.application.port.out.FeedIconStore
 import java.io.File
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -11,9 +12,11 @@ internal class CacheDataCleaner(
     private val db: AppDatabase,
     private val imagesDir: File,
     private val pagesDir: File,
-    private val maintenance: CacheMaintenanceStore? = null
+    private val maintenance: CacheMaintenanceStore? = null,
+    private val feedIcons: FeedIconStore? = null
 ) {
     suspend fun clearAll() {
+        feedIcons?.clear()
         withContext(Dispatchers.IO) {
             imagesDir.listFiles()?.forEach { it.deleteRecursively() }
             pagesDir.listFiles()?.forEach { it.deleteRecursively() }
