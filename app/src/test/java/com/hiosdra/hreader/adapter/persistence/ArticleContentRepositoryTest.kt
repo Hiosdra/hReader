@@ -472,4 +472,41 @@ class ArticleContentRepositoryTest {
         prefetch.await()
         maximum.get()
     }
+
+    private val comic = """<img src="https://example.com/comic.png" title="We never had to learn it."/>"""
+    private val comicPage = "<ul>" + (1..12).joinToString("") {
+        "<li><a href=\"https://example.com/$it\">Archive page $it</a></li>"
+    } + "</ul><img src=\"https://example.com/comic.png\"/>"
+
+    @Test
+    fun `comic from the feed replaces a page made of navigation`() = runBlocking {
+        coEvery { backend.fetchFullContent(entryId, any()) } returns comicPage
+        coEvery { articleDao.getArticlesImmediate(any()) } returns listOf(article(content = comic))
+        coEvery { articleContentDao.getArticleContent(entryId) } returns null
+
+        val result = repository.getArticleContent(entryId, articleUrl)
+
+        assertEquals(ArticleContentSource.FULL, result.source)
+        assertTrue(result.html.contains("We never had to learn it."))
+        assertFalse(result.html.contains("Archive page"))
+    }
+
+    @Test
+    fun `already stored navigation page is repaired without the network`() = runBlocking {
+        coEvery { articleDao.getArticlesImmediate(any()) } returns
+            listOf(article(content = comic, fullContent = comicPage))
+        coEvery { articleContentDao.getArticleContent(entryId) } returns ArticleContent(
+            entryId = entryId,
+            content = comicPage,
+            fetchedAt = Instant.EPOCH,
+            url = articleUrl,
+            source = ArticleContentSource.FULL
+        )
+
+        val result = repository.getArticleContent(entryId, articleUrl)
+
+        assertTrue(result.html.contains("We never had to learn it."))
+        assertFalse(result.html.contains("Archive page"))
+        coVerify(exactly = 0) { backend.fetchFullContent(any(), any()) }
+    }
 }

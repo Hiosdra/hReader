@@ -4,11 +4,15 @@ import android.util.Log
 import com.hiosdra.hreader.adapter.persistence.room.dao.ArticleContentDao
 import com.hiosdra.hreader.adapter.persistence.room.dao.ArticleRecordDao
 import com.hiosdra.hreader.adapter.persistence.room.entity.ArticleContent
+import com.hiosdra.hreader.core.application.content.articlePreviewHtml
+import com.hiosdra.hreader.core.application.content.isMostlyPageNavigation
+import com.hiosdra.hreader.core.application.content.picturePostOrNull
 import com.hiosdra.hreader.core.application.port.out.FeedBackend
 import com.hiosdra.hreader.core.domain.model.ArticleContentDelivery
 import com.hiosdra.hreader.core.domain.model.ArticleContentSource
-import com.hiosdra.hreader.core.application.content.articlePreviewHtml
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 internal sealed interface ArticleContentSelection {
     data class Stored(val content: ArticleContent) : ArticleContentSelection
@@ -29,7 +33,8 @@ internal class ArticleContentReader(
         val stored = articleContentDao.getArticleContent(entryId)
         if (stored != null && stored.url == url && stored.content.isNotBlank()) {
             if (stored.source == ArticleContentSource.FULL) {
-                return ArticleContentSelection.Stored(stored)
+                return picturePostInsteadOf(entryId, stored.content)?.let(::storedPicturePost)
+                    ?: ArticleContentSelection.Stored(stored)
             }
 
             if (allowNetwork) {
@@ -72,13 +77,28 @@ internal class ArticleContentReader(
     }
 
     private suspend fun fetchFullContent(entryId: Long, url: String): String? = try {
-        backend.fetchFullContent(entryId, url)?.takeIf { it.isNotBlank() }
+        backend.fetchFullContent(entryId, url)
+            ?.takeIf { it.isNotBlank() }
+            ?.let { page -> picturePostInsteadOf(entryId, page) ?: page }
     } catch (e: CancellationException) {
         throw e
     } catch (e: Exception) {
         Log.w(TAG, "Backend could not provide full content for entry $entryId: ${e.message}")
         null
     }
+
+    private suspend fun picturePostInsteadOf(entryId: Long, page: String): String? {
+        val feedContent = articleRecordDao.getArticlesImmediate(listOf(entryId.toString())).firstOrNull()?.content
+        return withContext(Dispatchers.Default) {
+            picturePostOrNull(feedContent)?.takeIf { isMostlyPageNavigation(page) }
+        }
+    }
+
+    private fun storedPicturePost(content: String) = ArticleContentSelection.Acquired(
+        content = content,
+        source = ArticleContentSource.FULL,
+        delivery = ArticleContentDelivery.LOCAL_STORAGE
+    )
 
     private suspend fun cachedContent(entryId: Long): CachedContent? {
         val article = articleRecordDao.getArticlesImmediate(listOf(entryId.toString())).firstOrNull()
@@ -87,7 +107,7 @@ internal class ArticleContentReader(
             return CachedContent(it, ArticleContentSource.FULL)
         }
         article.content?.takeIf { it.isNotBlank() }?.let {
-            return CachedContent(it, ArticleContentSource.FEED_FALLBACK)
+            return CachedContent(picturePostOrNull(it) ?: it, ArticleContentSource.FEED_FALLBACK)
         }
         articlePreviewHtml(article.preview)?.let {
             return CachedContent(it, ArticleContentSource.FEED_FALLBACK)

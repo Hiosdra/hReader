@@ -34,6 +34,8 @@ resolves the active implementation per call from `ServerConfig`.
   Miniflux.
 - Full article text always comes from the server — `fetch-content` on Miniflux, the per-feed
   original-article selector on FreshRSS — falling back to the content synced with the feed.
+- A comic or photo post keeps its feed content when the fetched page is mostly navigation, and the
+  picture's `title` is shown as a caption (`PicturePost.kt`).
 - The AI model list is fetched from OpenRouter rather than hardcoded, and the selected model is
   validated against it on startup.
 
