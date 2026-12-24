@@ -84,12 +84,12 @@ class MainPathTest {
     }
 
     private companion object {
-        const val ONLINE_ID = 1012L
-        const val ONLINE_TITLE = "Miasto można ochłodzić"
-        const val ONLINE_TEXT = "Czujniki wskazały ją na zwykłej ulicy"
-        const val OFFLINE_ID = 1011L
-        const val OFFLINE_TITLE = "Na tej ulicy pierwszeństwo"
-        const val OFFLINE_TEXT = "Zmiana zaczęła się od prostego pytania"
+        const val ONLINE_ID = 1002L
+        const val ONLINE_TITLE = "Krótsza droga do szkoły"
+        const val ONLINE_TEXT = "Uczestnicy zaznaczali miejsca"
+        const val OFFLINE_ID = 1004L
+        const val OFFLINE_TITLE = "Jesienne migracje widać"
+        const val OFFLINE_TEXT = "Do udziału wystarczy kilka minut"
         const val SEARCH_QUERY = "izolacyjny"
         const val SEARCH_RESULT_TITLE = "Nowy materiał izolacyjny"
         const val LARGEST_FONT_SCALE = 2f

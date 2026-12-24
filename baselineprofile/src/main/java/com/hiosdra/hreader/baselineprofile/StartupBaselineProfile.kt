@@ -45,9 +45,9 @@ class StartupBaselineProfile {
 
     private companion object {
         val UNREAD_TITLES = listOf(
-            "Miasto można ochłodzić",
-            "Na tej ulicy pierwszeństwo",
-            "Nowy materiał izolacyjny",
+            "Krótsza droga do szkoły",
+            "Jesienne migracje widać",
+            "Projektowanie cyfrowych usług",
             "Niewielkie mokradła"
         )
     }
