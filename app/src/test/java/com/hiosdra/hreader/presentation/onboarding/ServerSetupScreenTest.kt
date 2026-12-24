@@ -1,5 +1,6 @@
 package com.hiosdra.hreader.presentation.onboarding
 
+import com.hiosdra.hreader.presentation.assertControlsAreAccessible
 import android.app.Application
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsDisplayed
@@ -97,6 +98,7 @@ class ServerSetupScreenTest {
                 )
             }
         }
+        composeTestRule.assertControlsAreAccessible()
     }
 }
 

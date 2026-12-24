@@ -131,7 +131,10 @@ class MainViewModel(
     }
 
     fun refreshFromNetwork() {
-        if (_uiState.value.offlinePreparation.isRunning) return
+        if (_uiState.value.offlinePreparation.isRunning) {
+            _uiState.update { it.copy(notice = UiText.Resource(R.string.main_refresh_waits_for_offline)) }
+            return
+        }
         if (!_uiState.value.isOnline) {
             _uiState.update { it.copy(error = UiText.Resource(R.string.error_need_connection_refresh)) }
             return
@@ -203,6 +206,10 @@ class MainViewModel(
 
     fun dismissError() {
         _uiState.update { it.copy(error = null) }
+    }
+
+    fun dismissNotice() {
+        _uiState.update { it.copy(notice = null) }
     }
 
     fun recordImpressions(entryIds: Set<Long>) {

@@ -1,5 +1,6 @@
 package com.hiosdra.hreader.presentation.sync
 
+import com.hiosdra.hreader.presentation.assertControlsAreAccessible
 import android.app.Application
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -65,6 +66,7 @@ class SyncHealthScreenTest {
                 )
             }
         }
+        composeTestRule.assertControlsAreAccessible()
         composeTestRule.waitForIdle()
 
         composeTestRule.onNodeWithText(
@@ -97,6 +99,7 @@ class SyncHealthScreenTest {
                 )
             }
         }
+        composeTestRule.assertControlsAreAccessible()
         composeTestRule.waitForIdle()
 
         composeTestRule.onNodeWithText(

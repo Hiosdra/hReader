@@ -150,6 +150,18 @@ internal fun MainScreen(
         }
     }
 
+    uiState.notice?.let { notice ->
+        val noticeMessage = notice.resolve()
+        LaunchedEffect(notice) {
+            try {
+                snackbarHostState.currentSnackbarData?.dismiss()
+                snackbarHostState.showFeedback(FeedbackRequest(message = noticeMessage))
+            } finally {
+                viewModel.dismissNotice()
+            }
+        }
+    }
+
     uiState.bulkReadFailure?.let { failure ->
         val message = stringResource(R.string.main_bulk_read_failed)
         LaunchedEffect(failure.id) {

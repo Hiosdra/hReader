@@ -1,5 +1,10 @@
 package com.hiosdra.hreader.presentation.main
 
+import com.hiosdra.hreader.presentation.text.UiText
+import com.hiosdra.hreader.presentation.assertControlsAreAccessible
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
 import android.app.Application
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
@@ -30,6 +35,7 @@ import java.time.Instant
 import java.util.concurrent.atomic.AtomicInteger
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.update
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
@@ -219,6 +225,37 @@ class MainScreenTest {
         verify(exactly = 1) { viewModel.refreshFromNetwork() }
     }
 
+    @Test
+    fun `a refresh that has to wait says so once`() {
+        val message = RuntimeEnvironment.getApplication().getString(R.string.main_refresh_waits_for_offline)
+        val state = MutableStateFlow(MainUiState(notice = UiText.Resource(R.string.main_refresh_waits_for_offline)))
+        val viewModel = viewModel(state.value)
+        every { viewModel.uiState } returns state
+        every { viewModel.dismissNotice() } answers { state.update { it.copy(notice = null) } }
+        setContent(viewModel)
+
+        composeTestRule.onNodeWithText(message).assertIsDisplayed()
+        composeTestRule.mainClock.advanceTimeBy(10_000L)
+        composeTestRule.onNodeWithText(message).assertDoesNotExist()
+        verify(exactly = 1) { viewModel.dismissNotice() }
+    }
+
+    @Test
+    fun `the list stays usable with the largest system font`() {
+        val viewModel = viewModel(
+            MainUiState(readCount = 1),
+            PagingData.from(listOf<ArticleListItem>(probeArticle()))
+        )
+        setContent(viewModel, fontScale = 2f)
+
+        val application = RuntimeEnvironment.getApplication()
+        composeTestRule.assertControlsAreAccessible()
+        composeTestRule.onNodeWithText("Probe article", substring = true).assertIsDisplayed()
+        listOf(R.string.main_feeds, R.string.action_search, R.string.action_refresh, R.string.action_more).forEach {
+            composeTestRule.onNodeWithContentDescription(application.getString(it)).assertIsDisplayed()
+        }
+    }
+
     private fun probeArticle() = ArticleListItem.Article(
         ArticleListEntry(
             id = 7L,
@@ -250,16 +287,19 @@ class MainScreenTest {
     private fun setContent(
         viewModel: MainViewModel,
         feedId: Long? = null,
-        navController: NavController = mockk(relaxed = true)
+        navController: NavController = mockk(relaxed = true),
+        fontScale: Float = 1f
     ) {
         composeTestRule.setContent {
-            HReaderTheme {
-                MainScreen(
-                    navController = navController,
-                    onOpenSubscriptions = {},
-                    feedId = feedId,
-                    viewModel = viewModel
-                )
+            CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, fontScale)) {
+                HReaderTheme {
+                    MainScreen(
+                        navController = navController,
+                        onOpenSubscriptions = {},
+                        feedId = feedId,
+                        viewModel = viewModel
+                    )
+                }
             }
         }
     }

@@ -14,7 +14,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import com.hiosdra.hreader.R
 import com.hiosdra.hreader.core.domain.model.ArticleContentProvenance
 import com.hiosdra.hreader.core.domain.model.Entry
 import com.hiosdra.hreader.presentation.components.OfflineAwareImage
@@ -100,7 +103,7 @@ internal fun ArticleContentHeader(
             OfflineAwareImage(
                 entryId = entry.id,
                 imageUrl = imageUrl,
-                contentDescription = null,
+                contentDescription = stringResource(R.string.article_view_image),
                 isOnline = isOnline,
                 articleImageLoader = bindings.articleImageLoader,
                 coilImageLoader = bindings.coilImageLoader,
@@ -109,7 +112,7 @@ internal fun ArticleContentHeader(
                     .fillMaxWidth()
                     .aspectRatio(16f / 9f)
                     .clip(MaterialTheme.shapes.large)
-                    .clickable { onZoomImage(imageUrl) },
+                    .clickable(role = Role.Button) { onZoomImage(imageUrl) },
                 contentScale = ContentScale.Crop
             )
         }

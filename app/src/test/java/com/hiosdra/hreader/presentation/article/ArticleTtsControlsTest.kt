@@ -1,5 +1,6 @@
 package com.hiosdra.hreader.presentation.article
 
+import com.hiosdra.hreader.presentation.assertControlsAreAccessible
 import android.app.Application
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -56,6 +57,7 @@ class ArticleTtsControlsTest {
                 )
             }
         }
+        composeTestRule.assertControlsAreAccessible()
 
         composeTestRule.onNodeWithText("Article title", useUnmergedTree = true).performClick()
         composeTestRule.onNodeWithContentDescription(context.getString(R.string.article_pause))
@@ -76,6 +78,7 @@ class ArticleTtsControlsTest {
                 ArticleTtsMiniPlayer(state = state, onOpen = {}, onPause = {}, onResume = {}, onStop = {})
             }
         }
+        composeTestRule.assertControlsAreAccessible()
         composeTestRule.waitForIdle()
 
         composeTestRule.mainClock.autoAdvance = false
@@ -112,6 +115,7 @@ class ArticleTtsControlsTest {
                 )
             }
         }
+        composeTestRule.assertControlsAreAccessible()
 
         composeTestRule.onNodeWithContentDescription(context.getString(R.string.tts_previous_paragraph))
             .performClick()
@@ -141,6 +145,7 @@ class ArticleTtsControlsTest {
                 )
             }
         }
+        composeTestRule.assertControlsAreAccessible()
 
         composeTestRule.onNodeWithContentDescription(context.getString(R.string.tts_next_paragraph))
             .assertIsNotEnabled()
@@ -175,6 +180,7 @@ class ArticleTtsControlsTest {
                 )
             }
         }
+        composeTestRule.assertControlsAreAccessible()
 
         composeTestRule.onNodeWithText(context.getString(R.string.article_pause))
             .assertIsDisplayed()
@@ -209,6 +215,7 @@ class ArticleTtsControlsTest {
                 )
             }
         }
+        composeTestRule.assertControlsAreAccessible()
 
         composeTestRule.onNodeWithText(
             context.getString(
@@ -246,6 +253,7 @@ class ArticleTtsControlsTest {
                 )
             }
         }
+        composeTestRule.assertControlsAreAccessible()
 
         composeTestRule.onNodeWithText(context.getString(R.string.action_retry)).performClick()
 

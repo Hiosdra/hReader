@@ -1,5 +1,6 @@
 package com.hiosdra.hreader.presentation.briefing
 
+import com.hiosdra.hreader.presentation.assertControlsAreAccessible
 import android.app.Application
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -63,6 +64,7 @@ class BriefingScreenTest {
                 })
             }
         }
+        compose.assertControlsAreAccessible()
     }
 
     @Test

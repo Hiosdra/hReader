@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
@@ -28,6 +29,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.hiosdra.hreader.R
 import com.hiosdra.hreader.core.application.port.out.TtsModelDownloadRequester
@@ -80,7 +82,11 @@ internal fun TtsSettingsSection(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clickable(enabled = status == TtsModelStatus.Available) {
+                        .selectable(
+                            selected = selected,
+                            enabled = status == TtsModelStatus.Available,
+                            role = Role.RadioButton
+                        ) {
                             preferences.setTtsModel(model)
                             selectedModel = model
                         }

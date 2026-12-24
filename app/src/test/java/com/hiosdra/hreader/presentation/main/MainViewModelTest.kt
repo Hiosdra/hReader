@@ -24,6 +24,11 @@ import org.junit.After
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
+import com.hiosdra.hreader.R
+import com.hiosdra.hreader.presentation.text.UiText
+import io.mockk.verify
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Test
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -78,5 +83,29 @@ class MainViewModelTest {
         runCurrent()
 
         assertFalse(viewModel.uiState.value.isRefreshing)
+    }
+
+    @Test
+    fun refreshDuringAnOfflineDownloadExplainsWhyItWaits() = runTest {
+        val reader = mockk<MainReaderUseCase>(relaxed = true)
+        every { reader.isOnline } returns MutableStateFlow(true)
+        every { reader.observeSync() } returns flowOf(SyncOperationStatus())
+        every { reader.observeHasCompletedSync() } returns flowOf(true)
+        every { reader.observeOfflinePreparation() } returns flowOf(OfflinePreparationProgress(isRunning = true))
+        every { reader.observeStatusCounts(any()) } returns flowOf(ArticleStatusCounts(0, 0))
+        val viewModel = MainViewModel(
+            reader = reader,
+            articlePaging = ArticlePagingProvider { flowOf(PagingData.empty()) },
+            savedStateHandle = SavedStateHandle(),
+            history = mockk(relaxed = true)
+        )
+        runCurrent()
+
+        viewModel.refreshFromNetwork()
+
+        assertEquals(UiText.Resource(R.string.main_refresh_waits_for_offline), viewModel.uiState.value.notice)
+        verify(exactly = 0) { reader.requestRefresh() }
+        viewModel.dismissNotice()
+        assertNull(viewModel.uiState.value.notice)
     }
 }

@@ -56,6 +56,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -412,6 +415,7 @@ private fun PanelRow(
     onUnsubscribe: (() -> Unit)? = null
 ) {
     var menuOpen by remember { mutableStateOf(false) }
+    val actionsLabel = stringResource(R.string.feeds_actions)
     val containerColor by animateColorAsState(
         targetValue = if (selected) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent,
         animationSpec = Motion.standard(),
@@ -425,9 +429,12 @@ private fun PanelRow(
             .clip(MaterialTheme.shapes.extraLarge)
             .background(containerColor)
             .combinedClickable(
-                onClick = onClick,
-                onLongClick = { if (onRename != null || onUnsubscribe != null) menuOpen = true }
+                role = Role.Button,
+                onLongClickLabel = actionsLabel,
+                onLongClick = { menuOpen = true }.takeIf { onRename != null || onUnsubscribe != null },
+                onClick = onClick
             )
+            .semantics { this.selected = selected }
             .heightIn(min = 56.dp)
             .padding(start = 16.dp),
         verticalAlignment = Alignment.CenterVertically
