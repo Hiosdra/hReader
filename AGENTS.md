@@ -43,6 +43,10 @@ resolves the active implementation per call from `ServerConfig`.
 - `ReadStatusUploadWorker` sends queued read states on their own when the reader leaves the app and when the network
   returns, because a pending download makes WorkManager drop the sync requested at that moment. It shares the engine's
   lock, and the pushed state is also written to staged articles so a resumed download cannot undo it.
+- An article first seen already read, or muted by a rule, gets its publication date as `readAt`, so it does not appear
+  among the unread articles of the current session.
+- Search results are a list of their own (`MainViewModel.searchResults`) with their own scroll position, so closing the
+  search returns to where the reader was.
 - Pull to refresh fetches only changes when the server reports read changes (`FeedBackend.reportsReadChanges`, true
   for Miniflux). FreshRSS needs the whole unread list.
 - The sync chain holds only downloads. AI previews and cache maintenance are separate unique work, enqueued by

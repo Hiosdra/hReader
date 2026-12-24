@@ -13,6 +13,8 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.hasScrollToIndexAction
+import androidx.compose.ui.test.performScrollToIndex
 import androidx.navigation.NavController
 import androidx.paging.LoadState
 import androidx.paging.LoadStates
@@ -256,13 +258,41 @@ class MainScreenTest {
         }
     }
 
-    private fun probeArticle() = ArticleListItem.Article(
+    @Test
+    fun `closing the search returns to the same place on the list`() {
+        val articles = (1L..40L).map { probeArticle(id = it, title = "Article number $it.") }
+        val state = MutableStateFlow(MainUiState(readCount = 1))
+        val viewModel = viewModel(state.value, PagingData.from(articles))
+        every { viewModel.uiState } returns state
+        every { viewModel.updateSearchQuery("") } answers { state.update { it.copy(searchQuery = "") } }
+        every { viewModel.searchResults } returns flowOf(PagingData.from(articles.drop(29).take(1)))
+        setContent(viewModel)
+        composeTestRule.onNode(hasScrollToIndexAction()).performScrollToIndex(10)
+        val shown = articles.map { it.entry.title }.first(::isDisplayed)
+
+        state.update { it.copy(searchQuery = "30") }
+        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithText("Article number 30.", substring = true).assertIsDisplayed()
+        composeTestRule.onNodeWithText(shown, substring = true).assertDoesNotExist()
+        composeTestRule.onNodeWithContentDescription(
+            RuntimeEnvironment.getApplication().getString(R.string.main_close_search)
+        ).performClick()
+        composeTestRule.waitForIdle()
+
+        assertEquals(shown, articles.map { it.entry.title }.first(::isDisplayed))
+        assertNotEquals("Article number 1.", shown)
+    }
+
+    private fun isDisplayed(title: String): Boolean =
+        composeTestRule.onAllNodesWithText(title, substring = true).fetchSemanticsNodes().isNotEmpty()
+
+    private fun probeArticle(id: Long = 7L, title: String = "Probe article") = ArticleListItem.Article(
         ArticleListEntry(
-            id = 7L,
-            title = "Probe article",
+            id = id,
+            title = title,
             preview = null,
             author = null,
-            publishedAt = Instant.ofEpochSecond(7L),
+            publishedAt = Instant.ofEpochSecond(id),
             feed = Feed(1L, "Probe source", null, "https://example.com/feed"),
             imageUrl = null
         )
@@ -282,6 +312,7 @@ class MainScreenTest {
         mockk<MainViewModel>(relaxed = true).also {
             every { it.uiState } returns MutableStateFlow(state)
             every { it.articles } returns flowOf(articles)
+            every { it.searchResults } returns flowOf(articles)
         }
 
     private fun setContent(

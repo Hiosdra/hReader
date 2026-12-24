@@ -57,15 +57,21 @@ internal fun MainScreen(
     viewModel: MainViewModel,
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    val articles = viewModel.articles.collectAsLazyPagingItems()
+    val isSearching = uiState.searchQuery.isNotBlank()
+    val browsedArticles = viewModel.articles.collectAsLazyPagingItems()
+    val searchResults = if (isSearching) viewModel.searchResults.collectAsLazyPagingItems() else null
+    val shownSearchResults = searchResults?.takeIf { it.itemCount > 0 || it.loadState.refresh !is LoadState.Loading }
+    val showsSearchResults = shownSearchResults != null
+    val articles = shownSearchResults ?: browsedArticles
     val refreshState = articles.loadState.refresh
 
     LaunchedEffect(feedId) { viewModel.setFeed(feedId) }
 
-    val isSearching = uiState.searchQuery.isNotBlank()
     val unreadCount = if (isSearching) 0 else uiState.unreadCount
     val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior()
-    val listState = rememberSaveable(feedId, saver = LazyListState.Saver) { LazyListState() }
+    val browsingListState = rememberSaveable(feedId, saver = LazyListState.Saver) { LazyListState() }
+    val searchListState = rememberSaveable(feedId, uiState.searchQuery, saver = LazyListState.Saver) { LazyListState() }
+    val listState = if (showsSearchResults) searchListState else browsingListState
     val searchActive = rememberSaveable { mutableStateOf(false) }
     val searchFocusRequester = remember { androidx.compose.ui.focus.FocusRequester() }
     val keyboardController = androidx.compose.ui.platform.LocalSoftwareKeyboardController.current
@@ -262,7 +268,9 @@ internal fun MainScreen(
                             modifier = Modifier.fillMaxSize(),
                             listState = listState,
                             onOpen = { articleId ->
-                                val query = viewModel.currentQuery().withFeed(feedId, Instant.now())
+                                val query = viewModel.currentQuery()
+                                    .withFeed(feedId, Instant.now())
+                                    .let { if (showsSearchResults) it else it.withSearch("") }
                                 navController.navigate(
                                     Routes.article(
                                         feedId = query.feedId,
