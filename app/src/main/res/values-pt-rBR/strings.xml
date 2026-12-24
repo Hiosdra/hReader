@@ -621,4 +621,6 @@
     <string name="licenses_document_voices">Vozes</string>
     <string name="article_no_longer_available">Este artigo não está mais salvo no dispositivo. Volte à lista e escolha outro.</string>
     <string name="sync_health_stage_status_upload">envio do status de leitura</string>
+    <string name="main_refresh_waits_for_offline">Download offline em andamento. Você poderá atualizar quando terminar.</string>
+    <string name="article_ai_incomplete">A resposta da IA foi cortada. Tente novamente ou escolha outro modelo.</string>
 </resources>

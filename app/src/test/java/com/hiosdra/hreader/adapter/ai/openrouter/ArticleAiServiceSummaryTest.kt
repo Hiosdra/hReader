@@ -6,6 +6,7 @@ import com.hiosdra.hreader.adapter.ai.common.CredibilityReportFactory
 import com.hiosdra.hreader.adapter.ai.common.CredibilityResponseParser
 import com.hiosdra.hreader.core.application.ai.ArticleAiPhase
 import com.hiosdra.hreader.core.application.ai.AiModel
+import com.hiosdra.hreader.core.application.ai.IncompleteAiResponseException
 import com.hiosdra.hreader.core.application.port.out.AiModelCatalog
 import com.hiosdra.hreader.core.application.port.out.AiPreferences
 import com.squareup.moshi.Moshi
@@ -20,6 +21,7 @@ import kotlinx.coroutines.runBlocking
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.ResponseBody.Companion.toResponseBody
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -109,12 +111,53 @@ class ArticleAiServiceSummaryTest {
         assertTrue(error.message.orEmpty().contains("rate limited"))
     }
 
-    private fun streamResponse(content: String): Response<okhttp3.ResponseBody> {
+    @Test
+    fun retriesOnceWithMoreRoomWhenTheAnswerHitsTheLengthLimit() = runBlocking {
+        val requests = mutableListOf<OpenRouterRequest>()
+        coEvery { api.chatCompletionStream(any(), any(), any(), capture(requests)) } returnsMany listOf(
+            streamResponse("Half of the", finishReason = "length"),
+            streamResponse("The whole answer.", finishReason = "stop")
+        )
+
+        val result = service.generateArticleOverview("Title", "Body", "test/model")
+
+        assertEquals("The whole answer.", result.getOrThrow())
+        assertEquals(requests[0].maxTokens * 2, requests[1].maxTokens)
+    }
+
+    @Test
+    fun rejectsAnAnswerThatIsStillCutOffWithoutAskingForBackgroundRetries() = runBlocking {
+        coEvery { api.chatCompletionStream(any(), any(), any(), any()) } answers {
+            streamResponse("Half of the", finishReason = "length")
+        }
+
+        val error = service.generateArticleOverview("Title", "Body", "test/model").exceptionOrNull()
+
+        assertFalse((error as IncompleteAiResponseException).wasInterrupted)
+        coVerify(exactly = 2) { api.chatCompletionStream(any(), any(), any(), any()) }
+    }
+
+    @Test
+    fun rejectsAnAnswerWhoseStreamEndsEarly() = runBlocking {
+        coEvery { api.chatCompletionStream(any(), any(), any(), any()) } returns
+            streamResponse("Half of the", finishReason = null, isDone = false)
+
+        val error = service.generateArticleOverview("Title", "Body", "test/model").exceptionOrNull()
+
+        assertTrue((error as IncompleteAiResponseException).wasInterrupted)
+    }
+
+    private fun streamResponse(
+        content: String,
+        finishReason: String? = null,
+        isDone: Boolean = true
+    ): Response<okhttp3.ResponseBody> {
         val body = buildString {
             append("data: {\"choices\":[{\"delta\":{\"content\":\"")
             append(content)
             append("\"}}]}\n\n")
-            append("data: [DONE]\n\n")
+            finishReason?.let { append("data: {\"choices\":[{\"delta\":{},\"finish_reason\":\"$it\"}]}\n\n") }
+            if (isDone) append("data: [DONE]\n\n")
         }.toResponseBody("text/event-stream".toMediaType())
         return Response.success(body)
     }

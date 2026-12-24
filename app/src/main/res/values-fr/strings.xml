@@ -621,4 +621,6 @@
     <string name="licenses_document_voices">Voix</string>
     <string name="article_no_longer_available">Cet article n’est plus enregistré sur l’appareil. Revenez à la liste et choisissez-en un autre.</string>
     <string name="sync_health_stage_status_upload">envoi de l’état de lecture</string>
+    <string name="main_refresh_waits_for_offline">Téléchargement hors ligne en cours. Vous pourrez actualiser une fois terminé.</string>
+    <string name="article_ai_incomplete">La réponse de l\'IA a été coupée. Réessayez ou choisissez un autre modèle.</string>
 </resources>

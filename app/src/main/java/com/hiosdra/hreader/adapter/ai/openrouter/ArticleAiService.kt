@@ -5,6 +5,7 @@ import com.hiosdra.hreader.adapter.ai.common.CredibilityReportFactory
 import com.hiosdra.hreader.adapter.ai.common.CredibilityPromptBuilder
 import com.hiosdra.hreader.adapter.ai.common.CredibilityResponseParser
 import com.hiosdra.hreader.adapter.ai.common.stripToPlainText
+import com.hiosdra.hreader.core.application.ai.IncompleteAiResponseException
 import com.hiosdra.hreader.core.application.ai.ArticleAiPhase
 import com.hiosdra.hreader.core.application.ai.ArticleAiProgress
 import com.hiosdra.hreader.core.application.ai.ArticleSummaryPart
@@ -28,6 +29,7 @@ private const val DEFAULT_CONTEXT_LENGTH = 4_096
 private const val CREDIBILITY_MAX_OUTPUT_TOKENS = 1_500
 private const val CREDIBILITY_TEMPERATURE = 0.2
 private const val MAX_PROVIDER_ERROR_LENGTH = 400
+private const val LENGTH_RETRY_FACTOR = 2
 
 class OpenRouterException(val code: Int?, message: String) : AiProviderException(code, message)
 
@@ -87,7 +89,7 @@ class ArticleAiService(
             onProgress = onProgress,
             isArticleSummary = isArticleSummary
         ) { part, onDelta ->
-            executeChatStreaming(createSummaryRequest(part, modelId), onDelta)
+            answerPart(part, modelId, onDelta)
         }
     }
 
@@ -175,10 +177,29 @@ class ArticleAiService(
         }
     }
 
+    private suspend fun answerPart(
+        part: ArticleSummaryPart,
+        modelId: String,
+        onDelta: suspend (String) -> Unit
+    ): Result<String> {
+        val request = createSummaryRequest(part, modelId)
+        val answer = executeChatStreaming(request, onDelta).getOrElse { return Result.failure(it) }
+        val usable = answer.text.isNotBlank() && (!answer.reachedLengthLimit || !part.isFinalPart)
+        if (usable) return Result.success(answer.text)
+
+        val longerRequest = request.copy(maxTokens = request.maxTokens * LENGTH_RETRY_FACTOR)
+        val retried = executeChatStreaming(longerRequest) {}.getOrElse { return Result.failure(it) }
+        return if (retried.text.isBlank() || retried.reachedLengthLimit) {
+            Result.failure(IncompleteAiResponseException(wasInterrupted = false))
+        } else {
+            Result.success(retried.text)
+        }
+    }
+
     private suspend fun executeChatStreaming(
         request: OpenRouterRequest,
         onDelta: suspend (String) -> Unit
-    ): Result<String> {
+    ): Result<StreamedAnswer> {
         val apiKey = apiKeyOrNull() ?: return Result.failure(MissingAiApiKeyException())
         return try {
             val response = openRouterApiService.chatCompletionStream(
@@ -196,11 +217,13 @@ class ArticleAiService(
 
             val body = response.body()
                 ?: return Result.failure(OpenRouterException(null, "The model returned an empty response."))
-            val content = body.use { readStream(it.source(), onDelta) }
-            if (content.isBlank()) {
-                Result.failure(OpenRouterException(null, "The model returned an empty response."))
-            } else {
-                Result.success(content)
+            val answer = body.use { readStream(it.source(), onDelta) }
+            when {
+                answer.wasInterrupted -> Result.failure(IncompleteAiResponseException(wasInterrupted = true))
+                answer.wasFiltered -> Result.failure(IncompleteAiResponseException(wasInterrupted = false))
+                answer.text.isBlank() && !answer.reachedLengthLimit ->
+                    Result.failure(OpenRouterException(null, "The model returned an empty response."))
+                else -> Result.success(answer)
             }
         } catch (e: CancellationException) {
             throw e
@@ -210,27 +233,40 @@ class ArticleAiService(
         }
     }
 
-    private suspend fun readStream(source: BufferedSource, onDelta: suspend (String) -> Unit): String {
+    private suspend fun readStream(source: BufferedSource, onDelta: suspend (String) -> Unit): StreamedAnswer {
         val content = StringBuilder()
+        var finishReason: String? = null
+        var isDone = false
         while (true) {
             val line = source.readUtf8Line() ?: break
             if (line.isBlank() || line.startsWith(":")) continue
             val payload = line.removePrefix("data:").trim()
             if (payload.isBlank()) continue
-            if (payload == "[DONE]") break
+            if (payload == "[DONE]") {
+                isDone = true
+                break
+            }
 
             val chunk = streamAdapter.fromJson(payload)
                 ?: throw OpenRouterException(null, "The AI provider returned an invalid stream chunk.")
             chunk.error?.let { error ->
                 throw OpenRouterException(null, "AI Error: ${error.message}")
             }
-            val delta = chunk.choices.firstOrNull()?.delta?.content.orEmpty()
+            val choice = chunk.choices.firstOrNull()
+            choice?.finishReason?.let { finishReason = it }
+            val delta = choice?.delta?.content.orEmpty()
             if (delta.isNotEmpty()) {
                 content.append(delta)
                 onDelta(delta)
             }
         }
-        return content.toString()
+        return StreamedAnswer(content.toString(), finishReason, isDone)
+    }
+
+    private class StreamedAnswer(val text: String, private val finishReason: String?, private val isDone: Boolean) {
+        val reachedLengthLimit: Boolean get() = finishReason == "length"
+        val wasFiltered: Boolean get() = finishReason == "content_filter"
+        val wasInterrupted: Boolean get() = finishReason == "error" || (finishReason == null && !isDone)
     }
 
     private fun providerErrorMessage(raw: String): String {

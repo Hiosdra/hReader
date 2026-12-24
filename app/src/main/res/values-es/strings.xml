@@ -624,4 +624,6 @@ Sincroniza artículos para ver las métricas.</string>
     <string name="licenses_document_voices">Voces</string>
     <string name="article_no_longer_available">Este artículo ya no está guardado en el dispositivo. Vuelve a la lista y elige otro.</string>
     <string name="sync_health_stage_status_upload">envío del estado de lectura</string>
+    <string name="main_refresh_waits_for_offline">Descarga sin conexión en curso. Podrás actualizar cuando termine.</string>
+    <string name="article_ai_incomplete">La respuesta de la IA quedó cortada. Inténtalo de nuevo o elige otro modelo.</string>
 </resources>

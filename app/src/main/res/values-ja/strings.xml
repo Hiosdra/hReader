@@ -613,4 +613,6 @@
     <string name="licenses_document_voices">音声</string>
     <string name="article_no_longer_available">この記事は端末に保存されていません。リストに戻って別の記事を選んでください。</string>
     <string name="sync_health_stage_status_upload">既読状態の送信</string>
+    <string name="main_refresh_waits_for_offline">オフライン用にダウンロード中です。完了後に更新できます。</string>
+    <string name="article_ai_incomplete">AI の回答が途中で切れました。もう一度試すか、別のモデルを選んでください。</string>
 </resources>

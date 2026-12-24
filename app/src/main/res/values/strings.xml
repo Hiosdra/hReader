@@ -715,4 +715,6 @@
     <string name="licenses_document_voices">Voices</string>
     <string name="article_no_longer_available">This article is no longer saved on the device. Go back to the list and pick another one.</string>
     <string name="sync_health_stage_status_upload">read status upload</string>
+    <string name="main_refresh_waits_for_offline">Offline download in progress. You can refresh when it finishes.</string>
+    <string name="article_ai_incomplete">The AI answer was cut off. Try again or choose another model.</string>
 </resources>

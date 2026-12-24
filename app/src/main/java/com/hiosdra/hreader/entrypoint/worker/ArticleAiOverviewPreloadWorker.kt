@@ -12,6 +12,7 @@ import com.hiosdra.hreader.core.application.ai.AiProvider
 import com.hiosdra.hreader.core.application.ai.AiProviderException
 import com.hiosdra.hreader.core.application.ai.EmptyAiContentException
 import com.hiosdra.hreader.core.application.ai.GemmaModelNotInstalledException
+import com.hiosdra.hreader.core.application.ai.IncompleteAiResponseException
 import com.hiosdra.hreader.core.application.ai.MissingAiApiKeyException
 import com.hiosdra.hreader.core.application.port.out.AiPreferences
 import com.hiosdra.hreader.core.application.port.out.ArticleAiGateway
@@ -213,6 +214,7 @@ internal fun isBatteryEligible(
 
 private fun Throwable.isRetryableForAi(): Boolean = when (this) {
     is IOException -> true
+    is IncompleteAiResponseException -> wasInterrupted
     is AiProviderException -> statusCode?.let { it == 429 || it >= 500 } ?: true
     else -> false
 }
