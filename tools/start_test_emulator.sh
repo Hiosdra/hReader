@@ -27,5 +27,6 @@ timeout 300 adb shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 
 for setting in window_animation_scale transition_animation_scale animator_duration_scale; do
   adb shell settings put global "$setting" 0
 done
-adb shell input keyevent 82
+adb shell settings put global hide_error_dialogs 1
+adb shell wm dismiss-keyguard
 adb reverse tcp:8765 tcp:8765
