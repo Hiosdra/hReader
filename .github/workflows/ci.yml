@@ -173,8 +173,9 @@ jobs:
       - name: Collect the device log
         if: failure()
         run: |
-          adb logcat -d > logcat.txt
-          cp "$RUNNER_TEMP/mock_server.log" mock_server.txt
+          cp "$RUNNER_TEMP/mock_server.log" mock_server.txt || true
+          cp "$RUNNER_TEMP/emulator.log" emulator.txt || true
+          timeout 30 adb logcat -d > logcat.txt || true
 
       - name: Upload screenshots, logs and the generated profile
         if: always()
@@ -187,6 +188,7 @@ jobs:
             app/src/release/generated/baselineProfiles/
             logcat.txt
             mock_server.txt
+            emulator.txt
           if-no-files-found: ignore
           retention-days: 1
 

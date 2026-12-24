@@ -7,11 +7,14 @@ image="system-images;android-35;google_apis;x86_64"
 sdkmanager="$(find "$ANDROID_HOME/cmdline-tools" -name sdkmanager | sort -V | tail -1)"
 avdmanager="$(dirname "$sdkmanager")/avdmanager"
 
+export ANDROID_AVD_HOME="${ANDROID_AVD_HOME:-$HOME/.android/avd}"
+mkdir -p "$ANDROID_AVD_HOME"
+
 if [ ! -w /dev/kvm ]; then
   sudo chmod 666 /dev/kvm
 fi
 
-yes | "$sdkmanager" "emulator" "$image" > /dev/null || true
+yes 2> /dev/null | "$sdkmanager" "emulator" "$image" > /dev/null || true
 echo no | "$avdmanager" create avd --force --name hreader --package "$image" --device pixel_6 > /dev/null
 
 nohup "$ANDROID_HOME/emulator/emulator" -avd hreader -no-window -no-audio -no-boot-anim -no-snapshot \
