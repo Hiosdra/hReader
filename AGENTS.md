@@ -87,6 +87,8 @@ resolves the active implementation per call from `ServerConfig`.
   the network against the mock server, on the shrunk `benchmarkRelease` build. CI runs it on every pull request;
   `tools/start_test_emulator.sh` prepares the emulator there.
 - `nonMinifiedRelease` and `benchmarkRelease` allow cleartext to `127.0.0.1` only, for that server. They are never shipped.
+- Only this test runs shrunk code. A class stored through the reflective Moshi adapter needs a rule in
+  `proguard-rules.pro`; without one the release build closes at start while debug builds and unit tests pass.
 
 ## Configuration
 
