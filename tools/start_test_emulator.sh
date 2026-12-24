@@ -30,3 +30,13 @@ done
 adb shell settings put global hide_error_dialogs 1
 adb shell wm dismiss-keyguard
 adb reverse tcp:8765 tcp:8765
+
+adb shell settings put global captive_portal_mode 0
+adb shell cmd connectivity airplane-mode enable
+sleep 2
+adb shell cmd connectivity airplane-mode disable
+network_is_validated='until dumpsys connectivity | grep -q "NetworkAgentInfo.*&VALIDATED"; do sleep 1; done'
+timeout 90 adb shell "$network_is_validated" || {
+  adb shell dumpsys connectivity | grep NetworkAgentInfo || true
+  exit 1
+}
