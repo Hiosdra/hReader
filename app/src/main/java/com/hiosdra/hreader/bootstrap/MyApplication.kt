@@ -49,6 +49,7 @@ class MyApplication : Application() {
                         Log.e(TAG, "Could not flush preference writes on app stop", error)
                     }
                 }
+                syncScheduler.uploadReadStatuses()
                 syncScheduler.enqueueBackgroundSyncChain()
             }
         })

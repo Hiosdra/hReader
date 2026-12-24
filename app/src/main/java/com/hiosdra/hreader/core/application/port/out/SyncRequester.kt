@@ -30,6 +30,7 @@ interface SyncRequester {
     fun observeOfflinePreparation(): Flow<OfflinePreparationProgress>
     suspend fun cancelAllSync()
     fun enqueueBackgroundSyncChain()
+    fun uploadReadStatuses()
     fun prepareForOffline(): SyncOperationId? = request(SyncIntent.PrepareOffline)
     fun prepareFullOffline(): SyncOperationId? = request(SyncIntent.PrepareFullOffline)
     fun prepareTravelMode(fullOffline: Boolean): SyncOperationId? =

@@ -43,7 +43,7 @@ class MainPathTest {
         app.screenshot("list")
         app.open(ONLINE_TITLE, ONLINE_TEXT)
         app.screenshot("reader")
-        MockServer.awaitRead(ONLINE_ID)
+        app.leaveAndReturn { MockServer.awaitRead(ONLINE_ID) }
         app.back()
 
         app.search(SEARCH_QUERY)
@@ -78,7 +78,7 @@ class MainPathTest {
         app.start()
         app.find(By.desc("More"))
         app.screenshot("list-largest-font")
-        app.open(ONLINE_TITLE, ONLINE_TEXT)
+        app.open(ONLINE_TITLE, FIRST_PAGE_TEXT)
         app.screenshot("reader-largest-font")
         app.back()
     }
@@ -87,6 +87,7 @@ class MainPathTest {
         const val ONLINE_ID = 1002L
         const val ONLINE_TITLE = "Krótsza droga do szkoły"
         const val ONLINE_TEXT = "Uczestnicy zaznaczali miejsca"
+        const val FIRST_PAGE_TEXT = "Reportaż · miasto i technologia"
         const val OFFLINE_ID = 1004L
         const val OFFLINE_TITLE = "Jesienne migracje widać"
         const val OFFLINE_TEXT = "Do udziału wystarczy kilka minut"

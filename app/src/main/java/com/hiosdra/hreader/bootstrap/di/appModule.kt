@@ -21,6 +21,7 @@ import com.hiosdra.hreader.core.application.port.out.StoryStore
 import com.hiosdra.hreader.core.application.port.out.TextEmbedder
 import com.hiosdra.hreader.core.application.usecase.story.StoryGroupingUseCase
 import com.hiosdra.hreader.entrypoint.worker.FeedIconWorker
+import com.hiosdra.hreader.entrypoint.worker.ReadStatusUploadWorker
 import com.hiosdra.hreader.entrypoint.worker.StoryGroupingWorker
 import com.hiosdra.hreader.adapter.persistence.FeedIconRepository
 import com.hiosdra.hreader.core.application.port.out.FeedIconStore
@@ -569,6 +570,7 @@ val appModule = module {
     worker { StoryGroupingWorker(get(), get(), get(), get()) }
     worker { EmbeddingModelDownloadWorker(get(), get(), get(), get()) }
     worker { FeedIconWorker(get(), get(), get()) }
+    worker { ReadStatusUploadWorker(get(), get(), get()) }
     viewModel { CurationViewModel(get()) }
     viewModel { MainViewModel(get(), get(), get(), get()) }
     viewModel { FeedsViewModel(get(), get<SyncHealthUseCase>().observeSyncActivity()) }

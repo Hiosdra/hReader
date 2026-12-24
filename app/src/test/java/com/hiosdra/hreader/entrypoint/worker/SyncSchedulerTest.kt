@@ -125,7 +125,8 @@ class SyncSchedulerTest {
         verify { workManager.cancelUniqueWork("SyncPipeline") }
         verify { workManager.cancelUniqueWork("SyncMaintenance") }
         verify { workManager.cancelUniqueWork("AiPreload") }
-        verify(exactly = 4) { workManager.cancelUniqueWork(any()) }
+        verify { workManager.cancelUniqueWork("ReadStatusUpload") }
+        verify(exactly = 5) { workManager.cancelUniqueWork(any()) }
     }
 
     @Test
@@ -151,6 +152,9 @@ class SyncSchedulerTest {
         }
         verify(exactly = 0) {
             workManager.beginUniqueWork("SyncPipeline", ExistingWorkPolicy.REPLACE, any<OneTimeWorkRequest>())
+        }
+        verify(exactly = 1) {
+            workManager.enqueueUniqueWork("ReadStatusUpload", ExistingWorkPolicy.REPLACE, any<OneTimeWorkRequest>())
         }
     }
 

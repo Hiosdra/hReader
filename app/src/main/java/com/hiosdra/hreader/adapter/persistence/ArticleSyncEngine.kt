@@ -40,6 +40,12 @@ internal class ArticleSyncEngine(
         refreshArticlesInternal(forceFullSync)
     }
 
+    override suspend fun uploadReadStatuses(): Exception? = syncMutex.withLock {
+        val currentOwner = backendIdentity.cacheOwnerKey()
+        checkSession(currentOwner)
+        pendingStatusUploader.push(currentOwner, pendingStatusUploader.snapshot())
+    }
+
     private suspend fun refreshArticlesInternal(forceFullSync: Boolean): ArticleSyncResult {
         val currentOwner = backendIdentity.cacheOwnerKey()
         checkSession(currentOwner)

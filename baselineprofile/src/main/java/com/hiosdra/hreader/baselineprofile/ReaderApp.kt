@@ -19,10 +19,18 @@ internal class ReaderApp(private val device: UiDevice) {
         start()
     }
 
-    fun start() {
+    fun start() = launch(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+
+    fun leaveAndReturn(whileAway: () -> Unit) {
+        device.pressHome()
+        whileAway()
+        launch(Intent.FLAG_ACTIVITY_NEW_TASK)
+    }
+
+    private fun launch(flags: Int) {
         val context = InstrumentationRegistry.getInstrumentation().context
         val intent = checkNotNull(context.packageManager.getLaunchIntentForPackage(PACKAGE))
-        context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK))
+        context.startActivity(intent.addFlags(flags))
         find(By.pkg(PACKAGE).depth(0))
     }
 

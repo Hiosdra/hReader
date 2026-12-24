@@ -259,6 +259,8 @@ private class RecordingArticleSyncStore(
         failure?.let { throw it }
         return result
     }
+
+    override suspend fun uploadReadStatuses(): Exception? = null
 }
 
 private class RecordingPerformanceTracker : SyncPerformanceTracker {

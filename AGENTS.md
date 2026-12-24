@@ -40,6 +40,9 @@ resolves the active implementation per call from `ServerConfig`.
   download, so articles arriving or read elsewhere meanwhile do not discard it.
 - Queued read states are sent after the inbox is published, and also when the download fails. A refused upload stays
   queued and marks the run as partial; it never repeats the download.
+- `ReadStatusUploadWorker` sends queued read states on their own when the reader leaves the app and when the network
+  returns, because a pending download makes WorkManager drop the sync requested at that moment. It shares the engine's
+  lock, and the pushed state is also written to staged articles so a resumed download cannot undo it.
 - Pull to refresh fetches only changes when the server reports read changes (`FeedBackend.reportsReadChanges`, true
   for Miniflux). FreshRSS needs the whole unread list.
 - The sync chain holds only downloads. AI previews and cache maintenance are separate unique work, enqueued by

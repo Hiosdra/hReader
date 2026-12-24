@@ -57,6 +57,7 @@ private const val CURATION_WORK = "FeedCuration"
 private const val AI_PRELOAD_WORK = "AiPreload"
 private const val STORY_GROUPING_WORK = "StoryGrouping"
 private const val FEED_ICON_WORK = "FeedIcons"
+private const val READ_STATUS_WORK = "ReadStatusUpload"
 private const val FEED_ICON_DELAY_SECONDS = 20L
 private const val STORY_GROUPING_DELAY_MINUTES = 3L
 private const val CURATION_INTERVAL_HOURS = 3L
@@ -113,7 +114,10 @@ class SyncScheduler(
             .drop(1)
             .distinctUntilChanged()
             .filter { it }
-            .onEach { request(SyncIntent.Background) }
+            .onEach {
+                uploadReadStatuses()
+                request(SyncIntent.Background)
+            }
             .launchIn(scope)
     }
 
@@ -309,7 +313,13 @@ class SyncScheduler(
             .distinctUntilChanged()
 
     override suspend fun cancelAllSync() {
-        listOf(CONTENT_SYNC_WORK, SYNC_PIPELINE_WORK, AI_PRELOAD_WORK, MAINTENANCE_WORK).forEach { workName ->
+        listOf(
+            CONTENT_SYNC_WORK,
+            SYNC_PIPELINE_WORK,
+            READ_STATUS_WORK,
+            AI_PRELOAD_WORK,
+            MAINTENANCE_WORK
+        ).forEach { workName ->
             workManager.cancelUniqueWork(workName).await()
             withContext(Dispatchers.IO) {
                 workManager.getWorkInfosForUniqueWorkFlow(workName).first { infos ->
@@ -317,6 +327,15 @@ class SyncScheduler(
                 }
             }
         }
+    }
+
+    override fun uploadReadStatuses() {
+        if (!backendPreferences.hasBackendCredentials()) return
+        workManager.enqueueUniqueWork(
+            READ_STATUS_WORK,
+            ExistingWorkPolicy.REPLACE,
+            oneTimeRequest<ReadStatusUploadWorker>(constraints = networkConstraints())
+        )
     }
 
     override fun enqueueBackgroundSyncChain() {

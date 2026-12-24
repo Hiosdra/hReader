@@ -130,6 +130,46 @@ class ArticleSyncEngineIntegrationTest {
         assertEquals(1, fixture.database.pendingChangeDao().getPendingStatuses().size)
     }
 
+    @Test
+    fun `read articles reach the server without downloading the inbox`() = runBlocking {
+        val feed = Feed(1L, "Feed", null, "https://example.com/feed")
+        fixture.database.feedDao().insertFeeds(listOf(feed.toArticleFeedEntity()))
+        fixture.database.articleRecordDao()
+            .insertArticles(listOf(article("1", ArticleStatus.READ).copy(pendingSync = true)))
+        fixture.backend.unreadPage = { error("uploading must not download articles") }
+        val uploaded = mutableListOf<Long>()
+        fixture.backend.statusUpdater = { ids, _ -> uploaded += ids }
+
+        assertEquals(null, fixture.engine.uploadReadStatuses())
+
+        assertEquals(listOf(1L), uploaded)
+        assertTrue(fixture.database.pendingChangeDao().getPendingStatuses().isEmpty())
+    }
+
+    @Test
+    fun `an article reported as read stays read when an interrupted download resumes`() = runBlocking {
+        val feed = Feed(1L, "Feed", null, "https://example.com/feed")
+        val dao = fixture.database.articleRecordDao()
+        fixture.database.feedDao().insertFeeds(listOf(feed.toArticleFeedEntity()))
+        dao.insertArticles(listOf(article("1", ArticleStatus.UNREAD)))
+        fixture.backend.feeds = listOf(feed)
+        fixture.backend.unreadPage = { cursor ->
+            if (cursor == null) EntriesPage(listOf(entry(1L, feed)), "next") else throw java.io.IOException("offline")
+        }
+        assertTrue(runCatching { fixture.engine.refreshArticles(forceFullSync = false) }.isFailure)
+
+        dao.insertArticles(listOf(article("1", ArticleStatus.READ).copy(pendingSync = true)))
+        fixture.engine.uploadReadStatuses()
+        fixture.backend.unreadPage = { cursor ->
+            check(cursor == "next") { "the download must continue where it stopped" }
+            EntriesPage(listOf(entry(2L, feed)), null)
+        }
+        fixture.engine.refreshArticles(forceFullSync = false)
+
+        assertEquals(ArticleStatus.READ, dao.getArticlesImmediate(listOf("1")).single().status)
+        assertEquals(listOf("2"), dao.getSyncedUnreadIds())
+    }
+
     @After
     fun tearDown() {
         fixture.database.close()
