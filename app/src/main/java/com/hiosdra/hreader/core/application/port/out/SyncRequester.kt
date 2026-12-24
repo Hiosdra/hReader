@@ -13,6 +13,7 @@ interface SyncRequester {
     fun start()
     fun schedulePeriodicSync()
     fun enqueuePrefetch(runId: String? = null)
+    fun enqueueAfterDownload()
     fun request(intent: SyncIntent): SyncOperationId?
     fun syncNow(
         forceFullSync: Boolean = false,

@@ -14,6 +14,7 @@ import com.hiosdra.hreader.core.application.port.out.ArticleMaintenanceStore
 import com.hiosdra.hreader.core.application.port.out.ErrorReporter
 import com.hiosdra.hreader.core.application.port.out.SyncPerformanceTracker
 import com.hiosdra.hreader.core.application.port.out.SyncPreferences
+import com.hiosdra.hreader.core.application.port.out.SyncRequester
 import com.hiosdra.hreader.core.application.port.out.SyncHealthStore
 import com.hiosdra.hreader.core.application.sync.PrefetchTarget
 import com.hiosdra.hreader.core.application.sync.SyncMode
@@ -46,7 +47,8 @@ class ArticleContentSyncWorker(
     private val preferencesManager: SyncPreferences,
     private val errorReportingManager: ErrorReporter,
     private val clock: Clock,
-    private val syncHealth: SyncHealthStore
+    private val syncHealth: SyncHealthStore,
+    private val syncScheduler: SyncRequester
 ) : CoroutineWorker(appContext, params) {
 
     companion object {
@@ -68,7 +70,11 @@ class ArticleContentSyncWorker(
             total = total.get()
         )
 
-    override suspend fun doWork(): Result {
+    override suspend fun doWork(): Result = download().also { result ->
+        if (result == Result.success()) syncScheduler.enqueueAfterDownload()
+    }
+
+    private suspend fun download(): Result {
         if (isSilenced()) {
             Log.i(TAG, "Inside quiet hours; skipping the prefetch")
             return Result.success()

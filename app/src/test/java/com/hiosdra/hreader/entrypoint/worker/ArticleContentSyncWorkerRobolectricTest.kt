@@ -18,6 +18,7 @@ import com.hiosdra.hreader.core.application.port.out.ArticleMaintenanceStore
 import com.hiosdra.hreader.core.application.port.out.ErrorReporter
 import com.hiosdra.hreader.core.application.port.out.SyncPerformanceTracker
 import com.hiosdra.hreader.core.application.port.out.SyncPreferences
+import com.hiosdra.hreader.core.application.port.out.SyncRequester
 import com.hiosdra.hreader.core.application.port.out.SyncHealthStore
 import com.hiosdra.hreader.core.application.sync.PrefetchTarget
 import com.hiosdra.hreader.core.application.sync.SyncMode
@@ -175,6 +176,27 @@ class ArticleContentSyncWorkerRobolectricTest {
     }
 
     @Test
+    fun `follow-up work starts only after the download is finished`() = runBlocking {
+        val scheduler = mockk<SyncRequester>(relaxed = true)
+        val unfinished = createWorker(
+            repository = ArticleContentMaintenanceStore(targets(501)),
+            contentStore = ArticleContentStoreFake(missingContent = pairs(501)),
+            syncScheduler = scheduler,
+            inputData = Data.Builder().putBoolean(KEY_DRAIN_REMAINING, true).build()
+        )
+        assertTrue(unfinished.doWork() is Retry)
+        verify(exactly = 0) { scheduler.enqueueAfterDownload() }
+
+        val finished = createWorker(
+            repository = ArticleContentMaintenanceStore(emptyList()),
+            contentStore = ArticleContentStoreFake(),
+            syncScheduler = scheduler
+        )
+        assertTrue(finished.doWork() is Success)
+        verify(exactly = 1) { scheduler.enqueueAfterDownload() }
+    }
+
+    @Test
     fun `background prefetch leaves a remaining batch for the next sync`() = runBlocking {
         val contentStore = ArticleContentStoreFake(missingContent = pairs(501))
         val repository = ArticleContentMaintenanceStore(targets(501))
@@ -258,6 +280,7 @@ class ArticleContentSyncWorkerRobolectricTest {
         preferences: SyncPreferences = syncPreferences(SyncMode.SAFE),
         errorReporter: ErrorReporter = mockk(relaxed = true),
         syncHealth: SyncHealthStore = mockk(relaxed = true),
+        syncScheduler: SyncRequester = mockk(relaxed = true),
         inputData: Data = Data.Builder().build(),
         runAttemptCount: Int = 0
     ): ArticleContentSyncWorker {
@@ -276,7 +299,8 @@ class ArticleContentSyncWorkerRobolectricTest {
                     preferencesManager = preferences,
                     errorReportingManager = errorReporter,
                     clock = TEST_CLOCK,
-                    syncHealth = syncHealth
+                    syncHealth = syncHealth,
+                    syncScheduler = syncScheduler
                 )
             } else {
                 null

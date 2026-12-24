@@ -103,7 +103,7 @@ class SyncSchedulerTest {
                 any<OneTimeWorkRequest>()
             )
         }
-        verify(exactly = 3) { workContinuation.then(any<OneTimeWorkRequest>()) }
+        verify(exactly = 1) { workContinuation.then(any<OneTimeWorkRequest>()) }
         assertTrue(request.captured.tags.none { it == "FullOfflinePreparation" })
     }
 
@@ -124,7 +124,8 @@ class SyncSchedulerTest {
         verify { workManager.cancelUniqueWork("ContentSyncWorker") }
         verify { workManager.cancelUniqueWork("SyncPipeline") }
         verify { workManager.cancelUniqueWork("SyncMaintenance") }
-        verify(exactly = 3) { workManager.cancelUniqueWork(any()) }
+        verify { workManager.cancelUniqueWork("AiPreload") }
+        verify(exactly = 4) { workManager.cancelUniqueWork(any()) }
     }
 
     @Test
@@ -184,7 +185,7 @@ class SyncSchedulerTest {
 
         assertTrue(syncRequest.captured.workSpec.expedited)
         assertTrue(stageRequests.first().workSpec.expedited)
-        assertFalse(stageRequests[1].workSpec.expedited)
+        assertEquals(1, stageRequests.size)
     }
 
     @Test
@@ -231,31 +232,29 @@ class SyncSchedulerTest {
     @Test
     fun gemmaOverviewPreloadDoesNotRequireNetwork() {
         every { aiPreferences.getAiModelId() } returns AiModel.GEMMA_4_E2B_ID
-        val stageRequests = mutableListOf<OneTimeWorkRequest>()
-        every { workContinuation.then(capture(stageRequests)) } returns workContinuation
+        val request = capturePreload()
 
-        scheduler.syncNow()
+        scheduler.enqueueAfterDownload()
 
-        assertEquals(NetworkType.NOT_REQUIRED, stageRequests[1].workSpec.constraints.requiredNetworkType)
-        assertTrue(stageRequests[1].workSpec.constraints.requiresStorageNotLow())
-        assertFalse(stageRequests[1].workSpec.constraints.requiresBatteryNotLow())
+        assertEquals(NetworkType.NOT_REQUIRED, request.captured.workSpec.constraints.requiredNetworkType)
+        assertTrue(request.captured.workSpec.constraints.requiresStorageNotLow())
+        assertFalse(request.captured.workSpec.constraints.requiresBatteryNotLow())
         assertEquals(
             AiModel.GEMMA_4_E2B_ID,
-            stageRequests[1].workSpec.input.getString(KEY_AI_MODEL_ID)
+            request.captured.workSpec.input.getString(KEY_AI_MODEL_ID)
         )
     }
 
     @Test
     fun cloudOverviewPreloadRequiresNetwork() {
         every { aiPreferences.getAiModelId() } returns AiModel.DEFAULT_ID
-        val stageRequests = mutableListOf<OneTimeWorkRequest>()
-        every { workContinuation.then(capture(stageRequests)) } returns workContinuation
+        val request = capturePreload()
 
-        scheduler.syncNow()
+        scheduler.enqueueAfterDownload()
 
-        assertEquals(NetworkType.CONNECTED, stageRequests[1].workSpec.constraints.requiredNetworkType)
-        assertFalse(stageRequests[1].workSpec.constraints.requiresBatteryNotLow())
-        assertEquals(AiModel.DEFAULT_ID, stageRequests[1].workSpec.input.getString(KEY_AI_MODEL_ID))
+        assertEquals(NetworkType.CONNECTED, request.captured.workSpec.constraints.requiredNetworkType)
+        assertFalse(request.captured.workSpec.constraints.requiresBatteryNotLow())
+        assertEquals(AiModel.DEFAULT_ID, request.captured.workSpec.input.getString(KEY_AI_MODEL_ID))
     }
 
     @Test
@@ -334,7 +333,7 @@ class SyncSchedulerTest {
         assertNotNull(scheduler.prepareFullOffline())
 
         assertTrue(request.captured.tags.contains("FullOfflinePreparation"))
-        verify(exactly = 4) { workContinuation.then(any<OneTimeWorkRequest>()) }
+        verify(exactly = 2) { workContinuation.then(any<OneTimeWorkRequest>()) }
     }
 
     @Test
@@ -359,8 +358,7 @@ class SyncSchedulerTest {
         assertTrue(stageRequests[0].workSpec.constraints.requiresBatteryNotLow())
         assertTrue(stageRequests[1].workSpec.constraints.requiresStorageNotLow())
         assertTrue(stageRequests[1].workSpec.constraints.requiresBatteryNotLow())
-        assertTrue(stageRequests[2].workSpec.constraints.requiresStorageNotLow())
-        assertTrue(stageRequests[2].workSpec.constraints.requiresBatteryNotLow())
+        assertEquals(2, stageRequests.size)
     }
 
     @Test
@@ -437,6 +435,37 @@ class SyncSchedulerTest {
         every { workManager.getWorkInfosForUniqueWorkFlow("ContentSyncWorker") } returns flowOf(listOf(info))
 
         assertEquals(42_000L, scheduler.observeNextScheduledSync().first())
+    }
+
+    @Test
+    fun syncPipeline_neverWaitsForAiOrMaintenance() {
+        val stageRequests = mutableListOf<OneTimeWorkRequest>()
+        every { workContinuation.then(capture(stageRequests)) } returns workContinuation
+
+        scheduler.prepareFullOffline()
+        scheduler.syncNow()
+        scheduler.enqueueBackgroundSyncChain()
+
+        assertEquals(
+            setOf(ArticleContentSyncWorker::class.java.name, FullPageSyncWorker::class.java.name),
+            stageRequests.map { it.workSpec.workerClassName }.toSet()
+        )
+    }
+
+    @Test
+    fun followUpWork_neverRestartsWhatIsAlreadyWaiting() {
+        scheduler.enqueueAfterDownload()
+
+        verify {
+            workManager.enqueueUniqueWork("AiPreload", ExistingWorkPolicy.KEEP, any<OneTimeWorkRequest>())
+            workManager.enqueueUniqueWork("SyncMaintenance", ExistingWorkPolicy.KEEP, any<OneTimeWorkRequest>())
+        }
+    }
+
+    private fun capturePreload() = slot<OneTimeWorkRequest>().also { request ->
+        every {
+            workManager.enqueueUniqueWork("AiPreload", ExistingWorkPolicy.KEEP, capture(request))
+        } returns cancelOperation
     }
 
     private fun workInfo(workState: WorkInfo.State, errorMessage: String? = null): WorkInfo =
