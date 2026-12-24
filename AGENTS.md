@@ -74,8 +74,7 @@ resolves the active implementation per call from `ServerConfig`.
   Miniflux endpoints used by hReader; state changes live in memory and reset when the process stops.
 - Run `python3 tools/mock_miniflux_server.py`, then `adb reverse tcp:8765 tcp:8765`. Configure
   Miniflux in hReader with `http://127.0.0.1:8765` and the fixture token `hreader-demo-token`.
-  Save the server settings before testing the connection so `RemoteResourcePolicyAdapter` trusts
-  the configured local host.
+  `RemoteResourcePolicyAdapter` trusts a local host only while it is configured or being tested.
 - Keep the fixture bound to loopback by default. The address in `--emulator-host` must match the
   configured server host so article HTML and image URLs pass the same resource policy.
 - Use only fictional fixture content and the demo token. Do not add real credentials or bind the

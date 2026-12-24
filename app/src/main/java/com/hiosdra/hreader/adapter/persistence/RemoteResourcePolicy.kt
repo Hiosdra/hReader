@@ -1,6 +1,6 @@
 package com.hiosdra.hreader.adapter.persistence
 
-import com.hiosdra.hreader.core.application.port.out.BackendPreferences
+import com.hiosdra.hreader.core.application.port.out.BackendSessionStore
 import com.hiosdra.hreader.core.application.port.out.RemoteResourcePolicy as RemoteResourcePolicyPort
 import okhttp3.Dns
 import java.net.InetAddress
@@ -14,11 +14,11 @@ class RemoteResourcePolicyAdapter(
         InetAddress.getAllByName(host).toList()
     }
 ) : RemoteResourcePolicyPort {
-    constructor(preferences: BackendPreferences) : this(
+    constructor(session: BackendSessionStore) : this(
         allowedHosts = {
             runCatching {
-                val backendType = preferences.getBackendType()
-                normalizedConfiguredHost(preferences.getServerUrl(backendType))
+                val configuration = session.getBackendConfiguration()
+                normalizedConfiguredHost(configuration.serverUrlFor(configuration.backendType))
                     ?.let(::setOf)
                     ?: emptySet()
             }.getOrDefault(emptySet())

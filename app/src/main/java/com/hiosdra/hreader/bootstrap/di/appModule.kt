@@ -242,7 +242,7 @@ val appModule = module {
     single { get<AppDatabase>().articleAiSummaryDao() }
     single { get<AppDatabase>().articlePageSnapshotDao() }
     single { get<AppDatabase>().stagingDao() }
-    single { RemoteResourcePolicyAdapter(get<BackendPreferences>()) }
+    single { RemoteResourcePolicyAdapter(get<BackendSessionStore>()) }
     single<RemoteResourcePolicy> { get<RemoteResourcePolicyAdapter>() }
     single { get<AppDatabase>().articleReadingPositionDao() }
     single {
