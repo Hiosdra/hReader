@@ -2,6 +2,11 @@ name: CI
 
 on:
   workflow_dispatch:
+    inputs:
+      baseline_profile:
+        description: Generate the baseline profile on an emulator
+        type: boolean
+        default: false
   push:
     branches:
       - master
@@ -118,6 +123,71 @@ jobs:
           path: artifacts/hreader-debug.apk
           archive: false
           if-no-files-found: error
+          retention-days: 1
+
+  emulator:
+    name: Main path on Android
+    if: github.event_name != 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      TEST_ARGUMENT: -Pandroid.testInstrumentationRunnerArguments.class=com.hiosdra.hreader.baselineprofile
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          lfs: true
+          persist-credentials: false
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: 'temurin'
+          java-version: 21
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6
+        with:
+          cache-read-only: true
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4
+        with:
+          packages: platform-tools
+
+      # The shrunk build is what phones get, so that is the build under test.
+      - name: Build the app and its tests
+        run: ./gradlew :app:assembleBenchmarkRelease :baselineprofile:assembleBenchmarkRelease
+
+      - name: Start the emulator and the mock server
+        run: tools/start_test_emulator.sh
+
+      - name: Walk through the main path
+        run: ./gradlew :baselineprofile:connectedBenchmarkReleaseAndroidTest "$TEST_ARGUMENT.MainPathTest"
+
+      - name: Generate the baseline profile
+        if: inputs.baseline_profile
+        run: ./gradlew :app:generateReleaseBaselineProfile "$TEST_ARGUMENT.StartupBaselineProfile"
+
+      - name: Collect the device log
+        if: failure()
+        run: |
+          adb logcat -d > logcat.txt
+          cp "$RUNNER_TEMP/mock_server.log" mock_server.txt
+
+      - name: Upload screenshots, logs and the generated profile
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: emulator-results
+          path: |
+            baselineprofile/build/outputs/connected_android_test_additional_output/**/*.png
+            baselineprofile/build/outputs/androidTest-results/**/*.xml
+            app/src/release/generated/baselineProfiles/
+            logcat.txt
+            mock_server.txt
+          if-no-files-found: ignore
           retention-days: 1
 
   update_debug_apk_comment:

@@ -1,0 +1,105 @@
+package com.hiosdra.hreader.baselineprofile
+
+import android.content.Intent
+import android.graphics.Point
+import androidx.test.platform.app.InstrumentationRegistry
+import androidx.test.uiautomator.By
+import androidx.test.uiautomator.BySelector
+import androidx.test.uiautomator.UiDevice
+import androidx.test.uiautomator.UiObject2
+import androidx.test.uiautomator.Until
+import java.io.File
+
+internal const val PACKAGE = "com.hiosdra.hreader"
+
+internal class ReaderApp(private val device: UiDevice) {
+    fun startFresh() {
+        device.executeShellCommand("pm clear $PACKAGE")
+        device.executeShellCommand("pm grant $PACKAGE android.permission.POST_NOTIFICATIONS")
+        start()
+    }
+
+    fun start() {
+        val context = InstrumentationRegistry.getInstrumentation().context
+        val intent = checkNotNull(context.packageManager.getLaunchIntentForPackage(PACKAGE))
+        context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK))
+        find(By.pkg(PACKAGE).depth(0))
+    }
+
+    fun stop() {
+        device.executeShellCommand("am force-stop $PACKAGE")
+    }
+
+    fun connectToMockServer() {
+        tap(By.text("Miniflux"))
+        find(TEXT_FIELD).text = MockServer.ADDRESS
+        tap(By.text("API token"))
+        val save = By.text("Save")
+        find(save)
+        find(TEXT_FIELD).text = MockServer.TOKEN
+        tap(save)
+        tap(By.text("Test connection"))
+        tap(By.text("Start reading"))
+        tap(By.textStartsWith("Don’t send"))
+        tap(By.text("Save choice and continue"))
+    }
+
+    fun open(title: String) {
+        tap(By.textContains(title))
+        find(By.desc("Back"))
+    }
+
+    fun open(title: String, expectedText: String) {
+        open(title)
+        find(By.textContains(expectedText))
+    }
+
+    fun back() {
+        tap(By.desc("Back"))
+        find(By.desc("Feeds"))
+    }
+
+    fun search(query: String) {
+        tap(By.desc("Search"))
+        find(TEXT_FIELD).text = query
+    }
+
+    fun closeSearch() = tap(By.desc("Close search"))
+
+    fun setAirplaneMode(enabled: Boolean) {
+        device.executeShellCommand("cmd connectivity airplane-mode ${if (enabled) "enable" else "disable"}")
+    }
+
+    fun setFontScale(scale: Float) {
+        device.executeShellCommand("settings put system font_scale $scale")
+        device.waitForIdle()
+    }
+
+    fun flingList() {
+        val centre = Point(device.displayWidth / 2, device.displayHeight / 2)
+        device.swipe(centre.x, centre.y * 3 / 2, centre.x, centre.y / 2, SWIPE_STEPS)
+        device.waitForIdle()
+        device.swipe(centre.x, centre.y / 2, centre.x, centre.y * 3 / 2, SWIPE_STEPS)
+        device.waitForIdle()
+    }
+
+    fun find(selector: BySelector): UiObject2 =
+        checkNotNull(device.wait(Until.findObject(selector), TIMEOUT_MILLIS)) { "Not on screen: $selector" }
+
+    fun assertGone(selector: BySelector) =
+        check(device.wait(Until.gone(selector), TIMEOUT_MILLIS)) { "Still on screen: $selector" }
+
+    fun screenshot(name: String) {
+        val directory = InstrumentationRegistry.getArguments().getString("additionalTestOutputDir") ?: return
+        device.waitForIdle()
+        device.takeScreenshot(File(directory, "$name.png"))
+    }
+
+    private fun tap(selector: BySelector) = find(selector).click()
+
+    private companion object {
+        const val TIMEOUT_MILLIS = 30_000L
+        const val SWIPE_STEPS = 12
+        val TEXT_FIELD: BySelector = By.clazz("android.widget.EditText")
+    }
+}

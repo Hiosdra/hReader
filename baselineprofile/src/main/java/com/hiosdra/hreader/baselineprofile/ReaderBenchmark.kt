@@ -49,8 +49,4 @@ class ReaderBenchmark {
             device.waitForIdle()
         }
     }
-
-    private companion object {
-        const val PACKAGE = "com.hiosdra.hreader"
-    }
 }

@@ -497,7 +497,25 @@ class MockMinifluxHandler(BaseHTTPRequestHandler):
             if entry is None:
                 return self.send_json(HTTPStatus.NOT_FOUND, {"error_message": "Entry not found"})
             feed_title = self.server.feeds.get(entry["feed_id"], {}).get("title", "hReader Demo")
+            with STATE_LOCK:
+                self.server.content_fetched.add(entry_id)
             return self.send_json(HTTPStatus.OK, {"content": make_article_page(entry, feed_title)})
+        if request.path == "/mock/state":
+            with STATE_LOCK:
+                return self.send_json(
+                    HTTPStatus.OK,
+                    {
+                        "read": sorted(key for key, entry in self.server.entries.items() if entry["status"] == "read"),
+                        "content_fetched": sorted(self.server.content_fetched),
+                    },
+                )
+        if request.path == "/mock/reset":
+            feeds, entries = make_state(self.server.base_url)
+            with STATE_LOCK:
+                self.server.feeds = feeds
+                self.server.entries = entries
+                self.server.content_fetched = set()
+            return self.send_empty(HTTPStatus.NO_CONTENT)
         if request.path.startswith("/articles/"):
             entry_id = self.entry_id_from_path(request.path, "")
             entry = self.server.entries.get(entry_id)
@@ -719,6 +737,8 @@ def main():
     server.feeds = feeds
     server.entries = entries
     server.token = arguments.token
+    server.base_url = base_url
+    server.content_fetched = set()
     print(f"Mock Miniflux API: {base_url}/v1/", flush=True)
     print(f"API token: {arguments.token}", flush=True)
     print(f"Host bind: {arguments.bind}:{arguments.port}; {len(feeds)} feeds, {len(entries)} articles", flush=True)
