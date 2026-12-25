@@ -12,6 +12,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.hiosdra.hreader.R
@@ -37,19 +38,19 @@ internal fun ImageActionsDialog(
             )
             ListItem(
                 headlineContent = { Text(stringResource(R.string.article_view_image)) },
-                modifier = Modifier.clickable(onClick = onView)
+                modifier = Modifier.clickable(role = Role.Button, onClick = onView)
             )
             ListItem(
                 headlineContent = { Text(stringResource(R.string.article_copy_image_url)) },
-                modifier = Modifier.clickable(onClick = onCopy)
+                modifier = Modifier.clickable(role = Role.Button, onClick = onCopy)
             )
             ListItem(
                 headlineContent = { Text(stringResource(R.string.article_download_image)) },
-                modifier = Modifier.clickable(enabled = isOnline, onClick = onDownload)
+                modifier = Modifier.clickable(enabled = isOnline, role = Role.Button, onClick = onDownload)
             )
             ListItem(
                 headlineContent = { Text(stringResource(R.string.article_share_image)) },
-                modifier = Modifier.clickable(enabled = isOnline, onClick = onShare)
+                modifier = Modifier.clickable(enabled = isOnline, role = Role.Button, onClick = onShare)
             )
             TextButton(onClick = onDismiss, modifier = Modifier.fillMaxWidth()) {
                 Text(stringResource(R.string.action_close))

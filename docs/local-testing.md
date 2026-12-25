@@ -15,9 +15,9 @@ adb reverse tcp:8765 tcp:8765
 ```
 
 In hReader, select Miniflux and enter `http://127.0.0.1:8765` with the demo token
-`hreader-demo-token`. Save the server settings, then run **Test connection** and synchronize.
-The app only trusts the local host for remote article resources after it is in the saved server
-configuration. Keep the mock on its default loopback bind and use fictional data only.
+`hreader-demo-token`. Run **Test connection**, save and synchronize.
+The app only trusts the local host for remote article resources while it is the configured server or
+its connection is being tested. Keep the mock on its default loopback bind and use fictional data only.
 
 ## Robolectric
 

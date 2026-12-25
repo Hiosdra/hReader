@@ -54,8 +54,10 @@ private const val CONTENT_SYNC_WORK = "ContentSyncWorker"
 private const val SYNC_PIPELINE_WORK = "SyncPipeline"
 private const val MAINTENANCE_WORK = "SyncMaintenance"
 private const val CURATION_WORK = "FeedCuration"
+private const val AI_PRELOAD_WORK = "AiPreload"
 private const val STORY_GROUPING_WORK = "StoryGrouping"
 private const val FEED_ICON_WORK = "FeedIcons"
+private const val READ_STATUS_WORK = "ReadStatusUpload"
 private const val FEED_ICON_DELAY_SECONDS = 20L
 private const val STORY_GROUPING_DELAY_MINUTES = 3L
 private const val CURATION_INTERVAL_HOURS = 3L
@@ -112,7 +114,10 @@ class SyncScheduler(
             .drop(1)
             .distinctUntilChanged()
             .filter { it }
-            .onEach { request(SyncIntent.Background) }
+            .onEach {
+                uploadReadStatuses()
+                request(SyncIntent.Background)
+            }
             .launchIn(scope)
     }
 
@@ -212,9 +217,14 @@ class SyncScheduler(
             SYNC_PIPELINE_WORK,
             ExistingWorkPolicy.KEEP,
             prefetchRequest(runId = syncRunId)
-        ).then(aiOverviewPreloadRequest()).then(maintenanceRequest()).enqueue()
+        ).enqueue()
         enqueueStoryGrouping()
         enqueueFeedIcons()
+    }
+
+    override fun enqueueAfterDownload() {
+        workManager.enqueueUniqueWork(AI_PRELOAD_WORK, ExistingWorkPolicy.KEEP, aiOverviewPreloadRequest())
+        enqueueMaintenance()
     }
 
     override fun request(intent: SyncIntent): SyncOperationId? {
@@ -251,11 +261,10 @@ class SyncScheduler(
         var continuation = workManager
             .beginUniqueWork(SYNC_PIPELINE_WORK, policy, syncWork)
             .then(prefetchRequest(plan, operationTitle, syncRunId))
-            .then(aiOverviewPreloadRequest(plan))
         if (plan.includeFullPages) {
             continuation = continuation.then(fullPageRequest(plan, operationTitle, syncRunId))
         }
-        continuation.then(maintenanceRequest()).enqueue()
+        continuation.enqueue()
         enqueueStoryGrouping()
         enqueueFeedIcons()
         return SyncOperationId(syncWork.id.toString())
@@ -304,7 +313,13 @@ class SyncScheduler(
             .distinctUntilChanged()
 
     override suspend fun cancelAllSync() {
-        listOf(CONTENT_SYNC_WORK, SYNC_PIPELINE_WORK, MAINTENANCE_WORK).forEach { workName ->
+        listOf(
+            CONTENT_SYNC_WORK,
+            SYNC_PIPELINE_WORK,
+            READ_STATUS_WORK,
+            AI_PRELOAD_WORK,
+            MAINTENANCE_WORK
+        ).forEach { workName ->
             workManager.cancelUniqueWork(workName).await()
             withContext(Dispatchers.IO) {
                 workManager.getWorkInfosForUniqueWorkFlow(workName).first { infos ->
@@ -312,6 +327,15 @@ class SyncScheduler(
                 }
             }
         }
+    }
+
+    override fun uploadReadStatuses() {
+        if (!backendPreferences.hasBackendCredentials()) return
+        workManager.enqueueUniqueWork(
+            READ_STATUS_WORK,
+            ExistingWorkPolicy.REPLACE,
+            oneTimeRequest<ReadStatusUploadWorker>(constraints = networkConstraints())
+        )
     }
 
     override fun enqueueBackgroundSyncChain() {
@@ -402,30 +426,20 @@ class SyncScheduler(
         tags = planTags(plan, OFFLINE_CONTENT_STAGE_TAG)
     )
 
-    private fun aiOverviewPreloadRequest(
-        plan: SyncPlan = syncCoordinator.plan(SyncIntent.Periodic)
-    ): OneTimeWorkRequest {
+    private fun aiOverviewPreloadRequest(): OneTimeWorkRequest {
         val modelId = aiPreferences.getAiModelId()
         return oneTimeRequest<ArticleAiOverviewPreloadWorker>(
-            constraints = aiOverviewPreloadConstraints(
-                modelId = modelId,
-                avoidLowBattery = plan.travelMode && !plan.expedited
-            ),
+            constraints = aiOverviewPreloadConstraints(modelId),
             inputData = Data.Builder().putString(KEY_AI_MODEL_ID, modelId).build()
         )
     }
 
-    private fun aiOverviewPreloadConstraints(
-        modelId: String,
-        avoidLowBattery: Boolean
-    ): Constraints = if (AiModel.providerFor(modelId) == AiProvider.OPENROUTER) {
-        networkConstraints(avoidLowStorage = true, avoidLowBattery = avoidLowBattery)
-    } else {
-        Constraints.Builder()
-            .setRequiresStorageNotLow(true)
-            .apply { if (avoidLowBattery) setRequiresBatteryNotLow(true) }
-            .build()
-    }
+    private fun aiOverviewPreloadConstraints(modelId: String): Constraints =
+        if (AiModel.providerFor(modelId) == AiProvider.OPENROUTER) {
+            networkConstraints(avoidLowStorage = true)
+        } else {
+            Constraints.Builder().setRequiresStorageNotLow(true).build()
+        }
 
     private fun fullPageRequest(
         plan: SyncPlan,

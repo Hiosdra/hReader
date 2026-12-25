@@ -462,7 +462,7 @@ private fun PickItem(
 ) {
     val lead = pick.lead
     Column(
-        Modifier.fillMaxWidth().clickable { open(lead.id) }
+        Modifier.fillMaxWidth().clickable(role = Role.Button) { open(lead.id) }
             .padding(horizontal = HReaderSpacing.space4).padding(top = HReaderSpacing.space4),
         verticalArrangement = Arrangement.spacedBy(HReaderSpacing.space2)
     ) {
@@ -564,7 +564,7 @@ private fun FeedbackMenu(response: Response?, respond: (Response) -> Unit) {
 @Composable
 private fun SourceRow(article: BriefArticle, open: (Long) -> Unit) {
     Row(
-        Modifier.fillMaxWidth().clickable { open(article.id) }.heightIn(min = 48.dp),
+        Modifier.fillMaxWidth().clickable(role = Role.Button) { open(article.id) }.heightIn(min = 48.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Column(Modifier.weight(1f).padding(vertical = HReaderSpacing.space2)) {

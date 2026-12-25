@@ -621,4 +621,6 @@
     <string name="licenses_document_voices">Voci</string>
     <string name="article_no_longer_available">Questo articolo non è più salvato sul dispositivo. Torna all’elenco e scegline un altro.</string>
     <string name="sync_health_stage_status_upload">invio dello stato di lettura</string>
+    <string name="main_refresh_waits_for_offline">Download offline in corso. Potrai aggiornare al termine.</string>
+    <string name="article_ai_incomplete">La risposta dell\'IA è stata interrotta. Riprova o scegli un altro modello.</string>
 </resources>

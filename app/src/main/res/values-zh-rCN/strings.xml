@@ -613,4 +613,6 @@
     <string name="licenses_document_voices">语音</string>
     <string name="article_no_longer_available">此文章已不再保存在设备上。请返回列表选择其他文章。</string>
     <string name="sync_health_stage_status_upload">已读状态上传</string>
+    <string name="main_refresh_waits_for_offline">正在下载离线内容，完成后即可刷新。</string>
+    <string name="article_ai_incomplete">AI 的回答被截断了。请重试或选择其他模型。</string>
 </resources>

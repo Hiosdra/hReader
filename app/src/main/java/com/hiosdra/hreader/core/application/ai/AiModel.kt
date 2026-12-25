@@ -32,6 +32,9 @@ open class AiProviderException(
     message: String
 ) : Exception(message)
 
+class IncompleteAiResponseException(val wasInterrupted: Boolean) :
+    AiProviderException(null, "The AI answer ended before it was complete.")
+
 class GemmaModelNotInstalledException : Exception()
 
 sealed interface SelectedModelStatus {

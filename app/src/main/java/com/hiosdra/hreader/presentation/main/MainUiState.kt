@@ -17,6 +17,7 @@ data class BulkReadFailure(val id: Long, val feedId: Long?, val feedTitle: Strin
 data class MainUiState(
     val isRefreshing: Boolean = false,
     val error: UiText? = null,
+    val notice: UiText? = null,
     val feedTitle: String? = null,
     val searchQuery: String = "",
     val unavailableAiModelId: String? = null,

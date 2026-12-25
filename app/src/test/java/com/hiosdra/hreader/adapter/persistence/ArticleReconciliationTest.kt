@@ -59,10 +59,17 @@ class ArticleReconciliationTest {
     }
 
     @Test
-    fun `an article that arrives read gets its read time stamped`() {
+    fun `an article that arrives read does not join the unread list of this session`() {
         val remote = article(status = ArticleStatus.READ)
 
-        assertEquals(now, remote.reconciledWith(null, now).readAt)
+        assertEquals(remote.publishedAt, remote.reconciledWith(null, now).readAt)
+    }
+
+    @Test
+    fun `an unread article read elsewhere stays on the list until the session ends`() {
+        val remote = article(status = ArticleStatus.READ)
+
+        assertEquals(now, remote.reconciledWith(article(status = ArticleStatus.UNREAD), now).readAt)
     }
 
     @Test

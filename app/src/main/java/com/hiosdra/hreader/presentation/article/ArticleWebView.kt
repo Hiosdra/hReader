@@ -81,6 +81,7 @@ internal fun ArticleWebView(
     val currentScrollEnabled = rememberUpdatedState(scrollEnabled)
     val currentRestoreScrollY = rememberUpdatedState(restoreScrollY)
     val currentTextScale = rememberUpdatedState(textScale)
+    val currentSystemFontScale = rememberUpdatedState(LocalDensity.current.fontScale)
     val resourceScope = rememberCoroutineScope()
     var loadedLocalImagePathsKey by remember { mutableStateOf<Int?>(null) }
 
@@ -177,7 +178,7 @@ internal fun ArticleWebView(
                 currentOnReadAloudFromParagraph.value != null
             }
 
-            val textZoom = (currentTextScale.value.coerceIn(0.85f, 1.35f) * 100).roundToInt()
+            val textZoom = articleTextZoom(currentTextScale.value, currentSystemFontScale.value)
             val textZoomChanged = webView.settings.textZoom != textZoom
             if (textZoomChanged) webView.settings.textZoom = textZoom
 
@@ -202,6 +203,9 @@ internal fun ArticleWebView(
         }
     )
 }
+
+internal fun articleTextZoom(textScale: Float, systemFontScale: Float): Int =
+    (textScale.coerceIn(MIN_ARTICLE_TEXT_SCALE, MAX_ARTICLE_TEXT_SCALE) * systemFontScale * 100).roundToInt()
 
 private data class ArticleHtmlColors(
     val text: Int,

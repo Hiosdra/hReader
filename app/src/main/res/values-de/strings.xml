@@ -629,4 +629,6 @@ Artikel synchronisieren, um Leistungswerte zu sehen.</string>
     <string name="licenses_document_voices">Stimmen</string>
     <string name="article_no_longer_available">Dieser Artikel ist nicht mehr auf dem Gerät gespeichert. Kehre zur Liste zurück und wähle einen anderen.</string>
     <string name="sync_health_stage_status_upload">Senden des Lesestatus</string>
+    <string name="main_refresh_waits_for_offline">Offline-Download läuft. Du kannst aktualisieren, sobald er fertig ist.</string>
+    <string name="article_ai_incomplete">Die KI-Antwort wurde abgeschnitten. Versuche es erneut oder wähle ein anderes Modell.</string>
 </resources>

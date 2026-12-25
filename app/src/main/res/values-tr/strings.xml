@@ -617,4 +617,6 @@
     <string name="licenses_document_voices">Sesler</string>
     <string name="article_no_longer_available">Bu makale artık cihazda kayıtlı değil. Listeye dönüp başka bir makale seçin.</string>
     <string name="sync_health_stage_status_upload">okundu durumunun gönderilmesi</string>
+    <string name="main_refresh_waits_for_offline">Çevrimdışı indirme sürüyor. Bittiğinde yenileyebilirsiniz.</string>
+    <string name="article_ai_incomplete">Yapay zekâ yanıtı yarıda kesildi. Yeniden deneyin veya başka bir model seçin.</string>
 </resources>

@@ -179,7 +179,7 @@ internal class ArticleSyncPersistence(
         val reconciled = fetchedArticles.map { (fetched, muted) ->
             val local = existingArticles[fetched.id]
             val merged = fetched.reconciledWith(local, now)
-            fetched to if (local == null && muted) merged.mutedAt(now) else merged
+            fetched to if (local == null && muted) merged.muted() else merged
         }
         val changed = reconciled.filter { (fetched, merged) -> existingArticles[fetched.id] != merged }
         val invalidatedEntryIds = reconciled.mapNotNull { (fetched, _) ->
@@ -213,8 +213,8 @@ internal class ArticleSyncPersistence(
         return map { feed -> feed.withLocalSettings(existingSettings[feed.id]) }
     }
 
-    private fun ArticleEntity.mutedAt(now: java.time.Instant): ArticleEntity =
-        copy(status = ArticleStatus.READ, pendingSync = true, readAt = now)
+    private fun ArticleEntity.muted(): ArticleEntity =
+        copy(status = ArticleStatus.READ, pendingSync = true, readAt = publishedAt)
 
     private data class PagePersistenceResult(
         val stats: ArticleSyncStats,

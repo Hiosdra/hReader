@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -48,6 +49,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
@@ -288,7 +290,11 @@ internal fun PaywallBypassMethodPicker(
                     },
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clickable { onSelect(method) }
+                        .selectable(
+                            selected = method == defaultPaywallBypassMethod,
+                            role = Role.RadioButton,
+                            onClick = { onSelect(method) }
+                        )
                 )
             }
         }

@@ -1,5 +1,6 @@
 package com.hiosdra.hreader.presentation.main
 
+import com.hiosdra.hreader.presentation.assertControlsAreAccessible
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.SnackbarHostState
@@ -55,6 +56,7 @@ class MainActionDockTest {
                 }
             }
         }
+        compose.assertControlsAreAccessible()
         val context = RuntimeEnvironment.getApplication()
         fun action(number: Int) = compose.onNodeWithContentDescription(
             context.resources.getQuantityString(R.plurals.main_mark_articles_read, number, number)

@@ -7,6 +7,7 @@ import com.hiosdra.hreader.core.application.ai.AiModel
 import com.hiosdra.hreader.core.application.ai.AiProviderException
 import com.hiosdra.hreader.core.application.ai.EmptyAiContentException
 import com.hiosdra.hreader.core.application.ai.GemmaModelNotInstalledException
+import com.hiosdra.hreader.core.application.ai.IncompleteAiResponseException
 import com.hiosdra.hreader.core.application.ai.MissingAiApiKeyException
 import com.hiosdra.hreader.core.application.usecase.article.ArticleReaderUseCase
 import com.hiosdra.hreader.core.application.util.runCatchingCancellable
@@ -392,6 +393,7 @@ internal class ArticleAiCoordinator(
         is ConnectException,
         is SocketTimeoutException,
         is IOException -> UiText.Resource(R.string.article_ai_network_error)
+        is IncompleteAiResponseException -> UiText.Resource(R.string.article_ai_incomplete)
         is AiProviderException -> when (error.statusCode) {
             401, 403 -> UiText.Resource(R.string.article_ai_api_key_invalid)
             404, 422 -> UiText.Resource(R.string.article_ai_model_unavailable)

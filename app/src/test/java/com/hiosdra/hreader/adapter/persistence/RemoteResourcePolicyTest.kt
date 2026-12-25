@@ -1,5 +1,12 @@
 package com.hiosdra.hreader.adapter.persistence
 
+import com.hiosdra.hreader.core.domain.model.BackendType
+import kotlinx.coroutines.runBlocking
+import io.mockk.mockk
+import io.mockk.every
+import com.hiosdra.hreader.core.application.settings.BackendConfiguration
+import com.hiosdra.hreader.core.application.port.out.BackendPreferences
+import com.hiosdra.hreader.adapter.backend.common.ServerConfig
 import java.net.InetAddress
 import java.net.UnknownHostException
 import org.junit.Assert.assertEquals
@@ -9,6 +16,20 @@ import org.junit.Assert.fail
 import org.junit.Test
 
 class RemoteResourcePolicyTest {
+    @Test
+    fun `a server on the local network is reachable while its connection is being tested`() = runBlocking {
+        val preferences = mockk<BackendPreferences>()
+        every { preferences.getBackendConfiguration() } returns BackendConfiguration(BackendType.MINIFLUX)
+        val session = ServerConfig(preferences)
+        val policy = RemoteResourcePolicyAdapter(session)
+        val url = "http://192.168.1.20:8080/v1/feeds"
+        val draft = BackendConfiguration(BackendType.MINIFLUX, minifluxServerUrl = "http://192.168.1.20:8080")
+
+        assertFalse(policy.allows(url))
+        assertTrue(session.withTemporaryBackendConfiguration(draft) { policy.allows(url) })
+        assertFalse(policy.allows(url))
+    }
+
     @Test
     fun `normalizes a bare configured server host`() {
         assertEquals("reader.example", normalizedConfiguredHost("reader.example"))

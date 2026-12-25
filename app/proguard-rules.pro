@@ -14,10 +14,13 @@
     @com.squareup.moshi.FromJson <methods>;
     @com.squareup.moshi.ToJson <methods>;
 }
-# The reflective adapter factory serialises this one, so its property names have to survive.
+# The reflective adapter factory serialises these, so their metadata, property names and enum constants have to survive.
 -keep class kotlin.Metadata { *; }
--keepclassmembers class com.hiosdra.hreader.core.application.observability.SyncPerformanceRecord { *; }
--keep class com.hiosdra.hreader.core.application.sync.*JsonAdapter { *; }
+-keep class com.hiosdra.hreader.core.application.observability.SyncPerformanceRecord { *; }
+-keep class com.hiosdra.hreader.core.application.sync.SyncHealthSnapshot { *; }
+-keep class com.hiosdra.hreader.core.application.sync.SyncRunSummary { *; }
+-keep class com.hiosdra.hreader.core.application.sync.SyncFeedStatus { *; }
+-keepclassmembers enum com.hiosdra.hreader.** { <fields>; }
 
 # Wire models are built from JSON by property name, never constructed by the app.
 -keep class com.hiosdra.hreader.adapter.backend.**.dto.** { *; }

@@ -46,6 +46,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
@@ -94,7 +95,7 @@ internal fun ArticleTtsMiniPlayer(
                 .fillMaxWidth()
                 .padding(horizontal = 12.dp)
                 .onSizeChanged { onSizeChanged(it.height) }
-                .clickable(onClickLabel = openPlayerAction, onClick = onOpen)
+                .clickable(onClickLabel = openPlayerAction, role = Role.Button, onClick = onOpen)
         ) {
             Surface(
                 shape = MaterialTheme.shapes.large,
@@ -383,7 +384,7 @@ private fun ArticleTtsModelSelector(
             },
             modifier = Modifier
                 .fillMaxWidth()
-                .clickable { expanded = true }
+                .clickable(role = Role.DropdownList) { expanded = true }
         )
         DropdownMenu(
             expanded = expanded,

@@ -27,7 +27,9 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
@@ -95,6 +97,7 @@ internal fun ArticleRow(
         modifier = modifier
             .fillMaxWidth()
             .semantics {
+                role = Role.Button
                 stateDescription = readStateDescription
             },
         shape = RoundedCornerShape(0.dp),

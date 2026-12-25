@@ -1,19 +1,20 @@
 package com.hiosdra.hreader.entrypoint.tts
 
+import android.app.Notification
+import android.app.NotificationManager
 import android.app.PendingIntent
 import android.app.Service
 import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.media.MediaMetadata
 import android.media.session.MediaSession
-import android.media.session.PlaybackState
+import android.os.Bundle
 import android.os.IBinder
-import androidx.core.app.NotificationCompat
+import android.os.PowerManager
 import androidx.core.app.ServiceCompat
 import com.hiosdra.hreader.MainActivity
 import com.hiosdra.hreader.R
 import com.hiosdra.hreader.core.application.port.out.ArticleTtsPlayer
-import com.hiosdra.hreader.core.application.tts.TtsModel
 import com.hiosdra.hreader.core.application.port.out.ArticleTtsState
 import com.hiosdra.hreader.entrypoint.notification.NotificationChannels
 import kotlinx.coroutines.CoroutineScope
@@ -32,17 +33,36 @@ class ArticleTtsPlaybackService : Service() {
         private const val ACTION_RESUME = "com.hiosdra.hreader.action.TTS_RESUME"
         private const val ACTION_STOP = "com.hiosdra.hreader.action.TTS_STOP"
         private const val ACTION_NEXT_PARAGRAPH = "com.hiosdra.hreader.action.TTS_NEXT_PARAGRAPH"
+        private const val ACTION_PREVIOUS_PARAGRAPH = "com.hiosdra.hreader.action.TTS_PREVIOUS_PARAGRAPH"
+        private const val WAKE_LOCK_TAG = "hreader:tts"
+        private const val WAKE_LOCK_TIMEOUT_MILLIS = 10 * 60 * 1_000L
         private const val NOTIFICATION_ID = 4201
         private const val REQUEST_CONTENT = 4202
         private const val REQUEST_PAUSE = 4203
         private const val REQUEST_RESUME = 4204
         private const val REQUEST_STOP = 4205
         private const val REQUEST_NEXT_PARAGRAPH = 4206
+        private const val REQUEST_PREVIOUS_PARAGRAPH = 4207
     }
 
     private val player: ArticleTtsPlayer by inject()
     private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private lateinit var mediaSession: MediaSession
+    private val wakeLock by lazy {
+        getSystemService(PowerManager::class.java)
+            .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, WAKE_LOCK_TAG)
+            .apply { setReferenceCounted(false) }
+    }
+    private val controlIntents by lazy {
+        ArticleTtsControlIntents(
+            open = contentIntent(),
+            pause = actionIntent(ACTION_PAUSE, REQUEST_PAUSE),
+            resume = actionIntent(ACTION_RESUME, REQUEST_RESUME),
+            previousParagraph = actionIntent(ACTION_PREVIOUS_PARAGRAPH, REQUEST_PREVIOUS_PARAGRAPH),
+            nextParagraph = actionIntent(ACTION_NEXT_PARAGRAPH, REQUEST_NEXT_PARAGRAPH),
+            stop = actionIntent(ACTION_STOP, REQUEST_STOP)
+        )
+    }
     private var stateJob: Job? = null
     private var foregroundStarted = false
 
@@ -61,6 +81,10 @@ class ArticleTtsPlaybackService : Service() {
 
                 override fun onSkipToPrevious() =
                     this@ArticleTtsPlaybackService.player.skipToPreviousParagraph()
+
+                override fun onCustomAction(action: String, extras: Bundle?) {
+                    if (action == CUSTOM_ACTION_STOP) onStop()
+                }
             })
             setSessionActivity(contentIntent())
         }
@@ -72,6 +96,7 @@ class ArticleTtsPlaybackService : Service() {
             ACTION_PAUSE -> player.pause()
             ACTION_RESUME -> player.resume()
             ACTION_NEXT_PARAGRAPH -> player.skipToNextParagraph()
+            ACTION_PREVIOUS_PARAGRAPH -> player.skipToPreviousParagraph()
             ACTION_STOP -> {
                 player.stop()
                 stopSelfResult(startId)
@@ -84,6 +109,7 @@ class ArticleTtsPlaybackService : Service() {
 
     override fun onDestroy() {
         stateJob?.cancel()
+        if (wakeLock.isHeld) wakeLock.release()
         mediaSession.isActive = false
         mediaSession.release()
         player.stopFromService()
@@ -114,6 +140,7 @@ class ArticleTtsPlaybackService : Service() {
 
     private fun updateState(state: ArticleTtsState) {
         if (!foregroundStarted) return
+        keepAwakeWhileReading(state)
         if (state.articleId == null) {
             mediaSession.isActive = false
             ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
@@ -125,88 +152,21 @@ class ArticleTtsPlaybackService : Service() {
                 .putString(MediaMetadata.METADATA_KEY_TITLE, state.title)
                 .build()
         )
-        mediaSession.setPlaybackState(playbackState(state))
-        val manager = getSystemService(NOTIFICATION_SERVICE) as android.app.NotificationManager
+        mediaSession.setPlaybackState(articleTtsPlaybackState(this, state))
+        val manager = getSystemService(NOTIFICATION_SERVICE) as NotificationManager
         manager.notify(NOTIFICATION_ID, notification(state))
     }
 
-    private fun playbackState(state: ArticleTtsState): PlaybackState {
-        val playback = when {
-            state.isPreparing -> PlaybackState.STATE_BUFFERING
-            state.isPaused -> PlaybackState.STATE_PAUSED
-            state.isPlaying -> PlaybackState.STATE_PLAYING
-            else -> PlaybackState.STATE_NONE
+    private fun keepAwakeWhileReading(state: ArticleTtsState) {
+        if (state.isReading()) {
+            wakeLock.acquire(WAKE_LOCK_TIMEOUT_MILLIS)
+        } else if (wakeLock.isHeld) {
+            wakeLock.release()
         }
-        val playbackActions = PlaybackState.ACTION_STOP or if (state.isPaused) {
-            PlaybackState.ACTION_PLAY
-        } else {
-            PlaybackState.ACTION_PAUSE
-        }
-        val paragraphActions = if (state.canSkipParagraphs) {
-            PlaybackState.ACTION_SKIP_TO_PREVIOUS or PlaybackState.ACTION_SKIP_TO_NEXT
-        } else {
-            0L
-        }
-        val actions = playbackActions or paragraphActions
-        return PlaybackState.Builder()
-            .setActions(actions)
-            .setState(playback, PlaybackState.PLAYBACK_POSITION_UNKNOWN, 1f)
-            .build()
     }
 
-    private fun notification(state: ArticleTtsState): android.app.Notification {
-        val text = when {
-            state.error != null -> state.error
-            state.isPreparing -> getString(
-                R.string.tts_preparing_voice,
-                state.model?.let { getString(it.displayNameRes) }
-                    ?: getString(R.string.tts_voice_model_default)
-            )
-            state.isPaused -> getString(R.string.tts_paused)
-            state.totalChunks > 0 -> getString(
-                R.string.tts_chunk_progress,
-                state.currentChunk + 1,
-                state.totalChunks
-            )
-            else -> getString(R.string.notification_tts_title)
-        }
-        val builder = NotificationCompat.Builder(this, NotificationChannels.TTS)
-            .setSmallIcon(R.drawable.ic_launcher_monochrome)
-            .setContentTitle(state.title.ifBlank { getString(R.string.notification_tts_title) })
-            .setContentText(text)
-            .setContentIntent(contentIntent())
-            .setDeleteIntent(actionIntent(ACTION_STOP, REQUEST_STOP))
-            .setCategory(NotificationCompat.CATEGORY_TRANSPORT)
-            .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
-            .setOngoing(true)
-            .setOnlyAlertOnce(true)
-        if (state.isPaused) {
-            builder.addAction(
-                R.drawable.baseline_details_24,
-                getString(R.string.tts_resume),
-                actionIntent(ACTION_RESUME, REQUEST_RESUME)
-            )
-        } else {
-            builder.addAction(
-                R.drawable.baseline_details_24,
-                getString(R.string.tts_pause),
-                actionIntent(ACTION_PAUSE, REQUEST_PAUSE)
-            )
-        }
-        if (state.hasNextParagraph) {
-            builder.addAction(
-                R.drawable.ic_skip_next_24,
-                getString(R.string.tts_next_paragraph),
-                actionIntent(ACTION_NEXT_PARAGRAPH, REQUEST_NEXT_PARAGRAPH)
-            )
-        }
-        builder.addAction(
-            R.drawable.baseline_details_24,
-            getString(R.string.tts_stop),
-            actionIntent(ACTION_STOP, REQUEST_STOP)
-        )
-        return builder.build()
-    }
+    private fun notification(state: ArticleTtsState): Notification =
+        articleTtsNotification(this, state, mediaSession.sessionToken, controlIntents)
 
     private fun contentIntent(): PendingIntent = PendingIntent.getActivity(
         this,

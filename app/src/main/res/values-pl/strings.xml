@@ -690,4 +690,6 @@ Zsynchronizuj artykuły, aby zobaczyć statystyki.</string>
     <string name="licenses_document_voices">Głosy</string>
     <string name="article_no_longer_available">Tego artykułu nie ma już na urządzeniu. Wróć do listy i wybierz inny.</string>
     <string name="sync_health_stage_status_upload">wysyłanie przeczytanych</string>
+    <string name="main_refresh_waits_for_offline">Trwa pobieranie offline. Odświeżysz listę, gdy się skończy.</string>
+    <string name="article_ai_incomplete">Odpowiedź AI została ucięta. Spróbuj ponownie albo wybierz inny model.</string>
 </resources>

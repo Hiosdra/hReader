@@ -4,6 +4,8 @@ import android.util.Log
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.paging.LoadState
+import androidx.paging.LoadStates
 import androidx.paging.PagingData
 import androidx.paging.cachedIn
 import com.hiosdra.hreader.core.application.sync.OfflinePreparationProgress
@@ -28,7 +30,9 @@ import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -74,7 +78,13 @@ class MainViewModel(
         .flatMapLatest { query }
 
     val articles: Flow<PagingData<ArticleListItem>> = readyQuery
+        .map { it.withSearch("") }
+        .distinctUntilChanged()
         .flatMapLatest { articlePaging.pageArticles(it) }
+        .cachedIn(viewModelScope)
+
+    val searchResults: Flow<PagingData<ArticleListItem>> = readyQuery
+        .flatMapLatest { if (it.searchQuery.isBlank()) flowOf(pendingSearchResults()) else articlePaging.pageArticles(it) }
         .cachedIn(viewModelScope)
 
     init {
@@ -131,7 +141,10 @@ class MainViewModel(
     }
 
     fun refreshFromNetwork() {
-        if (_uiState.value.offlinePreparation.isRunning) return
+        if (_uiState.value.offlinePreparation.isRunning) {
+            _uiState.update { it.copy(notice = UiText.Resource(R.string.main_refresh_waits_for_offline)) }
+            return
+        }
         if (!_uiState.value.isOnline) {
             _uiState.update { it.copy(error = UiText.Resource(R.string.error_need_connection_refresh)) }
             return
@@ -205,6 +218,10 @@ class MainViewModel(
         _uiState.update { it.copy(error = null) }
     }
 
+    fun dismissNotice() {
+        _uiState.update { it.copy(notice = null) }
+    }
+
     fun recordImpressions(entryIds: Set<Long>) {
         if (_uiState.value.searchQuery.isNotBlank()) return
         history.recordImpressions(entryIds)
@@ -230,3 +247,11 @@ class MainViewModel(
 
     fun dismissUndo(actionId: Long? = null) = readActions.dismissUndo(actionId)
 }
+
+private fun pendingSearchResults(): PagingData<ArticleListItem> = PagingData.empty(
+    sourceLoadStates = LoadStates(
+        refresh = LoadState.Loading,
+        prepend = LoadState.NotLoading(endOfPaginationReached = false),
+        append = LoadState.NotLoading(endOfPaginationReached = false)
+    )
+)

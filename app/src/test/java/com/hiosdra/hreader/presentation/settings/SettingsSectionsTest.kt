@@ -1,5 +1,6 @@
 package com.hiosdra.hreader.presentation.settings
 
+import com.hiosdra.hreader.presentation.assertControlsAreAccessible
 import android.app.Application
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.rememberScrollState
@@ -60,6 +61,7 @@ class SettingsSectionsTest {
                 }
             }
         }
+        composeTestRule.assertControlsAreAccessible()
 
         composeTestRule.onNodeWithText(content).assertDoesNotExist()
         composeTestRule.onNode(hasText(title) and hasClickAction()).performClick()
@@ -80,6 +82,7 @@ class SettingsSectionsTest {
                 )
             }
         }
+        composeTestRule.assertControlsAreAccessible()
 
         composeTestRule.onNodeWithText(context.getString(R.string.settings_category_account)).assertIsDisplayed()
         composeTestRule.onNodeWithText("Every hour").assertIsDisplayed()
@@ -111,6 +114,7 @@ class SettingsSectionsTest {
                 }
             }
         }
+        composeTestRule.assertControlsAreAccessible()
 
         composeTestRule.onNodeWithText(context.getString(R.string.sync_automatic)).performClick()
         composeTestRule.onNodeWithText(
@@ -151,6 +155,7 @@ class SettingsSectionsTest {
                 }
             }
         }
+        composeTestRule.assertControlsAreAccessible()
 
         val context = RuntimeEnvironment.getApplication()
         composeTestRule.onNodeWithText(context.getString(R.string.offline_download_reading)).performClick()
@@ -189,6 +194,7 @@ class SettingsSectionsTest {
                 )
             }
         }
+        composeTestRule.assertControlsAreAccessible()
 
         composeTestRule.onNodeWithText(
             context.getString(R.string.offline_download_partial, 1)
@@ -215,6 +221,7 @@ class SettingsSectionsTest {
                 )
             }
         }
+        composeTestRule.assertControlsAreAccessible()
 
         val context = RuntimeEnvironment.getApplication()
         composeTestRule.onNodeWithText(
@@ -242,6 +249,7 @@ class SettingsSectionsTest {
                 )
             }
         }
+        composeTestRule.assertControlsAreAccessible()
 
         val context = RuntimeEnvironment.getApplication()
         composeTestRule.onNodeWithText(context.getString(R.string.sync_clear_and_sync)).performClick()
@@ -278,6 +286,7 @@ class SettingsSectionsTest {
                 )
             }
         }
+        composeTestRule.assertControlsAreAccessible()
 
         val context = RuntimeEnvironment.getApplication()
         composeTestRule.onNodeWithText(context.getString(R.string.storage_remove_images)).performClick()

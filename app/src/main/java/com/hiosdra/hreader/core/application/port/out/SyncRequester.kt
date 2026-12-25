@@ -13,6 +13,7 @@ interface SyncRequester {
     fun start()
     fun schedulePeriodicSync()
     fun enqueuePrefetch(runId: String? = null)
+    fun enqueueAfterDownload()
     fun request(intent: SyncIntent): SyncOperationId?
     fun syncNow(
         forceFullSync: Boolean = false,
@@ -29,6 +30,7 @@ interface SyncRequester {
     fun observeOfflinePreparation(): Flow<OfflinePreparationProgress>
     suspend fun cancelAllSync()
     fun enqueueBackgroundSyncChain()
+    fun uploadReadStatuses()
     fun prepareForOffline(): SyncOperationId? = request(SyncIntent.PrepareOffline)
     fun prepareFullOffline(): SyncOperationId? = request(SyncIntent.PrepareFullOffline)
     fun prepareTravelMode(fullOffline: Boolean): SyncOperationId? =

@@ -15,7 +15,7 @@ internal fun ArticleEntity.reconciledWith(local: ArticleEntity?, now: Instant): 
     val merged = if (local != null && local.pendingSync) {
         copy(status = local.status, pendingSync = true)
     } else this
-    val readAt = if (merged.status == ArticleStatus.READ) local?.readAt ?: now else null
+    val readAt = if (merged.status == ArticleStatus.READ) local?.readAt ?: now.takeIf { local != null } ?: publishedAt else null
     return merged.copy(
         fullContent = local?.fullContent?.takeIf { local.url == url && local.content == content },
         readAt = readAt,
