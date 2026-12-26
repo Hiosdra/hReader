@@ -103,5 +103,43 @@ class Confirmation(unittest.TestCase):
             self.assertEqual(states[-1], expected)
 
 
+class Automation(unittest.TestCase):
+    def test_welcome(self):
+        with patch.object(confirm, "api") as api:
+            confirm.welcome(7, config, [])
+            path, data = api.call_args.args
+            self.assertEqual(path, "issues/7/comments")
+            self.assertIn("/cla 0.1.0", data["body"])
+            self.assertIn("https://cla-assistant.io/a/b?pullRequest=7", data["body"])
+            confirm.welcome(7, config, [dict(data, user={"id": 41898282})])
+            api.assert_called_once()
+            confirm.welcome(7, config, [dict(data, user=user)])
+            self.assertEqual(api.call_count, 2)
+
+    def test_dependabot(self):
+        bot = {"id": 49699333, "type": "Bot", "login": "dependabot[bot]"}
+        base = {"repo": {"id": 5}}
+        request = dict(pr, user=bot, base=base, head=dict(base, ref="dependabot/gradle/x", sha="abc"))
+        entry = dict(commit, author=bot, committer={"login": "web-flow"}, parents=[{}],
+                     commit={"verification": {"verified": True}, "message": "Bump"})
+        file = dict(filename="gradle/libs.versions.toml", status="modified", additions=1, deletions=1,
+                    patch='-lib = "1"\n+lib = "2"')
+        with patch.object(confirm, "api", return_value={"files": [file]}) as api:
+            self.assertTrue(confirm.dependency_update(request, [entry]))
+            for invalid in [dict(request, user=user), dict(request, head=dict(request["head"], repo={"id": 6})),
+                            dict(request, commits=2)]:
+                self.assertFalse(confirm.dependency_update(invalid, [entry]))
+            for invalid in [dict(entry, author=user), dict(entry, commit={"verification": {"verified": False}}),
+                            dict(entry, commit=dict(entry["commit"], message="Co-authored-by: Other"))]:
+                self.assertFalse(confirm.dependency_update(request, [invalid]))
+            for invalid in [dict(file, filename="script.sh"), dict(file, patch=None),
+                            dict(file, patch='-lib = "1"\n+other = "2"')]:
+                api.return_value = {"files": [invalid]}
+                self.assertFalse(confirm.dependency_update(request, [entry]))
+            api.return_value = {"files": [dict(file, filename=".github/workflows/test.yml",
+                                              patch="-  uses: a/b@v1\n+  uses: a/b@v2")]}
+            self.assertTrue(confirm.dependency_update(request, [entry]))
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -69,6 +69,72 @@ def pages(path):
     raise RuntimeError("Pagination limit reached")
 
 
+def dependabot(user):
+    return bool(user and user.get("id") == 49699333 and user.get("type") == "Bot"
+                and user.get("login") == "dependabot[bot]")
+
+
+def dependency_update(pr, commits):
+    if not dependabot(pr["user"]) or len(commits) != pr["commits"] or not commits:
+        return False
+    head = pr["head"]
+    if not head.get("repo") or head["repo"]["id"] != pr["base"]["repo"]["id"]:
+        return False
+    if not head["ref"].startswith("dependabot/") or commits[-1]["sha"] != head["sha"]:
+        return False
+    for entry in commits:
+        if not dependabot(entry["author"]) or len(entry["parents"]) != 1:
+            return False
+        if not entry["commit"]["verification"]["verified"] or entry["committer"] is None:
+            return False
+        if entry["committer"]["login"] != "web-flow" or re.search(
+                r"^\s*co-authored-by\s*:", entry["commit"]["message"], re.I | re.M):
+            return False
+        change = api("commits/" + entry["sha"])
+        if not change["files"] or len(change["files"]) >= 30:
+            return False
+        for file in change["files"]:
+            name = file["filename"]
+            if file["status"] != "modified" or not file.get("patch"):
+                return False
+            lines = file["patch"].splitlines()
+            old = [line[1:] for line in lines if line.startswith("-")]
+            new = [line[1:] for line in lines if line.startswith("+")]
+            if not old or len(old) != file["deletions"] or len(new) != file["additions"] or len(old) != len(new):
+                return False
+            if name == "gradle/libs.versions.toml":
+                pattern = r'([\w.-]+\s*=\s*")\d[\w.+-]*"'
+            elif re.fullmatch(r"\.github/workflows/[\w.-]+\.ya?ml", name):
+                pattern = r"(\s*(?:-\s+)?uses:\s+[\w./-]+@)v?\d[\w.-]*"
+            else:
+                return False
+            for before, after in zip(old, new):
+                left, right = re.fullmatch(pattern, before), re.fullmatch(pattern, after)
+                if not left or not right or left[1] != right[1]:
+                    return False
+    return True
+
+
+def welcome(number, config, comments):
+    version = config["version"]
+    marker = f"<!-- cla-welcome-{version} -->"
+    if any(c["user"] and c["user"]["id"] == 41898282 and marker in c["body"] for c in comments):
+        return
+    body = f"""Thanks for contributing to {config['repo']}!
+
+1. Read the [CLA {version}]({config['terms']}) and [privacy notice]({config['privacy']}).
+2. [Sign through CLA Assistant](https://cla-assistant.io/{config['repo']}?pullRequest={number}) once per version.
+3. Each contributor should post the following as a **separate, unedited comment** on this PR:
+
+```text
+/cla {version}
+```
+
+No need to repeat it for later commits on this PR. If an employer or client owns rights, see [CONTRIBUTING](https://github.com/{config['repo']}/blob/master/CONTRIBUTING.md) first. Please keep personal details out of comments.
+{marker}"""
+    api(f"issues/{int(number)}/comments", {"body": body})
+
+
 def check(number, config):
     if config["repo"] != os.environ["GITHUB_REPOSITORY"]:
         raise ValueError("Wrong project")
@@ -100,11 +166,16 @@ def check(number, config):
             return
         commits = list(pages(path + "/commits"))
         comments = list(pages(f"issues/{int(number)}/comments"))
-        result = evaluate(pr, commits, comments, version, int(config["owner_id"]),
-                          {int(k): v.lower() for k, v in config["tools"].items()})
+        if dependency_update(pr, commits):
+            result = "success", "Verified Dependabot version update."
+        else:
+            result = evaluate(pr, commits, comments, version, int(config["owner_id"]),
+                              {int(k): v.lower() for k, v in config["tools"].items()})
         if api(path)["head"]["sha"] != sha:
             return
         status(*result)
+        if result[0] == "failure" and account(pr["user"]) is not None:
+            welcome(number, config, comments)
     except Exception:
         status("error", "Could not verify the PR. Retry after resolving the error.")
         raise
