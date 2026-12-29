@@ -1,21 +1,29 @@
 package com.hiosdra.hreader.adapter.persistence
 
+import android.util.Log
 import com.hiosdra.hreader.core.application.port.out.BackendIdentity
 import com.hiosdra.hreader.core.application.port.out.CacheStore
 import com.hiosdra.hreader.core.application.port.out.PreferenceWriteBarrier
 import com.hiosdra.hreader.core.application.port.out.SyncHealthStore
 import com.hiosdra.hreader.core.application.port.out.SyncPreferences
+import com.hiosdra.hreader.core.application.util.runCatchingCancellable
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import java.util.concurrent.atomic.AtomicBoolean
 
 internal class CacheOwnershipCoordinator(
     private val dataCleaner: CacheDataCleaner,
     private val preferences: SyncPreferences,
     private val syncHealth: SyncHealthStore,
     private val backendIdentity: BackendIdentity,
-    private val preferenceWrites: PreferenceWriteBarrier
+    private val preferenceWrites: PreferenceWriteBarrier,
+    private val repairScope: CoroutineScope? = null
 ) : CacheStore {
     private val ownerMutex = Mutex()
+    private val repairScheduled = AtomicBoolean(false)
 
     override suspend fun ensureCacheOwner(): Boolean = ownerMutex.withLock {
         preferenceWrites.awaitReady()
@@ -28,11 +36,11 @@ internal class CacheOwnershipCoordinator(
         if (storedOwner.isBlank()) {
             preferences.setCacheOwnerKey(ownerKey)
             preferenceWrites.awaitWrites()
-            dataCleaner.repair()
+            scheduleOrRunRepair()
             return@withLock false
         }
         if (storedOwner == ownerKey) {
-            dataCleaner.repair()
+            scheduleOrRunRepair()
             return@withLock false
         }
 
@@ -49,6 +57,22 @@ internal class CacheOwnershipCoordinator(
         clearBackendDataLocked()
     }
 
+    private suspend fun scheduleOrRunRepair() {
+        val scope = repairScope
+        if (scope == null) {
+            dataCleaner.repair()
+            return
+        }
+        if (!repairScheduled.compareAndSet(false, true)) return
+        scope.launch(Dispatchers.IO) {
+            runCatchingCancellable { dataCleaner.repair() }
+                .onFailure { error ->
+                    repairScheduled.set(false)
+                    Log.w(TAG, "Deferred cache repair failed: ${error.message}")
+                }
+        }
+    }
+
     private suspend fun clearBackendDataLocked() {
         preferences.setCacheCleanupPending(true)
         preferenceWrites.awaitWrites()
@@ -61,5 +85,9 @@ internal class CacheOwnershipCoordinator(
         preferenceWrites.awaitWrites()
         preferences.setCacheCleanupPending(false)
         preferenceWrites.awaitWrites()
+    }
+
+    private companion object {
+        const val TAG = "CacheOwnership"
     }
 }

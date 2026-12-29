@@ -380,7 +380,8 @@ val appModule = module {
             preferences = get(),
             syncHealth = get(),
             backendIdentity = get(),
-            preferenceWrites = get()
+            preferenceWrites = get(),
+            repairScope = get(named("applicationScope"))
         )
     }
     single<CacheStore> { get<CacheOwnershipCoordinator>() }

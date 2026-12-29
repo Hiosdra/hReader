@@ -32,6 +32,7 @@ internal object SecretPreferenceKeys {
     val minifluxApiTokenEncrypted = stringPreferencesKey("${MINIFLUX_API_TOKEN}_encrypted_v1")
     val openRouterApiKeyEncrypted = stringPreferencesKey("${OPENROUTER_API_KEY}_encrypted_v1")
     val migrationState = stringPreferencesKey("secret_migration_state")
+    val legacyCleanupDone = booleanPreferencesKey("secret_legacy_cleanup_done")
 }
 
 internal object AiPreferenceKeys {

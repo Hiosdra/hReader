@@ -1,6 +1,7 @@
 package com.hiosdra.hreader.adapter.preferences
 
 import android.content.Context
+import android.content.SharedPreferences
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.Preferences
@@ -11,34 +12,58 @@ import com.hiosdra.hreader.core.application.tts.TtsModelCatalog
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.first
 
+internal data class MigratedPreferences(
+    val regular: Preferences,
+    val secrets: Preferences
+)
+
 internal class PreferenceMigration(
     context: Context,
     private val secretCipher: SecretCipher = defaultSecretCipher()
 ) {
     private val applicationContext = context.applicationContext
-    private val legacyPreferences = applicationContext.getSharedPreferences(
-        PREFERENCES_FILE,
-        Context.MODE_PRIVATE
-    )
-    private val legacySecretPreferences = applicationContext.getSharedPreferences(
-        SECRETS_FILE,
-        Context.MODE_PRIVATE
-    )
+    private val legacyPreferences: SharedPreferences by lazy {
+        applicationContext.getSharedPreferences(PREFERENCES_FILE, Context.MODE_PRIVATE)
+    }
+    private val legacySecretPreferences: SharedPreferences by lazy {
+        applicationContext.getSharedPreferences(SECRETS_FILE, Context.MODE_PRIVATE)
+    }
 
     suspend fun migrate(
         preferencesDataStore: DataStore<Preferences>,
         secretDataStore: DataStore<Preferences>
-    ) {
-        migrateLegacySecretsIntoDataStore(secretDataStore)
-        migrateLegacyRegularKeys(preferencesDataStore)
-        migrateSecrets(secretDataStore)
-        clearMigratedLegacySecrets(secretDataStore)
+    ): MigratedPreferences {
+        val currentRegular = preferencesDataStore.data.first()
+        val regular = if (hasLegacyRegularKeys(currentRegular)) {
+            preferencesDataStore.edit { preferences ->
+                migrateLegacyPreferenceKeys(preferences)
+            }
+        } else {
+            currentRegular
+        }
+
+        val currentSecrets = secretDataStore.data.first()
+        val hasAnyLegacyKeyInStore = secretDefinitions.any { definition ->
+            !currentSecrets[definition.legacyKey].isNullOrBlank()
+        }
+        val secretsComplete = currentSecrets[SecretPreferenceKeys.migrationState] == "complete" &&
+            currentSecrets[SecretPreferenceKeys.legacyCleanupDone] == true &&
+            !hasAnyLegacyKeyInStore
+        if (secretsComplete) {
+            return MigratedPreferences(regular = regular, secrets = currentSecrets)
+        }
+
+        val afterLegacyCopy = migrateLegacySecretsIntoDataStore(secretDataStore, currentSecrets)
+        val afterSecretMigration = migrateSecrets(secretDataStore, afterLegacyCopy)
+        val finalSecrets = clearMigratedLegacySecrets(secretDataStore, afterSecretMigration)
+        return MigratedPreferences(regular = regular, secrets = finalSecrets)
     }
 
     private suspend fun migrateLegacySecretsIntoDataStore(
-        secretDataStore: DataStore<Preferences>
-    ) {
-        val current = secretDataStore.data.first()
+        secretDataStore: DataStore<Preferences>,
+        current: Preferences
+    ): Preferences {
+        if (current[SecretPreferenceKeys.legacyCleanupDone] == true) return current
         val valuesToCopy = secretDefinitions.mapNotNull { definition ->
             if (!current[definition.legacyKey].isNullOrBlank() ||
                 !current[definition.encryptedKey].isNullOrBlank()
@@ -48,25 +73,25 @@ internal class PreferenceMigration(
             val value = legacySecretValue(definition.legacyName) ?: return@mapNotNull null
             definition to value
         }
-        if (valuesToCopy.isEmpty()) return
+        if (valuesToCopy.isEmpty()) return current
 
-        secretDataStore.edit { preferences ->
+        return secretDataStore.edit { preferences ->
             valuesToCopy.forEach { (definition, value) ->
                 preferences[definition.legacyKey] = value
             }
         }
     }
 
-    private suspend fun migrateLegacyRegularKeys(
-        preferencesDataStore: DataStore<Preferences>
-    ) {
-        preferencesDataStore.edit { preferences ->
-            migrateLegacyPreferenceKeys(preferences)
+    private suspend fun migrateSecrets(
+        secretDataStore: DataStore<Preferences>,
+        loaded: Preferences
+    ): Preferences {
+        val hasAnyLegacyKey = secretDefinitions.any { !loaded[it.legacyKey].isNullOrBlank() }
+        val hasAnyEncryptedKey = secretDefinitions.any { !loaded[it.encryptedKey].isNullOrBlank() }
+        if (!hasAnyLegacyKey && (!hasAnyEncryptedKey || loaded[SecretPreferenceKeys.migrationState] == "complete")) {
+            return loaded
         }
-    }
 
-    private suspend fun migrateSecrets(secretDataStore: DataStore<Preferences>) {
-        val loaded = secretDataStore.data.first()
         val plan = planSecretMigration(
             slots = secretDefinitions.map { definition ->
                 SecretSlot(
@@ -78,9 +103,11 @@ internal class PreferenceMigration(
             decrypt = secretCipher::decrypt,
             encrypt = secretCipher::encrypt
         )
-        if (plan.valuesToWrite.isEmpty() && plan.legacyKeysWithReadableEncryptedValue.isEmpty()) return
+        if (plan.valuesToWrite.isEmpty() && plan.legacyKeysWithReadableEncryptedValue.isEmpty()) {
+            return loaded
+        }
 
-        secretDataStore.edit { preferences ->
+        val prepared = secretDataStore.edit { preferences ->
             plan.valuesToWrite.forEach { (id, value) ->
                 preferences[definitionFor(id).encryptedKey] = value.encrypted
             }
@@ -89,7 +116,6 @@ internal class PreferenceMigration(
         }
 
         val verified = try {
-            val prepared = secretDataStore.data.first()
             plan.valuesToWrite.all { (id, value) ->
                 prepared[definitionFor(id).encryptedKey]?.let(secretCipher::decrypt) == value.plaintext
             }
@@ -98,9 +124,9 @@ internal class PreferenceMigration(
         } catch (_: Exception) {
             false
         }
-        if (!verified) return
+        if (!verified) return prepared
 
-        secretDataStore.edit { preferences ->
+        return secretDataStore.edit { preferences ->
             (plan.valuesToWrite.keys + plan.legacyKeysWithReadableEncryptedValue).forEach { id ->
                 preferences.remove(definitionFor(id).legacyKey)
             }
@@ -109,10 +135,24 @@ internal class PreferenceMigration(
     }
 
     private suspend fun clearMigratedLegacySecrets(
-        secretDataStore: DataStore<Preferences>
-    ) {
-        val stored = secretDataStore.data.first()
-        val readableIds = secretDefinitions.mapNotNull { definition ->
+        secretDataStore: DataStore<Preferences>,
+        stored: Preferences
+    ): Preferences {
+        if (stored[SecretPreferenceKeys.legacyCleanupDone] == true) return stored
+
+        val presentLegacyNames = secretDefinitions.filter { definition ->
+            hasLegacySecretKey(definition.legacyName)
+        }
+        if (presentLegacyNames.isEmpty()) {
+            if (stored[SecretPreferenceKeys.migrationState] == "complete") {
+                return secretDataStore.edit { preferences ->
+                    preferences[SecretPreferenceKeys.legacyCleanupDone] = true
+                }
+            }
+            return stored
+        }
+
+        val readableIds = presentLegacyNames.mapNotNull { definition ->
             val result = readSecretValueWithDiagnostics(
                 legacyValue = stored[definition.legacyKey],
                 encryptedValue = stored[definition.encryptedKey],
@@ -120,14 +160,30 @@ internal class PreferenceMigration(
             )
             definition.id.takeIf { result.source == SecretReadSource.ENCRYPTED }
         }
-        if (readableIds.isEmpty()) return
+        if (readableIds.isEmpty()) return stored
 
         listOf(legacySecretPreferences, legacyPreferences).forEach { preferences ->
-            val editor = preferences.edit()
-            readableIds.forEach { id -> editor.remove(definitionFor(id).legacyName) }
-            editor.commit()
+            val namesToRemove = readableIds.map { definitionFor(it).legacyName }
+                .filter { preferences.contains(it) }
+            if (namesToRemove.isNotEmpty()) {
+                val editor = preferences.edit()
+                namesToRemove.forEach { editor.remove(it) }
+                editor.commit()
+            }
         }
+
+        val remainingLegacy = secretDefinitions.any { hasLegacySecretKey(it.legacyName) }
+        if (!remainingLegacy && stored[SecretPreferenceKeys.migrationState] == "complete") {
+            return secretDataStore.edit { preferences ->
+                preferences[SecretPreferenceKeys.legacyCleanupDone] = true
+            }
+        }
+        return stored
     }
+
+    private fun hasLegacySecretKey(name: String): Boolean =
+        runCatching { legacySecretPreferences.contains(name) }.getOrDefault(false) ||
+            runCatching { legacyPreferences.contains(name) }.getOrDefault(false)
 
     private fun legacySecretValue(name: String): String? = sequenceOf(
         legacySecretPreferences,
@@ -143,6 +199,12 @@ internal class PreferenceMigration(
         const val SECRETS_FILE = "hreader_secrets"
     }
 }
+
+private fun hasLegacyRegularKeys(preferences: Preferences): Boolean =
+    preferences.contains(TtsPreferenceKeys.legacyTtsVitsNoiseScale) ||
+        preferences.contains(TtsPreferenceKeys.legacyTtsVitsDurationNoiseScale) ||
+        preferences.contains(TtsPreferenceKeys.legacyTtsKokoroSpeaker) ||
+        preferences.contains(TtsPreferenceKeys.legacyTtsKittenSpeaker)
 
 internal fun migrateLegacyPreferenceKeys(preferences: MutablePreferences) {
     if (preferences[TtsPreferenceKeys.ttsVitsNoiseScale] == null) {

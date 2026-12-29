@@ -2,6 +2,7 @@ package com.hiosdra.hreader.adapter.preferences
 
 import android.util.Log
 import androidx.datastore.preferences.core.MutablePreferences
+import java.util.concurrent.ConcurrentHashMap
 
 internal data class SecretDefinition(
     val id: SecretId,
@@ -41,24 +42,37 @@ internal class SecretPreferences(
     private val storage: PreferenceStorage,
     private val cipher: SecretCipher = defaultSecretCipher()
 ) {
+    private val cache = ConcurrentHashMap<SecretId, CachedSecret>()
+
     fun get(id: SecretId): String {
         val definition = definitionFor(id)
+        val legacyValue = storage.getSecret(definition.legacyKey)
+        val encryptedValue = storage.getSecret(definition.encryptedKey)
+        val cached = cache[id]
+        if (cached != null && cached.legacyValue == legacyValue && cached.encryptedValue == encryptedValue) {
+            return cached.value
+        }
         val result = readSecretValueWithDiagnostics(
-            legacyValue = storage.getSecret(definition.legacyKey),
-            encryptedValue = storage.getSecret(definition.encryptedKey),
+            legacyValue = legacyValue,
+            encryptedValue = encryptedValue,
             decrypt = cipher::decrypt
         )
         if (result.source != SecretReadSource.ENCRYPTED && result.source != SecretReadSource.NONE) {
             Log.w(TAG, "Secret $id is read from ${result.source}")
         }
+        if (result.source != SecretReadSource.UNREADABLE_ENCRYPTED) {
+            cache[id] = CachedSecret(legacyValue, encryptedValue, result.value)
+        }
         return result.value
     }
 
     fun set(id: SecretId, value: String) {
+        cache.remove(id)
         storage.updateSecrets { writeSecretValue(definitionFor(id), value, cipher) }
     }
 
     internal fun update(transform: MutablePreferences.() -> Unit) {
+        cache.clear()
         storage.updateSecrets(transform)
     }
 
@@ -67,8 +81,15 @@ internal class SecretPreferences(
         id: SecretId,
         value: String
     ) {
+        cache.remove(id)
         preferences.writeSecretValue(definitionFor(id), value, cipher)
     }
+
+    private data class CachedSecret(
+        val legacyValue: String?,
+        val encryptedValue: String?,
+        val value: String
+    )
 
     private companion object {
         const val TAG = "SecretPreferences"
