@@ -51,6 +51,7 @@ fun SyncSection(
     var showIntervalDialog by remember { mutableStateOf(false) }
     var showSyncModeDialog by remember { mutableStateOf(false) }
     var showQuietHoursDialog by remember { mutableStateOf(false) }
+    val inset = Modifier.padding(horizontal = 16.dp)
 
     Column(modifier = modifier) {
         SettingRow(
@@ -59,26 +60,30 @@ fun SyncSection(
             supportingText = stringResource(R.string.sync_frequency_description),
             onClick = { showIntervalDialog = true }
         )
-        HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
+        HorizontalDivider(modifier = inset)
         SettingRow(
             title = stringResource(R.string.sync_mode),
             value = stringResource(syncModeLabel(state.syncMode)),
             supportingText = stringResource(syncModeDescription(state.syncMode)),
             onClick = { showSyncModeDialog = true }
         )
-        HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
+        HorizontalDivider(modifier = inset)
         ToggleSettingRow(
             title = stringResource(R.string.sync_wifi_only),
             description = stringResource(R.string.sync_wifi_description),
             checked = state.unmeteredOnly,
-            onCheckedChange = onUnmeteredOnlyChange
+            onCheckedChange = onUnmeteredOnlyChange,
+            modifier = inset
         )
+        HorizontalDivider(modifier = inset)
         ToggleSettingRow(
             title = stringResource(R.string.sync_roaming),
             description = stringResource(R.string.sync_roaming_description),
             checked = state.syncWhileRoaming,
-            onCheckedChange = onSyncWhileRoamingChange
+            onCheckedChange = onSyncWhileRoamingChange,
+            modifier = inset
         )
+        HorizontalDivider(modifier = inset)
         ToggleSettingRow(
             title = stringResource(R.string.sync_quiet_hours),
             description = if (state.quietHoursEnabled) {
@@ -91,25 +96,23 @@ fun SyncSection(
                 stringResource(R.string.sync_quiet_hours_enabled)
             },
             checked = state.quietHoursEnabled,
-            onCheckedChange = onQuietHoursEnabledChange
+            onCheckedChange = onQuietHoursEnabledChange,
+            modifier = inset
         )
+        if (state.quietHoursEnabled) {
+            SettingRow(
+                title = stringResource(R.string.sync_quiet_from),
+                value = "${formatHour(state.quietHoursStart)} – ${formatHour(state.quietHoursEnd)}",
+                onClick = { showQuietHoursDialog = true }
+            )
+        }
+        HorizontalDivider(modifier = inset)
         SettingRow(
             title = stringResource(R.string.sync_health),
             value = stringResource(R.string.sync_health_open),
             supportingText = stringResource(R.string.sync_health_description),
             onClick = onOpenFreshness
         )
-        if (state.quietHoursEnabled) {
-            SettingRow(
-                title = stringResource(R.string.sync_quiet_from),
-                value = stringResource(
-                    R.string.sync_quiet_hours_range,
-                    formatHour(state.quietHoursStart),
-                    formatHour(state.quietHoursEnd)
-                ),
-                onClick = { showQuietHoursDialog = true }
-            )
-        }
     }
 
     if (showIntervalDialog) {

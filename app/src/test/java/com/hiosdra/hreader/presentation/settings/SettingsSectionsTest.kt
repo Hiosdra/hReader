@@ -3,21 +3,30 @@ package com.hiosdra.hreader.presentation.settings
 import com.hiosdra.hreader.presentation.assertControlsAreAccessible
 import android.app.Application
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Text
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Text
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.Modifier
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.dp
 import com.hiosdra.hreader.R
 import com.hiosdra.hreader.core.application.ai.AiModel
 import com.hiosdra.hreader.core.application.sync.SyncMode
@@ -32,12 +41,15 @@ import com.hiosdra.hreader.presentation.theme.HReaderTheme
 import java.util.concurrent.atomic.AtomicInteger
 import java.util.concurrent.atomic.AtomicReference
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 
 @RunWith(RobolectricTestRunner::class)
 @Config(application = SettingsSectionsTestApplication::class, sdk = [35])
@@ -131,6 +143,57 @@ class SettingsSectionsTest {
         assertEquals(SyncMode.FAST, selectedMode.get())
         assertEquals(true, unmeteredOnly.get())
         assertEquals(1, freshnessCalls.get())
+    }
+
+    @Test
+    @Config(qualifiers = "w320dp-h640dp-xhdpi")
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun `sync settings align and show full text at double font size`() {
+        val context = RuntimeEnvironment.getApplication()
+        composeTestRule.setContent {
+            CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, fontScale = 2f)) {
+                HReaderTheme {
+                    Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
+                        SettingsCard {
+                            SyncSection(
+                                state = SyncUiState(syncMode = SyncMode.FAST, quietHoursEnabled = true),
+                                onIntervalChange = {},
+                                onUnmeteredOnlyChange = {},
+                                onSyncWhileRoamingChange = {},
+                                onQuietHoursEnabledChange = {},
+                                onQuietHoursChange = { _, _ -> }
+                            )
+                        }
+                    }
+                }
+            }
+        }
+        composeTestRule.assertControlsAreAccessible()
+
+        fun textNode(id: Int) = composeTestRule.onNodeWithText(context.getString(id), useUnmergedTree = true)
+
+        val start = textNode(R.string.sync_automatic).getUnclippedBoundsInRoot().left
+        listOf(
+            R.string.sync_frequency_description,
+            R.string.sync_mode_fast,
+            R.string.sync_mode_fast_description,
+            R.string.sync_wifi_only,
+            R.string.sync_wifi_description,
+            R.string.sync_roaming,
+            R.string.sync_roaming_description,
+            R.string.sync_quiet_hours,
+            R.string.sync_quiet_from,
+            R.string.sync_health_description
+        ).forEach { id ->
+            val node = textNode(id).performScrollTo().assertIsDisplayed()
+            val layouts = mutableListOf<TextLayoutResult>()
+            node.performSemanticsAction(SemanticsActions.GetTextLayoutResult) { assertTrue(it(layouts)) }
+            val layout = layouts.single()
+            val text = context.getString(id)
+            assertFalse(text, layout.didOverflowHeight)
+            assertEquals(text, text.length, layout.getLineEnd(layout.lineCount - 1, visibleEnd = true))
+            assertEquals(text, start, node.getUnclippedBoundsInRoot().left)
+        }
     }
 
     @Test
