@@ -51,6 +51,46 @@ abstract class ReadingHistoryDao {
         }
     }
 
+    @Query("SELECT EXISTS(SELECT 1 FROM reading_sessions WHERE articleKey = :articleKey AND startedAt = :startedAt)")
+    abstract suspend fun hasSession(articleKey: String, startedAt: Long): Boolean
+
+    @Query(
+        """
+        SELECT EXISTS(
+            SELECT 1 FROM interaction_events
+            WHERE articleKey = :articleKey AND type = :type AND occurredAt = :occurredAt
+        )
+        """
+    )
+    abstract suspend fun hasInteraction(articleKey: String, type: String, occurredAt: Long): Boolean
+
+    @Query(
+        """
+        UPDATE list_impressions
+        SET firstSeenAt = MIN(firstSeenAt, :firstSeenAt), lastSeenAt = MAX(lastSeenAt, :lastSeenAt),
+            seenCount = MAX(seenCount, :seenCount)
+        WHERE articleKey = :articleKey
+        """
+    )
+    abstract suspend fun mergeImpression(articleKey: String, firstSeenAt: Long, lastSeenAt: Long, seenCount: Int)
+
+    @Transaction
+    open suspend fun importMissing(
+        sessions: List<ReadingSessionEntity>,
+        impressions: List<ListImpressionEntity>,
+        interactions: List<InteractionEventEntity>
+    ) {
+        sessions.forEach { if (!hasSession(it.articleKey, it.startedAt)) insertSession(it) }
+        impressions.forEach {
+            if (insertImpressionIfAbsent(it) == -1L) {
+                mergeImpression(it.articleKey, it.firstSeenAt, it.lastSeenAt, it.seenCount)
+            }
+        }
+        interactions.forEach {
+            if (!hasInteraction(it.articleKey, it.type, it.occurredAt)) insertInteractions(listOf(it))
+        }
+    }
+
     @Query("DELETE FROM interaction_events WHERE occurredAt = :occurredAt AND type IN (:types)")
     abstract suspend fun deleteInteractionsAt(occurredAt: Long, types: List<String>)
 

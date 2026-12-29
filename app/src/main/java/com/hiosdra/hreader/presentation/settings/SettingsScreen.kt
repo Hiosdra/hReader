@@ -285,6 +285,7 @@ fun SettingsScreen(
                                 onRefresh = actions.storage.onRefresh,
                                 onCleanup = actions.storage.onCleanup
                             )
+                                    onImport = readingHistoryViewModel::importFrom,
 
                             SettingsPage.LICENSES -> Unit
                         }

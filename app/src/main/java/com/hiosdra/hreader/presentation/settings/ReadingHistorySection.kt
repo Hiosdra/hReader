@@ -28,6 +28,8 @@ import com.hiosdra.hreader.R
 import com.hiosdra.hreader.core.application.history.ReadingHistorySummary
 import com.hiosdra.hreader.core.application.util.runCatchingCancellable
 import com.hiosdra.hreader.presentation.theme.sectionCardColors
+import java.io.ByteArrayOutputStream
+import java.io.InputStream
 import java.io.OutputStream
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -37,12 +39,15 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 private const val READING_HISTORY_MIME_TYPE = "application/json"
+private const val MAX_IMPORT_BYTES = 64 * 1024 * 1024
+private val IMPORTABLE_MIME_TYPES = arrayOf(READING_HISTORY_MIME_TYPE, "text/plain", "application/octet-stream")
 
 @Composable
 internal fun ReadingHistorySection(
     state: ReadingHistoryUiState,
     onEnabledChange: (Boolean) -> Unit,
     onExport: (suspend (String) -> Boolean) -> Unit,
+    onImport: (suspend () -> String?) -> Unit,
     onClear: () -> Unit
 ) {
     val context = LocalContext.current
@@ -52,6 +57,9 @@ internal fun ReadingHistorySection(
         ActivityResultContracts.CreateDocument(READING_HISTORY_MIME_TYPE)
     ) { uri: Uri? ->
         if (uri != null) onExport { json -> writeReadingHistory(context, uri, json) }
+    }
+    val importLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
+        if (uri != null) onImport { readReadingHistory(context, uri) }
     }
 
     Card(
@@ -80,6 +88,13 @@ internal fun ReadingHistorySection(
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Text(stringResource(R.string.reading_history_export))
+            }
+            TextButton(
+                onClick = { importLauncher.launch(IMPORTABLE_MIME_TYPES) },
+                enabled = !state.isBusy && state.enabled,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text(stringResource(R.string.reading_history_import))
             }
             TextButton(
                 onClick = { showClearDialog = true },
@@ -150,6 +165,8 @@ private fun ReadingHistoryStatus(status: ReadingHistoryOperationStatus) {
         ReadingHistoryOperationStatus.IDLE -> return
         ReadingHistoryOperationStatus.EXPORTED -> R.string.reading_history_exported to false
         ReadingHistoryOperationStatus.EXPORT_FAILED -> R.string.reading_history_export_failed to true
+        ReadingHistoryOperationStatus.IMPORTED -> R.string.reading_history_imported to false
+        ReadingHistoryOperationStatus.IMPORT_FAILED -> R.string.reading_history_import_failed to true
         ReadingHistoryOperationStatus.CLEARED -> R.string.reading_history_cleared to false
         ReadingHistoryOperationStatus.CLEAR_FAILED -> R.string.reading_history_clear_failed to true
     }
@@ -167,6 +184,21 @@ private suspend fun writeReadingHistory(context: Context, uri: Uri, json: String
                 ?: false
         }.getOrDefault(false)
     }
+
+private suspend fun readReadingHistory(context: Context, uri: Uri): String? = withContext(Dispatchers.IO) {
+    context.contentResolver.openInputStream(uri)?.use { readReadingHistory(it) }
+}
+
+internal fun readReadingHistory(input: InputStream, maxBytes: Int = MAX_IMPORT_BYTES): String? {
+    val output = ByteArrayOutputStream()
+    val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
+    while (true) {
+        val count = input.read(buffer)
+        if (count < 0) return output.toString(UTF_8.name())
+        if (output.size() + count > maxBytes) return null
+        output.write(buffer, 0, count)
+    }
+}
 
 internal fun writeReadingHistory(output: OutputStream, json: String): Boolean = runCatching {
     output.write(json.toByteArray(UTF_8))

@@ -12,8 +12,10 @@ import com.hiosdra.hreader.core.application.history.ArticleInteraction
 import com.hiosdra.hreader.core.application.history.ReadingHistorySummary
 import com.hiosdra.hreader.core.application.history.ReadingSession
 import com.hiosdra.hreader.core.application.port.out.ReadingHistoryStore
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.withContext
 import java.time.Instant
 
 private val BULK_READ_INTERACTIONS = listOf(
@@ -24,7 +26,8 @@ private val BULK_READ_INTERACTIONS = listOf(
 class ReadingHistoryRepository(
     private val history: ReadingHistoryDao,
     private val articles: ArticleHistorySourceDao,
-    private val exporter: ReadingHistoryJsonExporter = ReadingHistoryJsonExporter()
+    private val exporter: ReadingHistoryJsonExporter = ReadingHistoryJsonExporter(),
+    private val importer: ReadingHistoryJsonImporter = ReadingHistoryJsonImporter()
 ) : ReadingHistoryStore {
     override suspend fun recordImpressions(entryIds: Collection<Long>, seenAt: Instant) {
         val seenAtMillis = seenAt.toEpochMilli()
@@ -116,6 +119,16 @@ class ReadingHistoryRepository(
         impressions = history.allImpressions(),
         interactions = history.allInteractions()
     )
+
+    override suspend fun importJson(json: String, cutoff: Instant) {
+        val imported = withContext(Dispatchers.Default) { importer.read(json) }
+        val oldest = cutoff.toEpochMilli()
+        history.importMissing(
+            sessions = imported.sessions.filter { it.startedAt >= oldest },
+            impressions = imported.impressions.filter { it.lastSeenAt >= oldest },
+            interactions = imported.interactions.filter { it.occurredAt >= oldest }
+        )
+    }
 
     override suspend fun clear() = history.clearAll()
 

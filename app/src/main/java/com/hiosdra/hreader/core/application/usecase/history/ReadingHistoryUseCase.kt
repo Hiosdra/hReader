@@ -4,6 +4,7 @@ import com.hiosdra.hreader.core.application.history.ArticleInteraction
 import com.hiosdra.hreader.core.application.history.ReadingHistorySummary
 import com.hiosdra.hreader.core.application.history.ReadingSession
 import com.hiosdra.hreader.core.application.history.ReadingSessionTracker
+import com.hiosdra.hreader.core.application.history.readingHistoryRetentionCutoff
 import com.hiosdra.hreader.core.application.port.out.ReadingHistoryPreferences
 import com.hiosdra.hreader.core.application.port.out.ReadingHistoryStore
 import com.hiosdra.hreader.core.application.util.runCatchingCancellable
@@ -72,6 +73,11 @@ class ReadingHistoryUseCase(
     suspend fun awaitPendingWrites() = awaitInOrder { Unit }
 
     suspend fun exportJson(): String = awaitInOrder { store.exportJson(clock.instant()) }
+
+    suspend fun importJson(json: String) = awaitInOrder {
+        check(isEnabled()) { "Reading history is turned off" }
+        store.importJson(json, readingHistoryRetentionCutoff(clock.instant()))
+    }
 
     suspend fun clear() = awaitInOrder { store.clear() }
 

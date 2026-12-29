@@ -20,6 +20,8 @@ enum class ReadingHistoryOperationStatus {
     IDLE,
     EXPORTED,
     EXPORT_FAILED,
+    IMPORTED,
+    IMPORT_FAILED,
     CLEARED,
     CLEAR_FAILED
 }
@@ -62,6 +64,15 @@ class ReadingHistoryViewModel(
         failed = ReadingHistoryOperationStatus.EXPORT_FAILED
     ) {
         write(history.exportJson())
+    }
+
+    fun importFrom(read: suspend () -> String?) = runOperation(
+        succeeded = ReadingHistoryOperationStatus.IMPORTED,
+        failed = ReadingHistoryOperationStatus.IMPORT_FAILED
+    ) {
+        val json = read() ?: return@runOperation false
+        history.importJson(json)
+        true
     }
 
     fun clear() = runOperation(

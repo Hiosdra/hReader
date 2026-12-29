@@ -190,6 +190,67 @@ class ReadingHistoryRepositoryIntegrationTest {
         assertTrue(repository.observeSummary().first().isEmpty)
     }
 
+    @Test
+    fun `an exported history can be restored and importing it again adds nothing`() = runBlocking {
+        repository.recordSession(session(entryId = Long.MAX_VALUE))
+        repository.recordSession(session(entryId = 1L))
+        repository.recordImpressions(listOf(2L), Instant.parse("2026-12-01T10:00:00Z"))
+        repository.recordImpressions(listOf(2L), Instant.parse("2026-12-01T11:00:00Z"))
+        repository.recordInteraction(1L, ArticleInteraction.SHARED, Instant.parse("2026-12-01T12:00:00Z"))
+        val exportedAt = Instant.parse("2026-12-02T00:00:00Z")
+        val json = repository.exportJson(exportedAt)
+
+        repository.clear()
+        repeat(2) { repository.importJson(json, IMPORT_CUTOFF) }
+
+        assertEquals(json, repository.exportJson(exportedAt))
+    }
+
+    @Test
+    fun `importing merges with newer impressions already on the device`() = runBlocking {
+        repeat(3) { repository.recordImpressions(listOf(1L), Instant.parse("2026-12-01T10:00:00Z")) }
+        val json = repository.exportJson(Instant.EPOCH)
+        repository.clear()
+        repository.recordImpressions(listOf(1L), Instant.parse("2026-12-05T10:00:00Z"))
+
+        repository.importJson(json, IMPORT_CUTOFF)
+
+        val merged = history.allImpressions().single()
+        assertEquals(3, merged.seenCount)
+        assertEquals(Instant.parse("2026-12-01T10:00:00Z").toEpochMilli(), merged.firstSeenAt)
+        assertEquals(Instant.parse("2026-12-05T10:00:00Z").toEpochMilli(), merged.lastSeenAt)
+    }
+
+    @Test
+    fun `importing skips records past the retention period`() = runBlocking {
+        repository.recordInteraction(1L, ArticleInteraction.SHARED, IMPORT_CUTOFF.minusSeconds(1))
+        val json = repository.exportJson(Instant.EPOCH)
+        repository.clear()
+
+        repository.importJson(json, IMPORT_CUTOFF)
+
+        assertTrue(history.allInteractions().isEmpty())
+    }
+
+    @Test
+    fun `a damaged or unknown file changes nothing`() = runBlocking {
+        repository.recordSession(session(entryId = 1L))
+        repository.recordInteraction(1L, ArticleInteraction.SHARED, Instant.parse("2026-12-01T12:00:00Z"))
+        val json = repository.exportJson(Instant.EPOCH)
+        repository.clear()
+
+        listOf(
+            json.replace("\"formatVersion\": 1", "\"formatVersion\": 2"),
+            json.replace("\"occurredAt\": \"2026-12-01T12:00:00Z\"", "\"occurredAt\": \"yesterday\""),
+            json.dropLast(5),
+            "{}"
+        ).forEach { damaged ->
+            assertTrue(runCatching { repository.importJson(damaged, IMPORT_CUTOFF) }.isFailure)
+        }
+
+        assertTrue(repository.observeSummary().first().isEmpty)
+    }
+
     private fun article(id: String, url: String, title: String, readAt: Instant? = null) = ArticleEntity(
         id = id,
         title = title,
@@ -216,6 +277,7 @@ class ReadingHistoryRepositoryIntegrationTest {
     )
 
     private companion object {
+        val IMPORT_CUTOFF: Instant = Instant.parse("2025-12-02T00:00:00Z")
         val BULK_MARKED_AT: Instant = Instant.parse("2026-12-01T09:00:00Z")
     }
 }
