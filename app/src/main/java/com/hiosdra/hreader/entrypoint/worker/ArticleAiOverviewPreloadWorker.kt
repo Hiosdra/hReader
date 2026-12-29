@@ -1,5 +1,6 @@
 package com.hiosdra.hreader.entrypoint.worker
 
+import com.hiosdra.hreader.core.application.port.out.SmartFeaturesPreferences
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
@@ -40,9 +41,11 @@ class ArticleAiOverviewPreloadWorker(
     private val overviews: ArticleAiOverviewStore,
     private val aiPreferences: AiPreferences,
     private val errorReporter: ErrorReporter,
-    private val summaries: ArticleAiSummaryStore
+    private val summaries: ArticleAiSummaryStore,
+    private val smartFeatures: SmartFeaturesPreferences
 ) : CoroutineWorker(appContext, params) {
     override suspend fun doWork(): Result {
+        if (!smartFeatures.readSmartFeaturesEnabled()) return Result.success()
         if (!batteryAllowsPreloading()) {
             Log.i(TAG, "Battery is below 80% and the device is not charging")
             return retryOrFinish()
@@ -96,6 +99,7 @@ class ArticleAiOverviewPreloadWorker(
                         continue
                     }
                     if (target.preloadAiOverview && overviews.get(target.id, articleText.html, modelId) == null) {
+                        if (!smartFeatures.areSmartFeaturesEnabled()) return Result.success()
                         val result = ai.generateArticleOverview(
                             title = target.title,
                             content = articleText.html,
@@ -126,6 +130,7 @@ class ArticleAiOverviewPreloadWorker(
                         target.preloadAiArticleSummary &&
                         summaries.get(target.id, articleText.html, modelId) == null
                     ) {
+                        if (!smartFeatures.areSmartFeaturesEnabled()) return Result.success()
                         val result = ai.generateArticleSummary(
                             title = target.title,
                             content = articleText.html,

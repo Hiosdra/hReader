@@ -53,6 +53,26 @@ class SmartFeaturesUseCaseTest {
     }
 
     @Test
+    fun `startup retries cleanup for a persisted opt out`() {
+        useCase(enabled = false).restoreDisabledState()
+
+        coVerifyOrder {
+            work.cancelSmartWork()
+            downloads.cancelDownload()
+            stories.clear()
+            gemma.close()
+        }
+    }
+
+    @Test
+    fun `startup leaves enabled features alone`() {
+        useCase(enabled = true).restoreDisabledState()
+
+        verify(exactly = 0) { work.resumeSmartWork() }
+        coVerify(exactly = 0) { work.cancelSmartWork() }
+    }
+
+    @Test
     fun `an unchanged choice does nothing`() {
         useCase(enabled = true).setEnabled(true)
 

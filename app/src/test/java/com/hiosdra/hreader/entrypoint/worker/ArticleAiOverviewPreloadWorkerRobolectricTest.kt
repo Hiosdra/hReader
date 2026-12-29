@@ -1,5 +1,6 @@
 package com.hiosdra.hreader.entrypoint.worker
 
+import com.hiosdra.hreader.core.application.port.out.FakeSmartFeaturesPreferences
 import android.app.Application
 import android.content.Context
 import android.content.Intent
@@ -196,6 +197,18 @@ class ArticleAiOverviewPreloadWorkerRobolectricTest {
         coVerify(exactly = 1) { targetStore.getAiOverviewPrefetchTargets(16, 0) }
     }
 
+    @Test
+    fun queuedPreloadSkipsArticlesWhenSmartFeaturesAreDisabled() = runBlocking {
+        val targets = mockk<ArticleAiOverviewPrefetchStore>()
+        val result = createWorker(
+            targets, mockk(), mockk(), mockk(), mockk(), mockk(),
+            smartFeatures = FakeSmartFeaturesPreferences(false)
+        ).doWork()
+
+        assertTrue(result is ListenableWorker.Result.Success)
+        coVerify(exactly = 0) { targets.getAiOverviewPrefetchTargets(any(), any()) }
+    }
+
     private fun createWorker(
         targetStore: ArticleAiOverviewPrefetchStore,
         contentStore: ArticleContentStore,
@@ -203,7 +216,8 @@ class ArticleAiOverviewPreloadWorkerRobolectricTest {
         overviewStore: ArticleAiOverviewStore,
         aiPreferences: AiPreferences,
         errorReporter: ErrorReporter,
-        summaryStore: ArticleAiSummaryStore = mockk(relaxed = true)
+        summaryStore: ArticleAiSummaryStore = mockk(relaxed = true),
+        smartFeatures: FakeSmartFeaturesPreferences = FakeSmartFeaturesPreferences()
     ): ArticleAiOverviewPreloadWorker {
         val factory = object : WorkerFactory() {
             override fun createWorker(
@@ -220,7 +234,8 @@ class ArticleAiOverviewPreloadWorkerRobolectricTest {
                     overviewStore,
                     aiPreferences,
                     errorReporter,
-                    summaryStore
+                    summaryStore,
+                    smartFeatures
                 )
             } else {
                 null

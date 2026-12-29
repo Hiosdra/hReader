@@ -6,6 +6,11 @@ import kotlinx.coroutines.flow.Flow
 internal class SmartFeaturesPreferencesStore(
     private val storage: PreferenceStorage
 ) : SmartFeaturesPreferences {
+    override suspend fun readSmartFeaturesEnabled(): Boolean {
+        storage.awaitReady()
+        return areSmartFeaturesEnabled()
+    }
+
     override fun areSmartFeaturesEnabled(): Boolean =
         storage.value(SmartFeaturesPreferenceKeys.smartFeaturesEnabled, true)
 

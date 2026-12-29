@@ -8,6 +8,7 @@ import com.hiosdra.hreader.bootstrap.di.networkModule
 import com.hiosdra.hreader.entrypoint.notification.NotificationChannels
 import com.hiosdra.hreader.adapter.observability.ErrorReportingManager
 import com.hiosdra.hreader.core.application.port.out.PreferenceWriteBarrier
+import com.hiosdra.hreader.core.application.usecase.settings.SmartFeaturesUseCase
 import com.hiosdra.hreader.core.application.util.runCatchingCancellable
 import com.hiosdra.hreader.entrypoint.worker.SyncScheduler
 import androidx.lifecycle.DefaultLifecycleObserver
@@ -55,6 +56,7 @@ class MyApplication : Application() {
         })
         startupScope.launch {
             preferenceWrites.awaitReady()
+            koin.get<SmartFeaturesUseCase>().restoreDisabledState()
             koin.get<ErrorReportingManager>().initialize()
             syncScheduler.schedulePeriodicSync()
             syncScheduler.start()

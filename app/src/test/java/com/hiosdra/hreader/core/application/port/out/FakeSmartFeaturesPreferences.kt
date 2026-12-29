@@ -6,6 +6,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 class FakeSmartFeaturesPreferences(enabled: Boolean = true) : SmartFeaturesPreferences {
     private val state = MutableStateFlow(enabled)
 
+    override suspend fun readSmartFeaturesEnabled(): Boolean = state.value
+
     override fun areSmartFeaturesEnabled(): Boolean = state.value
 
     override fun setSmartFeaturesEnabled(enabled: Boolean) {

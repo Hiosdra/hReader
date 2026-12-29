@@ -27,7 +27,7 @@ class StoryGroupingUseCase(
     private val clock: Clock = Clock.systemUTC()
 ) {
     suspend fun refresh(): StoryGroupingResult {
-        if (!smartFeatures.areSmartFeaturesEnabled()) return StoryGroupingResult.Disabled
+        if (!smartFeatures.readSmartFeaturesEnabled()) return StoryGroupingResult.Disabled
         if (!embedder.isAvailable()) return StoryGroupingResult.ModelUnavailable
         val now = clock.instant()
         val since = now.minus(STORY_LOOKBACK)

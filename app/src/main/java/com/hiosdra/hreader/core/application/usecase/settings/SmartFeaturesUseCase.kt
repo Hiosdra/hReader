@@ -25,6 +25,14 @@ class SmartFeaturesUseCase(
     fun setEnabled(enabled: Boolean) {
         if (enabled == areEnabled()) return
         preferences.setSmartFeaturesEnabled(enabled)
+        applyPreference()
+    }
+
+    fun restoreDisabledState() {
+        if (!areEnabled()) applyPreference()
+    }
+
+    private fun applyPreference() {
         scope.launch {
             transitions.withLock { if (areEnabled()) work.resumeSmartWork() else stopEverything() }
         }

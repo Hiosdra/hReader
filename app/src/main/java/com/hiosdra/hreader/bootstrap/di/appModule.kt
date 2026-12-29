@@ -283,7 +283,7 @@ val appModule = module {
     }
     single { ArticleQueryRepository(get(), get()) }
     single<ArticleQueryStore> { get<ArticleQueryRepository>() }
-    single<ArticleMutationStore> { ArticleMutationRepository(get(), get()) }
+    single<ArticleMutationStore> { ArticleMutationRepository(get(), get(), get()) }
     single<ArticleSyncStore> { get<ArticleSyncEngine>() }
     single { ArticleMaintenanceRepository(get()) }
     single<ArticleMaintenanceStore> { get<ArticleMaintenanceRepository>() }
@@ -570,7 +570,7 @@ val appModule = module {
     single { StorageUseCase(get<StorageStore>(), get<SyncRequester>()) }
     worker { ContentSyncWorker(get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }
     worker { ArticleContentSyncWorker(get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }
-    worker { ArticleAiOverviewPreloadWorker(get(), get(), get(), get(), get(), get(), get(), get(), get()) }
+    worker { ArticleAiOverviewPreloadWorker(get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }
     worker { CacheMaintenanceWorker(get(), get(), get(), get(), get(), get(), get()) }
     worker { FullPageSyncWorker(get(), get(), get(), get(), get(), get(), get(), get()) }
     worker { TtsModelDownloadWorker(get(), get(), get(), get()) }

@@ -1,5 +1,6 @@
 package com.hiosdra.hreader.adapter.persistence
 
+import com.hiosdra.hreader.core.application.port.out.SmartFeaturesPreferences
 import android.util.Log
 import com.hiosdra.hreader.adapter.persistence.room.dao.ArticleMutationDao
 import com.hiosdra.hreader.adapter.persistence.room.dao.ArticleStoryDao
@@ -14,14 +15,19 @@ private const val LOCAL_UPDATE_CHUNK = 400
 
 internal class ArticleMutationRepository(
     private val articleMutationDao: ArticleMutationDao,
-    private val articleStoryDao: ArticleStoryDao
+    private val articleStoryDao: ArticleStoryDao,
+    private val smartFeatures: SmartFeaturesPreferences
 ) : ArticleMutationStore {
     private val lastBulkReadTimestampMillis = AtomicLong(0L)
 
     override suspend fun updateReadStatus(articleIds: List<String>, newStatus: ArticleStatus) {
         if (articleIds.isEmpty()) return
         val readAt = Instant.now().takeIf { newStatus == ArticleStatus.READ }
-        val affected = if (newStatus == ArticleStatus.READ) articleIds + unreadStorySiblings(articleIds) else articleIds
+        val affected = if (newStatus == ArticleStatus.READ && smartFeatures.readSmartFeaturesEnabled()) {
+            articleIds + unreadStorySiblings(articleIds)
+        } else {
+            articleIds
+        }
         affected.distinct().chunked(LOCAL_UPDATE_CHUNK).forEach { chunk ->
             articleMutationDao.updateStatusForIds(chunk, newStatus, readAt)
         }

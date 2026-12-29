@@ -1,5 +1,6 @@
 package com.hiosdra.hreader.adapter.persistence
 
+import com.hiosdra.hreader.core.application.port.out.FakeSmartFeaturesPreferences
 import android.app.Application
 import androidx.room.Room
 import com.hiosdra.hreader.adapter.persistence.room.AppDatabase
@@ -28,7 +29,9 @@ class CurationArticleRepositoryIntegrationTest {
     private val stories = StoryRepository(database.articleStoryDao())
     private val repository = CurationArticleRepository(
         database.articleHistorySourceDao(),
-        ArticleMutationRepository(database.articleMutationDao(), database.articleStoryDao())
+        ArticleMutationRepository(
+            database.articleMutationDao(), database.articleStoryDao(), FakeSmartFeaturesPreferences()
+        )
     )
 
     @Before
