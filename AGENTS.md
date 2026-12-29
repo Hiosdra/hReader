@@ -170,6 +170,8 @@ can still be reachable over a VPN.
 
 ## Accessibility
 
+- `ReaderWebView` withholds a page from accessibility until it has loaded, for at most 3 seconds. WebView keeps an
+  incomplete tree for good when a screen reader queries it while the page is still loading.
 - Article text follows the system font size multiplied by the reader's own setting (`articleTextZoom`).
 - Every control needs a spoken name and a role. Screen tests check it with `assertControlsAreAccessible`.
 
