@@ -1,5 +1,6 @@
 package com.hiosdra.hreader.entrypoint.worker
 
+import com.hiosdra.hreader.core.application.port.out.FakeSmartFeaturesPreferences
 import com.hiosdra.hreader.core.application.sync.OfflinePreparationStage
 import com.hiosdra.hreader.core.application.sync.SyncOperationId
 import com.hiosdra.hreader.core.application.sync.SyncOperationState
@@ -51,6 +52,7 @@ class SyncSchedulerTest {
     private val backendPreferences = mockk<BackendPreferences>(relaxed = true)
     private val syncPreferences = mockk<SyncPreferences>(relaxed = true)
     private val aiPreferences = mockk<AiPreferences>(relaxed = true)
+    private val smartFeatures = FakeSmartFeaturesPreferences()
     private val networkMonitor = mockk<NetworkMonitor>(relaxed = true)
     private val workManager = mockk<WorkManager>(relaxed = true)
     private val workContinuation = mockk<WorkContinuation>(relaxed = true)
@@ -61,6 +63,7 @@ class SyncSchedulerTest {
         syncPreferences = syncPreferences,
         networkMonitor = networkMonitor,
         aiPreferences = aiPreferences,
+        smartFeatures = smartFeatures,
         workManagerProvider = { workManager }
     )
 
@@ -130,6 +133,47 @@ class SyncSchedulerTest {
     }
 
     @Test
+    fun smartFeaturesOff_enqueuesOnlySyncAndMaintenance() {
+        smartFeatures.setSmartFeaturesEnabled(false)
+
+        scheduler.schedulePeriodicSync()
+        scheduler.syncNow()
+        scheduler.enqueueAfterDownload()
+        scheduler.resumeSmartWork()
+
+        verify(exactly = 0) {
+            workManager.enqueueUniqueWork("AiPreload", any<ExistingWorkPolicy>(), any<OneTimeWorkRequest>())
+        }
+        verify(exactly = 0) {
+            workManager.enqueueUniqueWork("StoryGrouping", any<ExistingWorkPolicy>(), any<OneTimeWorkRequest>())
+        }
+        verify(exactly = 0) {
+            workManager.enqueueUniquePeriodicWork("FeedCuration", any(), any())
+        }
+        verify { workManager.enqueueUniqueWork("SyncMaintenance", any<ExistingWorkPolicy>(), any<OneTimeWorkRequest>()) }
+    }
+
+    @Test
+    fun resumeSmartWork_schedulesCurationAndStoryGrouping() {
+        scheduler.resumeSmartWork()
+
+        verify { workManager.enqueueUniquePeriodicWork("FeedCuration", any(), any()) }
+        verify {
+            workManager.enqueueUniqueWork("StoryGrouping", any<ExistingWorkPolicy>(), any<OneTimeWorkRequest>())
+        }
+    }
+
+    @Test
+    fun cancelSmartWork_leavesSynchronizationAlone() = runBlocking {
+        scheduler.cancelSmartWork()
+
+        listOf("AiPreload", "FeedCuration", "StoryGrouping", "DownloadEmbeddingModel").forEach { name ->
+            verify { workManager.cancelUniqueWork(name) }
+        }
+        verify(exactly = 4) { workManager.cancelUniqueWork(any()) }
+    }
+
+    @Test
     fun reconnecting_keepsOfflinePreparationRunning() {
         val online = MutableStateFlow(true)
         every { networkMonitor.isOnline } returns online
@@ -139,6 +183,7 @@ class SyncSchedulerTest {
             syncPreferences = syncPreferences,
             networkMonitor = networkMonitor,
             aiPreferences = aiPreferences,
+            smartFeatures = smartFeatures,
             scope = CoroutineScope(Dispatchers.Unconfined),
             workManagerProvider = { workManager }
         )

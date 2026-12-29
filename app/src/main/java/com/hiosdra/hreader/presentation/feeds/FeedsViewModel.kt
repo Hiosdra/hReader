@@ -18,6 +18,7 @@ import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
 
 data class FeedsUiState(
+    val smartFeaturesEnabled: Boolean = true,
     val feeds: List<Feed> = emptyList(),
     val filteredFeeds: List<Feed> = emptyList(),
     val searchQuery: String = "",
@@ -38,7 +39,7 @@ class FeedsViewModel(
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(
-        FeedsUiState(isOnline = feeds.isOnline.value)
+        FeedsUiState(isOnline = feeds.isOnline.value, smartFeaturesEnabled = feeds.smartFeaturesEnabled())
     )
     val uiState: StateFlow<FeedsUiState> = _uiState.asStateFlow()
 

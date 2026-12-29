@@ -627,6 +627,8 @@ Zsynchronizuj artykuły, aby zobaczyć statystyki.</string>
     <string name="error_reporting_title">Wysyłaj raporty awarii i diagnostykę</string>
     <string name="error_reporting_description">Wysyłaj do Sentry raporty awarii i dane techniczne. Treści artykułów i kanałów nie dołączamy celowo. Zmienisz to w Ustawieniach.</string>
     <string name="error_reporting_privacy">Zobacz politykę prywatności</string>
+    <string name="smart_features_off_title">Bez AI i dopasowywania treści</string>
+    <string name="smart_features_off_description">Wyłącza streszczenia, sygnały do weryfikacji, grupowanie tematów i proponowanie reguł wyciszania oraz ukrywa ich ustawienia. Zaakceptowane reguły wyciszania nadal działają. Twoje ustawienia zostaną zachowane.</string>
     <string name="sentry_consent_title">Pomóż rozwijać hReader</string>
     <string name="sentry_consent_encouragement">Wysyłanie raportów awarii pomaga mi znajdować błędy i poprawiać stabilność hReader. Dzięki nim łatwiej diagnozować problemy i ulepszać kolejne wersje.</string>
     <string name="sentry_consent_data_details">Raporty mogą zawierać komunikaty błędów i stosy wywołań, wersje aplikacji i Androida, model urządzenia oraz dane o awarii natywnej. hReader nie dołącza celowo treści artykułów ani kanałów, haseł, tokenów API, zrzutów ekranu ani widoku ekranu. Sentry może otrzymać metadane połączenia, takie jak adres IP, a tekst błędu może zawierać nieprzewidziane dane z nieudanej operacji. Wysyłanie raportów jest opcjonalne; hReader działa bez niego, a wybór zmienisz później w Ustawieniach.</string>

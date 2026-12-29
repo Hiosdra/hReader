@@ -396,9 +396,9 @@ fun ArticleScreen(
         onReadingCompleted = viewModel::completeReading,
         onRetryContent = viewModel::retryContent,
         onEffect = dispatchEffect,
-        onAiOverview = viewModel::generateAiOverview,
-        onAiArticleSummary = viewModel::generateAiArticleSummary,
-        onAnalyzeCredibility = viewModel::analyzeCredibility,
+        onAiOverview = if (ai.featuresEnabled) viewModel::generateAiOverview else null,
+        onAiArticleSummary = if (ai.featuresEnabled) viewModel::generateAiArticleSummary else null,
+        onAnalyzeCredibility = if (ai.featuresEnabled) viewModel::analyzeCredibility else null,
         defaultPaywallBypassMethod = configuredPaywallBypassMethod,
         canUsePaywallBypass = { url ->
             url.isNotBlank() && !paywallBypassService.isPaywallBypassUrl(url)

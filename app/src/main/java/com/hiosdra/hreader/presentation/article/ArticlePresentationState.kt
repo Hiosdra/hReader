@@ -67,6 +67,7 @@ data class ArticleContentState(
 )
 
 data class ArticleAiState(
+    val featuresEnabled: Boolean = true,
     val aiOverviews: Map<Long, String> = emptyMap(),
     val aiProvider: AiProvider = AiProvider.OPENROUTER,
     val generatingOverviewIds: Set<Long> = emptySet(),

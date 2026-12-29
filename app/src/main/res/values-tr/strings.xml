@@ -540,6 +540,8 @@
     <string name="error_reporting_title">Çökme raporlarını ve tanılama verilerini gönder</string>
     <string name="error_reporting_description">Çökme raporlarını ve teknik tanılama verilerini Sentry\'ye gönder. Makale ve akış içerikleri bilerek eklenmez. Bu seçimi Ayarlar\'dan değiştirebilirsin.</string>
     <string name="error_reporting_privacy">Gizlilik politikasını görüntüle</string>
+    <string name="smart_features_off_title">Yapay zekâ ve içerik eşleştirme olmasın</string>
+    <string name="smart_features_off_description">Özetleri, doğrulama işaretlerini, haber gruplamayı ve sessize alma kuralı önerilerini kapatır, ayarlarını gizler. Kabul ettiğiniz kurallar çalışmaya devam eder. Ayarlarınız saklanır.</string>
     <string name="sentry_consent_title">hReader\'ı geliştirmeye yardımcı ol</string>
     <string name="sentry_consent_encouragement">Çökme raporları göndermek hataları bulmama ve hReader\'ın kararlılığını artırmama yardımcı olur. Sorunları tanılamayı ve sonraki sürümleri geliştirmeyi kolaylaştırır.</string>
     <string name="sentry_consent_data_details">Raporlarda hata mesajları ve çağrı yığınları, uygulama ve Android sürümleri, cihaz modeli ve yerel çökme ayrıntıları bulunabilir. hReader makale veya akış içeriklerini, parolaları, API belirteçlerini, ekran görüntülerini ya da ekran verilerini bilerek eklemez. Sentry IP adresin gibi bağlantı üst verilerini alabilir; hata metni başarısız işlemden beklenmedik bilgiler içerebilir. Rapor gönderimi isteğe bağlıdır; hReader raporlar olmadan da çalışır ve bu seçimi daha sonra Ayarlar\'dan değiştirebilirsin.</string>

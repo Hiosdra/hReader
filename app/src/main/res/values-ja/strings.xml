@@ -536,6 +536,8 @@
     <string name="error_reporting_title">クラッシュレポートと診断データを送信</string>
     <string name="error_reporting_description">クラッシュレポートと技術診断データを Sentry に送信します。記事やフィードの内容を意図的に添付することはありません。この設定は後から変更できます。</string>
     <string name="error_reporting_privacy">プライバシーポリシーを表示</string>
+    <string name="smart_features_off_title">AIとコンテンツの自動選別を使わない</string>
+    <string name="smart_features_off_description">要約、検証すべき兆候、話題のグループ化、ミュートルールの提案をオフにし、関連する設定を非表示にします。承認済みのミュートルールは引き続き適用されます。設定は保持されます。</string>
     <string name="sentry_consent_title">hReader の改善にご協力ください</string>
     <string name="sentry_consent_encouragement">クラッシュレポートを送信すると、バグの発見と hReader の安定性向上に役立ちます。問題の診断や今後のバージョンの改善がしやすくなります。</string>
     <string name="sentry_consent_data_details">レポートには、エラーメッセージやスタックトレース、アプリと Android のバージョン、端末モデル、ネイティブクラッシュの詳細が含まれる場合があります。hReader は記事やフィードの内容、パスワード、API トークン、スクリーンショット、画面データを意図的に添付しません。Sentry は IP アドレスなどの接続メタデータを受け取る場合があります。また、エラー文に失敗した処理の予期しない情報が含まれることがあります。送信は任意で、レポートを送らなくても hReader を利用できます。この選択は後から設定で変更できます。</string>

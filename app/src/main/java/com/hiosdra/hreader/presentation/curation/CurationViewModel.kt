@@ -38,6 +38,8 @@ data class CurationUiState(
 class CurationViewModel(
     private val curation: CurationUseCase
 ) : ViewModel() {
+    val suggestionsEnabled: Boolean = curation.suggestionsEnabled()
+
     private val runningTask = MutableStateFlow<CurationTask?>(null)
     private val message = MutableStateFlow<CurationMessage?>(null)
 

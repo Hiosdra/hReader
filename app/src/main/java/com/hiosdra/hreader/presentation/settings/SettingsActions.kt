@@ -54,6 +54,7 @@ data class PreferenceSettingsActions(
     val onBionicReadingChange: (Boolean) -> Unit,
     val onCredibilityScoreChange: (Boolean) -> Unit,
     val onErrorReportingChange: (Boolean) -> Unit,
+    val onSmartFeaturesChange: (Boolean) -> Unit,
     val onGemmaBackendChange: (GemmaBackend) -> Unit,
     val onGemmaDownloadOnUnmeteredOnlyChange: (Boolean) -> Unit,
     val onLoadPerformanceRecords: () -> Unit,

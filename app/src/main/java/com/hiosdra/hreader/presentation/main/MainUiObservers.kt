@@ -9,6 +9,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.launchIn
@@ -27,7 +28,7 @@ internal class MainUiObservers(
         observeRuntime()
         observeCounts()
         observeFeedTitle()
-        checkSelectedAiModel()
+        observeSmartFeatures()
     }
 
     private fun observeRuntime() {
@@ -76,16 +77,23 @@ internal class MainUiObservers(
             .launchIn(scope)
     }
 
-    private fun checkSelectedAiModel() {
+    private fun observeSmartFeatures() {
         scope.launch {
-            var status = runCatchingCancellable { reader.checkSelectedAiModel() }.getOrNull()
-            if (status == SelectedModelStatus.Unknown) {
-                runCatchingCancellable { reader.refreshAiModelCatalogIfStale() }
-                status = runCatchingCancellable { reader.checkSelectedAiModel() }.getOrNull()
+            reader.observeSmartFeaturesEnabled().distinctUntilChanged().collectLatest { enabled ->
+                uiState.update { it.copy(unavailableAiModelId = null) }
+                if (enabled) checkSelectedAiModel()
             }
-            uiState.update {
-                it.copy(unavailableAiModelId = (status as? SelectedModelStatus.Unavailable)?.modelId)
-            }
+        }
+    }
+
+    private suspend fun checkSelectedAiModel() {
+        var status = runCatchingCancellable { reader.checkSelectedAiModel() }.getOrNull()
+        if (status == SelectedModelStatus.Unknown) {
+            runCatchingCancellable { reader.refreshAiModelCatalogIfStale() }
+            status = runCatchingCancellable { reader.checkSelectedAiModel() }.getOrNull()
+        }
+        uiState.update {
+            it.copy(unavailableAiModelId = (status as? SelectedModelStatus.Unavailable)?.modelId)
         }
     }
 }

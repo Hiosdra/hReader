@@ -15,6 +15,7 @@ data class SettingsPreferenceSnapshot(
     val bionicReadingEnabled: Boolean,
     val credibilityScoreEnabled: Boolean,
     val errorReportingEnabled: Boolean,
+    val smartFeaturesEnabled: Boolean,
     val gemmaBackend: GemmaBackend,
     val gemmaDownloadOnUnmeteredOnly: Boolean,
     val ttsModel: TtsModel
@@ -25,13 +26,15 @@ class SettingsPreferenceUseCase(
     private val tts: TtsPreferences,
     private val ai: AiPreferences,
     private val errors: ErrorReporter,
-    private val performance: PerformancePreferences
+    private val performance: PerformancePreferences,
+    private val smartFeatures: SmartFeaturesUseCase
 ) {
     fun current(): SettingsPreferenceSnapshot = SettingsPreferenceSnapshot(
         paywallBypassMethod = reader.getPaywallBypassMethod(),
         bionicReadingEnabled = reader.getBionicReadingEnabled(),
         credibilityScoreEnabled = reader.getCredibilityScoreEnabled(),
         errorReportingEnabled = errors.isEnabled(),
+        smartFeaturesEnabled = smartFeatures.areEnabled(),
         gemmaBackend = ai.getGemmaBackend(),
         gemmaDownloadOnUnmeteredOnly = ai.getGemmaDownloadOnUnmeteredOnly(),
         ttsModel = tts.getTtsModel()
@@ -41,6 +44,7 @@ class SettingsPreferenceUseCase(
     fun setBionicReadingEnabled(enabled: Boolean) = reader.setBionicReadingEnabled(enabled)
     fun setCredibilityScoreEnabled(enabled: Boolean) = reader.setCredibilityScoreEnabled(enabled)
     fun setErrorReportingEnabled(enabled: Boolean) = errors.setEnabled(enabled)
+    fun setSmartFeaturesEnabled(enabled: Boolean) = smartFeatures.setEnabled(enabled)
     fun setGemmaBackend(backend: GemmaBackend) = ai.setGemmaBackend(backend)
     fun setGemmaDownloadOnUnmeteredOnly(enabled: Boolean) =
         ai.setGemmaDownloadOnUnmeteredOnly(enabled)

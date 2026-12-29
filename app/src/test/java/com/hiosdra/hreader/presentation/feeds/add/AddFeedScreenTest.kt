@@ -1,5 +1,6 @@
 package com.hiosdra.hreader.presentation.feeds.add
 
+import com.hiosdra.hreader.core.application.port.out.FakeSmartFeaturesPreferences
 import android.app.Application
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -68,7 +69,7 @@ class AddFeedScreenTest {
         val network = object : NetworkStatus {
             override val isOnline: StateFlow<Boolean> = MutableStateFlow(true)
         }
-        return AddFeedViewModel(FeedUseCase(feedStore, network))
+        return AddFeedViewModel(FeedUseCase(feedStore, network, FakeSmartFeaturesPreferences()))
     }
 
     private fun setContent(

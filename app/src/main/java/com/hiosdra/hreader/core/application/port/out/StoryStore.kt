@@ -11,4 +11,5 @@ interface StoryStore {
     suspend fun embeddingsSince(since: Instant, modelId: String): List<StoryEmbedding>
     suspend fun replaceLinks(windowEntryIds: List<Long>, links: List<StoryLink>)
     suspend fun deleteOrphans()
+    suspend fun clear()
 }

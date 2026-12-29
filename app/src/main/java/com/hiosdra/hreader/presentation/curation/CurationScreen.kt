@@ -72,12 +72,14 @@ fun CurationScreen(
             contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            item(key = "intro") {
-                Text(
-                    text = stringResource(R.string.curation_intro),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+            if (viewModel.suggestionsEnabled) {
+                item(key = "intro") {
+                    Text(
+                        text = stringResource(R.string.curation_intro),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
             }
             state.message?.let { message ->
                 item(key = "message") { CurationMessageCard(
@@ -86,14 +88,16 @@ fun CurationScreen(
                         modifier = Modifier.animateItem(Motion.standard(), Motion.enter(), Motion.exit())
                     ) }
             }
-            proposalSection(
-                proposals = state.curation.proposals,
-                running = state.runningTask == CurationTask.SUGGESTIONS,
-                enabled = state.runningTask == null,
-                onSuggest = viewModel::suggestRules,
-                onAccept = viewModel::acceptProposal,
-                onReject = viewModel::rejectProposal
-            )
+            if (viewModel.suggestionsEnabled) {
+                proposalSection(
+                    proposals = state.curation.proposals,
+                    running = state.runningTask == CurationTask.SUGGESTIONS,
+                    enabled = state.runningTask == null,
+                    onSuggest = viewModel::suggestRules,
+                    onAccept = viewModel::acceptProposal,
+                    onReject = viewModel::rejectProposal
+                )
+            }
             ruleSection(rules = state.curation.rules, onRemove = viewModel::removeRule)
         }
     }

@@ -536,6 +536,8 @@
     <string name="error_reporting_title">충돌 보고서 및 진단 데이터 보내기</string>
     <string name="error_reporting_description">충돌 보고서와 기술 진단 데이터를 Sentry로 보냅니다. 기사와 피드 내용은 의도적으로 첨부하지 않습니다. 설정에서 나중에 변경할 수 있습니다.</string>
     <string name="error_reporting_privacy">개인정보 보호정책 보기</string>
+    <string name="smart_features_off_title">AI 및 콘텐츠 자동 추천 사용 안 함</string>
+    <string name="smart_features_off_description">요약, 검증 신호, 주제별 묶기, 음소거 규칙 제안을 끄고 관련 설정을 숨깁니다. 이미 수락한 음소거 규칙은 계속 적용됩니다. 설정은 그대로 보관됩니다.</string>
     <string name="sentry_consent_title">hReader 개선에 도움을 주세요</string>
     <string name="sentry_consent_encouragement">충돌 보고서를 보내면 버그를 찾고 hReader의 안정성을 높이는 데 도움이 됩니다. 문제를 진단하고 다음 버전을 개선하기 쉬워집니다.</string>
     <string name="sentry_consent_data_details">보고서에는 오류 메시지와 스택 추적, 앱 및 Android 버전, 기기 모델, 네이티브 충돌 정보가 포함될 수 있습니다. hReader는 기사나 피드 내용, 비밀번호, API 토큰, 스크린샷, 화면 데이터를 의도적으로 첨부하지 않습니다. Sentry는 IP 주소 같은 연결 메타데이터를 받을 수 있으며, 오류 문구에 실패한 작업의 예상치 못한 정보가 포함될 수 있습니다. 보고서 전송은 선택 사항이며 전송하지 않아도 hReader를 사용할 수 있습니다. 설정에서 나중에 선택을 변경할 수 있습니다.</string>

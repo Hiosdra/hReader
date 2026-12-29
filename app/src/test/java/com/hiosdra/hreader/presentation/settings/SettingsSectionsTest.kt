@@ -91,6 +91,52 @@ class SettingsSectionsTest {
     }
 
     @Test
+    fun `settings home hides AI pages while smart features are off`() {
+        val context = RuntimeEnvironment.getApplication()
+
+        composeTestRule.setContent {
+            HReaderTheme {
+                SettingsHome(
+                    summaries = emptyMap(),
+                    onOpen = {},
+                    contentPadding = androidx.compose.foundation.layout.PaddingValues(),
+                    smartFeaturesEnabled = false
+                )
+            }
+        }
+
+        composeTestRule.onNodeWithText(context.getString(R.string.settings_reading_experience)).assertExists()
+        composeTestRule.onNodeWithText(context.getString(R.string.settings_local_ai)).assertDoesNotExist()
+        composeTestRule.onNodeWithText(context.getString(R.string.settings_ai_features)).assertDoesNotExist()
+    }
+
+    @Test
+    fun `privacy section turns smart features off next to crash reports`() {
+        val context = RuntimeEnvironment.getApplication()
+        val smartFeatures = AtomicReference<Boolean>()
+
+        composeTestRule.setContent {
+            HReaderTheme {
+                Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
+                    DiagnosticsSettingsSection(
+                        errorReportingEnabled = false,
+                        onErrorReportingChange = {},
+                        smartFeaturesEnabled = true,
+                        onSmartFeaturesChange = smartFeatures::set,
+                        onShowPerformance = {}
+                    )
+                }
+            }
+        }
+        composeTestRule.assertControlsAreAccessible()
+
+        composeTestRule.onNodeWithText(context.getString(R.string.smart_features_off_title))
+            .performScrollTo().performClick()
+
+        assertEquals(false, smartFeatures.get())
+    }
+
+    @Test
     fun `sync section forwards interval and toggle changes`() {
         val context = RuntimeEnvironment.getApplication()
         val selectedInterval = AtomicInteger()

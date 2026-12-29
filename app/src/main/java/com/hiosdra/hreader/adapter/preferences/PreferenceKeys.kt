@@ -63,6 +63,12 @@ internal object ReadingHistoryPreferenceKeys {
     val readingHistoryEnabled = booleanPreferencesKey(READING_HISTORY_ENABLED)
 }
 
+internal object SmartFeaturesPreferenceKeys {
+    const val SMART_FEATURES_ENABLED = "smart_features_enabled"
+
+    val smartFeaturesEnabled = booleanPreferencesKey(SMART_FEATURES_ENABLED)
+}
+
 internal object CurationPreferenceKeys {
     const val CURATION_STATE = "curation_state"
 

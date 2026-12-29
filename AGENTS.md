@@ -111,6 +111,16 @@ Release builds permit no cleartext traffic. The debug variant overrides
 `res/xml/network_security_config.xml` to allow it, which is where a plain-HTTP server on the local
 network belongs.
 
+## Smart features switch
+
+- One switch in Settings → Privacy & diagnostics, stored by `SmartFeaturesPreferences` and on by default, turns off every
+  AI feature and all algorithmic content matching: AI answers and their preloading, story grouping, mute rule
+  suggestions, and the settings of all of these. Accepted mute rules keep working and stay removable, because they are
+  plain keywords. A new feature of this kind must respect it.
+- `SmartFeaturesUseCase` changes it: it cancels the background work and clears embeddings and story links, so the source
+  count and marking a whole story read stop too. Downloaded models and AI settings are kept.
+- Boilerplate removal, the automatic feed content mode, neural voices and reading history are not part of it.
+
 ## Reading history
 
 - What the reader sees, opens, how long and how far they read, and what they do with an article is

@@ -536,6 +536,8 @@
     <string name="error_reporting_title">发送崩溃报告和诊断数据</string>
     <string name="error_reporting_description">向 Sentry 发送崩溃报告和技术诊断数据。不会主动附加文章或订阅源内容。你可以在设置中更改此选项。</string>
     <string name="error_reporting_privacy">查看隐私政策</string>
+    <string name="smart_features_off_title">不使用 AI 和内容匹配</string>
+    <string name="smart_features_off_description">关闭摘要、待核实信号、话题分组和静音规则建议，并隐藏相关设置。已接受的静音规则继续生效。您的设置会保留。</string>
     <string name="sentry_consent_title">帮助改进 hReader</string>
     <string name="sentry_consent_encouragement">发送崩溃报告有助于我发现错误并提升 hReader 的稳定性，也能帮助诊断问题和改进后续版本。</string>
     <string name="sentry_consent_data_details">报告可能包含错误消息和调用堆栈、应用与 Android 版本、设备型号以及原生崩溃详情。hReader 不会主动附加文章或订阅源内容、密码、API 令牌、屏幕截图或界面数据。Sentry 可能会收到 IP 地址等连接元数据；错误文本也可能包含失败操作中的意外信息。发送报告是可选的；不发送也可以使用 hReader，之后可在设置中更改选择。</string>

@@ -76,6 +76,7 @@ class SettingsViewModel(
             onBionicReadingChange = ::onBionicReadingChange,
             onCredibilityScoreChange = ::onCredibilityScoreChange,
             onErrorReportingChange = ::onErrorReportingChange,
+            onSmartFeaturesChange = ::onSmartFeaturesChange,
             onGemmaBackendChange = ::onGemmaBackendChange,
             onGemmaDownloadOnUnmeteredOnlyChange = ::onGemmaDownloadOnUnmeteredOnlyChange,
             onLoadPerformanceRecords = ::loadPerformanceRecords,
@@ -120,7 +121,7 @@ class SettingsViewModel(
     val storage: StateFlow<StorageUiState> = operations.storage
 
     init {
-        loadAiModels()
+        if (_preferences.value.smartFeaturesEnabled) loadAiModels()
         viewModelScope.launch {
             gemmaUseCase.status.collect { status ->
                 _gemma.value = gemmaUseCase.current().copy(status = status)
@@ -150,6 +151,12 @@ class SettingsViewModel(
     private fun onErrorReportingChange(enabled: Boolean) {
         preferencesUseCase.setErrorReportingEnabled(enabled)
         _preferences.value = _preferences.value.copy(errorReportingEnabled = enabled)
+    }
+
+    private fun onSmartFeaturesChange(enabled: Boolean) {
+        preferencesUseCase.setSmartFeaturesEnabled(enabled)
+        _preferences.value = _preferences.value.copy(smartFeaturesEnabled = enabled)
+        if (enabled) loadAiModels()
     }
 
     private fun onGemmaBackendChange(backend: GemmaBackend) {

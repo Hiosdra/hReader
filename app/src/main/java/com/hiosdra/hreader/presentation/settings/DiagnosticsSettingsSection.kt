@@ -21,6 +21,8 @@ import com.hiosdra.hreader.presentation.theme.sectionCardColors
 internal fun DiagnosticsSettingsSection(
     errorReportingEnabled: Boolean,
     onErrorReportingChange: (Boolean) -> Unit,
+    smartFeaturesEnabled: Boolean,
+    onSmartFeaturesChange: (Boolean) -> Unit,
     onShowPerformance: () -> Unit
 ) {
     val uriHandler = LocalUriHandler.current
@@ -35,6 +37,14 @@ internal fun DiagnosticsSettingsSection(
                 enabled = errorReportingEnabled,
                 onEnabledChange = onErrorReportingChange,
                 modifier = Modifier.padding(16.dp)
+            )
+            HorizontalDivider()
+            ToggleSettingRow(
+                title = stringResource(R.string.smart_features_off_title),
+                description = stringResource(R.string.smart_features_off_description),
+                checked = !smartFeaturesEnabled,
+                onCheckedChange = { off -> onSmartFeaturesChange(!off) },
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
             )
             HorizontalDivider()
             TextButton(

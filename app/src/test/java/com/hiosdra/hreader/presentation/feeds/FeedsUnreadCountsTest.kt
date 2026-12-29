@@ -1,5 +1,6 @@
 package com.hiosdra.hreader.presentation.feeds
 
+import com.hiosdra.hreader.core.application.port.out.FakeSmartFeaturesPreferences
 import android.app.Application
 import androidx.compose.material3.Text
 import androidx.compose.runtime.getValue
@@ -50,7 +51,7 @@ class FeedsUnreadCountsTest {
         val network = object : NetworkStatus {
             override val isOnline: StateFlow<Boolean> = MutableStateFlow(true)
         }
-        val viewModel = FeedsViewModel(FeedUseCase(feedStore, network), MutableStateFlow(false))
+        val viewModel = FeedsViewModel(FeedUseCase(feedStore, network, FakeSmartFeaturesPreferences()), MutableStateFlow(false))
 
         composeTestRule.setContent {
             val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -77,7 +78,7 @@ class FeedsUnreadCountsTest {
         val network = object : NetworkStatus {
             override val isOnline: StateFlow<Boolean> = MutableStateFlow(true)
         }
-        val viewModel = FeedsViewModel(FeedUseCase(feedStore, network), MutableStateFlow(false))
+        val viewModel = FeedsViewModel(FeedUseCase(feedStore, network, FakeSmartFeaturesPreferences()), MutableStateFlow(false))
         composeTestRule.setContent {
             val state by viewModel.uiState.collectAsStateWithLifecycle()
             Text(state.feeds.firstOrNull()?.contentMode?.name.orEmpty())
@@ -113,7 +114,7 @@ class FeedsUnreadCountsTest {
         val network = object : NetworkStatus {
             override val isOnline: StateFlow<Boolean> = MutableStateFlow(true)
         }
-        val viewModel = FeedsViewModel(FeedUseCase(feedStore, network), syncActivity)
+        val viewModel = FeedsViewModel(FeedUseCase(feedStore, network, FakeSmartFeaturesPreferences()), syncActivity)
 
         composeTestRule.setContent {
             val state by viewModel.uiState.collectAsStateWithLifecycle()

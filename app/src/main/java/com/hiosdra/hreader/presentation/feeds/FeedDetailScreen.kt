@@ -136,36 +136,38 @@ fun FeedDetailScreen(feedId: Long, navController: NavController, viewModel: Feed
                     )
                     Spacer(modifier = Modifier.height(16.dp))
                 }
-                SettingsCard {
-                    Column {
-                        FeedSwitchSetting(
-                            title = stringResource(R.string.feeds_preload_ai_overview),
-                            description = stringResource(R.string.feeds_preload_ai_overview_description),
-                            checked = feed.preloadAiOverview,
-                            enabled = !uiState.isBusy,
-                            onCheckedChange = { enabled ->
-                                viewModel.setAiOverviewPreloading(feed.id, enabled)
-                            }
-                        )
-                        FeedDivider()
-                        FeedSwitchSetting(
-                            title = stringResource(R.string.feeds_preload_ai_article_summary),
-                            description = stringResource(R.string.feeds_preload_ai_article_summary_description),
-                            checked = feed.preloadAiArticleSummary,
-                            enabled = !uiState.isBusy,
-                            onCheckedChange = { enabled ->
-                                viewModel.setAiArticleSummaryPreloading(feed.id, enabled)
-                            }
-                        )
-                        Text(
-                            text = stringResource(R.string.feeds_preload_ai_note),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp)
-                        )
+                if (uiState.smartFeaturesEnabled) {
+                    SettingsCard {
+                        Column {
+                            FeedSwitchSetting(
+                                title = stringResource(R.string.feeds_preload_ai_overview),
+                                description = stringResource(R.string.feeds_preload_ai_overview_description),
+                                checked = feed.preloadAiOverview,
+                                enabled = !uiState.isBusy,
+                                onCheckedChange = { enabled ->
+                                    viewModel.setAiOverviewPreloading(feed.id, enabled)
+                                }
+                            )
+                            FeedDivider()
+                            FeedSwitchSetting(
+                                title = stringResource(R.string.feeds_preload_ai_article_summary),
+                                description = stringResource(R.string.feeds_preload_ai_article_summary_description),
+                                checked = feed.preloadAiArticleSummary,
+                                enabled = !uiState.isBusy,
+                                onCheckedChange = { enabled ->
+                                    viewModel.setAiArticleSummaryPreloading(feed.id, enabled)
+                                }
+                            )
+                            Text(
+                                text = stringResource(R.string.feeds_preload_ai_note),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp)
+                            )
+                        }
                     }
+                    Spacer(modifier = Modifier.height(16.dp))
                 }
-                Spacer(modifier = Modifier.height(16.dp))
                 SettingsCard {
                     Column {
                         FeedSwitchSetting(

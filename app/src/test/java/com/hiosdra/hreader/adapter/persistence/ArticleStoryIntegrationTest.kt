@@ -1,5 +1,6 @@
 package com.hiosdra.hreader.adapter.persistence
 
+import com.hiosdra.hreader.core.application.port.out.FakeSmartFeaturesPreferences
 import android.app.Application
 import androidx.paging.PagingSource
 import androidx.room.Room
@@ -29,7 +30,22 @@ class ArticleStoryIntegrationTest {
         AppDatabase::class.java
     ).allowMainThreadQueries().build()
     private val stories = StoryRepository(database.articleStoryDao())
-    private val mutations = ArticleMutationRepository(database.articleMutationDao(), database.articleStoryDao())
+    private val smartFeatures = FakeSmartFeaturesPreferences()
+    private val mutations = ArticleMutationRepository(
+        database.articleMutationDao(), database.articleStoryDao(), smartFeatures
+    )
+
+    @Test
+    fun `disabled grouping ignores story links left over after restart`() = runBlocking {
+        stories.replaceLinks(listOf(1L, 2L), listOf(StoryLink(1, 1, 0.9f), StoryLink(2, 1, 0.9f)))
+        smartFeatures.setSmartFeaturesEnabled(false)
+
+        mutations.updateReadStatus("1", ArticleStatus.READ)
+
+        val statuses = database.articleRecordDao().getArticlesImmediate(listOf("1", "2")).associate { it.id to it.status }
+        assertEquals(ArticleStatus.READ, statuses["1"])
+        assertEquals(ArticleStatus.UNREAD, statuses["2"])
+    }
 
     @Before
     fun seed() = runBlocking {
