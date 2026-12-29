@@ -14,4 +14,7 @@
     <string name="reading_history_clear_confirm">Löschen</string>
     <string name="reading_history_cleared">Leseverlauf gelöscht.</string>
     <string name="reading_history_clear_failed">Leseverlauf konnte nicht gelöscht werden.</string>
+    <string name="reading_history_import">Aus JSON importieren</string>
+    <string name="reading_history_imported">Leseverlauf importiert.</string>
+    <string name="reading_history_import_failed">Leseverlauf konnte nicht importiert werden. Wähle eine aus hReader exportierte Datei.</string>
 </resources>

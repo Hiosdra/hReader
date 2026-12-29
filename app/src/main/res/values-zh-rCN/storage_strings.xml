@@ -38,11 +38,9 @@
     <string name="storage_refresh_failed">无法测量本地存储空间。请重试。</string>
     <string name="storage_cleanup_failed">清理未完成。部分文件可能仍然存在；您的文章、阅读状态、订阅、凭据和服务器数据未发生变化。</string>
     <plurals name="storage_items">
-        <item quantity="one">%1$d 个项目</item>
         <item quantity="other">%1$d 个项目</item>
     </plurals>
     <plurals name="storage_cleanup_partial">
-        <item quantity="one">已释放 %1$s。无法移除 %2$d 个项目，请重试。</item>
         <item quantity="other">已释放 %1$s。无法移除 %2$d 个项目，请重试。</item>
     </plurals>
 </resources>

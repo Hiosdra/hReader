@@ -575,7 +575,9 @@
     <string name="settings_group_collapsed">折りたたみ済み</string>
     <string name="settings_operation_article_reconciliation">記事の照合</string>
     <string name="settings_network_metrics">ネットワーク: %1$d件のリクエスト、%2$d件のエラー、%3$d B転送、%4$d B/s、平均%5$d ms、最大同時実行数%6$d。</string>
-    <string name="offline_download_partial">%1$d 個のオフライン項目がまだ未完了です。不足分を補うには再試行してください。</string>
+    <plurals name="offline_download_partial">
+        <item quantity="other">%1$d 個のオフライン項目がまだ未完了です。不足分を補うには再試行してください。</item>
+    </plurals>
     <string name="travel_mode_title">旅行モード</string>
     <string name="travel_mode_download_options">ダウンロード設定</string>
     <string name="travel_mode_download_details">ダウンロードの詳細</string>
@@ -619,4 +621,9 @@
     <string name="sync_health_stage_status_upload">既読状態の送信</string>
     <string name="main_refresh_waits_for_offline">オフライン用にダウンロード中です。完了後に更新できます。</string>
     <string name="article_ai_incomplete">AI の回答が途中で切れました。もう一度試すか、別のモデルを選んでください。</string>
+    <string name="settings_connect_failed_local_network">接続できませんでした。付近のデバイスへのアクセスを hReader に許可するまで、Android はローカルネットワーク上のサーバーへの接続をブロックします。</string>
+    <string name="local_network_banner_title">サーバーはローカルネットワーク上にあります</string>
+    <string name="local_network_banner_message">サーバーと同期できるように、付近のデバイスへのアクセスを hReader に許可してください。</string>
+    <string name="local_network_allow">アクセスを許可</string>
+    <string name="ai_model_unsupported_device">このデバイスではローカルモデルを実行できません。64 ビットのプロセッサが必要です。</string>
 </resources>

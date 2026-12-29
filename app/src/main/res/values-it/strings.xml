@@ -583,7 +583,11 @@
     <string name="settings_group_collapsed">Compressa</string>
     <string name="settings_operation_article_reconciliation">Riconciliazione degli articoli</string>
     <string name="settings_network_metrics">Rete: %1$d richieste, %2$d errori, %3$d B trasferiti, %4$d B/s, media %5$d ms, massimo %6$d simultanee.</string>
-    <string name="offline_download_partial">%1$d elementi offline sono ancora incompleti. Riprova per colmare le lacune.</string>
+    <plurals name="offline_download_partial">
+        <item quantity="one">%1$d elemento offline è ancora incompleto. Riprova per colmare la lacuna.</item>
+        <item quantity="many">%1$d di elementi offline sono ancora incompleti. Riprova per colmare le lacune.</item>
+        <item quantity="other">%1$d elementi offline sono ancora incompleti. Riprova per colmare le lacune.</item>
+    </plurals>
     <string name="travel_mode_title">Modalità viaggio</string>
     <string name="travel_mode_download_options">Opzioni di download</string>
     <string name="travel_mode_download_details">Dettagli del download</string>
@@ -627,4 +631,9 @@
     <string name="sync_health_stage_status_upload">invio dello stato di lettura</string>
     <string name="main_refresh_waits_for_offline">Download offline in corso. Potrai aggiornare al termine.</string>
     <string name="article_ai_incomplete">La risposta dell\'IA è stata interrotta. Riprova o scegli un altro modello.</string>
+    <string name="settings_connect_failed_local_network">Impossibile connettersi. Android blocca i server nella rete locale finché non consenti a hReader di accedere ai dispositivi nelle vicinanze.</string>
+    <string name="local_network_banner_title">Il tuo server è nella rete locale</string>
+    <string name="local_network_banner_message">Consenti a hReader di accedere ai dispositivi nelle vicinanze per sincronizzarsi con il server.</string>
+    <string name="local_network_allow">Consenti accesso</string>
+    <string name="ai_model_unsupported_device">Questo dispositivo non può eseguire il modello locale. Serve un processore a 64 bit.</string>
 </resources>

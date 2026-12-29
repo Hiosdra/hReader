@@ -652,7 +652,12 @@ Zsynchronizuj artykuły, aby zobaczyć statystyki.</string>
     <string name="sync_content_failed">Synchronizacja artykułów nie powiodła się.</string>
     <string name="sync_article_content_failed">Nie udało się pobrać treści artykułów.</string>
     <string name="settings_network_metrics">Sieć: %1$d żądań, %2$d błędów, przesłano %3$d B, %4$d B/s, średnio %5$d ms, maks. %6$d równolegle.</string>
-    <string name="offline_download_partial">%1$d elementów offline jest nadal niekompletnych. Ponów próbę, aby uzupełnić braki.</string>
+    <plurals name="offline_download_partial">
+        <item quantity="one">%1$d element offline jest nadal niekompletny. Ponów próbę, aby uzupełnić brak.</item>
+        <item quantity="few">%1$d elementy offline są nadal niekompletne. Ponów próbę, aby uzupełnić braki.</item>
+        <item quantity="many">%1$d elementów offline jest nadal niekompletnych. Ponów próbę, aby uzupełnić braki.</item>
+        <item quantity="other">%1$d elementu offline jest nadal niekompletne. Ponów próbę, aby uzupełnić braki.</item>
+    </plurals>
     <string name="travel_mode_title">Tryb podróży</string>
     <string name="travel_mode_download_options">Opcje pobierania</string>
     <string name="travel_mode_download_details">Szczegóły pobierania</string>
@@ -696,4 +701,9 @@ Zsynchronizuj artykuły, aby zobaczyć statystyki.</string>
     <string name="sync_health_stage_status_upload">wysyłanie przeczytanych</string>
     <string name="main_refresh_waits_for_offline">Trwa pobieranie offline. Odświeżysz listę, gdy się skończy.</string>
     <string name="article_ai_incomplete">Odpowiedź AI została ucięta. Spróbuj ponownie albo wybierz inny model.</string>
+    <string name="settings_connect_failed_local_network">Nie można się połączyć. Android blokuje serwery w sieci lokalnej, dopóki nie zezwolisz hReaderowi na dostęp do urządzeń w pobliżu.</string>
+    <string name="local_network_banner_title">Twój serwer jest w sieci lokalnej</string>
+    <string name="local_network_banner_message">Zezwól hReaderowi na dostęp do urządzeń w pobliżu, aby mógł synchronizować się z serwerem.</string>
+    <string name="local_network_allow">Zezwól na dostęp</string>
+    <string name="ai_model_unsupported_device">To urządzenie nie uruchomi lokalnego modelu. Wymaga on procesora 64-bitowego.</string>
 </resources>

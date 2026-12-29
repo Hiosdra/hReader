@@ -14,4 +14,7 @@
     <string name="reading_history_clear_confirm">Sil</string>
     <string name="reading_history_cleared">Okuma geçmişi silindi.</string>
     <string name="reading_history_clear_failed">Okuma geçmişi silinemedi.</string>
+    <string name="reading_history_import">JSON’dan içe aktar</string>
+    <string name="reading_history_imported">Okuma geçmişi içe aktarıldı.</string>
+    <string name="reading_history_import_failed">Okuma geçmişi içe aktarılamadı. hReader’dan dışa aktarılmış bir dosya seçin.</string>
 </resources>

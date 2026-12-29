@@ -39,10 +39,12 @@
     <string name="storage_cleanup_failed">Le nettoyage n’est pas terminé. Certains fichiers peuvent rester ; vos articles, l’état de lecture, les abonnements, les identifiants et les données du serveur n’ont pas été modifiés.</string>
     <plurals name="storage_items">
         <item quantity="one">%1$d élément</item>
+        <item quantity="many">%1$d d’éléments</item>
         <item quantity="other">%1$d éléments</item>
     </plurals>
     <plurals name="storage_cleanup_partial">
         <item quantity="one">%1$s libérés. %2$d élément n’a pas pu être supprimé ; réessayez.</item>
+        <item quantity="many">%1$s libérés. %2$d d’éléments n’ont pas pu être supprimés ; réessayez.</item>
         <item quantity="other">%1$s libérés. %2$d éléments n’ont pas pu être supprimés ; réessayez.</item>
     </plurals>
 </resources>

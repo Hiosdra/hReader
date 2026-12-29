@@ -579,7 +579,10 @@
     <string name="settings_group_collapsed">Daraltıldı</string>
     <string name="settings_operation_article_reconciliation">Makale uzlaştırma</string>
     <string name="settings_network_metrics">Ağ: %1$d istek, %2$d hata, %3$d B aktarıldı, %4$d B/sn, ortalama %5$d ms, en fazla %6$d eşzamanlı.</string>
-    <string name="offline_download_partial">%1$d çevrimdışı öğe hâlâ eksik. Eksikleri tamamlamak için tekrar deneyin.</string>
+    <plurals name="offline_download_partial">
+        <item quantity="one">%1$d çevrimdışı öğe hâlâ eksik. Eksiği tamamlamak için tekrar deneyin.</item>
+        <item quantity="other">%1$d çevrimdışı öğe hâlâ eksik. Eksikleri tamamlamak için tekrar deneyin.</item>
+    </plurals>
     <string name="travel_mode_title">Seyahat modu</string>
     <string name="travel_mode_download_options">İndirme seçenekleri</string>
     <string name="travel_mode_download_details">İndirme ayrıntıları</string>
@@ -623,4 +626,9 @@
     <string name="sync_health_stage_status_upload">okundu durumunun gönderilmesi</string>
     <string name="main_refresh_waits_for_offline">Çevrimdışı indirme sürüyor. Bittiğinde yenileyebilirsiniz.</string>
     <string name="article_ai_incomplete">Yapay zekâ yanıtı yarıda kesildi. Yeniden deneyin veya başka bir model seçin.</string>
+    <string name="settings_connect_failed_local_network">Bağlanılamadı. hReader’ın yakındaki cihazlara erişmesine izin verene kadar Android yerel ağdaki sunucuları engeller.</string>
+    <string name="local_network_banner_title">Sunucunuz yerel ağda</string>
+    <string name="local_network_banner_message">Sunucunuzla eşitlenebilmesi için hReader’ın yakındaki cihazlara erişmesine izin verin.</string>
+    <string name="local_network_allow">Erişime izin ver</string>
+    <string name="ai_model_unsupported_device">Bu cihaz yerel modeli çalıştıramaz. 64 bit işlemci gerekir.</string>
 </resources>

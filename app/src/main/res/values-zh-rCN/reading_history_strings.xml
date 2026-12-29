@@ -14,4 +14,7 @@
     <string name="reading_history_clear_confirm">删除</string>
     <string name="reading_history_cleared">阅读记录已删除。</string>
     <string name="reading_history_clear_failed">无法删除阅读记录。</string>
+    <string name="reading_history_import">从 JSON 导入</string>
+    <string name="reading_history_imported">阅读记录已导入。</string>
+    <string name="reading_history_import_failed">无法导入阅读记录。请选择从 hReader 导出的文件。</string>
 </resources>

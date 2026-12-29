@@ -591,7 +591,10 @@ Artikel synchronisieren, um Leistungswerte zu sehen.</string>
     <string name="settings_group_collapsed">Eingeklappt</string>
     <string name="settings_operation_article_reconciliation">Artikelabgleich</string>
     <string name="settings_network_metrics">Netzwerk: %1$d Anfragen, %2$d Fehler, %3$d B übertragen, %4$d B/s, durchschnittlich %5$d ms, max. %6$d gleichzeitig.</string>
-    <string name="offline_download_partial">%1$d Offline-Elemente sind noch unvollständig. Wiederholen, um die Lücken zu füllen.</string>
+    <plurals name="offline_download_partial">
+        <item quantity="one">%1$d Offline-Element ist noch unvollständig. Wiederholen, um die Lücke zu füllen.</item>
+        <item quantity="other">%1$d Offline-Elemente sind noch unvollständig. Wiederholen, um die Lücken zu füllen.</item>
+    </plurals>
     <string name="travel_mode_title">Reisemodus</string>
     <string name="travel_mode_download_options">Downloadoptionen</string>
     <string name="travel_mode_download_details">Download-Details</string>
@@ -635,4 +638,9 @@ Artikel synchronisieren, um Leistungswerte zu sehen.</string>
     <string name="sync_health_stage_status_upload">Senden des Lesestatus</string>
     <string name="main_refresh_waits_for_offline">Offline-Download läuft. Du kannst aktualisieren, sobald er fertig ist.</string>
     <string name="article_ai_incomplete">Die KI-Antwort wurde abgeschnitten. Versuche es erneut oder wähle ein anderes Modell.</string>
+    <string name="settings_connect_failed_local_network">Verbindung fehlgeschlagen. Android blockiert Server im lokalen Netzwerk, bis du hReader den Zugriff auf Geräte in der Nähe erlaubst.</string>
+    <string name="local_network_banner_title">Dein Server ist im lokalen Netzwerk</string>
+    <string name="local_network_banner_message">Erlaube hReader den Zugriff auf Geräte in der Nähe, damit es mit deinem Server synchronisieren kann.</string>
+    <string name="local_network_allow">Zugriff erlauben</string>
+    <string name="ai_model_unsupported_device">Dieses Gerät kann das lokale Modell nicht ausführen. Es benötigt einen 64-Bit-Prozessor.</string>
 </resources>

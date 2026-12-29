@@ -583,7 +583,11 @@
     <string name="settings_group_collapsed">Recolhida</string>
     <string name="settings_operation_article_reconciliation">Reconciliação de artigos</string>
     <string name="settings_network_metrics">Rede: %1$d solicitações, %2$d erros, %3$d B transferidos, %4$d B/s, média de %5$d ms, máximo de %6$d simultâneas.</string>
-    <string name="offline_download_partial">%1$d itens offline ainda estão incompletos. Tente novamente para preencher as lacunas.</string>
+    <plurals name="offline_download_partial">
+        <item quantity="one">%1$d item offline ainda está incompleto. Tente novamente para preencher a lacuna.</item>
+        <item quantity="many">%1$d de itens offline ainda estão incompletos. Tente novamente para preencher as lacunas.</item>
+        <item quantity="other">%1$d itens offline ainda estão incompletos. Tente novamente para preencher as lacunas.</item>
+    </plurals>
     <string name="travel_mode_title">Modo viagem</string>
     <string name="travel_mode_download_options">Opções de download</string>
     <string name="travel_mode_download_details">Detalhes do download</string>
@@ -627,4 +631,9 @@
     <string name="sync_health_stage_status_upload">envio do status de leitura</string>
     <string name="main_refresh_waits_for_offline">Download offline em andamento. Você poderá atualizar quando terminar.</string>
     <string name="article_ai_incomplete">A resposta da IA foi cortada. Tente novamente ou escolha outro modelo.</string>
+    <string name="settings_connect_failed_local_network">Não foi possível conectar. O Android bloqueia servidores na rede local até você permitir que o hReader acesse dispositivos por perto.</string>
+    <string name="local_network_banner_title">Seu servidor está na rede local</string>
+    <string name="local_network_banner_message">Permita que o hReader acesse dispositivos por perto para sincronizar com seu servidor.</string>
+    <string name="local_network_allow">Permitir acesso</string>
+    <string name="ai_model_unsupported_device">Este dispositivo não pode executar o modelo local. É necessário um processador de 64 bits.</string>
 </resources>

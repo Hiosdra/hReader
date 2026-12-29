@@ -14,4 +14,7 @@
     <string name="reading_history_clear_confirm">削除</string>
     <string name="reading_history_cleared">閲覧履歴を削除しました。</string>
     <string name="reading_history_clear_failed">閲覧履歴を削除できませんでした。</string>
+    <string name="reading_history_import">JSON からインポート</string>
+    <string name="reading_history_imported">閲覧履歴をインポートしました。</string>
+    <string name="reading_history_import_failed">閲覧履歴をインポートできませんでした。hReader からエクスポートしたファイルを選択してください。</string>
 </resources>

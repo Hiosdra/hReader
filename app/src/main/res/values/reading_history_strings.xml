@@ -15,4 +15,7 @@
     <string name="reading_history_clear_confirm">Delete</string>
     <string name="reading_history_cleared">Reading history deleted.</string>
     <string name="reading_history_clear_failed">Could not delete the reading history.</string>
+    <string name="reading_history_import">Import from JSON</string>
+    <string name="reading_history_imported">Reading history imported.</string>
+    <string name="reading_history_import_failed">Could not import the reading history. Choose a file exported from hReader.</string>
 </resources>

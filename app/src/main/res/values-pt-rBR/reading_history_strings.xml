@@ -14,4 +14,7 @@
     <string name="reading_history_clear_confirm">Excluir</string>
     <string name="reading_history_cleared">Histórico de leitura excluído.</string>
     <string name="reading_history_clear_failed">Não foi possível excluir o histórico de leitura.</string>
+    <string name="reading_history_import">Importar de JSON</string>
+    <string name="reading_history_imported">Histórico de leitura importado.</string>
+    <string name="reading_history_import_failed">Não foi possível importar o histórico de leitura. Escolha um arquivo exportado do hReader.</string>
 </resources>

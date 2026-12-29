@@ -279,7 +279,11 @@ private val OfflineUiState.missingContentForPreparation: Int
 @Composable
 private fun OfflineUiState.completionMessage(): String =
     if (missingPreparationCount() > 0) {
-        stringResource(R.string.offline_download_partial, missingPreparationCount())
+        pluralStringResource(
+            R.plurals.offline_download_partial,
+            missingPreparationCount(),
+            missingPreparationCount()
+        )
     } else {
         readiness.downloadCompleteMessage(includeImages = imageDownloadEnabled)
     }
