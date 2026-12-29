@@ -1,18 +1,17 @@
 package com.hiosdra.hreader.presentation.article
 
-import androidx.compose.foundation.layout.wrapContentSize
-import com.hiosdra.hreader.presentation.components.ReadableWidth
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyItemScope
 import androidx.compose.foundation.lazy.LazyListScope
@@ -37,6 +36,7 @@ import com.hiosdra.hreader.R
 import com.hiosdra.hreader.core.domain.model.ArticleListEntry
 import com.hiosdra.hreader.core.domain.model.ArticleListItem
 import com.hiosdra.hreader.core.domain.model.isRead
+import com.hiosdra.hreader.presentation.components.ReadableWidth
 import com.hiosdra.hreader.presentation.theme.HReaderSpacing
 import com.hiosdra.hreader.presentation.theme.Motion
 import com.hiosdra.hreader.presentation.theme.MotionDuration
@@ -70,32 +70,13 @@ internal fun ArticleListGrouped(
             .withLocale(locale)
             .withZone(ZoneId.systemDefault())
     }
+    val dateFormatter = remember(locale) {
+        DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL).withLocale(locale)
+    }
     val unknownFeedTitle = stringResource(R.string.article_unknown_feed)
     val separatorIndices = remember(snapshot) {
         snapshot.mapIndexedNotNull { index, item ->
             index.takeIf { item is ArticleListItem.DayHeader }
-        }
-    }
-    val scrollbarMetrics by remember(listState) {
-        derivedStateOf {
-            val layoutInfo = listState.layoutInfo
-            val measuredArticleSizes = layoutInfo.visibleItemsInfo
-                .filter { it.contentType == ARTICLE_CONTENT_TYPE }
-                .map { it.size }
-                .filter { it > 0 }
-            val averageArticleSizePx = measuredArticleSizes
-                .takeIf { it.isNotEmpty() }
-                ?.average()
-                ?.roundToInt()
-                ?: 0
-            listScrollbarMetrics(
-                firstVisibleItemIndex = listState.firstVisibleItemIndex,
-                firstVisibleItemScrollOffset = listState.firstVisibleItemScrollOffset,
-                totalItemsCount = layoutInfo.totalItemsCount,
-                averageItemSizePx = averageArticleSizePx,
-                viewportSizePx = layoutInfo.viewportEndOffset - layoutInfo.viewportStartOffset,
-                isAtEnd = !listState.canScrollForward && listState.canScrollBackward
-            )
         }
     }
 
@@ -117,6 +98,7 @@ internal fun ArticleListGrouped(
                     readStateAnimationEnabled = readStateAnimationEnabled,
                     showFeed = showFeed,
                     timeFormatter = timeFormatter,
+                    dateFormatter = dateFormatter,
                     unknownFeedTitle = unknownFeedTitle
                 )
                 val separator = snapshot[separatorIndex] as ArticleListItem.DayHeader
@@ -124,7 +106,7 @@ internal fun ArticleListGrouped(
                     key = "day-${separator.date}",
                     contentType = DAY_CONTENT_TYPE
                 ) {
-                    DayHeader(separator.date, animatedRow(readStateAnimationEnabled))
+                    DayHeader(separator.date, dateFormatter, animatedRow(readStateAnimationEnabled))
                 }
                 rangeStart = separatorIndex + 1
             }
@@ -138,6 +120,7 @@ internal fun ArticleListGrouped(
                 readStateAnimationEnabled = readStateAnimationEnabled,
                 showFeed = showFeed,
                 timeFormatter = timeFormatter,
+                dateFormatter = dateFormatter,
                 unknownFeedTitle = unknownFeedTitle
             )
             when (val append = items.loadState.append) {
@@ -172,14 +155,50 @@ internal fun ArticleListGrouped(
                 else -> Unit
             }
         }
-        VerticalScrollbar(
-            metrics = scrollbarMetrics,
+        ListVerticalScrollbar(
+            listState = listState,
             modifier = Modifier
                 .fillMaxSize()
                 .wrapContentSize(Alignment.CenterEnd)
                 .padding(end = 2.dp)
         )
     }
+}
+
+@Composable
+private fun ListVerticalScrollbar(
+    listState: LazyListState,
+    modifier: Modifier = Modifier
+) {
+    val metrics by remember(listState) {
+        derivedStateOf {
+            val layoutInfo = listState.layoutInfo
+            val visibleItems = layoutInfo.visibleItemsInfo
+            var totalSize = 0
+            var articleCount = 0
+            for (i in visibleItems.indices) {
+                val info = visibleItems[i]
+                if (info.contentType == ARTICLE_CONTENT_TYPE && info.size > 0) {
+                    totalSize += info.size
+                    articleCount++
+                }
+            }
+            val averageArticleSizePx = if (articleCount > 0) {
+                (totalSize.toDouble() / articleCount).roundToInt()
+            } else {
+                0
+            }
+            listScrollbarMetrics(
+                firstVisibleItemIndex = listState.firstVisibleItemIndex,
+                firstVisibleItemScrollOffset = listState.firstVisibleItemScrollOffset,
+                totalItemsCount = layoutInfo.totalItemsCount,
+                averageItemSizePx = averageArticleSizePx,
+                viewportSizePx = layoutInfo.viewportEndOffset - layoutInfo.viewportStartOffset,
+                isAtEnd = !listState.canScrollForward && listState.canScrollBackward
+            )
+        }
+    }
+    VerticalScrollbar(metrics = metrics, modifier = modifier)
 }
 
 private fun LazyListScope.articleRange(
@@ -192,6 +211,7 @@ private fun LazyListScope.articleRange(
     readStateAnimationEnabled: Boolean,
     showFeed: Boolean,
     timeFormatter: DateTimeFormatter,
+    dateFormatter: DateTimeFormatter,
     unknownFeedTitle: String
 ) {
     if (start >= endExclusive) return
@@ -208,17 +228,21 @@ private fun LazyListScope.articleRange(
             return@items
         }
         when (item) {
-            is ArticleListItem.Article -> ArticleRow(
-                entry = item.entry.toArticleRowModel(timeFormatter, unknownFeedTitle),
-                onOpen = onOpen,
-                onCheckedChange = onCheckedChange,
-                readStateAnimationEnabled = readStateAnimationEnabled,
-                showFeed = showFeed,
-                modifier = animatedRow(readStateAnimationEnabled)
-            )
+            is ArticleListItem.Article -> {
+                val rowModel = remember(item.entry, timeFormatter, unknownFeedTitle) {
+                    item.entry.toArticleRowModel(timeFormatter, unknownFeedTitle)
+                }
+                ArticleRow(
+                    entry = rowModel,
+                    onOpen = onOpen,
+                    onCheckedChange = onCheckedChange,
+                    readStateAnimationEnabled = readStateAnimationEnabled,
+                    showFeed = showFeed,
+                    modifier = animatedRow(readStateAnimationEnabled)
+                )
+            }
 
-            is ArticleListItem.DayHeader -> DayHeader(item.date)
-            null -> Unit
+            is ArticleListItem.DayHeader -> DayHeader(item.date, dateFormatter)
         }
     }
 }
@@ -262,8 +286,12 @@ private fun itemContentType(item: ArticleListItem): String = when (item) {
 }
 
 @Composable
-private fun DayHeader(date: LocalDate, modifier: Modifier = Modifier) {
-    val locale = LocalLocale.current.platformLocale
+private fun DayHeader(
+    date: LocalDate,
+    dateFormatter: DateTimeFormatter,
+    modifier: Modifier = Modifier
+) {
+    val formattedDate = remember(date, dateFormatter) { date.format(dateFormatter) }
     Surface(
         color = MaterialTheme.colorScheme.surfaceContainerLow,
         modifier = modifier.fillMaxWidth()
@@ -281,9 +309,7 @@ private fun DayHeader(date: LocalDate, modifier: Modifier = Modifier) {
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
-                text = date.format(
-                    DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL).withLocale(locale)
-                ),
+                text = formattedDate,
                 style = MaterialTheme.typography.titleSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.weight(1f)
