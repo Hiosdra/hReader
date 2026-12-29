@@ -56,7 +56,7 @@ internal object TtsModelPackageCatalog {
             files = SUPERTONIC_FILES,
             archive = RemoteFile(
                 name = "supertonic-3-int8-2026-05-11.tar.bz2",
-                url = "https://github.com/Hiosdra/hReader/releases/download/tts-models-v1/supertonic-3-int8-2026-05-11.tar.bz2",
+                url = "$TTS_RELEASE_ROOT/supertonic-3-int8-2026-05-11.tar.bz2",
                 sha256 = "2b9f11979b0b0f85a2653e63ea567bc819994822e0ff3b7b5ee1b06068fc5c78",
                 size = 128_784_503
             )
@@ -79,10 +79,10 @@ internal object TtsModelPackageCatalog {
             ),
             requiredDirectories = listOf("espeak-ng-data"),
             archive = RemoteFile(
-                name = "kokoro-multi-lang-v1_0.tar.bz2",
-                url = "$TTS_RELEASE_ROOT/kokoro-multi-lang-v1_0.tar.bz2",
-                sha256 = "60703707bc05ccd48d60e1eb723f38b07d6e474795a0b6a588d7220400e0f7a4",
-                size = 349_886_476
+                name = "kokoro-multi-lang-v1_0-2026-12-26.tar.bz2",
+                url = "$TTS_RELEASE_ROOT/kokoro-multi-lang-v1_0-2026-12-26.tar.bz2",
+                sha256 = "554078e536e7f426be00f3bda601307dbc26b3baa3607af962abe61fe167c25c",
+                size = 349_894_751
             )
         ),
         TtsModel.COQUI_PL_MAI_FEMALE to TtsModelPackage(
@@ -134,7 +134,7 @@ internal fun hasEnoughTtsModelStorage(availableBytes: Long, requiredBytes: Long)
 private const val SUPERTONIC_HF_REVISION = "cca5a0e6c96e1d2c720986bf7e75fcc81dee3ae4"
 private const val COQUI_HF_REVISION = "19e9a1a8e697491e5b9849f8f904584792d60fb8"
 private const val TTS_RELEASE_ROOT =
-    "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models"
+    "https://github.com/Hiosdra/hReader/releases/download/tts-models-v1"
 private const val SUPERTONIC_HF_ROOT =
     "https://huggingface.co/csukuangfj2/sherpa-onnx-supertonic-3-tts-int8-2026-05-11/resolve/$SUPERTONIC_HF_REVISION"
 internal const val TTS_STORAGE_HEADROOM_BYTES = 128L * 1024 * 1024

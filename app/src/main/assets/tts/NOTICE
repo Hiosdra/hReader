@@ -32,11 +32,12 @@ contains helper data that has separate notices:
 - lexicons, FSTs and voice tables: retain the provenance of the exact archive.
 
 Archive SHA-256:
-60703707bc05ccd48d60e1eb723f38b07d6e474795a0b6a588d7220400e0f7a4
+554078e536e7f426be00f3bda601307dbc26b3baa3607af962abe61fe167c25c
 
 Sources:
 
 - https://huggingface.co/hexgrad/Kokoro-82M
+- https://github.com/Hiosdra/hReader/releases/tag/tts-models-v1 (unmodified copy downloaded by hReader)
 - https://github.com/k2-fsa/sherpa-onnx/releases/tag/tts-models
 - https://github.com/espeak-ng/espeak-ng
 - https://github.com/yanyiwu/cppjieba/blob/master/LICENSE

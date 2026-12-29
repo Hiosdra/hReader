@@ -21,8 +21,9 @@ downloaded model pins, embedded archive licenses and remaining release gates.
 - The exact `THIRD_PARTY_NOTICE.txt` of LiteRT-LM is shipped under
   `app/src/main/assets/licenses/litert/`, and that of its LiteRT runtime under
   `app/src/main/assets/licenses/litert-runtime/`.
-- The Kokoro v1.0 archive was replaced upstream on 2026-12-26 and no longer matches the
-  checksum pinned in the app.
+- The app downloads an unmodified copy of the Kokoro v1.0 archive from the `tts-models-v1`
+  release of this repository, because the upstream file is replaced in place. The release
+  carries the Kokoro, eSpeak NG and cppjieba license texts.
 - EmbeddingGemma 300M is not in the APK. The app downloads it from the `embedding-model-v1` release
   of this repository, where it is redistributed unmodified under the Gemma Terms of Use, not
   Apache-2.0. The release carries the required notice, a copy of the terms and the Section 3.2 use
