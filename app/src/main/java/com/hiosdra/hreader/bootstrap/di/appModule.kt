@@ -205,6 +205,7 @@ val appModule = module {
                 AppDatabase::class.java,
                 "hreader-db"
             ).addMigrations(*APP_MIGRATIONS)
+            .addCallback(AppDatabase.ftsTriggerCallback)
             .fallbackToDestructiveMigration(false)
             .build()
     }
@@ -257,7 +258,8 @@ val appModule = module {
             imageStore = get(),
             credibilityStore = get(),
             boilerplate = get(),
-            curation = get()
+            curation = get(),
+            backgroundScope = get(named("applicationScope"))
         )
     }
     single { PendingArticleStatusUploader(api = get(), backendIdentity = get(), pendingChanges = get()) }
@@ -285,7 +287,14 @@ val appModule = module {
             backendIdentity = get()
         )
     }
-    single { ArticleQueryRepository(get(), get()) }
+    single {
+        ArticleQueryRepository(
+            articleQueryDao = get(),
+            feedDao = get(),
+            invalidationTracker = get<AppDatabase>().invalidationTracker,
+            observerScope = get(named("applicationScope"))
+        )
+    }
     single<ArticleQueryStore> { get<ArticleQueryRepository>() }
     single<ArticleMutationStore> { ArticleMutationRepository(get(), get(), get()) }
     single<ArticleSyncStore> { get<ArticleSyncEngine>() }
@@ -383,7 +392,8 @@ val appModule = module {
             preferences = get(),
             syncHealth = get(),
             backendIdentity = get(),
-            preferenceWrites = get()
+            preferenceWrites = get(),
+            repairScope = get(named("applicationScope"))
         )
     }
     single<CacheStore> { get<CacheOwnershipCoordinator>() }

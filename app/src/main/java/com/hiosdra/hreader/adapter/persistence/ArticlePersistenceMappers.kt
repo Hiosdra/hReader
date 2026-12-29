@@ -4,6 +4,7 @@ import com.hiosdra.hreader.adapter.persistence.room.entity.ArticleEntity
 import com.hiosdra.hreader.adapter.persistence.room.entity.ArticleListItem
 import com.hiosdra.hreader.adapter.persistence.room.entity.ArticleReaderItem
 import com.hiosdra.hreader.adapter.persistence.room.entity.FeedEntity
+import com.hiosdra.hreader.core.application.content.FeedBoilerplate
 import com.hiosdra.hreader.core.application.content.extractArticlePreview
 import com.hiosdra.hreader.core.domain.model.ArticleListEntry
 import com.hiosdra.hreader.core.domain.model.ArticleStatus
@@ -74,7 +75,10 @@ internal fun FeedEntity.toArticleFeed(): Feed = Feed(
     contentMode = contentMode
 )
 
-internal fun Entry.toEntity(local: ArticleEntity? = null): ArticleEntity = ArticleEntity(
+internal fun Entry.toEntity(
+    local: ArticleEntity? = null,
+    boilerplate: FeedBoilerplate = FeedBoilerplate.NONE
+): ArticleEntity = ArticleEntity(
     id = id.toString(),
     title = title,
     author = author,
@@ -84,7 +88,7 @@ internal fun Entry.toEntity(local: ArticleEntity? = null): ArticleEntity = Artic
     preview = if (local != null && local.feedId == feed.id && local.content == content && local.preview != null) {
         local.preview
     } else {
-        content?.let { extractArticlePreview(it).orEmpty() }
+        content?.let { extractArticlePreview(it, boilerplate).orEmpty() }
     },
     feedId = feed.id,
     readingTime = readingTime,

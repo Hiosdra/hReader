@@ -219,30 +219,6 @@ internal fun ArticleContent(
     val headerScrollableState = rememberScrollableState { deltaY ->
         webViewScrollController.consumeComposeScrollDelta(deltaY)
     }
-    val scrollbarMetrics by remember(
-        articleScrollState,
-        webViewNeedsInternalScroll,
-        webViewMaxScrollPx
-    ) {
-        derivedStateOf {
-            if (webViewNeedsInternalScroll) {
-                verticalScrollbarMetrics(
-                    viewportSizePx = articleViewportHeightPx,
-                    contentSizePx = webContentHeightPx,
-                    scrollOffsetPx = articleScrollOffset(webViewScrollProgress, webViewMaxScrollPx)
-                )
-            } else {
-                val contentSizePx = (articleViewportHeightPx.toLong() + articleScrollState.maxValue)
-                    .coerceAtMost(Int.MAX_VALUE.toLong())
-                    .toInt()
-                verticalScrollbarMetrics(
-                    viewportSizePx = articleViewportHeightPx,
-                    contentSizePx = contentSizePx,
-                    scrollOffsetPx = articleScrollState.value
-                )
-            }
-        }
-    }
     val contentPositionKey = (31 * contentFingerprint + contentState.ordinal) xor
         (if (webViewNeedsInternalScroll) Int.MIN_VALUE else 0)
     val articleContentLayoutReady = contentState != ArticleContentLoadState.LOADING &&
@@ -424,8 +400,13 @@ internal fun ArticleContent(
                     }
                 }
             }
-            VerticalScrollbar(
-                metrics = scrollbarMetrics,
+            ArticleVerticalScrollbar(
+                articleScrollState = articleScrollState,
+                webViewNeedsInternalScroll = webViewNeedsInternalScroll,
+                articleViewportHeightPx = articleViewportHeightPx,
+                webContentHeightPx = webContentHeightPx,
+                webViewMaxScrollPx = webViewMaxScrollPx,
+                webViewScrollProgress = webViewScrollProgress,
                 modifier = Modifier
                     .align(Alignment.CenterEnd)
                     .padding(end = 2.dp)
@@ -480,6 +461,46 @@ internal fun ArticleContent(
             ) { zoomImageUrl = null }
         }
     }
+}
+
+@Composable
+private fun ArticleVerticalScrollbar(
+    articleScrollState: ScrollState,
+    webViewNeedsInternalScroll: Boolean,
+    articleViewportHeightPx: Int,
+    webContentHeightPx: Int,
+    webViewMaxScrollPx: Int,
+    webViewScrollProgress: Float,
+    modifier: Modifier = Modifier
+) {
+    val metrics by remember(
+        articleScrollState,
+        webViewNeedsInternalScroll,
+        articleViewportHeightPx,
+        webContentHeightPx,
+        webViewMaxScrollPx,
+        webViewScrollProgress
+    ) {
+        derivedStateOf {
+            if (webViewNeedsInternalScroll) {
+                verticalScrollbarMetrics(
+                    viewportSizePx = articleViewportHeightPx,
+                    contentSizePx = webContentHeightPx,
+                    scrollOffsetPx = articleScrollOffset(webViewScrollProgress, webViewMaxScrollPx)
+                )
+            } else {
+                val contentSizePx = (articleViewportHeightPx.toLong() + articleScrollState.maxValue)
+                    .coerceAtMost(Int.MAX_VALUE.toLong())
+                    .toInt()
+                verticalScrollbarMetrics(
+                    viewportSizePx = articleViewportHeightPx,
+                    contentSizePx = contentSizePx,
+                    scrollOffsetPx = articleScrollState.value
+                )
+            }
+        }
+    }
+    VerticalScrollbar(metrics = metrics, modifier = modifier)
 }
 
 internal fun visibleReadingMinutes(html: String, state: ArticleContentLoadState): Int? = when (state) {

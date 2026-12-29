@@ -29,6 +29,9 @@ interface FeedDao {
     @Query("SELECT COUNT(*) FROM feeds")
     suspend fun countFeeds(): Int
 
+    @Query("SELECT EXISTS(SELECT 1 FROM feeds WHERE LOWER(title) LIKE :titleQuery)")
+    suspend fun hasFeedMatchingTitle(titleQuery: String): Boolean
+
     @Query("UPDATE feeds SET title = :title WHERE id = :feedId")
     suspend fun updateTitle(feedId: Long, title: String)
 

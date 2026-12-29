@@ -74,6 +74,9 @@ interface ArticleImageDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertExpectedImages(images: List<ArticleImageManifest>)
 
+    @Query("SELECT originalUrl FROM article_image_manifest WHERE entryId = :entryId")
+    suspend fun getExpectedImageUrls(entryId: Long): List<String>
+
     @Query("DELETE FROM article_image_manifest WHERE entryId = :entryId")
     suspend fun deleteExpectedImagesForArticle(entryId: Long)
 

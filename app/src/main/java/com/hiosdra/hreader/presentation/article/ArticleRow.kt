@@ -20,6 +20,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.scale
@@ -92,8 +93,13 @@ internal fun ArticleRow(
         targetIndicatorScale
     }
 
+    val onRowClick = remember(entry.id, onOpen) { { onOpen(entry.id) } }
+    val onReadToggle = remember(entry.id, onCheckedChange) {
+        { nextChecked: Boolean -> onCheckedChange(entry.id, nextChecked) }
+    }
+
     Card(
-        onClick = { onOpen(entry.id) },
+        onClick = onRowClick,
         modifier = modifier
             .fillMaxWidth()
             .semantics {
@@ -188,7 +194,7 @@ internal fun ArticleRow(
                     isRead = checked,
                     actionLabel = readStatusActionDescription,
                     animated = readStateAnimationEnabled,
-                    onChange = { onCheckedChange(entry.id, it) }
+                    onChange = onReadToggle
                 )
             }
             HorizontalDivider(
