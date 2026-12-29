@@ -10,6 +10,7 @@ import kotlinx.coroutines.flow.StateFlow
 data class GemmaSettingsSnapshot(
     val status: GemmaModelStatus,
     val modelSizeBytes: Long,
+    val isSupported: Boolean,
     val preflight: GemmaModelDownloadPreflight
 )
 
@@ -24,11 +25,15 @@ class GemmaSettingsUseCase(
     fun current(): GemmaSettingsSnapshot = GemmaSettingsSnapshot(
         status = model.status.value,
         modelSizeBytes = model.modelSizeBytes,
+        isSupported = model.isSupported,
         preflight = model.downloadPreflight()
     )
 
     fun downloadPreflight(): GemmaModelDownloadPreflight = model.downloadPreflight()
-    fun enqueueDownload() = downloads.enqueueDownload()
+    fun enqueueDownload() {
+        if (model.isSupported) downloads.enqueueDownload()
+    }
+
     fun cancelDownload() = downloads.cancelDownload()
 
     suspend fun removeModel() {

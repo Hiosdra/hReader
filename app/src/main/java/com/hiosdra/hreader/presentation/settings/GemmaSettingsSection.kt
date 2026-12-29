@@ -43,8 +43,9 @@ internal fun GemmaSettingsSection(
     var backendMenuExpanded by remember { mutableStateOf(false) }
     val preflight = state.preflight
     val status = state.status
+    val canDownload = state.isSupported && preflight.hasEnoughStorage
     val requestDownload = {
-        if (preflight.hasEnoughStorage) onRequestNotifications(actions.onEnqueueDownload)
+        if (canDownload) onRequestNotifications(actions.onEnqueueDownload)
     }
 
     Card(
@@ -131,6 +132,14 @@ internal fun GemmaSettingsSection(
                     }
                 }
             }
+            if (!state.isSupported) {
+                Text(
+                    text = stringResource(R.string.ai_model_unsupported_device),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.error,
+                    modifier = Modifier.padding(top = 4.dp)
+                )
+            }
             if (preflight.isLowRamDevice) {
                 Text(
                     text = stringResource(R.string.ai_model_low_ram_warning),
@@ -149,7 +158,7 @@ internal fun GemmaSettingsSection(
                     )
                     Button(
                         onClick = requestDownload,
-                        enabled = preflight.hasEnoughStorage,
+                        enabled = canDownload,
                         modifier = Modifier.padding(top = 8.dp)
                     ) {
                         Text(stringResource(R.string.ai_download_model))
@@ -199,7 +208,7 @@ internal fun GemmaSettingsSection(
                     )
                     Button(
                         onClick = requestDownload,
-                        enabled = preflight.hasEnoughStorage,
+                        enabled = canDownload,
                         modifier = Modifier.padding(top = 8.dp)
                     ) {
                         Text(stringResource(R.string.action_retry))

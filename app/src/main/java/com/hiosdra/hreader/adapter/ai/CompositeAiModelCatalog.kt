@@ -17,7 +17,7 @@ class CompositeAiModelCatalog(
     private val preferences: AiPreferences
 ) : AiModelCatalog {
     override suspend fun getModels(forceRefresh: Boolean): List<AiModel> = buildList {
-        add(Gemma4E2bModel.descriptor(context))
+        if (gemma.isSupported) add(Gemma4E2bModel.descriptor(context))
         addAll(
             runCatchingCancellable { openRouter.getModels(forceRefresh) }
                 .getOrDefault(emptyList())

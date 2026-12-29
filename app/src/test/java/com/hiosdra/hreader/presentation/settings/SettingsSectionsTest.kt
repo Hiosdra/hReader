@@ -16,6 +16,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
@@ -29,6 +31,10 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import com.hiosdra.hreader.R
 import com.hiosdra.hreader.core.application.ai.AiModel
+import com.hiosdra.hreader.core.application.ai.GemmaBackend
+import com.hiosdra.hreader.core.application.ai.GemmaModelDownloadPreflight
+import com.hiosdra.hreader.core.application.ai.GemmaModelStatus
+import com.hiosdra.hreader.core.application.usecase.settings.GemmaSettingsSnapshot
 import com.hiosdra.hreader.core.application.sync.SyncMode
 import com.hiosdra.hreader.core.application.sync.SyncOperationState
 import com.hiosdra.hreader.core.application.sync.SyncOperationStatus
@@ -100,6 +106,47 @@ class SettingsSectionsTest {
         composeTestRule.onNodeWithText("Every hour").assertIsDisplayed()
         composeTestRule.onNodeWithText(context.getString(R.string.settings_sync)).performClick()
         assertEquals(SettingsPage.SYNC, opened.get())
+    }
+
+    @Test
+    fun `a device without a local model runtime cannot start the download`() {
+        val context = RuntimeEnvironment.getApplication()
+        var isSupported by mutableStateOf(false)
+
+        composeTestRule.setContent {
+            HReaderTheme {
+                Column(Modifier.verticalScroll(rememberScrollState())) {
+                    GemmaSettingsSection(
+                        state = GemmaSettingsSnapshot(
+                            status = GemmaModelStatus.NotInstalled,
+                            modelSizeBytes = 1L,
+                            isSupported = isSupported,
+                            preflight = GemmaModelDownloadPreflight(
+                                availableBytes = 2L,
+                                requiredBytes = 1L,
+                                isLowRamDevice = false
+                            )
+                        ),
+                        backend = GemmaBackend.AUTO,
+                        onBackendChange = {},
+                        unmeteredOnly = true,
+                        onUnmeteredOnlyChange = {},
+                        actions = GemmaRuntimeSettingsActions({}, {}, {}, {}),
+                        onRequestNotifications = {}
+                    )
+                }
+            }
+        }
+
+        val download = composeTestRule.onNodeWithText(context.getString(R.string.ai_download_model))
+        val explanation = composeTestRule.onNodeWithText(context.getString(R.string.ai_model_unsupported_device))
+        download.assertIsNotEnabled()
+        explanation.assertExists()
+
+        isSupported = true
+        composeTestRule.waitForIdle()
+        download.assertIsEnabled()
+        explanation.assertDoesNotExist()
     }
 
     @Test
@@ -306,7 +353,7 @@ class SettingsSectionsTest {
         composeTestRule.assertControlsAreAccessible()
 
         composeTestRule.onNodeWithText(
-            context.getString(R.string.offline_download_partial, 1)
+            context.resources.getQuantityString(R.plurals.offline_download_partial, 1, 1)
         ).assertIsDisplayed()
         composeTestRule.onNodeWithText(context.getString(R.string.action_retry)).performClick()
 

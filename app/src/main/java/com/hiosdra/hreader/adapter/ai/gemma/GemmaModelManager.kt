@@ -2,6 +2,7 @@ package com.hiosdra.hreader.adapter.ai.gemma
 
 import android.app.ActivityManager
 import android.content.Context
+import android.os.Build
 import android.os.StatFs
 import com.hiosdra.hreader.R
 import com.hiosdra.hreader.core.application.ai.GemmaModelDownloadPreflight
@@ -25,9 +26,12 @@ import java.io.File
 import java.io.FileOutputStream
 import java.security.MessageDigest
 
+private val RUNTIME_ABIS = setOf("arm64-v8a", "x86_64")
+
 class GemmaModelManager(
     context: Context,
-    client: OkHttpClient
+    client: OkHttpClient,
+    supportedAbis: List<String> = Build.SUPPORTED_ABIS.toList()
 ) : GemmaModelGateway {
     private val appContext = context.applicationContext
     private val client = client.newBuilder().apply { interceptors().clear() }.build()
@@ -41,6 +45,7 @@ class GemmaModelManager(
 
     override val status: StateFlow<GemmaModelStatus> = _status.asStateFlow()
     override val modelSizeBytes: Long = Gemma4E2bModel.MODEL_SIZE_BYTES
+    override val isSupported: Boolean = supportedAbis.any { it in RUNTIME_ABIS }
 
     override fun downloadPreflight(): GemmaModelDownloadPreflight =
         downloadPreflight(partialFile.length())
@@ -77,6 +82,7 @@ class GemmaModelManager(
                 _status.value = GemmaModelStatus.Available
                 return@withLock
             }
+            check(isSupported) { "Gemma 4 E2B needs a 64-bit device" }
             check(
                 modelRoot.isDirectory || modelRoot.mkdirs()
             ) { "Could not create Gemma model directory" }

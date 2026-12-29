@@ -7,6 +7,7 @@ import kotlinx.coroutines.flow.StateFlow
 interface GemmaModelGateway {
     val status: StateFlow<GemmaModelStatus>
     val modelSizeBytes: Long
+    val isSupported: Boolean
 
     fun downloadPreflight(): GemmaModelDownloadPreflight
     fun markDownloadEnqueued()
