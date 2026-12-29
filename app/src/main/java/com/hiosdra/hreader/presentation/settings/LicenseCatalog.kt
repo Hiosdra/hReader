@@ -66,6 +66,14 @@ internal val LICENSED_COMPONENTS = listOf(
             thirdParty("sherpa-onnx/onnxruntime/ThirdPartyNotices.txt")
         )
     ),
+    LicensedComponent(
+        "ONNX Runtime QNN",
+        listOf(license("onnxruntime-qnn/LICENSE"), thirdParty("onnxruntime-qnn/ThirdPartyNotices.txt"))
+    ),
+    LicensedComponent(
+        "Qualcomm QNN Runtime",
+        listOf(license("qnn-runtime/LICENSE"), thirdParty("qnn-runtime/NOTICE.txt"))
+    ),
     LicensedComponent("Protocol Buffers", listOf(license("protobuf/LICENSE"))),
     LicensedComponent("Sentry", listOf(license("sentry/LICENSE"))),
     LicensedComponent("Sentry Native", listOf(license("sentry/LICENSE-native"))),

@@ -1,8 +1,8 @@
 # hReader production third-party notices inventory
 
-Inventory ID: `hreader-notices-2026-12-29.1`  
+Inventory ID: `hreader-notices-2026-12-29.3`\
 Snapshot date: `2026-12-29`  
-Source tree anchor: `7d5e9b84e0544112b592b4a6dba3446fdc08af88` plus the
+Source tree anchor: `100980836246c9ac2869477864e70dda78a7154c` plus the
 changes committed with this file; this inventory
 supersedes [`third-party-notices-inventory-2026-09-27.md`](third-party-notices-inventory-2026-09-27.md).
 
@@ -16,7 +16,7 @@ model URL, revision, archive or license changes.
 Included:
 
 - `:app:releaseRuntimeClasspath` resolved on `2026-12-29`;
-- the local `sherpa-onnx` AAR and its embedded native libraries;
+- the local `sherpa-onnx` AAR and the ONNX Runtime and Qualcomm AARs resolved by `speechLibraries`
 - the LiteRT-LM and LiteRT Android AARs and their embedded third-party notices;
 - model and helper-data downloads referenced by
   `TtsModelPackageCatalog.kt` and the Gemma model source;
@@ -26,15 +26,16 @@ Included:
 The Gradle evidence command was:
 
 ```text
-./gradlew :app:dependencies --configuration releaseRuntimeClasspath --console=plain --quiet
+./gradlew :app:writeReleaseRuntimeDependencyReport --console=plain --quiet
 ```
 
 The sorted resolved graph is recorded in
 [`release-runtime-dependencies.lock`](release-runtime-dependencies.lock) and
-checked by CI. Release CI also verifies that every file under
-`app/src/main/assets/licenses/` is present byte-for-byte in the built App Bundle. The
-snapshot hashes this dependency graph, the native AAR, model catalogs, and
-shipped license/notice files so changes to those inputs fail CI until reviewed.
+checked by CI. Release CI checks the native speech libraries and compares the
+files under `app/src/main/assets/licenses/` and `app/src/main/assets/npu/`
+byte-for-byte with the built App Bundle. The snapshot records the resolved
+versions and hashes the local AAR, model catalogs, graph recipes, licenses
+and notices so changes to those inputs fail CI until reviewed.
 
 The dependency report contains requested and selected versions. The tables
 below record the selected production roots; transitive components are grouped
@@ -94,20 +95,20 @@ Upstream license references:
 
 ## Native runtimes
 
-### Local sherpa-onnx AAR
+### Speech synthesis libraries
 
 | Artifact | Evidence | License and action |
 | --- | --- | --- |
 | `app/libs/sherpa-onnx-1.13.4-arm64.aar` | 11,822,046 bytes; SHA-256 `eaf71494b5246b5338091683868cfeed00b3a6325a893380f9c72f01224e6748` | sherpa-onnx source is Apache-2.0. The AAR itself contains no `LICENSE`, `NOTICE` or `COPYING` file; hReader now ships the upstream license at `assets/licenses/sherpa-onnx/LICENSE` |
-| `libonnxruntime.so` inside that AAR | Bundled in `jni/arm64-v8a/`; binary exports `VERS_1.27.0` | The producing sherpa-onnx v1.13.4 release records ONNX Runtime 1.27.0. hReader ships the matching MIT license and full `ThirdPartyNotices.txt` under `assets/licenses/sherpa-onnx/onnxruntime/` |
-| `libsherpa-onnx-jni.so`, `libsherpa-onnx-c-api.so`, `libsherpa-onnx-cxx-api.so` | Same AAR and hash | Apache-2.0 sherpa-onnx code; keep the copyright and license shipped under `assets/licenses/sherpa-onnx/` |
+| `libsherpa-onnx-jni.so` | Same AAR and hash | Apache-2.0 sherpa-onnx code. The app uses the JNI entry point and Java classes. |
+| ONNX Runtime Android 1.27.0 | `com.microsoft.onnxruntime:onnxruntime-android` | MIT. Sherpa JNI and the QNN provider share one copy from Microsoft's full Android AAR. The license and notices are in `licenses/sherpa-onnx/onnxruntime/`. |
+| ONNX Runtime QNN 2.9.0 | `com.qualcomm.qti:onnxruntime-android-qnn` | MIT. Provider license and notices in `licenses/onnxruntime-qnn/`. |
+| QNN Runtime 2.53.0 | `com.qualcomm.qti:qnn-runtime` | Proprietary AI Stack License. The V68, V69, V73, V75, V79, V81 and V85 stub and skeleton pairs, HTP backend, preparation and system libraries retain their own terms. See `licenses/qnn-runtime/`. Review combined distribution before release. |
 
-The AAR must not be described only as “Apache-2.0 sherpa-onnx”: it embeds a
-separate ONNX Runtime native library. The binary evidence and the producing
-release identify it as ONNX Runtime 1.27.0. The exact native notice bundle is
-now stored in the application assets and remains tied to the AAR hash.
-Upstream source/release reference:
-[sherpa-onnx v1.13.4](https://github.com/k2-fsa/sherpa-onnx/releases/tag/v1.13.4).
+The build verifies all four AAR hashes before selecting the arm64 libraries.
+The runtime notices refer to the packaged versions.
+See [sherpa-onnx v1.13.4](https://github.com/k2-fsa/sherpa-onnx/releases/tag/v1.13.4)
+and [ONNX Runtime QNN v2.9.0](https://github.com/onnxruntime/onnxruntime-qnn/tree/v2.9.0).
 
 ### LiteRT-LM Android AAR
 

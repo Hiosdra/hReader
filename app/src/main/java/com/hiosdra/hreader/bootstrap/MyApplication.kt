@@ -29,6 +29,7 @@ class MyApplication : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        if (getProcessName() == "$packageName:tts_npu") return
         NotificationChannels.ensure(this)
 
         val koin = startKoin {

@@ -3,6 +3,8 @@ package com.hiosdra.hreader.adapter.tts
 import android.content.Context
 import android.os.StatFs
 import com.hiosdra.hreader.R
+import com.hiosdra.hreader.adapter.tts.npu.NpuConnection
+import com.hiosdra.hreader.adapter.tts.npu.npuCache
 import com.hiosdra.hreader.core.application.tts.TtsModel
 import com.hiosdra.hreader.core.application.tts.TtsModelCatalog
 import com.hiosdra.hreader.core.application.tts.TtsModelStatus
@@ -128,8 +130,18 @@ class TtsModelManager(
                     "Model download is incomplete"
                 }
                 replaceInstallation(model, content)
+                npuCache(appContext, model).deleteRecursively()
                 writeIntegrityMarker(model, artifact)
                 _statuses.value = _statuses.value + (model to TtsModelStatus.Available)
+                statusScope.launch {
+                    try {
+                        NpuConnection.afterDownload(appContext, model)
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (_: Exception) {
+                        return@launch
+                    }
+                }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -235,6 +247,7 @@ class TtsModelManager(
                 check(!target.exists() || target.deleteRecursively()) {
                     "Could not remove model files"
                 }
+                npuCache(appContext, model).deleteRecursively()
             }.fold(
                 onSuccess = {
                     _statuses.value = _statuses.value + (model to TtsModelStatus.NotInstalled)
