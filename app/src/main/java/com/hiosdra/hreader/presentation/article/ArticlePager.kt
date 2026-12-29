@@ -62,7 +62,7 @@ internal fun ArticlePager(
             state = pagerState,
             key = { page -> entries.getOrNull(page)?.id ?: "page-$page" },
             modifier = Modifier.fillMaxSize(),
-            beyondViewportPageCount = 1,
+            beyondViewportPageCount = 0,
             flingBehavior = PagerDefaults.flingBehavior(
                 state = pagerState,
                 pagerSnapDistance = PagerSnapDistance.atMost(1),
