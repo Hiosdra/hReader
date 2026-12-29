@@ -72,7 +72,8 @@ resolves the active implementation per call from `ServerConfig`.
   without an icon shows its first letter.
 - Reading time is counted from the text the reader shows, and hidden while only a short feed text is available.
 - The AI model list is fetched from OpenRouter rather than hardcoded, and the selected model is
-  validated against it on startup.
+  validated against it on startup. Without a saved API key nothing contacts OpenRouter until the cloud AI settings
+  are opened.
 
 ## Emulator smoke testing
 
@@ -97,6 +98,9 @@ resolves the active implementation per call from `ServerConfig`.
 - Only this test runs shrunk code. A class stored through the reflective Moshi adapter needs a rule in
   `proguard-rules.pro`; without one the release build closes at start while debug builds and unit tests pass.
 
+- `FreshRssPathTest` walks the same path over the Google Reader API, which `tools/mock_freshrss_api.py` adds to the mock
+  server. Both APIs share one state, so `/mock/state` reports what either of them received.
+
 ## Configuration
 
 Server address, credentials and the optional OpenRouter key live in `PreferencesManager`, edited
@@ -110,6 +114,11 @@ Secrets are kept in their own `hreader_secrets` preferences file, which `backup_
 Release builds permit no cleartext traffic. The debug variant overrides
 `res/xml/network_security_config.xml` to allow it, which is where a plain-HTTP server on the local
 network belongs.
+
+Android 17 blocks servers on the local network until `ACCESS_LOCAL_NETWORK` is granted. `LocalNetworkAccess` tells
+whether the permission is missing for an address. Setup and server settings ask for it, and the article list shows a
+banner when it was refused or revoked. A refusal never stops a connection attempt, because an address that looks local
+can still be reachable over a VPN.
 
 ## Smart features switch
 
@@ -131,6 +140,8 @@ network belongs.
   `Migration`; it has no destructive fallback.
 - Records are keyed by article URL and feed URL, never by backend IDs, and copy the title and feed
   title so they stay meaningful after the article leaves the cache.
+- An exported file can be imported again. Importing is idempotent, skips records past the retention period and is refused
+  while recording is off. A change to the export format needs a new `READING_HISTORY_FORMAT_VERSION`.
 - It is excluded from cloud backup and device transfer, and `CacheMaintenanceWorker` prunes
   records older than 365 days.
 

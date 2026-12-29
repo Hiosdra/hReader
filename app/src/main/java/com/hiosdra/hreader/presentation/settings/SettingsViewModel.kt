@@ -12,6 +12,7 @@ import com.hiosdra.hreader.core.application.sync.SyncMode
 import com.hiosdra.hreader.core.application.observability.SyncPerformanceRecord
 import com.hiosdra.hreader.core.application.usecase.settings.GemmaSettingsSnapshot
 import com.hiosdra.hreader.core.application.usecase.settings.GemmaSettingsUseCase
+import com.hiosdra.hreader.core.application.usecase.settings.LocalNetworkAccessUseCase
 import com.hiosdra.hreader.core.application.usecase.settings.NetworkStatusUseCase
 import com.hiosdra.hreader.core.application.usecase.settings.SettingsPreferenceSnapshot
 import com.hiosdra.hreader.core.application.usecase.settings.SettingsPreferenceUseCase
@@ -20,6 +21,7 @@ import com.hiosdra.hreader.core.application.util.runCatchingCancellable
 import com.hiosdra.hreader.core.domain.model.BackendType
 import com.hiosdra.hreader.presentation.text.UiText
 import com.hiosdra.hreader.core.application.usecase.settings.StorageUseCase
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -31,7 +33,8 @@ class SettingsViewModel(
     private val storageUseCase: StorageUseCase,
     private val preferencesUseCase: SettingsPreferenceUseCase,
     private val gemmaUseCase: GemmaSettingsUseCase,
-    private val networkStatus: NetworkStatusUseCase
+    private val networkStatus: NetworkStatusUseCase,
+    private val localNetwork: LocalNetworkAccessUseCase
 ) : ViewModel() {
     val actions = SettingsActions(
         server = ServerSettingsActions(
@@ -68,6 +71,7 @@ class SettingsViewModel(
             onOpenRouterApiKeyChange = ::onOpenRouterApiKeyChange,
             onModelSearchQueryChange = ::onModelSearchQueryChange,
             onFreeOnlyChange = ::onFreeOnlyChange,
+            onOpened = ::loadMissingAiModels,
             onReloadModels = { loadAiModels(forceRefresh = true) },
             onModelSelected = ::onModelSelected
         ),
@@ -94,6 +98,8 @@ class SettingsViewModel(
         )
     )
 
+    private var afterLocalNetworkAnswer: (() -> Unit)? = null
+    private var localNetworkCheck: Job? = null
     private var serverDraft = settings.getBackendConfiguration()
     private val _uiState = MutableStateFlow(currentSettings(serverDraft))
     val uiState: StateFlow<ServerSettingsUiState> = _uiState.asStateFlow()
@@ -121,7 +127,6 @@ class SettingsViewModel(
     val storage: StateFlow<StorageUiState> = operations.storage
 
     init {
-        if (_preferences.value.smartFeaturesEnabled) loadAiModels()
         viewModelScope.launch {
             gemmaUseCase.status.collect { status ->
                 _gemma.value = gemmaUseCase.current().copy(status = status)
@@ -156,7 +161,6 @@ class SettingsViewModel(
     private fun onSmartFeaturesChange(enabled: Boolean) {
         preferencesUseCase.setSmartFeaturesEnabled(enabled)
         _preferences.value = _preferences.value.copy(smartFeaturesEnabled = enabled)
-        if (enabled) loadAiModels()
     }
 
     private fun onGemmaBackendChange(backend: GemmaBackend) {
@@ -227,6 +231,12 @@ class SettingsViewModel(
     fun onOpenRouterApiKeyChange(apiKey: String) {
         settings.setOpenRouterApiKey(apiKey)
         _openRouterApiKey.value = apiKey
+    }
+
+    private fun loadMissingAiModels() {
+        val current = _aiModels.value
+        if (!_preferences.value.smartFeaturesEnabled || current.isLoading || current.models.isNotEmpty()) return
+        loadAiModels()
     }
 
     fun loadAiModels(forceRefresh: Boolean = false) {
@@ -344,7 +354,28 @@ class SettingsViewModel(
         _uiState.value = currentSettings(serverDraft).cleared()
     }
 
-    fun onSetupFinished(onFinished: () -> Unit = {}) {
+    fun onLocalNetworkAccessAnswered() {
+        val action = afterLocalNetworkAnswer
+        afterLocalNetworkAnswer = null
+        _uiState.value = _uiState.value.copy(needsLocalNetworkAccess = false)
+        action?.invoke()
+    }
+
+    private fun afterLocalNetworkAccess(action: () -> Unit) {
+        if (localNetworkCheck?.isActive == true || _uiState.value.needsLocalNetworkAccess) return
+        localNetworkCheck = viewModelScope.launch {
+            if (localNetwork.isMissingFor(_uiState.value.serverUrl)) {
+                afterLocalNetworkAnswer = action
+                _uiState.value = _uiState.value.copy(needsLocalNetworkAccess = true)
+            } else {
+                action()
+            }
+        }
+    }
+
+    fun onSetupFinished(onFinished: () -> Unit = {}) = afterLocalNetworkAccess { finishSetup(onFinished) }
+
+    private fun finishSetup(onFinished: () -> Unit) {
         viewModelScope.launch {
             val applied = runCatchingCancellable {
                 settings.applyBackendConfiguration(serverDraft)
@@ -362,7 +393,9 @@ class SettingsViewModel(
         }
     }
 
-    fun applyServerSettings() {
+    fun applyServerSettings() = afterLocalNetworkAccess(::saveServerSettings)
+
+    private fun saveServerSettings() {
         if (
             !_uiState.value.hasAllFields ||
             _uiState.value.isSwitchingBackend ||
@@ -389,10 +422,15 @@ class SettingsViewModel(
         }
     }
 
-    fun testConnection() {
+    fun testConnection() = afterLocalNetworkAccess(::verifyServer)
+
+    private fun verifyServer() {
         viewModelScope.launch {
             _uiState.value = _uiState.value.copy(isTesting = true, statusMessage = null)
-            val result = runCatchingCancellable { settings.verifyConnection(serverDraft) }
+            val tested = serverDraft
+            val result = runCatchingCancellable { settings.verifyConnection(tested) }
+            val lacksLocalNetworkAccess = result.isFailure &&
+                localNetwork.isMissingFor(tested.serverUrlFor(tested.backendType))
             _uiState.value = _uiState.value.copy(
                 isTesting = false,
                 isConnected = result.isSuccess,
@@ -404,7 +442,7 @@ class SettingsViewModel(
                         args = listOf(subscriptionCount)
                     )
                 } else {
-                    connectionFailureMessage(result.exceptionOrNull())
+                    connectionFailureMessage(result.exceptionOrNull(), lacksLocalNetworkAccess)
                 }
             )
         }

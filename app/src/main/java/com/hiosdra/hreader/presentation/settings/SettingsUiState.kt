@@ -26,7 +26,8 @@ data class ServerSettingsUiState(
     val isSwitchingBackend: Boolean = false,
     val isApplying: Boolean = false,
     val isDirty: Boolean = false,
-    val signOutCompleted: Boolean = false
+    val signOutCompleted: Boolean = false,
+    val needsLocalNetworkAccess: Boolean = false
 ) {
     val hasAllFields: Boolean
         get() = serverUrl.isNotBlank() &&

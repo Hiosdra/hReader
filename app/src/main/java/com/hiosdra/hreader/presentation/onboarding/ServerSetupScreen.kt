@@ -25,6 +25,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.hiosdra.hreader.R
 import com.hiosdra.hreader.presentation.components.rememberNotificationPermissionRequest
+import com.hiosdra.hreader.presentation.network.LocalNetworkPermissionEffect
 import com.hiosdra.hreader.presentation.settings.BackendServerFields
 import com.hiosdra.hreader.presentation.settings.OpenRouterKeyField
 import com.hiosdra.hreader.presentation.settings.SettingsViewModel
@@ -42,6 +43,10 @@ fun ServerSetupScreen(
     val serverSettings by settingsViewModel.uiState.collectAsStateWithLifecycle()
     val openRouterApiKey by settingsViewModel.openRouterApiKey.collectAsStateWithLifecycle()
     val requestNotificationPermission = rememberNotificationPermissionRequest()
+    LocalNetworkPermissionEffect(
+        isNeeded = serverSettings.needsLocalNetworkAccess,
+        onAnswered = settingsViewModel::onLocalNetworkAccessAnswered
+    )
     Scaffold(
         topBar = {
             TopAppBar(

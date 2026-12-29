@@ -62,7 +62,10 @@ import com.hiosdra.hreader.presentation.components.LocalFeedIcons
 import androidx.compose.runtime.CompositionLocalProvider
 import com.hiosdra.hreader.R
 import androidx.compose.ui.res.stringResource
+import com.hiosdra.hreader.presentation.network.LocalNetworkAccessViewModel
+import com.hiosdra.hreader.presentation.network.rememberLocalNetworkPermissionRequest
 import com.hiosdra.hreader.presentation.theme.Motion
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import org.koin.androidx.compose.koinViewModel
@@ -288,7 +291,14 @@ private fun MainWithSubscriptions(
     feedsViewModel: FeedsViewModel,
     networkStatus: NetworkStatus,
     feedIconStore: FeedIconStore,
+    localNetworkViewModel: LocalNetworkAccessViewModel = koinViewModel(),
 ) {
+    val needsLocalNetworkAccess by localNetworkViewModel.isMissing.collectAsStateWithLifecycle()
+    val allowLocalNetwork = rememberLocalNetworkPermissionRequest(onGranted = mainViewModel::refreshFromNetwork)
+    LifecycleResumeEffect(localNetworkViewModel) {
+        localNetworkViewModel.refresh()
+        onPauseOrDispose { }
+    }
     val drawerState = rememberSubscriptionsDrawerState()
     val scope = rememberCoroutineScope()
     var selectedFeedId by rememberSaveable { mutableStateOf<Long?>(null) }
@@ -320,6 +330,8 @@ private fun MainWithSubscriptions(
                 viewModel = mainViewModel,
                 onLeaveFeed = { selectedFeedId = null },
                 onFeedMarkedRead = onFeedMarkedRead,
+                needsLocalNetworkAccess = needsLocalNetworkAccess,
+                onAllowLocalNetwork = allowLocalNetwork,
             )
         }
     }

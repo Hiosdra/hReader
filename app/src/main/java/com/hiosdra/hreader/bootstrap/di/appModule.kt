@@ -139,6 +139,7 @@ import com.hiosdra.hreader.core.application.port.out.FeedStore
 import com.hiosdra.hreader.core.application.port.out.GemmaModelDownloadRequester
 import com.hiosdra.hreader.core.application.port.out.GemmaModelGateway
 import com.hiosdra.hreader.core.application.port.out.GemmaModelLifecycle
+import com.hiosdra.hreader.core.application.port.out.LocalNetworkAccess
 import com.hiosdra.hreader.core.application.port.out.NetworkStatus
 import com.hiosdra.hreader.core.application.port.out.OfflineReadinessStore
 import com.hiosdra.hreader.core.application.port.out.PaywallBypass
@@ -164,6 +165,9 @@ import com.hiosdra.hreader.core.application.usecase.main.MainReaderUseCase
 import com.hiosdra.hreader.core.application.usecase.settings.SettingsUseCase
 import com.hiosdra.hreader.core.application.usecase.settings.SettingsPreferenceUseCase
 import com.hiosdra.hreader.core.application.usecase.settings.GemmaSettingsUseCase
+import com.hiosdra.hreader.adapter.system.LocalNetworkAccessAdapter
+import com.hiosdra.hreader.presentation.network.LocalNetworkAccessViewModel
+import com.hiosdra.hreader.core.application.usecase.settings.LocalNetworkAccessUseCase
 import com.hiosdra.hreader.core.application.usecase.settings.NetworkStatusUseCase
 import com.hiosdra.hreader.core.application.usecase.settings.StorageUseCase
 import com.hiosdra.hreader.core.application.usecase.sync.SyncHealthUseCase
@@ -566,6 +570,9 @@ val appModule = module {
             lifecycle = get<GemmaModelLifecycle>()
         )
     }
+    single<LocalNetworkAccess> { LocalNetworkAccessAdapter(androidApplication()) }
+    single { LocalNetworkAccessUseCase(get(), get()) }
+    viewModel { LocalNetworkAccessViewModel(get()) }
     single { NetworkStatusUseCase(get<NetworkStatus>()) }
     single { StorageUseCase(get<StorageStore>(), get<SyncRequester>()) }
     worker { ContentSyncWorker(get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }
@@ -585,7 +592,7 @@ val appModule = module {
     viewModel { FeedsViewModel(get(), get<SyncHealthUseCase>().observeSyncActivity()) }
     viewModel { ArticleViewModel(get(), get(), get()) }
     viewModel { AddFeedViewModel(get()) }
-    viewModel { SettingsViewModel(get(), get(), get(), get(), get()) }
+    viewModel { SettingsViewModel(get(), get(), get(), get(), get(), get()) }
     viewModel { ReadingHistoryViewModel(get()) }
     single { SyncHealthUseCase(get(), get(), get(), get(), get()) }
     viewModel { SyncHealthViewModel(get(), get()) }

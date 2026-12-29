@@ -55,6 +55,8 @@ internal fun MainScreen(
     onFeedMarkedRead: (Long) -> Unit = {},
     feedId: Long? = null,
     viewModel: MainViewModel,
+    needsLocalNetworkAccess: Boolean = false,
+    onAllowLocalNetwork: () -> Unit = {},
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val isSearching = uiState.searchQuery.isNotBlank()
@@ -217,7 +219,9 @@ internal fun MainScreen(
                         onLeaveFeed = onLeaveFeed,
                         snackbarHostState = snackbarHostState,
                         snackbarScope = snackbarScope,
-                        offlineStartedMessage = offlineStartedMessage
+                        offlineStartedMessage = offlineStartedMessage,
+                        needsLocalNetworkAccess = needsLocalNetworkAccess,
+                        onAllowLocalNetwork = onAllowLocalNetwork
                     )
                 )
             }

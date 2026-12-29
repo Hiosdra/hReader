@@ -54,6 +54,7 @@ import com.hiosdra.hreader.presentation.components.AnimatedCount
 import com.hiosdra.hreader.presentation.components.rememberLastNonNull
 import com.hiosdra.hreader.presentation.feedback.FeedbackRequest
 import com.hiosdra.hreader.presentation.feedback.showFeedback
+import com.hiosdra.hreader.presentation.network.LocalNetworkAccessBanner
 import com.hiosdra.hreader.presentation.theme.HReaderSpacing
 import com.hiosdra.hreader.presentation.theme.Motion
 import kotlinx.coroutines.CoroutineScope
@@ -81,7 +82,9 @@ internal data class MainTopBarBindings(
     val onLeaveFeed: () -> Unit,
     val snackbarHostState: SnackbarHostState,
     val snackbarScope: CoroutineScope,
-    val offlineStartedMessage: String
+    val offlineStartedMessage: String,
+    val needsLocalNetworkAccess: Boolean = false,
+    val onAllowLocalNetwork: () -> Unit = {}
 )
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -95,6 +98,13 @@ internal fun MainTopBar(bindings: MainTopBarBindings) {
             exit = Motion.collapse()
         ) {
             OfflineBanner(onDismiss = bindings.onDismissOfflineBanner)
+        }
+        AnimatedVisibility(
+            visible = bindings.needsLocalNetworkAccess,
+            enter = Motion.expand(),
+            exit = Motion.collapse()
+        ) {
+            LocalNetworkAccessBanner(onAllow = bindings.onAllowLocalNetwork)
         }
         val unavailableModelId = rememberLastNonNull(uiState.unavailableAiModelId)
         AnimatedVisibility(

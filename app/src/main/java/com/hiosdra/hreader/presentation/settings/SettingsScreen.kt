@@ -53,6 +53,7 @@ import com.hiosdra.hreader.presentation.components.rememberNotificationPermissio
 import com.hiosdra.hreader.core.application.observability.SyncPerformanceOperation
 import com.hiosdra.hreader.core.application.observability.SyncPerformanceRecord
 import com.hiosdra.hreader.presentation.navigation.Routes
+import com.hiosdra.hreader.presentation.network.LocalNetworkPermissionEffect
 import com.hiosdra.hreader.presentation.theme.Motion
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -92,6 +93,14 @@ fun SettingsScreen(
     LaunchedEffect(serverSettings.signOutCompleted) {
         if (serverSettings.signOutCompleted) onSignedOut()
     }
+    val usesOpenRouter = openRouterApiKey.isNotBlank() || openPage == SettingsPage.CLOUD_AI
+    LaunchedEffect(usesOpenRouter, preferences.smartFeaturesEnabled) {
+        if (usesOpenRouter && preferences.smartFeaturesEnabled) actions.ai.onOpened()
+    }
+    LocalNetworkPermissionEffect(
+        isNeeded = serverSettings.needsLocalNetworkAccess,
+        onAnswered = settingsViewModel::onLocalNetworkAccessAnswered
+    )
     BackHandler(enabled = openPage != null) { openPageName = null }
 
     val enabled = stringResource(R.string.settings_state_enabled)
@@ -276,6 +285,7 @@ fun SettingsScreen(
                                     state = readingHistory,
                                     onEnabledChange = readingHistoryViewModel::setEnabled,
                                     onExport = readingHistoryViewModel::exportTo,
+                                    onImport = readingHistoryViewModel::importFrom,
                                     onClear = readingHistoryViewModel::clear
                                 )
                             }
@@ -285,7 +295,6 @@ fun SettingsScreen(
                                 onRefresh = actions.storage.onRefresh,
                                 onCleanup = actions.storage.onCleanup
                             )
-                                    onImport = readingHistoryViewModel::importFrom,
 
                             SettingsPage.LICENSES -> Unit
                         }
