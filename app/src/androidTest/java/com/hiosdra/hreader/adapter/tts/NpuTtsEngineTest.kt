@@ -12,11 +12,14 @@ import com.hiosdra.hreader.adapter.tts.npu.SherpaTokenizer
 import com.hiosdra.hreader.adapter.tts.npu.hasCompiledVoice
 import com.hiosdra.hreader.adapter.tts.npu.npuCache
 import com.hiosdra.hreader.adapter.tts.npu.sampleRate
+import com.hiosdra.hreader.core.application.port.out.TtsSynthesisBackend
 import com.hiosdra.hreader.core.application.tts.TtsAdvancedSettings
 import com.hiosdra.hreader.core.application.tts.TtsModel
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import okhttp3.OkHttpClient
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeTrue
 import org.junit.Before
@@ -156,17 +159,15 @@ class NpuTtsEngineTest {
             val word = if (model == TtsModel.KOKORO) "Hello." else "Witaj."
             val first = engine.generate(model, word, 1f, language, settings)
             validate(first.samples, "cold", SystemClock.elapsedRealtime() - start)
+            assertEquals(TtsSynthesisBackend.CPU, first.backend)
             assertEquals(1, fallbackCalls)
-            val ready = cache.resolve("ready")
-            while (!ready.isFile && SystemClock.elapsedRealtime() - start < 300_000L) {
-                check(NpuConnection.supported(context, model)) { "NPU became unavailable during preparation" }
-                SystemClock.sleep(100)
-            }
-            assertTrue("No prepared voice after five minutes", ready.isFile)
-            SystemClock.sleep(200)
+            runBlocking { withTimeout(300_000L) { first.npuPreparation?.await() } }
+            assertTrue("Missing cached voice", cache.resolve("ready").isFile)
             val warmed = SystemClock.elapsedRealtime()
             val second = engine.generate(model, text, 1f, language, settings)
             validate(second.samples, "transition", SystemClock.elapsedRealtime() - warmed)
+            assertEquals(TtsSynthesisBackend.NPU, second.backend)
+            assertNull(second.npuPreparation)
             assertEquals(1, fallbackCalls)
         } finally {
             engine.release()
@@ -188,17 +189,18 @@ class NpuTtsEngineTest {
             ): TtsAudio = error("Unexpected CPU fallback")
             override fun release() = Unit
         }
-        runPlayback(AcceleratedTtsEngine(context, cpu), "service")
+        runPlayback(AcceleratedTtsEngine(context, cpu), TtsSynthesisBackend.NPU)
     }
 
     @Test
     fun originalSherpaStillWorks() {
-        runPlayback(SherpaTtsEngine(manager()), "cpu")
+        runPlayback(SherpaTtsEngine(manager()), TtsSynthesisBackend.CPU)
     }
 
     private fun manager() = TtsModelManager(context, OkHttpClient())
 
-    private fun runPlayback(engine: NeuralTtsEngine, label: String) {
+    private fun runPlayback(engine: NeuralTtsEngine, expected: TtsSynthesisBackend) {
+        val label = if (expected == TtsSynthesisBackend.NPU) "service" else "cpu"
         val power = checkNotNull(context.getSystemService(PowerManager::class.java))
         val wakeLock = power.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "hreader:tts-benchmark")
         status("$label interactive=${power.isInteractive} powerSave=${power.isPowerSaveMode}")
@@ -211,10 +213,15 @@ class NpuTtsEngineTest {
                 measureArticle(engine, label, power, extra)
                 return
             }
+            val meter = TtsSynthesisMeter()
             repeat(extra + 1) { index ->
                 val before = SystemClock.elapsedRealtime()
                 val audio = engine.generate(model, text, 1f, language, settings)
                 val end = SystemClock.elapsedRealtime()
+                val synthesis = meter.record(audio.backend, text, language, (end - before) * 1_000_000L)
+                assertEquals(expected, synthesis.backend)
+                assertTrue(checkNotNull(synthesis.wordsPerMinute) > 0)
+                status("backend=${synthesis.backend} wordsPerMinute=${synthesis.wordsPerMinute}")
                 assertEquals(model.sampleRate, audio.sampleRate)
                 if (index == 0) status("$label prepareMs=${before - start} firstGenerateMs=${end - before}")
                 validate(audio.samples, "$label$index", end - if (index == 0) start else before)
@@ -227,7 +234,7 @@ class NpuTtsEngineTest {
 
     private fun measureArticle(engine: NeuralTtsEngine, label: String, power: PowerManager, runs: Int) {
         val segments = TtsEngineBenchmarkTest.segments(model, language)
-        val words = segments.sumOf { TtsEngineBenchmarkTest.countWords(it.text) }
+        val words = segments.sumOf { speechWordCount(it.text, language) }
         val first = engine.generate(model, segments.first().text, 1f, language, settings)
         check(first.samples.isNotEmpty())
         repeat(runs) { trial ->

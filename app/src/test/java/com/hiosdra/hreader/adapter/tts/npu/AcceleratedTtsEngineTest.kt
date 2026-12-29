@@ -7,6 +7,7 @@ import android.content.ServiceConnection
 import android.os.IBinder
 import com.hiosdra.hreader.adapter.tts.NeuralTtsEngine
 import com.hiosdra.hreader.adapter.tts.TtsAudio
+import com.hiosdra.hreader.core.application.port.out.TtsSynthesisBackend
 import com.hiosdra.hreader.core.application.tts.TtsAdvancedSettings
 import com.hiosdra.hreader.core.application.tts.TtsModel
 import io.mockk.every
@@ -14,6 +15,7 @@ import io.mockk.mockk
 import io.mockk.verifySequence
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -28,6 +30,39 @@ import java.util.concurrent.Executor
 @RunWith(RobolectricTestRunner::class)
 @Config(application = Application::class, sdk = [35])
 class AcceleratedTtsEngineTest {
+    @Test
+    fun `the CPU preparation indicator ends as soon as binding fails`() {
+        ShadowVMRuntime.setIs64Bit(true)
+        ShadowBuild.setSupportedAbis(arrayOf("arm64-v8a"))
+        ShadowBuild.setHardware("qcom")
+        val model = TtsModel.SUPERTONIC
+        val settings = TtsAdvancedSettings()
+        lateinit var failBinding: () -> Unit
+        val context = object : ContextWrapper(RuntimeEnvironment.getApplication()) {
+            override fun bindService(service: Intent, flags: Int, executor: Executor, conn: ServiceConnection): Boolean {
+                failBinding = { conn.onNullBinding(checkNotNull(service.component)) }
+                return true
+            }
+
+            override fun unbindService(conn: ServiceConnection) = Unit
+        }
+        val cpu = mockk<NeuralTtsEngine>(relaxUnitFun = true) {
+            every { supportedModels } returns setOf(model)
+            every { generate(model, any(), 1f, "en", settings) } returns TtsAudio(floatArrayOf(0.5f), model.sampleRate)
+        }
+        val engine = AcceleratedTtsEngine(context, cpu)
+        val first = engine.generate(model, "Hello.", 1f, "en", settings)
+        assertEquals(TtsSynthesisBackend.CPU, first.backend)
+        val pending = checkNotNull(first.npuPreparation)
+        assertFalse(pending.isCompleted)
+        failBinding()
+        assertTrue(pending.isCompleted)
+        val next = engine.generate(model, "Again.", 1f, "en", settings)
+        assertEquals(TtsSynthesisBackend.CPU, next.backend)
+        assertNull(next.npuPreparation)
+        engine.release()
+    }
+
     @Test
     fun `a failed hardware check keeps playback on CPU across new articles`() {
         ShadowVMRuntime.setIs64Bit(true)

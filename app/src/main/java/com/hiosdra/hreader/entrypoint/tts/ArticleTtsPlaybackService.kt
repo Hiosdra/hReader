@@ -23,6 +23,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.distinctUntilChangedBy
 import kotlinx.coroutines.launch
 import org.koin.android.ext.android.inject
 
@@ -134,7 +135,7 @@ class ArticleTtsPlaybackService : Service() {
 
     private fun observeState() {
         stateJob = serviceScope.launch {
-            player.state.collectLatest(::updateState)
+            player.state.distinctUntilChangedBy { it.copy(synthesis = null) }.collectLatest(::updateState)
         }
     }
 

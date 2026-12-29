@@ -54,7 +54,8 @@ internal class AcceleratedTtsEngine(
                 compileAfterFirstSegment = false
                 if (NpuConnection.supported(context, model)) connect(model, settings.numThreads)
             }
-            return result
+            val pending = connection?.preparation?.takeUnless { it.isCompleted }
+            return if (pending == null) result else result.copy(npuPreparation = pending)
         }
         if (cpuLoaded) {
             cpu.release()

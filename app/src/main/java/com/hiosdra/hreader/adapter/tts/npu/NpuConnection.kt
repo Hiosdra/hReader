@@ -9,10 +9,12 @@ import android.os.PowerManager
 import android.os.SharedMemory
 import android.os.SystemClock
 import com.hiosdra.hreader.adapter.tts.TtsAudio
+import com.hiosdra.hreader.core.application.port.out.TtsSynthesisBackend
 import com.hiosdra.hreader.core.application.tts.TtsAdvancedSettings
 import com.hiosdra.hreader.core.application.tts.TtsModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.asExecutor
+import kotlinx.coroutines.future.asDeferred
 import kotlinx.coroutines.future.await
 import kotlinx.coroutines.withTimeoutOrNull
 import java.nio.ByteOrder
@@ -28,6 +30,7 @@ internal class NpuConnection(
     private val preload: Boolean = false
 ) : ServiceConnection, AutoCloseable {
     private val prepared = CompletableFuture<INpuSpeech?>()
+    val preparation = prepared.thenApply { Unit }.asDeferred()
     private val closed = AtomicBoolean(false)
     private val power = context.getSystemService(PowerManager::class.java)
     private var cached = hasCompiledVoice(context, model)
@@ -90,7 +93,7 @@ internal class NpuConnection(
             try {
                 val samples = FloatArray(count)
                 buffer.order(ByteOrder.nativeOrder()).asFloatBuffer().get(samples)
-                return TtsAudio(samples, rate)
+                return TtsAudio(samples, rate, TtsSynthesisBackend.NPU)
             } finally {
                 SharedMemory.unmap(buffer)
             }

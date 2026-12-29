@@ -49,7 +49,7 @@ class TtsEngineBenchmarkTest {
             }
             val trial = arguments.getString("trial")?.toInt() ?: 1
             val segments = segments(model, language)
-            val words = segments.sumOf { countWords(it.text) }
+            val words = segments.sumOf { speechWordCount(it.text, language) }
             check(words > 0)
             report("trial=$trial device=${Build.MODEL} hardware=${Build.HARDWARE} sdk=${Build.VERSION.SDK_INT}")
             report("model=$model lang=$language segments=${segments.size} words=$words")
@@ -183,8 +183,5 @@ class TtsEngineBenchmarkTest {
             In practice, differences in weight loading, memory mapping, thread scheduling, and quantization format can shift perceived responsiveness by an order of magnitude.
             """.trimIndent()
         }
-
-        fun countWords(text: String): Int =
-            text.trim().split(Regex("\\s+")).count(String::isNotEmpty)
     }
 }
