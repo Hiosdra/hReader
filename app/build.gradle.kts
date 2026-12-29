@@ -106,7 +106,7 @@ android {
     namespace = "com.hiosdra.hreader"
     // core-ktx 1.19 and the other AndroidX bumps require API 37.
     compileSdk = 37
-    compileSdkMinor = 1
+    compileSdkMinor = 2
 
     defaultConfig {
         applicationId = "com.hiosdra.hreader"
