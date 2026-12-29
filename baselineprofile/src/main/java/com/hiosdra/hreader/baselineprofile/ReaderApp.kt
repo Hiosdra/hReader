@@ -1,11 +1,13 @@
 package com.hiosdra.hreader.baselineprofile
 
+import android.app.UiAutomation
 import android.content.Intent
 import android.graphics.Point
 import android.net.wifi.WifiManager
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.BySelector
+import androidx.test.uiautomator.Configurator
 import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.UiObject2
 import androidx.test.uiautomator.Until
@@ -103,6 +105,24 @@ internal class ReaderApp(private val device: UiDevice) {
         }
     }
 
+    fun enableReadingService() {
+        Configurator.getInstance().uiAutomationFlags = UiAutomation.FLAG_DONT_SUPPRESS_ACCESSIBILITY_SERVICES
+        val testPackage = InstrumentationRegistry.getInstrumentation().context.packageName
+        val service = "$testPackage/${ReadingService::class.java.name}"
+        device.executeShellCommand("settings put secure enabled_accessibility_services $service")
+        device.executeShellCommand("settings put secure accessibility_enabled 1")
+        val deadline = System.currentTimeMillis() + TIMEOUT_MILLIS
+        while (!ReadingService.isConnected) {
+            check(System.currentTimeMillis() < deadline) { "The reading service never started" }
+            Thread.sleep(SERVICE_POLL_MILLIS)
+        }
+    }
+
+    fun disableReadingService() {
+        device.executeShellCommand("settings delete secure enabled_accessibility_services")
+        device.executeShellCommand("settings put secure accessibility_enabled 0")
+    }
+
     fun setFontScale(scale: Float) {
         device.executeShellCommand("settings put system font_scale $scale")
         device.waitForIdle()
@@ -142,6 +162,7 @@ internal class ReaderApp(private val device: UiDevice) {
 
     private companion object {
         const val TIMEOUT_MILLIS = 30_000L
+        const val SERVICE_POLL_MILLIS = 100L
         const val SWIPE_STEPS = 12
         val TEXT_FIELD: BySelector = By.clazz("android.widget.EditText")
     }

@@ -26,6 +26,7 @@ class FreshRssPathTest {
     @Before
     fun setUp() {
         app.setAirplaneMode(false)
+        app.enableReadingService()
         MockServer.reset()
         app.startFresh()
         app.connectToMockFreshRss()
@@ -33,7 +34,10 @@ class FreshRssPathTest {
     }
 
     @After
-    fun tearDown() = app.setAirplaneMode(false)
+    fun tearDown() {
+        app.setAirplaneMode(false)
+        app.disableReadingService()
+    }
 
     @Test
     fun articlesAreSyncedAndReadStatesReachTheServer() {
