@@ -6,7 +6,7 @@ import com.hiosdra.hreader.adapter.persistence.history.room.ReadingSessionEntity
 import com.squareup.moshi.Moshi
 import java.time.Instant
 
-private const val EXPORT_FORMAT_VERSION = 1
+internal const val READING_HISTORY_FORMAT_VERSION = 1
 
 class ReadingHistoryJsonExporter(moshi: Moshi = Moshi.Builder().build()) {
     private val adapter = moshi.adapter(Any::class.java).serializeNulls().indent("  ")
@@ -18,7 +18,7 @@ class ReadingHistoryJsonExporter(moshi: Moshi = Moshi.Builder().build()) {
         interactions: List<InteractionEventEntity>
     ): String = adapter.toJson(
         linkedMapOf(
-            "formatVersion" to EXPORT_FORMAT_VERSION,
+            "formatVersion" to READING_HISTORY_FORMAT_VERSION,
             "exportedAt" to exportedAt.toString(),
             "readingSessions" to sessions.map { it.toJsonMap() },
             "listImpressions" to impressions.map { it.toJsonMap() },

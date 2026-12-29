@@ -38,11 +38,9 @@
     <string name="storage_refresh_failed">로컬 저장공간을 측정할 수 없습니다. 다시 시도하세요.</string>
     <string name="storage_cleanup_failed">정리가 완료되지 않았습니다. 일부 파일이 남아 있을 수 있습니다. 기사, 읽기 상태, 구독, 사용자 인증 정보, 서버 데이터는 변경되지 않았습니다.</string>
     <plurals name="storage_items">
-        <item quantity="one">항목 %1$d개</item>
         <item quantity="other">항목 %1$d개</item>
     </plurals>
     <plurals name="storage_cleanup_partial">
-        <item quantity="one">%1$s 확보됨. 항목 %2$d개를 삭제할 수 없습니다. 다시 시도하세요.</item>
         <item quantity="other">%1$s 확보됨. 항목 %2$d개를 삭제할 수 없습니다. 다시 시도하세요.</item>
     </plurals>
 </resources>

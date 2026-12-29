@@ -535,7 +535,10 @@
         <item quantity="other">Offline download complete — %1$d images are not available offline.</item>
     </plurals>
     <string name="offline_download_failed">Offline download failed: %1$s</string>
-    <string name="offline_download_partial">%1$d offline items are still incomplete. Retry to fill the gaps.</string>
+    <plurals name="offline_download_partial">
+        <item quantity="one">%1$d offline item is still incomplete. Retry to fill the gap.</item>
+        <item quantity="other">%1$d offline items are still incomplete. Retry to fill the gaps.</item>
+    </plurals>
     <string name="offline_download_cancelled">Offline download cancelled.</string>
     <string name="offline_articles_to_keep">Articles to keep offline</string>
     <string name="offline_articles_description">How many articles to keep downloaded in total. When the unread ones run out, recent articles you have already read fill the rest.</string>
@@ -726,4 +729,9 @@
     <string name="sync_health_stage_status_upload">read status upload</string>
     <string name="main_refresh_waits_for_offline">Offline download in progress. You can refresh when it finishes.</string>
     <string name="article_ai_incomplete">The AI answer was cut off. Try again or choose another model.</string>
+    <string name="settings_connect_failed_local_network">Could not connect. Android blocks servers on your local network until you allow hReader to access nearby devices.</string>
+    <string name="local_network_banner_title">Your server is on the local network</string>
+    <string name="local_network_banner_message">Allow hReader to access nearby devices so it can sync with your server.</string>
+    <string name="local_network_allow">Allow access</string>
+    <string name="ai_model_unsupported_device">This device cannot run the local model. It needs a 64-bit processor.</string>
 </resources>

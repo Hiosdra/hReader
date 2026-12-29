@@ -14,4 +14,7 @@
     <string name="reading_history_clear_confirm">Elimina</string>
     <string name="reading_history_cleared">Cronologia di lettura eliminata.</string>
     <string name="reading_history_clear_failed">Impossibile eliminare la cronologia di lettura.</string>
+    <string name="reading_history_import">Importa da JSON</string>
+    <string name="reading_history_imported">Cronologia di lettura importata.</string>
+    <string name="reading_history_import_failed">Impossibile importare la cronologia di lettura. Scegli un file esportato da hReader.</string>
 </resources>

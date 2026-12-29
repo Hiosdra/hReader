@@ -31,9 +31,9 @@ private const val TRANSIENT_JAVASCRIPT_ATTEMPTS = 3
 private const val TRANSIENT_JAVASCRIPT_RETRY_DELAY_MS = 50L
 
 private const val CONTENT_HEIGHT_UPDATE_ATTEMPTS = 40
-private const val CONTENT_HEIGHT_UPDATE_INITIAL_DELAY_MS = 100L
-private const val CONTENT_HEIGHT_UPDATE_MIDDLE_DELAY_MS = 200L
-private const val CONTENT_HEIGHT_UPDATE_FINAL_DELAY_MS = 400L
+private const val CONTENT_HEIGHT_UPDATE_INITIAL_DELAY_MS = 32L
+private const val CONTENT_HEIGHT_UPDATE_MIDDLE_DELAY_MS = 120L
+private const val CONTENT_HEIGHT_UPDATE_FINAL_DELAY_MS = 300L
 private const val CONTENT_HEIGHT_STABLE_SAMPLES = 2
 
 private fun contentHeightUpdateDelayMs(attempts: Int): Long = when {

@@ -42,35 +42,30 @@ internal class PreferenceStorage(
 
     private val preferenceStore = PreferenceStoreState()
     private val secretStore = PreferenceStoreState()
-    private val migrationReady = CompletableDeferred<Unit>()
 
     init {
         scope.launch {
-            try {
+            val migrated = try {
                 migration.migrate(preferencesDataStore, secretDataStore)
-                migrationReady.complete(Unit)
             } catch (error: CancellationException) {
                 preferenceStore.ready.completeExceptionally(error)
                 secretStore.ready.completeExceptionally(error)
-                migrationReady.completeExceptionally(error)
                 throw error
             } catch (error: Exception) {
                 Log.e(TAG, "Preference migration failed; retaining stored values", error)
-                migrationReady.complete(Unit)
+                null
             } catch (error: Throwable) {
                 preferenceStore.ready.completeExceptionally(error)
                 secretStore.ready.completeExceptionally(error)
-                migrationReady.completeExceptionally(error)
                 throw error
             }
-        }
-        scope.launch {
-            migrationReady.await()
-            hydrate(preferencesDataStore, preferenceStore)
-        }
-        scope.launch {
-            migrationReady.await()
-            hydrate(secretDataStore, secretStore, recoverReadFailure = true)
+            if (migrated != null) {
+                completeHydration(preferenceStore, migrated.regular)
+                completeHydration(secretStore, migrated.secrets)
+            } else {
+                hydrate(preferencesDataStore, preferenceStore)
+                hydrate(secretDataStore, secretStore, recoverReadFailure = true)
+            }
         }
         scope.launch {
             processWrites(
@@ -124,6 +119,14 @@ internal class PreferenceStorage(
         scope.coroutineContext[Job]?.join()
     }
 
+    private fun completeHydration(state: PreferenceStoreState, loaded: Preferences) {
+        synchronized(state.lock) {
+            state.values.set(loaded.withPending(state.pendingTransforms))
+            state.pendingTransforms.clear()
+            state.ready.complete(Unit)
+        }
+    }
+
     private suspend fun hydrate(
         dataStore: DataStore<Preferences>,
         state: PreferenceStoreState,
@@ -139,11 +142,7 @@ internal class PreferenceStorage(
                 Log.e(TAG, "Secret DataStore read failed; retaining in-memory defaults", error)
                 emptyPreferences()
             }
-            synchronized(state.lock) {
-                state.values.set(loaded.withPending(state.pendingTransforms))
-                state.pendingTransforms.clear()
-                state.ready.complete(Unit)
-            }
+            completeHydration(state, loaded)
         } catch (error: CancellationException) {
             state.ready.completeExceptionally(error)
             throw error

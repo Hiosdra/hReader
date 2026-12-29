@@ -13,6 +13,7 @@ import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.Clock
 import java.time.Instant
@@ -87,6 +88,19 @@ class ReadingHistoryUseCaseTest {
             store.exportJson(now)
         }
     }
+
+    @Test
+    fun `import keeps the yearly retention and is refused while recording is off`() =
+        runTest(UnconfinedTestDispatcher()) {
+            val useCase = useCase(backgroundScope)
+
+            useCase.importJson("{}")
+            enabled = false
+            val refused = runCatching { useCase.importJson("{}") }
+
+            assertTrue(refused.isFailure)
+            coVerify(exactly = 1) { store.importJson("{}", Instant.parse("2025-12-02T08:00:00Z")) }
+        }
 
     private fun useCase(scope: kotlinx.coroutines.CoroutineScope) = ReadingHistoryUseCase(
         store = store,

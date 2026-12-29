@@ -3,6 +3,7 @@ package com.hiosdra.hreader.adapter.persistence.room
 import androidx.room.Database
 import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
+import androidx.sqlite.db.SupportSQLiteDatabase
 import com.hiosdra.hreader.adapter.persistence.room.dao.ArticleContentDao
 import com.hiosdra.hreader.adapter.persistence.room.dao.ArticleHistorySourceDao
 import com.hiosdra.hreader.adapter.persistence.room.dao.ArticleCredibilityDao
@@ -58,7 +59,7 @@ import com.hiosdra.hreader.adapter.persistence.room.entity.ArticleTriageEntity
         ArticleEmbedding::class,
         ArticleStoryLink::class
     ],
-    version = 31
+    version = 32
 )
 @TypeConverters(Converters::class)
 abstract class AppDatabase : RoomDatabase() {
@@ -81,4 +82,44 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun articleHistorySourceDao(): ArticleHistorySourceDao
     abstract fun feedBoilerplateDao(): FeedBoilerplateDao
     abstract fun articleStoryDao(): ArticleStoryDao
+
+    companion object {
+        private const val BEFORE_UPDATE_TRIGGER = "room_fts_content_sync_articles_fts_BEFORE_UPDATE"
+        private const val AFTER_UPDATE_TRIGGER = "room_fts_content_sync_articles_fts_AFTER_UPDATE"
+        private const val SCOPED_TRIGGER_MARKER = "UPDATE OF title, author, content, fullContent"
+
+        val ftsTriggerCallback: Callback = object : Callback() {
+            override fun onOpen(db: SupportSQLiteDatabase) {
+                installScopedFtsUpdateTriggers(db)
+            }
+        }
+
+        internal fun installScopedFtsUpdateTriggers(db: SupportSQLiteDatabase) {
+            if (db.isReadOnly) return
+            val existingSql = db.query(
+                "SELECT sql FROM sqlite_master WHERE type = 'trigger' AND name = ?",
+                arrayOf(BEFORE_UPDATE_TRIGGER)
+            ).use { cursor ->
+                if (cursor.moveToFirst()) cursor.getString(0) else null
+            }
+            if (existingSql?.contains(SCOPED_TRIGGER_MARKER) == true) return
+            db.execSQL("DROP TRIGGER IF EXISTS `$BEFORE_UPDATE_TRIGGER`")
+            db.execSQL("DROP TRIGGER IF EXISTS `$AFTER_UPDATE_TRIGGER`")
+            db.execSQL(
+                "CREATE TRIGGER `$BEFORE_UPDATE_TRIGGER` " +
+                    "BEFORE UPDATE OF title, author, content, fullContent ON `articles` " +
+                    "WHEN (OLD.`title` IS NOT NEW.`title` OR OLD.`author` IS NOT NEW.`author` " +
+                    "OR OLD.`content` IS NOT NEW.`content` OR OLD.`fullContent` IS NOT NEW.`fullContent`) " +
+                    "BEGIN DELETE FROM `articles_fts` WHERE `docid`=OLD.`rowid`; END"
+            )
+            db.execSQL(
+                "CREATE TRIGGER `$AFTER_UPDATE_TRIGGER` " +
+                    "AFTER UPDATE OF title, author, content, fullContent ON `articles` " +
+                    "WHEN (OLD.`title` IS NOT NEW.`title` OR OLD.`author` IS NOT NEW.`author` " +
+                    "OR OLD.`content` IS NOT NEW.`content` OR OLD.`fullContent` IS NOT NEW.`fullContent`) " +
+                    "BEGIN INSERT INTO `articles_fts`(`docid`, `title`, `author`, `content`, `fullContent`) " +
+                    "VALUES (NEW.`rowid`, NEW.`title`, NEW.`author`, NEW.`content`, NEW.`fullContent`); END"
+            )
+        }
+    }
 }

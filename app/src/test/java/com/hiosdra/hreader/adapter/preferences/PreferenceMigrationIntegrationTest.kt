@@ -2,6 +2,7 @@ package com.hiosdra.hreader.adapter.preferences
 
 import android.app.Application
 import androidx.datastore.preferences.preferencesDataStoreFile
+import java.util.concurrent.atomic.AtomicInteger
 import javax.crypto.spec.SecretKeySpec
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -57,10 +58,16 @@ class PreferenceMigrationIntegrationTest {
         val restartedStorage = newStorage(context)
         try {
             restartedStorage.awaitReady()
-            assertEquals(
-                "legacy-token",
-                SecretPreferences(restartedStorage, newCipher()).get(SecretId.MINIFLUX_API_TOKEN)
-            )
+            val decryptCount = AtomicInteger(0)
+            val countingCipher = SecretCipher(existingKeyProvider = {
+                decryptCount.incrementAndGet()
+                secretKey
+            })
+            val secrets = SecretPreferences(restartedStorage, countingCipher)
+            repeat(5) {
+                assertEquals("legacy-token", secrets.get(SecretId.MINIFLUX_API_TOKEN))
+            }
+            assertEquals(1, decryptCount.get())
         } finally {
             restartedStorage.close()
         }

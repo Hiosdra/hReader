@@ -3,13 +3,17 @@ package com.hiosdra.hreader.adapter.persistence
 import androidx.paging.Pager
 import androidx.paging.PagingConfig
 import androidx.paging.PagingData
+import androidx.paging.PagingSource
 import androidx.paging.insertSeparators
 import androidx.paging.map
+import androidx.room.InvalidationTracker
 import com.hiosdra.hreader.adapter.persistence.room.buildFtsMatchQuery
 import com.hiosdra.hreader.adapter.persistence.room.buildLikePattern
-import com.hiosdra.hreader.adapter.persistence.room.dao.ArticleQueryDao
 import com.hiosdra.hreader.adapter.persistence.room.dao.ArticleCountsRow
+import com.hiosdra.hreader.adapter.persistence.room.dao.ArticleQueryDao
+import com.hiosdra.hreader.adapter.persistence.room.dao.ArticleWindowSummary
 import com.hiosdra.hreader.adapter.persistence.room.dao.FeedDao
+import com.hiosdra.hreader.adapter.persistence.room.entity.ArticleListItem as RoomArticleListItem
 import com.hiosdra.hreader.core.application.port.out.ArticleListWindow
 import com.hiosdra.hreader.core.application.port.out.ArticleQueryStore
 import com.hiosdra.hreader.core.application.port.out.ListDirection
@@ -18,11 +22,14 @@ import com.hiosdra.hreader.core.domain.model.ArticleListQuery
 import com.hiosdra.hreader.core.domain.model.ArticleStatusCounts
 import com.hiosdra.hreader.core.domain.model.Entry
 import com.hiosdra.hreader.core.domain.model.Feed
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
+import java.time.Instant
 import java.time.ZoneId
 
 private val PAGING_CONFIG = PagingConfig(
@@ -32,40 +39,90 @@ private val PAGING_CONFIG = PagingConfig(
     enablePlaceholders = false
 )
 
+private val LIST_TABLES = arrayOf("articles", "feeds", "article_story_links")
+private val SEARCH_TABLES = arrayOf("articles", "feeds", "article_story_links", "articles_fts")
+
 internal class ArticleQueryRepository(
     private val articleQueryDao: ArticleQueryDao,
-    private val feedDao: FeedDao
+    private val feedDao: FeedDao,
+    private val invalidationTracker: InvalidationTracker? = null,
+    observerScope: CoroutineScope? = null
 ) : ArticleQueryStore {
-    fun pageArticles(query: ArticleListQuery): Flow<PagingData<ArticleListItem>> {
+    private val pagingObserverScope: CoroutineScope =
+        observerScope ?: CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
+    internal fun createPagingSource(query: ArticleListQuery): PagingSource<Int, RoomArticleListItem> {
         val match = buildFtsMatchQuery(query.searchQuery.trim())
-        return Pager(PAGING_CONFIG) {
+        val titleQuery = match?.let { buildLikePattern(query.searchQuery) }
+        val tables = if (match == null) LIST_TABLES else SEARCH_TABLES
+        return ArticleListPagingSource(invalidationTracker, pagingObserverScope, tables) { limit, offset ->
             when {
-                match == null && query.feedId == null -> articleQueryDao.pageAllArticles(
+                match == null && query.feedId == null -> articleQueryDao.loadAllArticlesPage(
                     includeRead = query.includeRead,
-                    sessionStart = query.sessionStart
+                    sessionStart = query.sessionStart,
+                    limit = limit,
+                    offset = offset
                 )
-                match == null -> articleQueryDao.pageFeedArticles(
+                match == null -> articleQueryDao.loadFeedArticlesPage(
                     feedId = checkNotNull(query.feedId),
                     includeRead = query.includeRead,
-                    sessionStart = query.sessionStart
-                )
-                query.feedId == null -> articleQueryDao.pageSearchResultsAcrossFeeds(
-                    includeRead = query.includeRead,
                     sessionStart = query.sessionStart,
-                    ftsQuery = match,
-                    titleQuery = buildLikePattern(query.searchQuery)
+                    limit = limit,
+                    offset = offset
                 )
-                else -> articleQueryDao.pageSearchResultsInFeed(
-                    feedId = query.feedId,
-                    includeRead = query.includeRead,
-                    sessionStart = query.sessionStart,
-                    ftsQuery = match,
-                    titleQuery = buildLikePattern(query.searchQuery)
-                )
+                query.feedId == null -> {
+                    val like = checkNotNull(titleQuery)
+                    if (feedDao.hasFeedMatchingTitle(like)) {
+                        articleQueryDao.loadSearchResultsAcrossFeedsPage(
+                            includeRead = query.includeRead,
+                            sessionStart = query.sessionStart,
+                            ftsQuery = match,
+                            titleQuery = like,
+                            limit = limit,
+                            offset = offset
+                        )
+                    } else {
+                        articleQueryDao.loadFtsSearchResultsAcrossFeedsPage(
+                            includeRead = query.includeRead,
+                            sessionStart = query.sessionStart,
+                            ftsQuery = match,
+                            limit = limit,
+                            offset = offset
+                        )
+                    }
+                }
+                else -> {
+                    val like = checkNotNull(titleQuery)
+                    if (feedDao.hasFeedMatchingTitle(like)) {
+                        articleQueryDao.loadSearchResultsInFeedPage(
+                            feedId = query.feedId,
+                            includeRead = query.includeRead,
+                            sessionStart = query.sessionStart,
+                            ftsQuery = match,
+                            titleQuery = like,
+                            limit = limit,
+                            offset = offset
+                        )
+                    } else {
+                        articleQueryDao.loadFtsSearchResultsInFeedPage(
+                            feedId = query.feedId,
+                            includeRead = query.includeRead,
+                            sessionStart = query.sessionStart,
+                            ftsQuery = match,
+                            limit = limit,
+                            offset = offset
+                        )
+                    }
+                }
             }
-        }.flow
+        }
+    }
+
+    fun pageArticles(query: ArticleListQuery): Flow<PagingData<ArticleListItem>> {
+        return Pager(PAGING_CONFIG) { createPagingSource(query) }.flow
             .map { page -> page.map { ArticleListItem.Article(it.toListEntry()) } }
             .map { page ->
+                val zone = ZoneId.systemDefault()
                 page.insertSeparators { before, after ->
                     val afterArticle = when (after) {
                         is ArticleListItem.Article -> after.entry
@@ -73,12 +130,12 @@ internal class ArticleQueryRepository(
                     }
                     val beforeDate = when (before) {
                         is ArticleListItem.Article -> before.entry.publishedAt
-                            .atZone(ZoneId.systemDefault())
+                            .atZone(zone)
                             .toLocalDate()
                         else -> null
                     }
                     val afterDate = afterArticle.publishedAt
-                        .atZone(ZoneId.systemDefault())
+                        .atZone(zone)
                         .toLocalDate()
                     if (beforeDate != afterDate) ArticleListItem.DayHeader(afterDate) else null
                 }
@@ -93,36 +150,13 @@ internal class ArticleQueryRepository(
         val id = articleId.toString()
         val publishedAt = articleQueryDao.getPublishedAt(id) ?: return ArticleListWindow(emptyList(), 0, 0, 0)
         val match = query.searchMatch()
-        val total = articleQueryDao.countList(
-            feedId = query.feedId,
-            includeRead = query.includeRead,
-            sessionStart = query.sessionStart,
-            ftsQuery = match?.fts,
-            titleQuery = match?.title
-        )
-        val selectedIsListed = articleQueryDao.countVisibleArticle(
-            articleId = id,
-            feedId = query.feedId,
-            includeRead = query.includeRead,
-            sessionStart = query.sessionStart,
-            ftsQuery = match?.fts,
-            titleQuery = match?.title
-        ) > 0
-        val position = articleQueryDao.countArticlesBefore(
-            articleId = id,
-            publishedAt = publishedAt,
-            feedId = query.feedId,
-            includeRead = query.includeRead,
-            sessionStart = query.sessionStart,
-            ftsQuery = match?.fts,
-            titleQuery = match?.title
-        )
-        val before = listNeighbours(query, articleId, ListDirection.BEFORE, radius)
-        val after = listNeighbours(query, articleId, ListDirection.AFTER, radius)
+        val summary = summarizeWindow(query, id, publishedAt, match)
+        val before = fetchNeighbours(query, id, publishedAt, match, ListDirection.BEFORE, radius)
+        val after = fetchNeighbours(query, id, publishedAt, match, ListDirection.AFTER, radius)
         return ArticleListWindow(
             ids = before + articleId + after,
-            totalCount = if (selectedIsListed) total else total + 1,
-            windowStartIndex = (position - before.size).coerceAtLeast(0),
+            totalCount = if (summary.visibleCount > 0) summary.totalCount else summary.totalCount + 1,
+            windowStartIndex = (summary.beforeCount - before.size).coerceAtLeast(0),
             currentIndex = before.size
         )
     }
@@ -135,30 +169,128 @@ internal class ArticleQueryRepository(
     ): List<Long> {
         val id = articleId.toString()
         val publishedAt = articleQueryDao.getPublishedAt(id) ?: return emptyList()
-        val match = query.searchMatch()
-        return when (direction) {
-            ListDirection.BEFORE -> articleQueryDao.getListWindowBefore(
-                articleId = id,
+        return fetchNeighbours(query, id, publishedAt, query.searchMatch(), direction, limit)
+    }
+
+    private suspend fun summarizeWindow(
+        query: ArticleListQuery,
+        articleId: String,
+        publishedAt: Instant,
+        match: SearchMatch?
+    ): ArticleWindowSummary = when {
+        match == null && query.feedId == null -> articleQueryDao.summarizeAllArticlesWindow(
+            articleId = articleId,
+            publishedAt = publishedAt,
+            includeRead = query.includeRead,
+            sessionStart = query.sessionStart
+        )
+        match == null -> articleQueryDao.summarizeFeedArticlesWindow(
+            feedId = checkNotNull(query.feedId),
+            articleId = articleId,
+            publishedAt = publishedAt,
+            includeRead = query.includeRead,
+            sessionStart = query.sessionStart
+        )
+        query.feedId == null -> articleQueryDao.summarizeSearchWindowAcrossFeeds(
+            articleId = articleId,
+            publishedAt = publishedAt,
+            includeRead = query.includeRead,
+            sessionStart = query.sessionStart,
+            ftsQuery = match.fts,
+            titleQuery = match.title
+        )
+        else -> articleQueryDao.summarizeSearchWindowInFeed(
+            feedId = query.feedId,
+            articleId = articleId,
+            publishedAt = publishedAt,
+            includeRead = query.includeRead,
+            sessionStart = query.sessionStart,
+            ftsQuery = match.fts,
+            titleQuery = match.title
+        )
+    }
+
+    private suspend fun fetchNeighbours(
+        query: ArticleListQuery,
+        articleId: String,
+        publishedAt: Instant,
+        match: SearchMatch?,
+        direction: ListDirection,
+        limit: Int
+    ): List<Long> = when (direction) {
+        ListDirection.BEFORE -> when {
+            match == null && query.feedId == null -> articleQueryDao.getAllArticlesBefore(
+                articleId = articleId,
                 publishedAt = publishedAt,
-                feedId = query.feedId,
                 includeRead = query.includeRead,
                 sessionStart = query.sessionStart,
-                ftsQuery = match?.fts,
-                titleQuery = match?.title,
-                limit = limit
-            ).asReversed()
-            ListDirection.AFTER -> articleQueryDao.getListWindowAfter(
-                articleId = id,
-                publishedAt = publishedAt,
-                feedId = query.feedId,
-                includeRead = query.includeRead,
-                sessionStart = query.sessionStart,
-                ftsQuery = match?.fts,
-                titleQuery = match?.title,
                 limit = limit
             )
-        }.toArticleIds("the reader's list")
-    }
+            match == null -> articleQueryDao.getFeedArticlesBefore(
+                feedId = checkNotNull(query.feedId),
+                articleId = articleId,
+                publishedAt = publishedAt,
+                includeRead = query.includeRead,
+                sessionStart = query.sessionStart,
+                limit = limit
+            )
+            query.feedId == null -> articleQueryDao.getSearchArticlesBeforeAcrossFeeds(
+                articleId = articleId,
+                publishedAt = publishedAt,
+                includeRead = query.includeRead,
+                sessionStart = query.sessionStart,
+                ftsQuery = match.fts,
+                titleQuery = match.title,
+                limit = limit
+            )
+            else -> articleQueryDao.getSearchArticlesBeforeInFeed(
+                feedId = query.feedId,
+                articleId = articleId,
+                publishedAt = publishedAt,
+                includeRead = query.includeRead,
+                sessionStart = query.sessionStart,
+                ftsQuery = match.fts,
+                titleQuery = match.title,
+                limit = limit
+            )
+        }.asReversed()
+        ListDirection.AFTER -> when {
+            match == null && query.feedId == null -> articleQueryDao.getAllArticlesAfter(
+                articleId = articleId,
+                publishedAt = publishedAt,
+                includeRead = query.includeRead,
+                sessionStart = query.sessionStart,
+                limit = limit
+            )
+            match == null -> articleQueryDao.getFeedArticlesAfter(
+                feedId = checkNotNull(query.feedId),
+                articleId = articleId,
+                publishedAt = publishedAt,
+                includeRead = query.includeRead,
+                sessionStart = query.sessionStart,
+                limit = limit
+            )
+            query.feedId == null -> articleQueryDao.getSearchArticlesAfterAcrossFeeds(
+                articleId = articleId,
+                publishedAt = publishedAt,
+                includeRead = query.includeRead,
+                sessionStart = query.sessionStart,
+                ftsQuery = match.fts,
+                titleQuery = match.title,
+                limit = limit
+            )
+            else -> articleQueryDao.getSearchArticlesAfterInFeed(
+                feedId = query.feedId,
+                articleId = articleId,
+                publishedAt = publishedAt,
+                includeRead = query.includeRead,
+                sessionStart = query.sessionStart,
+                ftsQuery = match.fts,
+                titleQuery = match.title,
+                limit = limit
+            )
+        }
+    }.toArticleIds("the reader's list")
 
     private fun ArticleListQuery.searchMatch(): SearchMatch? =
         buildFtsMatchQuery(searchQuery.trim())?.let { SearchMatch(it, buildLikePattern(searchQuery)) }

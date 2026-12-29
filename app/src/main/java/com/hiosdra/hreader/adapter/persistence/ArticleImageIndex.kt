@@ -36,8 +36,13 @@ internal class ArticleImageIndex(
     }
 
     suspend fun setExpectedImages(entryId: Long, imageUrls: List<String>) {
+        val expectedUrls = imageUrls.distinct()
+        val existingUrls = dao.getExpectedImageUrls(entryId)
+        if (existingUrls.size == expectedUrls.size && existingUrls.toSet() == expectedUrls.toSet()) {
+            return
+        }
         dao.deleteExpectedImagesForArticle(entryId)
-        val expected = imageUrls.distinct().map { url -> ArticleImageManifest(entryId, url) }
+        val expected = expectedUrls.map { url -> ArticleImageManifest(entryId, url) }
         if (expected.isNotEmpty()) dao.insertExpectedImages(expected)
     }
 

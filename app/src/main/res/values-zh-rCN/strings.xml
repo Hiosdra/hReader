@@ -579,7 +579,9 @@
     <string name="settings_group_collapsed">已收起</string>
     <string name="settings_operation_article_reconciliation">文章协调</string>
     <string name="settings_network_metrics">网络：%1$d 个请求，%2$d 个错误，传输 %3$d B，%4$d B/s，平均 %5$d ms，最大并发 %6$d。</string>
-    <string name="offline_download_partial">仍有 %1$d 个离线项目未完成。重试以补齐缺失内容。</string>
+    <plurals name="offline_download_partial">
+        <item quantity="other">仍有 %1$d 个离线项目未完成。重试以补齐缺失内容。</item>
+    </plurals>
     <string name="travel_mode_title">旅行模式</string>
     <string name="travel_mode_download_options">下载选项</string>
     <string name="travel_mode_download_details">下载详情</string>
@@ -623,4 +625,9 @@
     <string name="sync_health_stage_status_upload">已读状态上传</string>
     <string name="main_refresh_waits_for_offline">正在下载离线内容，完成后即可刷新。</string>
     <string name="article_ai_incomplete">AI 的回答被截断了。请重试或选择其他模型。</string>
+    <string name="settings_connect_failed_local_network">无法连接。在您允许 hReader 访问附近的设备之前，Android 会阻止连接本地网络中的服务器。</string>
+    <string name="local_network_banner_title">您的服务器位于本地网络中</string>
+    <string name="local_network_banner_message">请允许 hReader 访问附近的设备，以便与您的服务器同步。</string>
+    <string name="local_network_allow">允许访问</string>
+    <string name="ai_model_unsupported_device">此设备无法运行本地模型，需要 64 位处理器。</string>
 </resources>

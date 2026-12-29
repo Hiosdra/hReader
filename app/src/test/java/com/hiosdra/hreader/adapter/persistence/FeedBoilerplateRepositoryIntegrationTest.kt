@@ -3,14 +3,17 @@ package com.hiosdra.hreader.adapter.persistence
 import android.app.Application
 import androidx.room.Room
 import com.hiosdra.hreader.adapter.persistence.room.AppDatabase
+import com.hiosdra.hreader.adapter.persistence.room.entity.ArticleContent
 import com.hiosdra.hreader.adapter.persistence.room.entity.ArticleEntity
 import com.hiosdra.hreader.adapter.persistence.room.entity.FeedEntity
+import com.hiosdra.hreader.core.domain.model.ArticleContentSource
 import com.hiosdra.hreader.core.domain.model.ArticleListQuery
 import com.hiosdra.hreader.core.domain.model.ArticleStatus
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -84,6 +87,32 @@ class FeedBoilerplateRepositoryIntegrationTest {
 
         val preview = database.articleRecordDao().getArticlesImmediate(listOf("2-0")).single().preview
         assertTrue(preview!!.startsWith("Follow Example Tech"))
+    }
+
+    @Test
+    fun `prepared stored article learns and strips feed boilerplate after a cold restart`() = runBlocking {
+        seed(feedId = 1L, count = 6, numericIds = true)
+        val freshBoilerplate = FeedBoilerplateRepository(database.feedBoilerplateDao())
+        val preparation = ArticleContentPreparationService(
+            embeddedMediaLabel = { "Open media" },
+            articleRecordDao = database.articleRecordDao(),
+            boilerplate = freshBoilerplate
+        )
+        val stored = ArticleContent(
+            entryId = 10000L,
+            content = "<p>Follow Example Tech on Google</p><p>Story 0</p><p>Subscribe to our newsletter</p>",
+            fetchedAt = Instant.parse("2026-12-01T00:00:00Z"),
+            url = "https://example.com/1/0",
+            source = ArticleContentSource.FULL,
+            isPrepared = true,
+            imageUrls = "\u0000"
+        )
+
+        val prepared = preparation.prepareStored(10000L, stored)
+
+        assertFalse(prepared.html.contains("Follow Example Tech"))
+        assertFalse(prepared.html.contains("Subscribe to our newsletter"))
+        assertTrue(prepared.html.contains("Story 0"))
     }
 
     private suspend fun seed(feedId: Long, count: Int, numericIds: Boolean = false) {

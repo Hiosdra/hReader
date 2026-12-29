@@ -1,5 +1,7 @@
 package com.hiosdra.hreader.core.application.content
 
+import org.jsoup.Jsoup
+
 private const val MAX_CACHED_ARTICLE_CHARACTERS = 2_000_000L
 
 object ArticleHtmlTransformer {
@@ -12,14 +14,18 @@ object ArticleHtmlTransformer {
         embeddedMediaLabel: String,
         boilerplate: FeedBoilerplate = FeedBoilerplate.NONE
     ): String {
+        if (html.isBlank()) return html
         val key = CacheKey(
             contentFingerprint(html, baseUrl, articleTitle, embeddedMediaLabel),
             boilerplate.encode()
         )
         cache[key]?.let { return it }
-        val transformed = sanitizeArticleHtml(html, baseUrl, embeddedMediaLabel)
-            .let { removeDuplicateArticleTitle(it, articleTitle) }
-            .let { stripFeedBoilerplate(it, boilerplate) }
+        val document = Jsoup.parse(html, baseUrl.orEmpty())
+        sanitizeArticleDocument(document, embeddedMediaLabel)
+        prepareReaderDocument(document)
+        removeDuplicateArticleTitle(document, articleTitle)
+        stripFeedBoilerplate(document, boilerplate)
+        val transformed = document.body().html()
         cache.put(key, transformed)
         return transformed
     }

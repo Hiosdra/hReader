@@ -12,6 +12,13 @@ internal class PendingChangeRepository(
         .getPendingStatuses()
         .map { pending -> PendingArticleStatus(id = pending.id, status = pending.status) }
 
-    override suspend fun clearPendingStatuses(ids: List<String>, pushedStatus: ArticleStatus) =
-        pendingChangeDao.clearPendingSync(ids, pushedStatus)
+    override suspend fun clearPendingStatuses(ids: List<String>, pushedStatus: ArticleStatus) {
+        ids.chunked(CLEAR_CHUNK_SIZE).forEach { chunk ->
+            pendingChangeDao.clearPendingSync(chunk, pushedStatus)
+        }
+    }
+
+    private companion object {
+        const val CLEAR_CHUNK_SIZE = 400
+    }
 }

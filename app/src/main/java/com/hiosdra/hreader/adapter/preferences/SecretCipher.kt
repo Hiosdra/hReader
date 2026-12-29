@@ -49,14 +49,18 @@ internal class SecretKeyUnavailableException(message: String) : IllegalStateExce
 
 internal class AndroidKeystoreSecretKeyProvider {
     private val lock = Any()
+    @Volatile
+    private var cachedKey: SecretKey? = null
 
-    fun getExisting(): SecretKey = synchronized(lock) {
-        loadKeyStore().readKey()
+    fun getExisting(): SecretKey = cachedKey ?: synchronized(lock) {
+        cachedKey ?: loadKeyStore().readKey().also { cachedKey = it }
     }
 
-    fun getOrCreate(): SecretKey = synchronized(lock) {
-        val keyStore = loadKeyStore()
-        if (keyStore.containsAlias(KEY_ALIAS)) keyStore.readKey() else generateKey()
+    fun getOrCreate(): SecretKey = cachedKey ?: synchronized(lock) {
+        cachedKey ?: run {
+            val keyStore = loadKeyStore()
+            if (keyStore.containsAlias(KEY_ALIAS)) keyStore.readKey() else generateKey()
+        }.also { cachedKey = it }
     }
 
     private fun loadKeyStore(): KeyStore = KeyStore.getInstance(KEYSTORE_PROVIDER).apply { load(null) }

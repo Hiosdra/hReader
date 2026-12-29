@@ -52,16 +52,17 @@ class FeedsViewModel(
     private var syncBaselinePending = false
     private var isSyncActive = false
     private var isDrawerVisible = false
+    private var hasRefreshedFromNetwork = false
 
     init {
         observeSyncActivity()
         observeUnreadCounts()
-        loadFeeds()
+        loadFeeds(refreshFromNetwork = false)
         viewModelScope.launch {
             feeds.isOnline.drop(1).collect { online ->
                 _uiState.value = _uiState.value.copy(isOnline = online)
-                if (online) {
-                    loadFeeds()
+                if (online && (isDrawerVisible || _uiState.value.feeds.isEmpty())) {
+                    loadFeeds(refreshFromNetwork = true)
                 }
             }
         }
@@ -139,6 +140,9 @@ class FeedsViewModel(
                 rowOrder = syncBaselineRowOrder
             }
             isDrawerVisible = true
+            if (!hasRefreshedFromNetwork && feeds.isOnline.value) {
+                refreshFeedsOnly()
+            }
         } else {
             isDrawerVisible = false
             if (!isSyncActive) {
@@ -152,7 +156,7 @@ class FeedsViewModel(
     }
 
     fun reload() {
-        loadFeeds()
+        loadFeeds(refreshFromNetwork = true)
     }
 
     fun updateSearchQuery(query: String) {
@@ -173,7 +177,29 @@ class FeedsViewModel(
         _uiState.value = _uiState.value.copy(filteredFeeds = filteredFeeds)
     }
 
-    private fun loadFeeds() {
+    private fun refreshFeedsOnly() {
+        if (_uiState.value.isLoading) return
+        if (_uiState.value.feeds.isEmpty()) {
+            loadFeeds(refreshFromNetwork = true)
+            return
+        }
+        _uiState.value = _uiState.value.copy(isLoading = true, error = null)
+        viewModelScope.launch {
+            val refreshed = runCatchingCancellable { feeds.refreshFeeds() }
+            refreshed.fold(
+                onSuccess = { freshFeeds ->
+                    hasRefreshedFromNetwork = true
+                    publish(freshFeeds, _uiState.value.unreadCounts, rememberCounts = false)
+                },
+                onFailure = { failure ->
+                    Log.w("FeedsViewModel", "Falling back to the cached subscriptions", failure)
+                    _uiState.value = _uiState.value.copy(isLoading = false)
+                }
+            )
+        }
+    }
+
+    private fun loadFeeds(refreshFromNetwork: Boolean = true) {
         if (_uiState.value.isLoading) return
 
         _uiState.value = _uiState.value.copy(isLoading = true, error = null)
@@ -184,7 +210,8 @@ class FeedsViewModel(
                 publish(cachedFeeds, cachedCounts)
             }
 
-            if (!feeds.isOnline.value) {
+            val shouldRefresh = refreshFromNetwork || cachedFeeds.isEmpty()
+            if (!feeds.isOnline.value || !shouldRefresh) {
                 _uiState.value = _uiState.value.copy(isLoading = false)
                 return@launch
             }
@@ -192,6 +219,7 @@ class FeedsViewModel(
             val refreshed = runCatchingCancellable { feeds.refreshFeeds() }
             refreshed.fold(
                 onSuccess = { freshFeeds ->
+                    hasRefreshedFromNetwork = true
                     publish(freshFeeds, _uiState.value.unreadCounts)
                 },
                 onFailure = { failure ->
@@ -416,8 +444,12 @@ class FeedsViewModel(
         return placed
     }
 
-    private fun publish(feeds: List<Feed>, unreadCounts: Map<Long, Int>) {
-        val ordered = placeRows(feeds, unreadCounts)
+    private fun publish(
+        feeds: List<Feed>,
+        unreadCounts: Map<Long, Int>,
+        rememberCounts: Boolean = true
+    ) {
+        val ordered = placeRows(feeds, unreadCounts, rememberCounts)
         _uiState.value = _uiState.value.copy(
             feeds = ordered,
             filteredFeeds = ordered,

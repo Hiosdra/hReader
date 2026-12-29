@@ -55,6 +55,8 @@ internal fun MainScreen(
     onFeedMarkedRead: (Long) -> Unit = {},
     feedId: Long? = null,
     viewModel: MainViewModel,
+    needsLocalNetworkAccess: Boolean = false,
+    onAllowLocalNetwork: () -> Unit = {},
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val isSearching = uiState.searchQuery.isNotBlank()
@@ -217,7 +219,9 @@ internal fun MainScreen(
                         onLeaveFeed = onLeaveFeed,
                         snackbarHostState = snackbarHostState,
                         snackbarScope = snackbarScope,
-                        offlineStartedMessage = offlineStartedMessage
+                        offlineStartedMessage = offlineStartedMessage,
+                        needsLocalNetworkAccess = needsLocalNetworkAccess,
+                        onAllowLocalNetwork = onAllowLocalNetwork
                     )
                 )
             }
@@ -262,11 +266,8 @@ internal fun MainScreen(
                         onRefresh = viewModel::refreshFromNetwork,
                         modifier = Modifier.fillMaxSize()
                     ) {
-                        ArticleListGrouped(
-                            items = articles,
-                            modifier = Modifier.fillMaxSize(),
-                            listState = listState,
-                            onOpen = { articleId ->
+                        val onOpenArticle = remember(viewModel, feedId, showsSearchResults, navController) {
+                            { articleId: Long ->
                                 val query = viewModel.currentQuery()
                                     .withFeed(feedId, Instant.now())
                                     .let { if (showsSearchResults) it else it.withSearch("") }
@@ -279,7 +280,13 @@ internal fun MainScreen(
                                         searchQuery = query.searchQuery
                                     )
                                 )
-                            },
+                            }
+                        }
+                        ArticleListGrouped(
+                            items = articles,
+                            modifier = Modifier.fillMaxSize(),
+                            listState = listState,
+                            onOpen = onOpenArticle,
                             onCheckedChange = viewModel::updateEntryReadStatus,
                             readStateAnimationEnabled = !uiState.isBulkReadStateUpdating &&
                                 uiState.syncState != com.hiosdra.hreader.core.application.sync.SyncOperationState.RUNNING,

@@ -437,6 +437,54 @@ class ArticleSyncEngineIntegrationTest {
         assertEquals(ArticleStatus.READ, pending.single().status)
     }
 
+    @Test
+    fun `incremental sync refetches feeds when a new subscription appears mid-download`() = runBlocking {
+        val existingFeed = Feed(1L, "Existing", "https://example.com", "https://example.com/1.xml")
+        val newFeed = Feed(2L, "New Feed", "https://example.com", "https://example.com/2.xml")
+        fixture.database.feedDao().insertFeeds(listOf(existingFeed.toArticleFeedEntity()))
+        val previous = System.currentTimeMillis() - 60_000L
+        fixture.preferences.setLastSyncTimestamp(previous)
+        fixture.preferences.setLastFullSyncTimestamp(previous)
+        var feedCalls = 0
+        fixture.backend.feedsProvider = {
+            feedCalls++
+            if (feedCalls == 1) listOf(existingFeed) else listOf(existingFeed, newFeed)
+        }
+        fixture.backend.incrementalPage = EntriesPage(listOf(entry(10L, newFeed)), null)
+
+        val result = fixture.engine.refreshArticles(forceFullSync = false)
+
+        assertEquals(2, feedCalls)
+        assertEquals(setOf(1L, 2L), result.activeFeedIds)
+        assertEquals(listOf("10"), fixture.database.articleRecordDao().getAllIds())
+    }
+
+    @Test
+    fun `incremental sync does not cancel page download when early feed fetch fails`() = runBlocking {
+        val feed = Feed(1L, "Feed", "https://example.com", "https://example.com/1.xml")
+        fixture.database.feedDao().insertFeeds(listOf(feed.toArticleFeedEntity()))
+        val previous = System.currentTimeMillis() - 60_000L
+        fixture.preferences.setLastSyncTimestamp(previous)
+        fixture.preferences.setLastFullSyncTimestamp(previous)
+        val feedFailed = CompletableDeferred<Unit>()
+        fixture.backend.beforeFeeds = {
+            feedFailed.complete(Unit)
+            throw java.io.IOException("Transient feed error")
+        }
+        var pagesFinished = false
+        fixture.backend.incrementalPageProvider = {
+            feedFailed.await()
+            pagesFinished = true
+            EntriesPage(listOf(entry(11L, feed)), null)
+        }
+
+        val error = runCatching { fixture.engine.refreshArticles(forceFullSync = false) }.exceptionOrNull()
+
+        assertTrue(error is java.io.IOException)
+        assertTrue(pagesFinished)
+        assertEquals(1, stagedCount())
+    }
+
     private suspend fun stagedCount(): Int = fixture.database.openHelper.readableDatabase
         .query("SELECT COUNT(*) FROM staged_articles")
         .use { cursor ->
@@ -531,8 +579,10 @@ private class EngineFixture(context: Context) {
 private class TestFeedBackend : FeedBackend {
     override val reportsReadChanges = true
     var feeds: List<Feed> = emptyList()
+    var feedsProvider: (suspend () -> List<Feed>)? = null
     var unreadPage: suspend (String?) -> EntriesPage = { EntriesPage(emptyList(), null) }
     var incrementalPage: EntriesPage = EntriesPage(emptyList(), null)
+    var incrementalPageProvider: (suspend () -> EntriesPage)? = null
     var statusUpdater: suspend (List<Long>, ArticleStatus) -> Unit = { _, _ -> }
     val incrementalCalls = mutableListOf<Instant>()
 
@@ -544,7 +594,7 @@ private class TestFeedBackend : FeedBackend {
         cursor: String?
     ): EntriesPage {
         incrementalCalls += changedAfter
-        return incrementalPage
+        return incrementalPageProvider?.invoke() ?: incrementalPage
     }
 
     override suspend fun getRecentEntries(limit: Int, cursor: String?): EntriesPage = EntriesPage(emptyList(), null)
@@ -555,7 +605,7 @@ private class TestFeedBackend : FeedBackend {
     override suspend fun getFeeds(): List<Feed> {
         beforeFeeds()
         if (failFeeds) throw java.io.IOException("Feed request failed")
-        return feeds
+        return feedsProvider?.invoke() ?: feeds
     }
 
     var unreadCounts: Map<Long, Int> = emptyMap()

@@ -14,4 +14,7 @@
     <string name="reading_history_clear_confirm">Eliminar</string>
     <string name="reading_history_cleared">Historial de lectura eliminado.</string>
     <string name="reading_history_clear_failed">No se pudo eliminar el historial de lectura.</string>
+    <string name="reading_history_import">Importar desde JSON</string>
+    <string name="reading_history_imported">Historial de lectura importado.</string>
+    <string name="reading_history_import_failed">No se pudo importar el historial de lectura. Elige un archivo exportado desde hReader.</string>
 </resources>

@@ -45,6 +45,7 @@ data class AiSettingsActions(
     val onOpenRouterApiKeyChange: (String) -> Unit,
     val onModelSearchQueryChange: (String) -> Unit,
     val onFreeOnlyChange: (Boolean) -> Unit,
+    val onOpened: () -> Unit,
     val onReloadModels: () -> Unit,
     val onModelSelected: (AiModel) -> Unit
 )

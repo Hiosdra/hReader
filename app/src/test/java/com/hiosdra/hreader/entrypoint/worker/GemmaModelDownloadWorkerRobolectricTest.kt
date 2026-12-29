@@ -165,6 +165,7 @@ private class RecordingGemmaModelGateway(
     private val _status = MutableStateFlow<GemmaModelStatus>(GemmaModelStatus.NotInstalled)
     override val status: StateFlow<GemmaModelStatus> = _status
     override val modelSizeBytes: Long = 1_000L
+    override val isSupported: Boolean = true
     var downloadCalls = 0
     var markFailedCalls = 0
     var markRetryingCalls = 0

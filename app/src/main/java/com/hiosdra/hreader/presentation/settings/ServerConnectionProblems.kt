@@ -20,7 +20,8 @@ internal fun isCleartextPermitted(host: String): Boolean {
     return if (host.isEmpty()) policy.isCleartextTrafficPermitted else policy.isCleartextTrafficPermitted(host)
 }
 
-internal fun connectionFailureMessage(failure: Throwable?): UiText {
+internal fun connectionFailureMessage(failure: Throwable?, lacksLocalNetworkAccess: Boolean = false): UiText {
+    if (lacksLocalNetworkAccess) return UiText.Resource(R.string.settings_connect_failed_local_network)
     val isUntrustedConnection = generateSequence(failure) { it.cause }.any { it is SSLException }
     return UiText.Resource(
         if (isUntrustedConnection) R.string.settings_connect_failed_secure else R.string.settings_connect_failed

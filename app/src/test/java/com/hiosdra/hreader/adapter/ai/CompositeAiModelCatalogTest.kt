@@ -26,6 +26,7 @@ class CompositeAiModelCatalogTest {
     private val catalog = CompositeAiModelCatalog(context, openRouter, gemma, preferences)
 
     init {
+        every { gemma.isSupported } returns true
         every { context.getString(R.string.ai_gemma_model_name) } returns "Gemma 4 E2B"
         every { context.getString(R.string.ai_gemma_model_description) } returns "On device"
     }
@@ -44,6 +45,14 @@ class CompositeAiModelCatalogTest {
             models.map(AiModel::id)
         )
         assertEquals("Gemma 4 E2B", models.first().displayName)
+    }
+
+    @Test
+    fun localModelIsNotOfferedOnADeviceThatCannotRunIt() = runBlocking {
+        every { gemma.isSupported } returns false
+        coEvery { openRouter.getModels(false) } returns listOf(model("vendor/other", "Other"))
+
+        assertEquals(listOf("vendor/other"), catalog.getModels().map(AiModel::id))
     }
 
     @Test

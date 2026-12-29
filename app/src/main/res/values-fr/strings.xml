@@ -589,7 +589,11 @@
     <string name="settings_group_collapsed">Réduite</string>
     <string name="settings_operation_article_reconciliation">Réconciliation des articles</string>
     <string name="settings_network_metrics">Réseau : %1$d requêtes, %2$d erreurs, %3$d o transférés, %4$d o/s, moyenne de %5$d ms, maximum %6$d en parallèle.</string>
-    <string name="offline_download_partial">%1$d éléments hors connexion sont encore incomplets. Réessayez pour combler les manques.</string>
+    <plurals name="offline_download_partial">
+        <item quantity="one">%1$d élément hors connexion est encore incomplet. Réessayez pour combler le manque.</item>
+        <item quantity="many">%1$d d’éléments hors connexion sont encore incomplets. Réessayez pour combler les manques.</item>
+        <item quantity="other">%1$d éléments hors connexion sont encore incomplets. Réessayez pour combler les manques.</item>
+    </plurals>
     <string name="travel_mode_title">Mode voyage</string>
     <string name="travel_mode_download_options">Options de téléchargement</string>
     <string name="travel_mode_download_details">Détails du téléchargement</string>
@@ -633,4 +637,9 @@
     <string name="sync_health_stage_status_upload">envoi de l’état de lecture</string>
     <string name="main_refresh_waits_for_offline">Téléchargement hors ligne en cours. Vous pourrez actualiser une fois terminé.</string>
     <string name="article_ai_incomplete">La réponse de l\'IA a été coupée. Réessayez ou choisissez un autre modèle.</string>
+    <string name="settings_connect_failed_local_network">Connexion impossible. Android bloque les serveurs du réseau local tant que vous n’autorisez pas hReader à accéder aux appareils à proximité.</string>
+    <string name="local_network_banner_title">Votre serveur est sur le réseau local</string>
+    <string name="local_network_banner_message">Autorisez hReader à accéder aux appareils à proximité pour qu’il puisse se synchroniser avec votre serveur.</string>
+    <string name="local_network_allow">Autoriser l’accès</string>
+    <string name="ai_model_unsupported_device">Cet appareil ne peut pas exécuter le modèle local. Un processeur 64 bits est nécessaire.</string>
 </resources>

@@ -17,6 +17,7 @@ interface ReadingHistoryStore {
     suspend fun forgetBulkRead(markedAt: Instant)
     fun observeSummary(): Flow<ReadingHistorySummary>
     suspend fun exportJson(exportedAt: Instant): String
+    suspend fun importJson(json: String, cutoff: Instant)
     suspend fun clear()
     suspend fun pruneBefore(cutoff: Instant): Int
     suspend fun openedArticleUrls(since: Instant): Set<String>

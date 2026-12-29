@@ -140,6 +140,7 @@ import com.hiosdra.hreader.core.application.port.out.FeedStore
 import com.hiosdra.hreader.core.application.port.out.GemmaModelDownloadRequester
 import com.hiosdra.hreader.core.application.port.out.GemmaModelGateway
 import com.hiosdra.hreader.core.application.port.out.GemmaModelLifecycle
+import com.hiosdra.hreader.core.application.port.out.LocalNetworkAccess
 import com.hiosdra.hreader.core.application.port.out.NetworkStatus
 import com.hiosdra.hreader.core.application.port.out.OfflineReadinessStore
 import com.hiosdra.hreader.core.application.port.out.PaywallBypass
@@ -165,6 +166,9 @@ import com.hiosdra.hreader.core.application.usecase.main.MainReaderUseCase
 import com.hiosdra.hreader.core.application.usecase.settings.SettingsUseCase
 import com.hiosdra.hreader.core.application.usecase.settings.SettingsPreferenceUseCase
 import com.hiosdra.hreader.core.application.usecase.settings.GemmaSettingsUseCase
+import com.hiosdra.hreader.adapter.system.LocalNetworkAccessAdapter
+import com.hiosdra.hreader.presentation.network.LocalNetworkAccessViewModel
+import com.hiosdra.hreader.core.application.usecase.settings.LocalNetworkAccessUseCase
 import com.hiosdra.hreader.core.application.usecase.settings.NetworkStatusUseCase
 import com.hiosdra.hreader.core.application.usecase.settings.StorageUseCase
 import com.hiosdra.hreader.core.application.usecase.sync.SyncHealthUseCase
@@ -202,6 +206,7 @@ val appModule = module {
                 AppDatabase::class.java,
                 "hreader-db"
             ).addMigrations(*APP_MIGRATIONS)
+            .addCallback(AppDatabase.ftsTriggerCallback)
             .fallbackToDestructiveMigration(false)
             .build()
     }
@@ -254,7 +259,8 @@ val appModule = module {
             imageStore = get(),
             credibilityStore = get(),
             boilerplate = get(),
-            curation = get()
+            curation = get(),
+            backgroundScope = get(named("applicationScope"))
         )
     }
     single { PendingArticleStatusUploader(api = get(), backendIdentity = get(), pendingChanges = get()) }
@@ -282,7 +288,14 @@ val appModule = module {
             backendIdentity = get()
         )
     }
-    single { ArticleQueryRepository(get(), get()) }
+    single {
+        ArticleQueryRepository(
+            articleQueryDao = get(),
+            feedDao = get(),
+            invalidationTracker = get<AppDatabase>().invalidationTracker,
+            observerScope = get(named("applicationScope"))
+        )
+    }
     single<ArticleQueryStore> { get<ArticleQueryRepository>() }
     single<ArticleMutationStore> { ArticleMutationRepository(get(), get(), get()) }
     single<ArticleSyncStore> { get<ArticleSyncEngine>() }
@@ -380,7 +393,8 @@ val appModule = module {
             preferences = get(),
             syncHealth = get(),
             backendIdentity = get(),
-            preferenceWrites = get()
+            preferenceWrites = get(),
+            repairScope = get(named("applicationScope"))
         )
     }
     single<CacheStore> { get<CacheOwnershipCoordinator>() }
@@ -568,6 +582,9 @@ val appModule = module {
             lifecycle = get<GemmaModelLifecycle>()
         )
     }
+    single<LocalNetworkAccess> { LocalNetworkAccessAdapter(androidApplication()) }
+    single { LocalNetworkAccessUseCase(get(), get()) }
+    viewModel { LocalNetworkAccessViewModel(get()) }
     single { NetworkStatusUseCase(get<NetworkStatus>()) }
     single { StorageUseCase(get<StorageStore>(), get<SyncRequester>()) }
     worker { ContentSyncWorker(get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }
@@ -587,7 +604,7 @@ val appModule = module {
     viewModel { FeedsViewModel(get(), get<SyncHealthUseCase>().observeSyncActivity()) }
     viewModel { ArticleViewModel(get(), get(), get()) }
     viewModel { AddFeedViewModel(get()) }
-    viewModel { SettingsViewModel(get(), get(), get(), get(), get()) }
+    viewModel { SettingsViewModel(get(), get(), get(), get(), get(), get()) }
     viewModel { ReadingHistoryViewModel(get()) }
     single { SyncHealthUseCase(get(), get(), get(), get(), get()) }
     viewModel { SyncHealthViewModel(get(), get()) }

@@ -592,7 +592,11 @@ Sincroniza artículos para ver las métricas.</string>
     <string name="settings_group_collapsed">Contraída</string>
     <string name="settings_operation_article_reconciliation">Conciliación de artículos</string>
     <string name="settings_network_metrics">Red: %1$d solicitudes, %2$d errores, %3$d B transferidos, %4$d B/s, media %5$d ms, máximo %6$d simultáneas.</string>
-    <string name="offline_download_partial">Aún faltan %1$d elementos sin conexión. Reintenta para completar los faltantes.</string>
+    <plurals name="offline_download_partial">
+        <item quantity="one">Aún falta %1$d elemento sin conexión. Reintenta para completarlo.</item>
+        <item quantity="many">Aún faltan %1$d de elementos sin conexión. Reintenta para completar los faltantes.</item>
+        <item quantity="other">Aún faltan %1$d elementos sin conexión. Reintenta para completar los faltantes.</item>
+    </plurals>
     <string name="travel_mode_title">Modo viaje</string>
     <string name="travel_mode_download_options">Opciones de descarga</string>
     <string name="travel_mode_download_details">Detalles de descarga</string>
@@ -636,4 +640,9 @@ Sincroniza artículos para ver las métricas.</string>
     <string name="sync_health_stage_status_upload">envío del estado de lectura</string>
     <string name="main_refresh_waits_for_offline">Descarga sin conexión en curso. Podrás actualizar cuando termine.</string>
     <string name="article_ai_incomplete">La respuesta de la IA quedó cortada. Inténtalo de nuevo o elige otro modelo.</string>
+    <string name="settings_connect_failed_local_network">No se pudo conectar. Android bloquea los servidores de la red local hasta que permitas que hReader acceda a dispositivos cercanos.</string>
+    <string name="local_network_banner_title">Tu servidor está en la red local</string>
+    <string name="local_network_banner_message">Permite que hReader acceda a dispositivos cercanos para sincronizar con tu servidor.</string>
+    <string name="local_network_allow">Permitir acceso</string>
+    <string name="ai_model_unsupported_device">Este dispositivo no puede ejecutar el modelo local. Necesita un procesador de 64 bits.</string>
 </resources>

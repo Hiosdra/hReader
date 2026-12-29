@@ -38,11 +38,9 @@
     <string name="storage_refresh_failed">ローカルストレージを測定できませんでした。もう一度お試しください。</string>
     <string name="storage_cleanup_failed">クリーンアップを完了できませんでした。一部のファイルが残っている可能性があります。記事、読書状態、購読、認証情報、サーバーのデータは変更されていません。</string>
     <plurals name="storage_items">
-        <item quantity="one">%1$d 件</item>
         <item quantity="other">%1$d 件</item>
     </plurals>
     <plurals name="storage_cleanup_partial">
-        <item quantity="one">%1$sを解放しました。%2$d 件を削除できませんでした。もう一度お試しください。</item>
         <item quantity="other">%1$sを解放しました。%2$d 件を削除できませんでした。もう一度お試しください。</item>
     </plurals>
 </resources>

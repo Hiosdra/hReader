@@ -1,11 +1,13 @@
 package com.hiosdra.hreader.baselineprofile
 
+import android.app.UiAutomation
 import android.content.Intent
 import android.graphics.Point
 import android.net.wifi.WifiManager
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.BySelector
+import androidx.test.uiautomator.Configurator
 import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.UiObject2
 import androidx.test.uiautomator.Until
@@ -42,7 +44,18 @@ internal class ReaderApp(private val device: UiDevice) {
     fun connectToMockServer() {
         tap(By.text("Miniflux"))
         find(TEXT_FIELD).text = MockServer.ADDRESS
-        tap(By.text("API token"))
+        finishSetup(secretLabel = "API token")
+    }
+
+    fun connectToMockFreshRss() {
+        tap(By.textStartsWith("FreshRSS"))
+        textFields(count = 2)[0].text = MockServer.ADDRESS
+        textFields(count = 2)[1].text = MockServer.USERNAME
+        finishSetup(secretLabel = "API password")
+    }
+
+    private fun finishSetup(secretLabel: String) {
+        tap(By.text(secretLabel))
         val save = By.text("Save")
         find(save)
         find(TEXT_FIELD).text = MockServer.TOKEN
@@ -61,6 +74,15 @@ internal class ReaderApp(private val device: UiDevice) {
     fun open(title: String, expectedText: String) {
         open(title)
         find(By.textContains(expectedText))
+    }
+
+    fun openWithReadingService(title: String, expectedText: String) {
+        open(title)
+        val deadline = System.currentTimeMillis() + TIMEOUT_MILLIS
+        while (!ReadingService.canRead(expectedText)) {
+            check(System.currentTimeMillis() < deadline) { "The reading service cannot read: $expectedText" }
+            Thread.sleep(SERVICE_POLL_MILLIS)
+        }
     }
 
     fun back() {
@@ -92,6 +114,24 @@ internal class ReaderApp(private val device: UiDevice) {
         }
     }
 
+    fun enableReadingService() {
+        Configurator.getInstance().uiAutomationFlags = UiAutomation.FLAG_DONT_SUPPRESS_ACCESSIBILITY_SERVICES
+        val testPackage = InstrumentationRegistry.getInstrumentation().context.packageName
+        val service = "$testPackage/${ReadingService::class.java.name}"
+        device.executeShellCommand("settings put secure enabled_accessibility_services $service")
+        device.executeShellCommand("settings put secure accessibility_enabled 1")
+        val deadline = System.currentTimeMillis() + TIMEOUT_MILLIS
+        while (!ReadingService.isConnected) {
+            check(System.currentTimeMillis() < deadline) { "The reading service never started" }
+            Thread.sleep(SERVICE_POLL_MILLIS)
+        }
+    }
+
+    fun disableReadingService() {
+        device.executeShellCommand("settings delete secure enabled_accessibility_services")
+        device.executeShellCommand("settings put secure accessibility_enabled 0")
+    }
+
     fun setFontScale(scale: Float) {
         device.executeShellCommand("settings put system font_scale $scale")
         device.waitForIdle()
@@ -108,6 +148,16 @@ internal class ReaderApp(private val device: UiDevice) {
     fun find(selector: BySelector): UiObject2 =
         checkNotNull(device.wait(Until.findObject(selector), TIMEOUT_MILLIS)) { "Not on screen: $selector" }
 
+    private fun textFields(count: Int): List<UiObject2> {
+        val deadline = System.currentTimeMillis() + TIMEOUT_MILLIS
+        while (true) {
+            val fields = device.findObjects(TEXT_FIELD)
+            if (fields.size >= count) return fields
+            check(System.currentTimeMillis() < deadline) { "Only ${fields.size} of $count text fields on screen" }
+            device.waitForIdle()
+        }
+    }
+
     fun assertGone(selector: BySelector) =
         check(device.wait(Until.gone(selector), TIMEOUT_MILLIS)) { "Still on screen: $selector" }
 
@@ -121,6 +171,7 @@ internal class ReaderApp(private val device: UiDevice) {
 
     private companion object {
         const val TIMEOUT_MILLIS = 30_000L
+        const val SERVICE_POLL_MILLIS = 100L
         const val SWIPE_STEPS = 12
         val TEXT_FIELD: BySelector = By.clazz("android.widget.EditText")
     }

@@ -579,7 +579,9 @@
     <string name="settings_group_collapsed">접힘</string>
     <string name="settings_operation_article_reconciliation">기사 조정</string>
     <string name="settings_network_metrics">네트워크: 요청 %1$d개, 오류 %2$d개, 전송 %3$dB, %4$dB/s, 평균 %5$dms, 최대 동시 실행 %6$d개.</string>
-    <string name="offline_download_partial">오프라인 항목 %1$d개가 아직 완전하지 않습니다. 누락된 항목을 채우려면 다시 시도하세요.</string>
+    <plurals name="offline_download_partial">
+        <item quantity="other">오프라인 항목 %1$d개가 아직 완전하지 않습니다. 누락된 항목을 채우려면 다시 시도하세요.</item>
+    </plurals>
     <string name="travel_mode_title">여행 모드</string>
     <string name="travel_mode_download_options">다운로드 옵션</string>
     <string name="travel_mode_download_details">다운로드 세부정보</string>
@@ -623,4 +625,9 @@
     <string name="sync_health_stage_status_upload">읽음 상태 전송</string>
     <string name="main_refresh_waits_for_offline">오프라인 다운로드 중입니다. 완료되면 새로고침할 수 있습니다.</string>
     <string name="article_ai_incomplete">AI 답변이 중간에 끊겼습니다. 다시 시도하거나 다른 모델을 선택하세요.</string>
+    <string name="settings_connect_failed_local_network">연결할 수 없습니다. hReader에 근처 기기 액세스를 허용할 때까지 Android가 로컬 네트워크의 서버를 차단합니다.</string>
+    <string name="local_network_banner_title">서버가 로컬 네트워크에 있습니다</string>
+    <string name="local_network_banner_message">서버와 동기화할 수 있도록 hReader에 근처 기기 액세스를 허용하세요.</string>
+    <string name="local_network_allow">액세스 허용</string>
+    <string name="ai_model_unsupported_device">이 기기에서는 로컬 모델을 실행할 수 없습니다. 64비트 프로세서가 필요합니다.</string>
 </resources>

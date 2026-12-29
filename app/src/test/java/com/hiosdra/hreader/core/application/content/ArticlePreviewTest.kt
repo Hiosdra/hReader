@@ -1,5 +1,6 @@
 package com.hiosdra.hreader.core.application.content
 
+import org.jsoup.Jsoup
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -50,6 +51,8 @@ class ArticlePreviewTest {
         assertFalse(hasReadableArticleText("<p> </p><img src=\"only-an-image.png\">"))
         assertFalse(hasReadableArticleText("<nav>Menu</nav><footer>Footer</footer>"))
         assertFalse(hasReadableArticleText("&nbsp;"))
+        assertFalse(hasReadableArticleText("<!-- hidden --><figure><figcaption>Only caption</figcaption></figure>"))
+        assertTrue(hasReadableArticleText("<nav>Menu</nav><p>Visible &amp; readable</p>"))
     }
 
     @Test
@@ -77,5 +80,45 @@ class ArticlePreviewTest {
     @Test
     fun `returns no html for an empty preview`() {
         assertNull(articlePreviewHtml("  "))
+    }
+
+    @Test
+    fun `hasReadableArticleText matches Jsoup across varied HTML edge cases`() {
+        val samples = listOf(
+            "a < b",
+            "<p>a < b</p>",
+            "I <3 it's great",
+            "<p>I <3 it's</p>",
+            "<p>x <= 5</p>",
+            "<!-- <p>hidden</p> -->",
+            "<!-- unclosed comment text",
+            "<p>hello <b>world",
+            "<p><span attr=\"unclosed",
+            "<a title=\"a > b\" data-x='c > d'>link</a>",
+            "<a title=\"a > b\"></a>",
+            "<script>// don't\nif (a < b) { console.log('hi'); }</script>",
+            "<script>if (a < b) {}</script><p>Real</p>",
+            "<style>div > p { content: 'hi'; }</style>",
+            "<nav><div><a href=\"/\">Home</a></div></nav><footer>Foot</footer>",
+            "<figure><img src=\"x.png\"><figcaption>Caption</figcaption></figure>",
+            "<noscript>Fallback text</noscript>",
+            "<svg><title>Icon</title></svg>",
+            "&nbsp;&#160; \t\n",
+            "&lt;b&gt;",
+            "<!DOCTYPE html><?xml version=\"1.0\"?><p>Body</p>",
+            "<img src=\"only.png\"><video><source src=\"a.mp4\"></video>"
+        )
+
+        samples.forEach { html ->
+            assertEquals("Mismatch for: $html", jsoupHasReadableArticleText(html), hasReadableArticleText(html))
+        }
+    }
+
+    private fun jsoupHasReadableArticleText(html: String): Boolean {
+        val document = Jsoup.parse(html)
+        document.select(
+            "script, style, nav, footer, aside, noscript, svg, figure, figcaption, video, audio, source, picture, img"
+        ).remove()
+        return document.text().replace("\n", " ").replace('\u00A0', ' ').isNotBlank()
     }
 }

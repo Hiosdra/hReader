@@ -51,7 +51,8 @@ in the past seven days. It does not send reading history to the publisher, the R
 OpenRouter, or Sentry.
 
 hReader automatically deletes records older than 365 days. The user can export the history to a
-file or delete it in Settings. Turning recording off or switching servers keeps existing records.
+file, import such a file, or delete the history in Settings. An imported file is read on the device
+and is not sent anywhere. Turning recording off or switching servers keeps existing records.
 
 ### Backups and device transfer
 
@@ -65,6 +66,10 @@ and downloaded models are excluded.
 The user chooses the FreshRSS or Miniflux instance to which hReader connects. The application
 sends that instance the data required by the selected protocol, including credentials or a token,
 sync requests, subscription data, article metadata and content, and read state changes.
+
+On Android 17 and later, hReader asks for access to nearby devices when the configured server is on
+the local network. The permission is used only to reach that server and the content it links to.
+hReader does not scan the network or look for other devices.
 
 Documentation for the protocols used:
 
@@ -99,9 +104,12 @@ See the [OpenRouter Privacy Policy](https://openrouter.ai/privacy). The OpenRout
 only to OpenRouter to authorize requests. hReader does not send article content to OpenRouter in any
 other case.
 
-The available OpenRouter model list may be fetched when the AI settings are opened or manually
-refreshed. This request does not contain article content, but OpenRouter servers may see standard
-connection data such as the IP address and request time. If the user selects the local Gemma model,
+The list of available OpenRouter models is fetched when the user opens the cloud AI settings or
+refreshes the list there. Once an OpenRouter API key is saved, it may also be fetched when the
+settings are opened and at app start, to check that the selected model still exists. It is not
+fetched during first-time setup or while smart features are turned off. This request does not contain
+article content, but OpenRouter servers may see standard connection data such as the IP address and
+request time. If the user selects the local Gemma model,
 the article title and content are processed on the device and are not sent to OpenRouter or an
 external model provider. The Gemma model itself is downloaded from Hugging Face; that transfer is
 the model file, not article content.
