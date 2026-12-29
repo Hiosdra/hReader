@@ -1,5 +1,6 @@
 package com.hiosdra.hreader.core.application.usecase.story
 
+import com.hiosdra.hreader.core.application.port.out.FakeSmartFeaturesPreferences
 import com.hiosdra.hreader.core.application.port.out.StoryStore
 import com.hiosdra.hreader.core.application.port.out.TextEmbedder
 import com.hiosdra.hreader.core.application.story.StoryCandidate
@@ -22,7 +23,33 @@ class StoryGroupingUseCaseTest {
     private val now = Instant.parse("2026-12-02T08:00:00Z")
     private val store = mockk<StoryStore>(relaxed = true)
     private val embedder = mockk<TextEmbedder>()
-    private val useCase = StoryGroupingUseCase(store, embedder, Clock.fixed(now, ZoneOffset.UTC))
+    private val smartFeatures = FakeSmartFeaturesPreferences()
+    private val useCase = StoryGroupingUseCase(store, embedder, smartFeatures, Clock.fixed(now, ZoneOffset.UTC))
+
+    @Test
+    fun `articles are not embedded while smart features are off`() = runBlocking {
+        smartFeatures.setSmartFeaturesEnabled(false)
+
+        assertEquals(StoryGroupingResult.Disabled, useCase.refresh())
+        coVerify(exactly = 0) { store.articlesMissingEmbedding(any(), any(), any()) }
+    }
+
+    @Test
+    fun `turning smart features off during a run stores nothing`() = runBlocking {
+        every { embedder.isAvailable() } returns true
+        every { embedder.modelId } returns "model"
+        coEvery { store.articlesMissingEmbedding(any(), "model", any()) } returns listOf(
+            StoryCandidate(1, "verge", "Pixel 11 announced", "Google shows the Pixel 11", now)
+        )
+        coEvery { embedder.embed(any()) } answers {
+            smartFeatures.setSmartFeaturesEnabled(false)
+            Result.success(floatArrayOf(2f, 0f))
+        }
+
+        assertEquals(StoryGroupingResult.Disabled, useCase.refresh())
+        coVerify(exactly = 0) { store.saveEmbeddings(any(), any(), any()) }
+        coVerify(exactly = 0) { store.replaceLinks(any(), any()) }
+    }
 
     @Test
     fun `nothing happens when the model is not bundled`() = runBlocking {

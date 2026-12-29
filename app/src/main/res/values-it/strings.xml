@@ -544,6 +544,8 @@
     <string name="error_reporting_title">Invia report di arresto anomalo e dati diagnostici</string>
     <string name="error_reporting_description">Invia a Sentry report di arresto anomalo e dati diagnostici tecnici. I contenuti di articoli e feed non vengono allegati intenzionalmente. Puoi modificare questa scelta nelle impostazioni.</string>
     <string name="error_reporting_privacy">Visualizza informativa sulla privacy</string>
+    <string name="smart_features_off_title">Senza IA né selezione algoritmica</string>
+    <string name="smart_features_off_description">Disattiva i riassunti, i segnali da verificare, il raggruppamento delle notizie e i suggerimenti di regole di silenziamento e ne nasconde le impostazioni. Le regole già accettate restano attive. Le impostazioni vengono conservate.</string>
     <string name="sentry_consent_title">Aiuta a migliorare hReader</string>
     <string name="sentry_consent_encouragement">L’invio dei report di arresto anomalo mi aiuta a trovare gli errori e a migliorare la stabilità di hReader. I report facilitano la diagnosi dei problemi e il miglioramento delle prossime versioni.</string>
     <string name="sentry_consent_data_details">I report possono includere messaggi di errore e stack trace, le versioni dell’app e di Android, il modello del dispositivo e dettagli sugli arresti anomali nativi. hReader non allega intenzionalmente contenuti di articoli o feed, password, token API, screenshot o dati della schermata. Sentry può ricevere metadati di connessione come il tuo indirizzo IP; il testo dell’errore può contenere informazioni impreviste sull’operazione non riuscita. L’invio è facoltativo; hReader funziona anche senza report e puoi cambiare la scelta in seguito nelle impostazioni.</string>

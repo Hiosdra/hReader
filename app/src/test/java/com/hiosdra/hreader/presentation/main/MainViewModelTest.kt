@@ -1,5 +1,6 @@
 package com.hiosdra.hreader.presentation.main
 
+import io.mockk.coVerify
 import androidx.lifecycle.SavedStateHandle
 import androidx.paging.PagingData
 import com.hiosdra.hreader.core.application.ai.SelectedModelStatus
@@ -55,6 +56,7 @@ class MainViewModelTest {
         )
         val reader = mockk<MainReaderUseCase>()
         every { reader.isOnline } returns MutableStateFlow(true)
+        every { reader.observeSmartFeaturesEnabled() } returns flowOf(true)
         every { reader.observeSync() } returns pipeline
         every { reader.observeOperation(operationId) } returns primary
         every { reader.observeHasCompletedSync() } returns flowOf(true)
@@ -89,6 +91,7 @@ class MainViewModelTest {
     fun refreshDuringAnOfflineDownloadExplainsWhyItWaits() = runTest {
         val reader = mockk<MainReaderUseCase>(relaxed = true)
         every { reader.isOnline } returns MutableStateFlow(true)
+        every { reader.observeSmartFeaturesEnabled() } returns flowOf(true)
         every { reader.observeSync() } returns flowOf(SyncOperationStatus())
         every { reader.observeHasCompletedSync() } returns flowOf(true)
         every { reader.observeOfflinePreparation() } returns flowOf(OfflinePreparationProgress(isRunning = true))
@@ -107,5 +110,31 @@ class MainViewModelTest {
         verify(exactly = 0) { reader.requestRefresh() }
         viewModel.dismissNotice()
         assertNull(viewModel.uiState.value.notice)
+    }
+
+    @Test
+    fun turningSmartFeaturesOffClearsTheModelWarningAndSkipsTheModelCheck() = runTest {
+        val smartFeatures = MutableStateFlow(false)
+        val reader = mockk<MainReaderUseCase>(relaxed = true)
+        every { reader.isOnline } returns MutableStateFlow(true)
+        every { reader.observeSmartFeaturesEnabled() } returns smartFeatures
+        coEvery { reader.checkSelectedAiModel() } returns SelectedModelStatus.Unavailable("gone")
+        val viewModel = MainViewModel(
+            reader = reader,
+            articlePaging = ArticlePagingProvider { flowOf(PagingData.empty()) },
+            savedStateHandle = SavedStateHandle(),
+            history = mockk(relaxed = true)
+        )
+        runCurrent()
+
+        coVerify(exactly = 0) { reader.checkSelectedAiModel() }
+
+        smartFeatures.value = true
+        runCurrent()
+        assertEquals("gone", viewModel.uiState.value.unavailableAiModelId)
+
+        smartFeatures.value = false
+        runCurrent()
+        assertNull(viewModel.uiState.value.unavailableAiModelId)
     }
 }

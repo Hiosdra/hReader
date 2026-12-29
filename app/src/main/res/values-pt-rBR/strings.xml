@@ -544,6 +544,8 @@
     <string name="error_reporting_title">Enviar relatórios de falhas e dados de diagnóstico</string>
     <string name="error_reporting_description">Enviar ao Sentry relatórios de falhas e diagnósticos técnicos. O conteúdo de artigos e feeds não é anexado intencionalmente. Você pode alterar essa opção nas configurações.</string>
     <string name="error_reporting_privacy">Ver política de privacidade</string>
+    <string name="smart_features_off_title">Sem IA nem seleção algorítmica</string>
+    <string name="smart_features_off_description">Desativa os resumos, os sinais de verificação, o agrupamento de notícias e as sugestões de regras de silenciamento, e oculta as configurações deles. As regras já aceitas continuam funcionando. Suas configurações são mantidas.</string>
     <string name="sentry_consent_title">Ajude a melhorar o hReader</string>
     <string name="sentry_consent_encouragement">Enviar relatórios de falhas me ajuda a encontrar erros e melhorar a estabilidade do hReader. Isso facilita o diagnóstico de problemas e a melhoria das próximas versões.</string>
     <string name="sentry_consent_data_details">Os relatórios podem incluir mensagens de erro e rastreamentos de chamadas, as versões do app e do Android, o modelo do dispositivo e detalhes de falhas nativas. O hReader não anexa intencionalmente conteúdo de artigos ou feeds, senhas, tokens de API, capturas de tela ou dados da tela. O Sentry pode receber metadados de conexão, como seu endereço IP; o texto do erro pode conter informações inesperadas da operação que falhou. O envio é opcional; o hReader funciona sem esses relatórios e você pode mudar sua escolha mais tarde nas configurações.</string>

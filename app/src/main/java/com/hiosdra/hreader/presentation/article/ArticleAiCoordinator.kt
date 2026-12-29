@@ -27,6 +27,7 @@ import java.net.UnknownHostException
 private val MISSING_CONTENT_MESSAGE = UiText.Resource(R.string.article_missing_content)
 
 internal fun initialArticleAiState(reader: ArticleReaderUseCase): ArticleAiState = ArticleAiState(
+    featuresEnabled = reader.smartFeaturesEnabled(),
     credibilityEnabled = reader.credibilityEnabled(),
     aiProvider = AiModel.providerFor(reader.getAiModelId())
 )

@@ -39,6 +39,11 @@ internal class StoryRepository(
         dao.deleteOrphanEmbeddings()
         dao.deleteOrphanLinks()
     }
+
+    override suspend fun clear() {
+        dao.clearLinks()
+        dao.clearEmbeddings()
+    }
 }
 
 internal fun FloatArray.toBytes(): ByteArray {

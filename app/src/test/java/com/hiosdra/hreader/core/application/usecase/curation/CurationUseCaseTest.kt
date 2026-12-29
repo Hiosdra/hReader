@@ -5,6 +5,7 @@ import com.hiosdra.hreader.core.application.curation.InMemoryCurationStore
 import com.hiosdra.hreader.core.application.curation.SuggestedMuteRule
 import com.hiosdra.hreader.core.application.port.out.CurationArticleSource
 import com.hiosdra.hreader.core.application.port.out.CurationAssistant
+import com.hiosdra.hreader.core.application.port.out.FakeSmartFeaturesPreferences
 import com.hiosdra.hreader.core.application.port.out.ReadingHistoryStore
 import io.mockk.coEvery
 import io.mockk.coVerify
@@ -25,10 +26,20 @@ class CurationUseCaseTest {
     private val articles = mockk<CurationArticleSource>(relaxed = true)
     private val assistant = mockk<CurationAssistant>()
     private val history = mockk<ReadingHistoryStore>(relaxed = true)
-    private val useCase = CurationUseCase(store, articles, assistant, history, Clock.fixed(now, ZoneOffset.UTC))
+    private val smartFeatures = FakeSmartFeaturesPreferences()
+    private val useCase = CurationUseCase(store, articles, assistant, history, smartFeatures, Clock.fixed(now, ZoneOffset.UTC))
 
     private val samples = List(12) { index -> sample(index, "Phone review number $index") } +
         List(8) { index -> sample(100 + index, "Headphones drop to a record low $index") }
+
+    @Test
+    fun `suggestions are never due while smart features are off`() {
+        assertTrue(useCase.suggestionsAreDue())
+
+        smartFeatures.setSmartFeaturesEnabled(false)
+
+        assertFalse(useCase.suggestionsAreDue())
+    }
 
     @Test
     fun `suggestions that never touch opened articles become proposals`() = runBlocking {

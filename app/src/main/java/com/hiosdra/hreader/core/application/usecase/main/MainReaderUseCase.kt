@@ -1,5 +1,6 @@
 package com.hiosdra.hreader.core.application.usecase.main
 
+import com.hiosdra.hreader.core.application.port.out.SmartFeaturesPreferences
 import com.hiosdra.hreader.core.application.ai.SelectedModelStatus
 import com.hiosdra.hreader.core.application.port.out.AiModelCatalog
 import com.hiosdra.hreader.core.application.port.out.ArticleMutationStore
@@ -31,6 +32,7 @@ class MainReaderUseCase(
     private val syncHealth: SyncHealthStore,
     private val sync: SyncRequester,
     private val backend: FeedBackend,
+    private val smartFeatures: SmartFeaturesPreferences,
     network: NetworkStatus
 ) {
     val isOnline: StateFlow<Boolean> = network.isOnline
@@ -65,6 +67,8 @@ class MainReaderUseCase(
         articleIds.map(Long::toString),
         if (read) ArticleStatus.READ else ArticleStatus.UNREAD
     )
+
+    fun observeSmartFeaturesEnabled(): Flow<Boolean> = smartFeatures.observeSmartFeaturesEnabled()
 
     suspend fun checkSelectedAiModel(): SelectedModelStatus = aiModels.checkSelectedModel()
 

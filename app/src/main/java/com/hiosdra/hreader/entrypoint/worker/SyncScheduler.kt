@@ -17,6 +17,7 @@ import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkInfo
 import androidx.work.WorkManager
 import androidx.work.await
+import com.hiosdra.hreader.core.application.port.out.SmartFeaturesPreferences
 import com.hiosdra.hreader.R
 import com.hiosdra.hreader.core.application.ai.AiModel
 import com.hiosdra.hreader.core.application.ai.AiProvider
@@ -96,6 +97,7 @@ class SyncScheduler(
     private val syncPreferences: SyncPreferences,
     private val networkMonitor: NetworkStatus,
     private val aiPreferences: AiPreferences,
+    private val smartFeatures: SmartFeaturesPreferences,
     private val scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Default),
     private val workManagerProvider: (Context) -> WorkManager = { appContext ->
         WorkManager.getInstance(appContext)
@@ -177,7 +179,14 @@ class SyncScheduler(
         scheduleCuration()
     }
 
+    override fun resumeSmartWork() {
+        if (!backendPreferences.hasBackendCredentials()) return
+        scheduleCuration()
+        enqueueStoryGrouping()
+    }
+
     private fun enqueueStoryGrouping() {
+        if (!smartFeatures.areSmartFeaturesEnabled()) return
         val request = OneTimeWorkRequestBuilder<StoryGroupingWorker>()
             .setInitialDelay(STORY_GROUPING_DELAY_MINUTES, TimeUnit.MINUTES)
             .setConstraints(
@@ -199,6 +208,10 @@ class SyncScheduler(
     }
 
     private fun scheduleCuration() {
+        if (!smartFeatures.areSmartFeaturesEnabled()) {
+            workManager.cancelUniqueWork(CURATION_WORK)
+            return
+        }
         val request = PeriodicWorkRequestBuilder<FeedCurationWorker>(CURATION_INTERVAL_HOURS, TimeUnit.HOURS)
             .setConstraints(
                 Constraints.Builder()
@@ -223,7 +236,9 @@ class SyncScheduler(
     }
 
     override fun enqueueAfterDownload() {
-        workManager.enqueueUniqueWork(AI_PRELOAD_WORK, ExistingWorkPolicy.KEEP, aiOverviewPreloadRequest())
+        if (smartFeatures.areSmartFeaturesEnabled()) {
+            workManager.enqueueUniqueWork(AI_PRELOAD_WORK, ExistingWorkPolicy.KEEP, aiOverviewPreloadRequest())
+        }
         enqueueMaintenance()
     }
 
@@ -312,14 +327,23 @@ class SyncScheduler(
             }
             .distinctUntilChanged()
 
-    override suspend fun cancelAllSync() {
-        listOf(
-            CONTENT_SYNC_WORK,
-            SYNC_PIPELINE_WORK,
-            READ_STATUS_WORK,
-            AI_PRELOAD_WORK,
-            MAINTENANCE_WORK
-        ).forEach { workName ->
+    override suspend fun cancelAllSync() = cancelAndAwait(
+        CONTENT_SYNC_WORK,
+        SYNC_PIPELINE_WORK,
+        READ_STATUS_WORK,
+        AI_PRELOAD_WORK,
+        MAINTENANCE_WORK
+    )
+
+    override suspend fun cancelSmartWork() = cancelAndAwait(
+        AI_PRELOAD_WORK,
+        CURATION_WORK,
+        STORY_GROUPING_WORK,
+        EMBEDDING_MODEL_WORK
+    )
+
+    private suspend fun cancelAndAwait(vararg workNames: String) {
+        workNames.forEach { workName ->
             workManager.cancelUniqueWork(workName).await()
             withContext(Dispatchers.IO) {
                 workManager.getWorkInfosForUniqueWorkFlow(workName).first { infos ->

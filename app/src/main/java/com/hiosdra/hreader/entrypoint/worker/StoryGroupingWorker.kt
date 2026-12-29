@@ -17,6 +17,7 @@ class StoryGroupingWorker(
 ) : CoroutineWorker(appContext, params) {
     override suspend fun doWork(): Result = try {
         when (val result = storyGrouping.refresh()) {
+            StoryGroupingResult.Disabled -> Unit
             StoryGroupingResult.ModelUnavailable -> modelDownload.enqueueDownload()
             is StoryGroupingResult.Grouped -> Log.d(TAG, "Embedded ${result.embedded}, linked ${result.linkedArticles}")
             is StoryGroupingResult.Failed -> Log.w(TAG, "Story grouping stopped after ${result.embedded}", result.error)

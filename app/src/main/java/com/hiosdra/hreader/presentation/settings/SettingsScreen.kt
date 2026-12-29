@@ -164,6 +164,7 @@ fun SettingsScreen(
                         },
                         contentPadding = readablePadding,
                         listState = homeListState,
+                        smartFeaturesEnabled = preferences.smartFeaturesEnabled,
                         modifier = Modifier.padding(paddingValues)
                     )
                 } else {
@@ -264,6 +265,8 @@ fun SettingsScreen(
                                 DiagnosticsSettingsSection(
                                     errorReportingEnabled = preferences.errorReportingEnabled,
                                     onErrorReportingChange = actions.preferences.onErrorReportingChange,
+                                    smartFeaturesEnabled = preferences.smartFeaturesEnabled,
+                                    onSmartFeaturesChange = actions.preferences.onSmartFeaturesChange,
                                     onShowPerformance = {
                                         actions.preferences.onLoadPerformanceRecords()
                                         showPerformanceDialog = true

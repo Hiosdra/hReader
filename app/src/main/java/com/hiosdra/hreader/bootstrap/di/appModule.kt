@@ -1,5 +1,8 @@
 package com.hiosdra.hreader.bootstrap.di
 
+import com.hiosdra.hreader.core.application.usecase.settings.SmartFeaturesUseCase
+import com.hiosdra.hreader.adapter.preferences.SmartFeaturesPreferencesStore
+import com.hiosdra.hreader.core.application.port.out.SmartFeaturesPreferences
 import com.hiosdra.hreader.adapter.persistence.FeedContentAdvisor
 import com.hiosdra.hreader.core.application.port.out.FeedBackend
 import androidx.room.Room
@@ -219,7 +222,7 @@ val appModule = module {
         EmbeddingModelDownloadScheduler(androidApplication(), get<EmbeddingModelGateway>())
     }
     single<TextEmbedder> { EmbeddingGemmaEmbedder(get()) }
-    single { StoryGroupingUseCase(get<StoryStore>(), get<TextEmbedder>()) }
+    single { StoryGroupingUseCase(get<StoryStore>(), get<TextEmbedder>(), get<SmartFeaturesPreferences>()) }
     single<FeedBoilerplateSource> { FeedBoilerplateRepository(get()) }
     single<ReadingHistoryStore> { ReadingHistoryRepository(get(), get()) }
     single { get<AppDatabase>().articleQueryDao() }
@@ -401,6 +404,7 @@ val appModule = module {
             scope = get(named("applicationScope"))
         )
     }
+    single<SmartFeaturesPreferences> { SmartFeaturesPreferencesStore(get()) }
     single<SentryPreferences> { SentryPreferencesStore(get()) }
     single<PerformancePreferences> { PerformancePreferencesStore(get(), get()) }
     single<CurationStore> { CurationPreferencesStore(get(), get()) }
@@ -410,7 +414,8 @@ val appModule = module {
             store = get<CurationStore>(),
             articles = get<CurationArticleSource>(),
             assistant = get<CurationAssistant>(),
-            history = get<ReadingHistoryStore>()
+            history = get<ReadingHistoryStore>(),
+            smartFeatures = get<SmartFeaturesPreferences>()
         )
     }
     single<SyncPreferences> { SyncPreferencesStore(get()) }
@@ -477,6 +482,7 @@ val appModule = module {
             syncPreferences = get(),
             networkMonitor = get(),
             aiPreferences = get(),
+            smartFeatures = get<SmartFeaturesPreferences>(),
             scope = get(named("applicationScope"))
         )
     }
@@ -496,6 +502,7 @@ val appModule = module {
             preferences = get<ReaderPreferences>(),
             aiPreferences = get<AiPreferences>(),
             images = get<ArticleImageLoader>(),
+            smartFeatures = get<SmartFeaturesPreferences>(),
             network = get<NetworkStatus>()
         )
     }
@@ -514,10 +521,11 @@ val appModule = module {
             syncHealth = get<SyncHealthStore>(),
             sync = get<SyncRequester>(),
             backend = get<FeedBackend>(),
+            smartFeatures = get<SmartFeaturesPreferences>(),
             network = get<NetworkStatus>()
         )
     }
-    single { FeedUseCase(get<FeedStore>(), get<NetworkStatus>()) }
+    single { FeedUseCase(get<FeedStore>(), get<NetworkStatus>(), get<SmartFeaturesPreferences>()) }
     single {
         SettingsUseCase(
             backendSession = get<BackendSessionStore>(),
@@ -537,7 +545,18 @@ val appModule = module {
             tts = get<TtsPreferences>(),
             ai = get<AiPreferences>(),
             errors = get<ErrorReporter>(),
-            performance = get<PerformancePreferences>()
+            performance = get<PerformancePreferences>(),
+            smartFeatures = get()
+        )
+    }
+    single {
+        SmartFeaturesUseCase(
+            preferences = get<SmartFeaturesPreferences>(),
+            work = get<SyncRequester>(),
+            stories = get<StoryStore>(),
+            gemmaDownloads = get<GemmaModelDownloadRequester>(),
+            gemma = get<GemmaModelLifecycle>(),
+            scope = get(named("applicationScope"))
         )
     }
     single {

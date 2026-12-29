@@ -669,6 +669,8 @@
     <string name="error_reporting_title">Send crash reports and diagnostics</string>
     <string name="error_reporting_description">Send crash reports and technical diagnostics to Sentry. Article and feed content is not intentionally attached. You can change this in Settings.</string>
     <string name="error_reporting_privacy">View privacy policy</string>
+    <string name="smart_features_off_title">No AI or content matching</string>
+    <string name="smart_features_off_description">Turns off summaries, verification signals, story grouping and mute rule suggestions, and hides their settings. Mute rules you accepted keep working. Your settings are kept.</string>
     <string name="sentry_consent_title">Help improve hReader</string>
     <string name="sentry_consent_encouragement">Sending crash reports helps me find bugs and make hReader more stable. Your reports make it easier to diagnose failures and improve future releases.</string>
     <string name="sentry_consent_data_details">Reports may include error messages and stack traces, the app and Android versions, device model, and native crash details. hReader does not intentionally attach article or feed content, passwords, API tokens, screenshots, or view data. Sentry may receive connection metadata such as your IP address, and error text can contain unexpected information from the operation that failed. Reporting is optional; hReader works without it, and you can change your choice later in Settings.</string>

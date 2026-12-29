@@ -1,5 +1,6 @@
 package com.hiosdra.hreader.core.application.usecase.main
 
+import com.hiosdra.hreader.core.application.port.out.FakeSmartFeaturesPreferences
 import com.hiosdra.hreader.core.application.port.out.AiModelCatalog
 import com.hiosdra.hreader.core.application.port.out.ArticleMutationStore
 import com.hiosdra.hreader.core.application.port.out.ArticleQueryStore
@@ -38,7 +39,7 @@ class MainReaderUseCaseTest {
         val operation = SyncOperationId("manual")
         every { sync.request(any()) } returns operation
         val backend = mockk<FeedBackend>()
-        val reader = MainReaderUseCase(mockk(), mockk(), mockk(), mockk(), mockk(), sync, backend, network)
+        val reader = MainReaderUseCase(mockk(), mockk(), mockk(), mockk(), mockk(), sync, backend, FakeSmartFeaturesPreferences(), network)
 
         every { backend.reportsReadChanges } returns true
         assertEquals(operation, reader.requestRefresh())
@@ -67,6 +68,7 @@ class MainReaderUseCaseTest {
             syncHealth = syncHealth,
             sync = mockk<SyncRequester>(relaxed = true),
             backend = mockk<FeedBackend>(relaxed = true),
+            smartFeatures = FakeSmartFeaturesPreferences(),
             network = network
         )
         val values = mutableListOf<Boolean>()
@@ -100,6 +102,7 @@ class MainReaderUseCaseTest {
             syncHealth = mockk<SyncHealthStore>(relaxed = true),
             sync = sync,
             backend = mockk<FeedBackend>(relaxed = true),
+            smartFeatures = FakeSmartFeaturesPreferences(),
             network = mockk<NetworkStatus> {
                 every { isOnline } returns MutableStateFlow(true)
             }

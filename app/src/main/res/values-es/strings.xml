@@ -547,6 +547,8 @@ Sincroniza artículos para ver las métricas.</string>
     <string name="error_reporting_title">Enviar informes de fallos y diagnósticos</string>
     <string name="error_reporting_description">Enviar a Sentry informes de fallos y diagnósticos técnicos. No se adjunta intencionadamente contenido de artículos ni de canales. Puedes cambiarlo en Ajustes.</string>
     <string name="error_reporting_privacy">Ver política de privacidad</string>
+    <string name="smart_features_off_title">Sin IA ni selección algorítmica</string>
+    <string name="smart_features_off_description">Desactiva los resúmenes, las señales de verificación, la agrupación de noticias y las sugerencias de reglas de silencio, y oculta sus ajustes. Las reglas que aceptaste siguen funcionando. Tus ajustes se conservan.</string>
     <string name="sentry_consent_title">Ayuda a mejorar hReader</string>
     <string name="sentry_consent_encouragement">Enviar informes de fallos me ayuda a encontrar errores y mejorar la estabilidad de hReader. Así es más fácil diagnosticar problemas y mejorar futuras versiones.</string>
     <string name="sentry_consent_data_details">Los informes pueden incluir mensajes de error y trazas de llamadas, las versiones de la aplicación y Android, el modelo del dispositivo y detalles de fallos nativos. hReader no adjunta intencionadamente contenido de artículos o canales, contraseñas, tokens de API, capturas de pantalla ni datos de la vista. Sentry puede recibir metadatos de conexión, como tu dirección IP; el texto del error puede contener información inesperada de la operación que falló. El envío es opcional; hReader funciona sin estos informes y puedes cambiar tu elección más tarde en Ajustes.</string>

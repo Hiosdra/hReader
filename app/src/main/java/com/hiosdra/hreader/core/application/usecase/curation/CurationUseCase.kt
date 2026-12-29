@@ -13,6 +13,7 @@ import com.hiosdra.hreader.core.application.port.out.CurationArticleSource
 import com.hiosdra.hreader.core.application.port.out.CurationAssistant
 import com.hiosdra.hreader.core.application.port.out.CurationStore
 import com.hiosdra.hreader.core.application.port.out.ReadingHistoryStore
+import com.hiosdra.hreader.core.application.port.out.SmartFeaturesPreferences
 import kotlinx.coroutines.flow.Flow
 import java.time.Clock
 import java.time.Duration
@@ -42,11 +43,15 @@ class CurationUseCase(
     private val articles: CurationArticleSource,
     private val assistant: CurationAssistant,
     private val history: ReadingHistoryStore,
+    private val smartFeatures: SmartFeaturesPreferences,
     private val clock: Clock = Clock.systemDefaultZone()
 ) {
     fun observe(): Flow<CurationState> = store.observe()
 
+    fun suggestionsEnabled(): Boolean = smartFeatures.areSmartFeaturesEnabled()
+
     fun suggestionsAreDue(): Boolean {
+        if (!suggestionsEnabled()) return false
         val lastRun = store.current().lastSuggestionRunAt ?: return true
         return !lastRun.plus(SUGGESTION_INTERVAL).isAfter(clock.instant())
     }

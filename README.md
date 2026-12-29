@@ -136,6 +136,13 @@ Automatic pre-generated summaries require you to enable the option separately
 for the selected feed. AI analysis is not fact-checking: the model cannot
 browse the internet or verify claims.
 
+To use hReader without any of this, turn on **No AI or content matching** in
+**Settings → Privacy & diagnostics**. It turns off all AI features, story grouping,
+and mute rule suggestions, and hides their settings.
+Mute rules you have already accepted keep working. A Gemma
+model you have already downloaded stays on the device until you remove it in
+**Settings → Storage**.
+
 ## Synchronization
 
 Synchronization can run automatically in the background. You can restrict it to

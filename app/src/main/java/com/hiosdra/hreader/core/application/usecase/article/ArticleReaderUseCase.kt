@@ -1,5 +1,6 @@
 package com.hiosdra.hreader.core.application.usecase.article
 
+import com.hiosdra.hreader.core.application.port.out.SmartFeaturesPreferences
 import com.hiosdra.hreader.core.application.ai.ArticleAiProgress
 import com.hiosdra.hreader.core.application.port.out.AiPreferences
 import com.hiosdra.hreader.core.application.port.out.ArticleAiGateway
@@ -45,11 +46,14 @@ class ArticleReaderUseCase(
     private val preferences: ReaderPreferences,
     private val aiPreferences: AiPreferences,
     private val images: ArticleImageLoader,
+    private val smartFeatures: SmartFeaturesPreferences,
     network: NetworkStatus
 ) {
     val isOnline: StateFlow<Boolean> = network.isOnline
 
-    fun credibilityEnabled(): Boolean = preferences.getCredibilityScoreEnabled()
+    fun smartFeaturesEnabled(): Boolean = smartFeatures.areSmartFeaturesEnabled()
+
+    fun credibilityEnabled(): Boolean = smartFeaturesEnabled() && preferences.getCredibilityScoreEnabled()
 
     fun getAiModelId(): String = aiPreferences.getAiModelId()
 

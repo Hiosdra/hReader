@@ -29,6 +29,8 @@ interface SyncRequester {
     fun observeNextScheduledSync(): Flow<Long?> = flowOf(null)
     fun observeOfflinePreparation(): Flow<OfflinePreparationProgress>
     suspend fun cancelAllSync()
+    fun resumeSmartWork()
+    suspend fun cancelSmartWork()
     fun enqueueBackgroundSyncChain()
     fun uploadReadStatuses()
     fun prepareForOffline(): SyncOperationId? = request(SyncIntent.PrepareOffline)
