@@ -1,6 +1,6 @@
 # hReader Privacy Policy
 
-Last updated: 28 September 2026
+Last updated: 29 December 2026
 
 ## Publisher and contact
 
@@ -29,11 +29,36 @@ hReader may store locally:
 - the optional OpenRouter API key;
 - app settings, including the crash-reporting setting;
 - synchronized feeds, titles, authors, dates, links, article content, images, and read state;
-- locally generated article summaries and credibility-analysis results.
+- article summaries and credibility-analysis results;
+- reading history, described below;
+- mute rules and suggested mute rules, with the feed address, feed title, keywords, and example
+  article titles;
+- numeric representations of recent articles, used to group articles about the same story.
 
-This data is stored in the app's private storage area. The file containing login credentials and the
-OpenRouter key is excluded from backups and device transfer. Local data can be removed from the
-app's settings, by clearing the app's data, or by uninstalling hReader.
+This data is stored in the app's private storage area. Local data can be removed from the app's
+settings, by clearing the app's data, or by uninstalling hReader.
+
+### Reading history
+
+Reading history is on by default and can be turned off in Settings. It records which articles were
+shown in a list or opened, when and for how long they were read, how far the user read, and actions
+such as marking an article as read, sharing it, opening it in a browser or through an external
+service, listening to it, or requesting an AI feature. Records include the article address and
+title and the feed address and title when available.
+
+When suggesting mute rules, hReader checks on the device which recent articles the user opened
+in the past seven days. It does not send reading history to the publisher, the RSS server,
+OpenRouter, or Sentry.
+
+hReader automatically deletes records older than 365 days. The user can export the history to a
+file or delete it in Settings. Turning recording off or switching servers keeps existing records.
+
+### Backups and device transfer
+
+If Android backup or device transfer is enabled, Android may copy app settings to the user's Google
+account or new device. These settings include the server address and mute rules. The FreshRSS
+username, passwords, tokens, the OpenRouter key, downloaded articles and images, reading history,
+and downloaded models are excluded.
 
 ## Connections to RSS servers
 
@@ -53,8 +78,16 @@ stored by that server.
 
 ## OpenRouter
 
-Article summaries and credibility analysis are optional. After the user saves their own OpenRouter
-API key and starts one of these features, hReader sends directly to OpenRouter:
+Article summaries and credibility analysis are optional. They use OpenRouter only after the user
+saves their own OpenRouter API key and while an OpenRouter model is selected. hReader sends article
+text in two cases:
+
+- when the user starts a summary or credibility analysis for an article;
+- automatically in the background, in each feed where the user has turned on preloading of AI
+  overviews or summaries. This covers unread articles and, for overviews, read articles downloaded
+  for offline reading. It continues after each sync until the user turns the option off for that feed.
+
+In these cases hReader sends directly to OpenRouter:
 
 - the article title and text for a summary;
 - the article text and limited metadata, such as the title, author, feed name, publisher domain,
@@ -62,9 +95,9 @@ API key and starts one of these features, hReader sends directly to OpenRouter:
 - the selected model identifier and technical request data.
 
 OpenRouter may forward a request to the selected model provider under its terms and privacy policy.
-See the [OpenRouter Privacy Policy](https://openrouter.ai/privacy). hReader does not receive the
-OpenRouter API key outside the device and does not send article content to OpenRouter unless the
-user starts an AI feature.
+See the [OpenRouter Privacy Policy](https://openrouter.ai/privacy). The OpenRouter API key is sent
+only to OpenRouter to authorize requests. hReader does not send article content to OpenRouter in any
+other case.
 
 The available OpenRouter model list may be fetched when the AI settings are opened or manually
 refreshed. This request does not contain article content, but OpenRouter servers may see standard
@@ -102,10 +135,18 @@ build does not upload native source files. Sentry processes data under its
 ## Other network connections
 
 hReader may directly fetch feeds, article pages, images, and resources needed to display content
-from addresses in the configuration or supplied by articles. It may also download TTS models from
-their sources when the user enables that feature, and the Gemma model from Hugging Face. These
-source servers may see standard network-request data, such as the IP address and connection time,
-under their own policies. hReader does not create its own user profile from this data.
+from addresses in the configuration or supplied by articles.
+
+It may also download models:
+
+- voice models from GitHub or Hugging Face, when the user chooses to download a voice;
+- the Gemma model from Hugging Face, when the user chooses to download it;
+- the EmbeddingGemma model from GitHub, automatically on supported devices over an unmetered
+  network. The model is about 184 MB and groups articles about the same story on the device.
+
+These downloads do not contain article content or reading history. The source servers may see standard
+network-request data, such as the IP address and connection time, under their own policies.
+hReader does not create its own user profile from this data.
 
 ## Services for opening articles through external sites
 
@@ -135,7 +176,7 @@ any publisher-owned backend and does not collect additional data.
 We do not sell data or share it for advertising purposes. Data is transferred only:
 
 1. to the FreshRSS or Miniflux server selected by the user;
-2. to OpenRouter when the user uses an AI feature;
+2. to OpenRouter when the user starts an AI feature or has turned on AI preloading for a feed;
 3. to Sentry when diagnostic reporting is enabled;
 4. to source servers when needed to fetch requested content or a model;
 5. to the selected external article service when the user chooses to open an article through it.
@@ -153,7 +194,8 @@ Deleting data from an external server requires contacting that server's operator
 ## Security
 
 hReader uses private app storage and excludes secrets from backups and device transfer. Production
-builds do not allow unencrypted HTTP; the HTTP exception is available only in the debug variant for
+builds do not allow unencrypted HTTP and accept only certificates from authorities trusted by
+Android. The HTTP exception is available only in the debug variant for
 local test servers. The user is responsible for securing and configuring their RSS instance and
 protecting their OpenRouter key.
 

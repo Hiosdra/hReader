@@ -16,6 +16,15 @@ The AAR SHA-256 is
 The embedded notice SHA-256 is
 `4f80053d5cf256a9bd1093372f2a61fbbae1ac5a496ca800c916848a893b83f4`.
 
+## LiteRT 2.5.0
+
+LiteRT-LM 0.21.0 loads its native runtime from `litert-api`, `litert-gpu` and
+`litert-ynnpack` in `com.google.ai.edge.litert`, version 2.5.0.
+`litert-runtime/LICENSE` and `litert-runtime/THIRD_PARTY_NOTICE.txt` are copied
+verbatim from those AARs, which carry identical copies of both files. The
+notice SHA-256 is
+`388f3d211ac43d7dc4b61f0b95b372d59764a213d6ff04ff90825b5fe766a271`.
+
 ## Google AI Edge RAG 0.3.0
 
 `localagents-rag/LICENSE` is the Apache-2.0 license of
@@ -38,3 +47,27 @@ The AAR contains ONNX Runtime in `libonnxruntime.so`. The binary exports
 `VERS_1.27.0`, matching the ONNX Runtime version recorded by the sherpa-onnx
 v1.13.4 release. The corresponding MIT license and complete upstream
 third-party notice are in `sherpa-onnx/onnxruntime/`.
+
+## Libraries under the MIT License
+
+- `sentry/LICENSE`: Sentry for Android 8.69.1
+- `sentry/LICENSE-native`: Sentry Native 0.17.8
+- `epitaph/LICENSE`: Epitaph 0.2.0, used by Sentry
+- `jsoup/LICENSE`: jsoup 1.24.1
+
+## Libraries under the Apache License 2.0
+
+The full license text is in `localagents-rag/LICENSE`.
+
+- AndroidX and Jetpack Compose: The Android Open Source Project
+- Compose Multiplatform, Kotlin, kotlinx libraries and JetBrains annotations: JetBrains and contributors
+- OkHttp, Okio, Retrofit and Moshi: Square, Inc.
+- Coil: Coil Contributors
+- Koin: InsertKoinIO and contributors
+- Stately: Touchlab
+- Accompanist, Guava, Gson, Error Prone annotations and J2ObjC annotations: Google LLC
+- Apache Commons Compress, Codec, IO and Lang: The Apache Software Foundation
+- JSpecify annotations: The JSpecify Authors
+
+DataStore also contains Protocol Buffers under the BSD 3-Clause License in
+`protobuf/LICENSE`.

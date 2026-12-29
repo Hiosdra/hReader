@@ -57,17 +57,17 @@ class MainPathTest {
     @Test
     fun readingOfflineReachesTheServerAfterTheNetworkReturns() {
         MockServer.awaitContentFetched(OFFLINE_ID)
-        app.setAirplaneMode(true)
-        app.find(By.textStartsWith("Offline — showing"))
-        app.stop()
-        app.start()
+        app.whileOffline {
+            app.find(By.textStartsWith("Offline — showing"))
+            app.stop()
+            app.start()
 
-        app.open(OFFLINE_TITLE, OFFLINE_TEXT)
-        app.screenshot("reader-offline")
-        app.back()
-        assertFalse(MockServer.isRead(OFFLINE_ID))
+            app.open(OFFLINE_TITLE, OFFLINE_TEXT)
+            app.screenshot("reader-offline")
+            app.back()
+            assertFalse(MockServer.isRead(OFFLINE_ID))
+        }
 
-        app.setAirplaneMode(false)
         MockServer.awaitRead(OFFLINE_ID)
         app.assertGone(By.textStartsWith("Offline — showing"))
     }

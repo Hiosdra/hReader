@@ -12,7 +12,7 @@ SNAPSHOT = ROOT / "docs/release-runtime-dependencies.lock"
 TRACKED_FILES = (
     ROOT / "LICENSE",
     ROOT / "NOTICE.md",
-    ROOT / "docs/third-party-notices-inventory-2026-09-27.md",
+    ROOT / "docs/third-party-notices-inventory-2026-12-29.md",
     ROOT / "app/libs/sherpa-onnx-1.13.4-arm64.aar",
     ROOT / "app/src/main/java/com/hiosdra/hreader/adapter/ai/gemma/Gemma4E2bModel.kt",
     ROOT / "app/src/main/java/com/hiosdra/hreader/adapter/tts/TtsModelPackageCatalog.kt",
@@ -60,7 +60,7 @@ def expected_snapshot() -> str:
     ]
     lines.extend(
         f"{sha256(path)}  {path.relative_to(ROOT).as_posix()}"
-        for path in sorted(set(files))
+        for path in sorted(set(files), key=lambda path: path.relative_to(ROOT).as_posix())
     )
     return "\n".join(lines) + "\n"
 

@@ -37,7 +37,7 @@ then starts a fresh sync. Nothing is deleted from the previous server.
 ## Requirements
 
 - Android 10 or newer;
-- a running FreshRSS or Miniflux instance;
+- a running FreshRSS or Miniflux instance, reachable over HTTPS with a certificate from a public authority;
 - the server address and API credentials;
 - an internet connection for initial setup and synchronization.
 
@@ -184,7 +184,7 @@ The source code, change history, and current project information are available
 in the [hReader repository](https://github.com/Hiosdra/hReader).
 
 The hReader project code is licensed under [GNU AGPL-3.0-only](LICENSE). See
-the [third-party notices](NOTICE.md), the [versioned notices inventory](docs/third-party-notices-inventory-2026-09-22.md),
+the [third-party notices](NOTICE.md), the [versioned notices inventory](docs/third-party-notices-inventory-2026-12-29.md),
 the [bundled runtime licenses](app/src/main/assets/licenses/README.md), and the
 [TTS model notice](app/src/main/assets/tts/NOTICE) for the current
 attribution and release-gate status.

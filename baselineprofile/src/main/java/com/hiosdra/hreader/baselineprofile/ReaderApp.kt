@@ -2,6 +2,7 @@ package com.hiosdra.hreader.baselineprofile
 
 import android.content.Intent
 import android.graphics.Point
+import android.net.wifi.WifiManager
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.BySelector
@@ -76,6 +77,19 @@ internal class ReaderApp(private val device: UiDevice) {
 
     fun setAirplaneMode(enabled: Boolean) {
         device.executeShellCommand("cmd connectivity airplane-mode ${if (enabled) "enable" else "disable"}")
+    }
+
+    fun whileOffline(block: () -> Unit) {
+        val context = InstrumentationRegistry.getInstrumentation().context
+        val wifiEnabled = context.getSystemService(WifiManager::class.java)?.isWifiEnabled == true
+        try {
+            if (wifiEnabled) device.executeShellCommand("svc wifi disable")
+            setAirplaneMode(true)
+            block()
+        } finally {
+            setAirplaneMode(false)
+            if (wifiEnabled) device.executeShellCommand("svc wifi enable")
+        }
     }
 
     fun setFontScale(scale: Float) {

@@ -339,6 +339,8 @@ Artikel synchronisieren, um Leistungswerte zu sehen.</string>
     <string name="settings_prepare_cache_failed">Lokaler Cache konnte nicht vorbereitet werden.</string>
     <plurals name="settings_connected"><item quantity="one">Verbunden. %1$d Abonnement gefunden.</item><item quantity="other">Verbunden. %1$d Abonnements gefunden.</item></plurals>
     <string name="settings_connect_failed">Verbindung zum Server fehlgeschlagen.</string>
+    <string name="settings_connect_failed_secure">Es konnte keine sichere Verbindung hergestellt werden. Der Server benötigt HTTPS mit einem Zertifikat einer öffentlichen Zertifizierungsstelle. Selbstsignierte und private Zertifikate werden nicht akzeptiert.</string>
+    <string name="server_url_requires_https">Diese Version von hReader verbindet sich nur über HTTPS. Richte HTTPS auf deinem Server ein und gib eine Adresse ein, die mit https:// beginnt.</string>
     <string name="settings_clear_articles_failed">Heruntergeladene Artikel konnten nicht gelöscht werden.</string>
     <string name="server_url">Server-URL</string>
     <string name="server_url_placeholder">https://rss.example.com</string>

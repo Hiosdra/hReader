@@ -35,10 +35,10 @@ class TtsModelPackageCatalogTest {
         assertTrue(TtsModelPackageCatalog.packageFor(TtsModel.SUPERTONIC)?.engineFiles is SherpaModelFiles.Supertonic)
         val kokoro = checkNotNull(TtsModelPackageCatalog.packageFor(TtsModel.KOKORO))
         assertTrue(kokoro.engineFiles is SherpaModelFiles.Kokoro)
-        assertEquals("kokoro-multi-lang-v1_0.tar.bz2", kokoro.archive?.name)
-        assertEquals(349_886_476L, kokoro.archive?.size)
+        assertEquals("kokoro-multi-lang-v1_0-2026-12-26.tar.bz2", kokoro.archive?.name)
+        assertEquals(349_894_751L, kokoro.archive?.size)
         assertEquals(
-            "60703707bc05ccd48d60e1eb723f38b07d6e474795a0b6a588d7220400e0f7a4",
+            "554078e536e7f426be00f3bda601307dbc26b3baa3607af962abe61fe167c25c",
             kokoro.archive?.sha256
         )
         val coqui = TtsModelPackageCatalog.packageFor(TtsModel.COQUI_PL_MAI_FEMALE)

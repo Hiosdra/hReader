@@ -53,6 +53,10 @@ internal val LICENSED_COMPONENTS = listOf(
         listOf(license("models/helpers/cppjieba/LICENSE"), origin("models/helpers/cppjieba/NOTICE.md"))
     ),
     LicensedComponent("LiteRT-LM", listOf(license("litert/LICENSE"), thirdParty("litert/THIRD_PARTY_NOTICE.txt"))),
+    LicensedComponent(
+        "LiteRT",
+        listOf(license("litert-runtime/LICENSE"), thirdParty("litert-runtime/THIRD_PARTY_NOTICE.txt"))
+    ),
     LicensedComponent("Google AI Edge RAG", listOf(license("localagents-rag/LICENSE"))),
     LicensedComponent("sherpa-onnx", listOf(license("sherpa-onnx/LICENSE"))),
     LicensedComponent(
@@ -62,5 +66,9 @@ internal val LICENSED_COMPONENTS = listOf(
             thirdParty("sherpa-onnx/onnxruntime/ThirdPartyNotices.txt")
         )
     ),
-    LicensedComponent("Protocol Buffers", listOf(license("protobuf/LICENSE")))
+    LicensedComponent("Protocol Buffers", listOf(license("protobuf/LICENSE"))),
+    LicensedComponent("Sentry", listOf(license("sentry/LICENSE"))),
+    LicensedComponent("Sentry Native", listOf(license("sentry/LICENSE-native"))),
+    LicensedComponent("Epitaph", listOf(license("epitaph/LICENSE"))),
+    LicensedComponent("jsoup", listOf(license("jsoup/LICENSE")))
 )

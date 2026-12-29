@@ -8,7 +8,7 @@ android {
     // Matches the app: the AndroidX releases it depends on refuse to be consumed by anything
     // compiled against an older API.
     compileSdk = 37
-    compileSdkMinor = 1
+    compileSdkMinor = 2
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
@@ -18,7 +18,7 @@ android {
     defaultConfig {
         // Macrobenchmark drives a real build, so it needs a device or emulator running API 29+.
         minSdk = 29
-        targetSdk = 36
+        targetSdk = 37
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 

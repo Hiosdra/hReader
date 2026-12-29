@@ -33,8 +33,10 @@ fun BackendServerFields(
     onSecretChange: (String) -> Unit,
     onTestConnection: () -> Unit,
     onApplySettings: (() -> Unit)? = null,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    isCleartextPermitted: (String) -> Boolean = ::isCleartextPermitted
 ) {
+    val isCleartextBlocked = isBlockedCleartextUrl(state.serverUrl, isCleartextPermitted)
     Column(
         modifier = modifier,
         verticalArrangement = Arrangement.spacedBy(12.dp)
@@ -55,6 +57,12 @@ fun BackendServerFields(
             onValueChange = onServerUrlChange,
             label = { Text(stringResource(R.string.server_url)) },
             placeholder = { Text(stringResource(R.string.server_url_placeholder)) },
+            supportingText = if (isCleartextBlocked) {
+                { Text(stringResource(R.string.server_url_requires_https)) }
+            } else {
+                null
+            },
+            isError = isCleartextBlocked,
             singleLine = true,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
             enabled = !state.isSwitchingBackend && !state.isApplying,
