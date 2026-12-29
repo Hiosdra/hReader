@@ -25,7 +25,6 @@ private const val FROM_ARTICLES = "FROM articles a"
 private const val SESSION_VISIBILITY_FILTER =
     "(:includeRead = 1 OR (a.status IS NULL OR a.status != :readStatus) " +
         "OR (a.readAt IS NOT NULL AND a.readAt >= :sessionStart))"
-private const val VISIBILITY_FILTER = "(:feedId IS NULL OR a.feedId = :feedId) AND $SESSION_VISIBILITY_FILTER"
 private const val FEED_VISIBILITY_FILTER = "a.feedId = :feedId AND $SESSION_VISIBILITY_FILTER"
 private const val LIST_ORDER = "ORDER BY a.publishedAt ASC, a.id ASC"
 private const val MATCHES_SEARCH =
@@ -33,11 +32,27 @@ private const val MATCHES_SEARCH =
         "UNION SELECT matchedArticles.rowid FROM articles matchedArticles " +
         "WHERE matchedArticles.feedId IN (SELECT matchedFeeds.id FROM feeds matchedFeeds " +
         "WHERE LOWER(matchedFeeds.title) LIKE :titleQuery))"
-private const val WINDOW_FILTER = "$VISIBILITY_FILTER AND (:ftsQuery IS NULL OR $MATCHES_SEARCH)"
+private const val WINDOW_SUMMARY_COLUMNS =
+    "COUNT(*) AS totalCount, " +
+        "COALESCE(SUM(CASE WHEN a.publishedAt < :publishedAt OR " +
+        "(a.publishedAt = :publishedAt AND a.id < :articleId) THEN 1 ELSE 0 END), 0) AS beforeCount, " +
+        "COALESCE(SUM(CASE WHEN a.id = :articleId THEN 1 ELSE 0 END), 0) AS visibleCount"
+private const val BEFORE_CURSOR =
+    "(a.publishedAt < :publishedAt OR (a.publishedAt = :publishedAt AND a.id < :articleId)) " +
+        "ORDER BY a.publishedAt DESC, a.id DESC LIMIT :limit"
+private const val AFTER_CURSOR =
+    "(a.publishedAt > :publishedAt OR (a.publishedAt = :publishedAt AND a.id > :articleId)) " +
+        "ORDER BY a.publishedAt ASC, a.id ASC LIMIT :limit"
 
 data class ArticleCountsRow(
     val unreadCount: Int,
     val readCount: Int
+)
+
+data class ArticleWindowSummary(
+    val totalCount: Int,
+    val beforeCount: Int,
+    val visibleCount: Int
 )
 
 @Dao
@@ -85,81 +100,153 @@ interface ArticleQueryDao {
         readStatus: ArticleStatus = ArticleStatus.READ
     ): PagingSource<Int, ArticleListItem>
 
-    @Query("SELECT COUNT(*) $FROM_ARTICLES WHERE $WINDOW_FILTER")
-    suspend fun countList(
-        feedId: Long?,
-        includeRead: Boolean,
-        sessionStart: Instant,
-        ftsQuery: String?,
-        titleQuery: String?,
-        readStatus: ArticleStatus = ArticleStatus.READ
-    ): Int
-
-    @Query(
-        "SELECT COUNT(*) $FROM_ARTICLES WHERE $WINDOW_FILTER " +
-            "AND (a.publishedAt < :publishedAt OR " +
-            "(a.publishedAt = :publishedAt AND a.id < :articleId))"
-    )
-    suspend fun countArticlesBefore(
+    @Query("SELECT $WINDOW_SUMMARY_COLUMNS $FROM_ARTICLES WHERE $SESSION_VISIBILITY_FILTER")
+    suspend fun summarizeAllArticlesWindow(
         articleId: String,
         publishedAt: Instant,
-        feedId: Long?,
         includeRead: Boolean,
         sessionStart: Instant,
-        ftsQuery: String?,
-        titleQuery: String?,
         readStatus: ArticleStatus = ArticleStatus.READ
-    ): Int
+    ): ArticleWindowSummary
+
+    @Query("SELECT $WINDOW_SUMMARY_COLUMNS $FROM_ARTICLES WHERE $FEED_VISIBILITY_FILTER")
+    suspend fun summarizeFeedArticlesWindow(
+        feedId: Long,
+        articleId: String,
+        publishedAt: Instant,
+        includeRead: Boolean,
+        sessionStart: Instant,
+        readStatus: ArticleStatus = ArticleStatus.READ
+    ): ArticleWindowSummary
 
     @Query(
-        "SELECT COUNT(*) $FROM_ARTICLES WHERE $WINDOW_FILTER " +
-            "AND a.id = :articleId"
+        "SELECT $WINDOW_SUMMARY_COLUMNS $FROM_ARTICLES " +
+            "WHERE $SESSION_VISIBILITY_FILTER AND $MATCHES_SEARCH"
     )
-    suspend fun countVisibleArticle(
+    suspend fun summarizeSearchWindowAcrossFeeds(
         articleId: String,
-        feedId: Long?,
+        publishedAt: Instant,
         includeRead: Boolean,
         sessionStart: Instant,
-        ftsQuery: String?,
-        titleQuery: String?,
+        ftsQuery: String,
+        titleQuery: String,
         readStatus: ArticleStatus = ArticleStatus.READ
-    ): Int
+    ): ArticleWindowSummary
+
+    @Query(
+        "SELECT $WINDOW_SUMMARY_COLUMNS $FROM_ARTICLES " +
+            "WHERE $FEED_VISIBILITY_FILTER AND $MATCHES_SEARCH"
+    )
+    suspend fun summarizeSearchWindowInFeed(
+        feedId: Long,
+        articleId: String,
+        publishedAt: Instant,
+        includeRead: Boolean,
+        sessionStart: Instant,
+        ftsQuery: String,
+        titleQuery: String,
+        readStatus: ArticleStatus = ArticleStatus.READ
+    ): ArticleWindowSummary
 
     @Query("SELECT publishedAt FROM articles WHERE id = :articleId")
     suspend fun getPublishedAt(articleId: String): Instant?
 
-    @Query(
-        "SELECT a.id $FROM_ARTICLES WHERE $WINDOW_FILTER " +
-            "AND (a.publishedAt < :publishedAt OR " +
-            "(a.publishedAt = :publishedAt AND a.id < :articleId)) " +
-            "ORDER BY a.publishedAt DESC, a.id DESC LIMIT :limit"
-    )
-    suspend fun getListWindowBefore(
+    @Query("SELECT a.id $FROM_ARTICLES WHERE $SESSION_VISIBILITY_FILTER AND $BEFORE_CURSOR")
+    suspend fun getAllArticlesBefore(
         articleId: String,
         publishedAt: Instant,
-        feedId: Long?,
         includeRead: Boolean,
         sessionStart: Instant,
-        ftsQuery: String?,
-        titleQuery: String?,
+        limit: Int,
+        readStatus: ArticleStatus = ArticleStatus.READ
+    ): List<String>
+
+    @Query("SELECT a.id $FROM_ARTICLES WHERE $FEED_VISIBILITY_FILTER AND $BEFORE_CURSOR")
+    suspend fun getFeedArticlesBefore(
+        feedId: Long,
+        articleId: String,
+        publishedAt: Instant,
+        includeRead: Boolean,
+        sessionStart: Instant,
         limit: Int,
         readStatus: ArticleStatus = ArticleStatus.READ
     ): List<String>
 
     @Query(
-        "SELECT a.id $FROM_ARTICLES WHERE $WINDOW_FILTER " +
-            "AND (a.publishedAt > :publishedAt OR " +
-            "(a.publishedAt = :publishedAt AND a.id > :articleId)) " +
-            "ORDER BY a.publishedAt ASC, a.id ASC LIMIT :limit"
+        "SELECT a.id $FROM_ARTICLES WHERE $SESSION_VISIBILITY_FILTER AND $MATCHES_SEARCH AND $BEFORE_CURSOR"
     )
-    suspend fun getListWindowAfter(
+    suspend fun getSearchArticlesBeforeAcrossFeeds(
         articleId: String,
         publishedAt: Instant,
-        feedId: Long?,
         includeRead: Boolean,
         sessionStart: Instant,
-        ftsQuery: String?,
-        titleQuery: String?,
+        ftsQuery: String,
+        titleQuery: String,
+        limit: Int,
+        readStatus: ArticleStatus = ArticleStatus.READ
+    ): List<String>
+
+    @Query(
+        "SELECT a.id $FROM_ARTICLES WHERE $FEED_VISIBILITY_FILTER AND $MATCHES_SEARCH AND $BEFORE_CURSOR"
+    )
+    suspend fun getSearchArticlesBeforeInFeed(
+        feedId: Long,
+        articleId: String,
+        publishedAt: Instant,
+        includeRead: Boolean,
+        sessionStart: Instant,
+        ftsQuery: String,
+        titleQuery: String,
+        limit: Int,
+        readStatus: ArticleStatus = ArticleStatus.READ
+    ): List<String>
+
+    @Query("SELECT a.id $FROM_ARTICLES WHERE $SESSION_VISIBILITY_FILTER AND $AFTER_CURSOR")
+    suspend fun getAllArticlesAfter(
+        articleId: String,
+        publishedAt: Instant,
+        includeRead: Boolean,
+        sessionStart: Instant,
+        limit: Int,
+        readStatus: ArticleStatus = ArticleStatus.READ
+    ): List<String>
+
+    @Query("SELECT a.id $FROM_ARTICLES WHERE $FEED_VISIBILITY_FILTER AND $AFTER_CURSOR")
+    suspend fun getFeedArticlesAfter(
+        feedId: Long,
+        articleId: String,
+        publishedAt: Instant,
+        includeRead: Boolean,
+        sessionStart: Instant,
+        limit: Int,
+        readStatus: ArticleStatus = ArticleStatus.READ
+    ): List<String>
+
+    @Query(
+        "SELECT a.id $FROM_ARTICLES WHERE $SESSION_VISIBILITY_FILTER AND $MATCHES_SEARCH AND $AFTER_CURSOR"
+    )
+    suspend fun getSearchArticlesAfterAcrossFeeds(
+        articleId: String,
+        publishedAt: Instant,
+        includeRead: Boolean,
+        sessionStart: Instant,
+        ftsQuery: String,
+        titleQuery: String,
+        limit: Int,
+        readStatus: ArticleStatus = ArticleStatus.READ
+    ): List<String>
+
+    @Query(
+        "SELECT a.id $FROM_ARTICLES WHERE $FEED_VISIBILITY_FILTER AND $MATCHES_SEARCH AND $AFTER_CURSOR"
+    )
+    suspend fun getSearchArticlesAfterInFeed(
+        feedId: Long,
+        articleId: String,
+        publishedAt: Instant,
+        includeRead: Boolean,
+        sessionStart: Instant,
+        ftsQuery: String,
+        titleQuery: String,
         limit: Int,
         readStatus: ArticleStatus = ArticleStatus.READ
     ): List<String>

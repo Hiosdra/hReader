@@ -10,11 +10,11 @@ import java.time.Instant
 @Entity(
     tableName = "articles",
     indices = [
-        Index("feedId"),
         Index("status"),
-        Index("publishedAt"),
         Index("pendingSync"),
-        Index(value = ["feedId", "publishedAt", "id"]),
+        Index(value = ["feedId", "status"]),
+        Index(value = ["publishedAt", "id", "status", "readAt"]),
+        Index(value = ["feedId", "publishedAt", "id", "status", "readAt"]),
         Index(value = ["status", "publishedAt", "id"])
     ]
 )

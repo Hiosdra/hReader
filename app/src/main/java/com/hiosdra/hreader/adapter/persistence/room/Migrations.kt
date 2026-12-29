@@ -383,6 +383,26 @@ val MIGRATION_30_31 = object : Migration(30, 31) {
     }
 }
 
+val MIGRATION_31_32 = object : Migration(31, 32) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("DROP INDEX IF EXISTS `index_articles_feedId`")
+        db.execSQL("DROP INDEX IF EXISTS `index_articles_publishedAt`")
+        db.execSQL("DROP INDEX IF EXISTS `index_articles_feedId_publishedAt_id`")
+        db.execSQL(
+            "CREATE INDEX IF NOT EXISTS `index_articles_feedId_status` " +
+                "ON `articles` (`feedId`, `status`)"
+        )
+        db.execSQL(
+            "CREATE INDEX IF NOT EXISTS `index_articles_publishedAt_id_status_readAt` " +
+                "ON `articles` (`publishedAt`, `id`, `status`, `readAt`)"
+        )
+        db.execSQL(
+            "CREATE INDEX IF NOT EXISTS `index_articles_feedId_publishedAt_id_status_readAt` " +
+                "ON `articles` (`feedId`, `publishedAt`, `id`, `status`, `readAt`)"
+        )
+    }
+}
+
 private fun migrateSyncTables(db: SupportSQLiteDatabase) {
     db.execSQL("DROP TABLE IF EXISTS full_sync_seen")
     db.execSQL("CREATE TABLE IF NOT EXISTS sync_run (slot INTEGER NOT NULL PRIMARY KEY, runId TEXT NOT NULL)")
@@ -415,7 +435,8 @@ val APP_MIGRATIONS = arrayOf(
     MIGRATION_27_28,
     MIGRATION_28_29,
     MIGRATION_29_30,
-    MIGRATION_30_31
+    MIGRATION_30_31,
+    MIGRATION_31_32
 )
 
 private const val ENCLOSURE_RECORD_SEPARATOR = "\u001e"

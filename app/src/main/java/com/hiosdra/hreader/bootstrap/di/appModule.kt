@@ -201,6 +201,7 @@ val appModule = module {
                 AppDatabase::class.java,
                 "hreader-db"
             ).addMigrations(*APP_MIGRATIONS)
+            .addCallback(AppDatabase.ftsTriggerCallback)
             .fallbackToDestructiveMigration(false)
             .build()
     }
