@@ -116,11 +116,14 @@ private fun textBlocks(document: Document): List<Element> {
     return blocks
 }
 
+private val SHA256_DIGEST = ThreadLocal.withInitial { MessageDigest.getInstance("SHA-256") }
+
 private fun blockFingerprint(block: Element): String? {
     val text = normalizedBlockText(block)
     if (text.isEmpty()) return null
-    val digest = MessageDigest.getInstance("SHA-256").digest(text.toByteArray())
-    return digest.toHexString(0, FINGERPRINT_HEX_LENGTH / 2)
+    val digest = checkNotNull(SHA256_DIGEST.get())
+    digest.reset()
+    return digest.digest(text.toByteArray()).toHexString(0, FINGERPRINT_HEX_LENGTH / 2)
 }
 
 private fun normalizedBlockText(block: Element): String =

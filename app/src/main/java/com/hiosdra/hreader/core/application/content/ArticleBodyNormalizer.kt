@@ -13,13 +13,15 @@ internal fun removeDuplicateArticleTitle(html: String, title: String): String {
     return document.body().html()
 }
 
+private val NORMALIZER_WHITESPACE = Regex("\\s+")
+
 internal fun removeDuplicateArticleTitle(document: Document, title: String): Boolean {
     if (title.isBlank()) return false
 
-    val expectedTitle = normalizedArticleText(title)
+    val expectedTitle = normalizedTitleText(title)
     val heading = document.body()
         .select("h1, h2, h3")
-        .firstOrNull { normalizedArticleText(it.text()) == expectedTitle }
+        .firstOrNull { normalizedPlainText(it.text()) == expectedTitle }
         ?: return false
 
     val semanticHeader = heading.parents().firstOrNull { it.tagName() == "header" }
@@ -66,9 +68,17 @@ private fun isArticleMetadata(element: Element): Boolean {
         element.children().all(::isArticleMetadata)
 }
 
-private fun normalizedArticleText(value: String): String =
-    Jsoup.parse(value).text()
-        .replace(Regex("\\s+"), " ")
+private fun normalizedTitleText(value: String): String {
+    val plain = if (value.indexOf('<') >= 0 || value.indexOf('&') >= 0) {
+        Jsoup.parse(value).text()
+    } else {
+        value
+    }
+    return normalizedPlainText(plain)
+}
+
+private fun normalizedPlainText(value: String): String =
+    value.replace(NORMALIZER_WHITESPACE, " ")
         .trim()
         .trimEnd('.', '…')
         .lowercase(Locale.ROOT)

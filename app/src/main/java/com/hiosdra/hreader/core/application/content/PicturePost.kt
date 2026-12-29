@@ -23,7 +23,25 @@ fun picturePostOrNull(feedHtml: String?): String? {
     return if (captionsAdded) document.body().html() else feedHtml
 }
 
+internal fun couldBeMostlyPageNavigation(pageHtml: String): Boolean {
+    var count = 0
+    var index = 0
+    val length = pageHtml.length
+    while (index + 2 < length) {
+        if (pageHtml[index] == '<' && (pageHtml[index + 1] == 'a' || pageHtml[index + 1] == 'A')) {
+            val next = pageHtml[index + 2]
+            if (next.isWhitespace() || next == '>' || next == '/') {
+                count++
+                if (count >= MIN_PAGE_LINKS) return true
+            }
+        }
+        index++
+    }
+    return false
+}
+
 fun isMostlyPageNavigation(pageHtml: String): Boolean {
+    if (!couldBeMostlyPageNavigation(pageHtml)) return false
     val body = Jsoup.parseBodyFragment(pageHtml).body()
     val links = body.select("a[href]")
     val textLength = body.text().length

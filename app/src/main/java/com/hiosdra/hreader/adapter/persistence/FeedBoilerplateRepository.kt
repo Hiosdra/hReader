@@ -18,10 +18,12 @@ private const val PREVIEW_ID_CHUNK = 16
 
 internal interface FeedBoilerplateSource {
     suspend fun forFeed(feedId: Long): FeedBoilerplate
+    fun cachedForFeed(feedId: Long): FeedBoilerplate? = null
     suspend fun relearn(articleIdsByFeed: Map<Long, List<String>>)
 
     object None : FeedBoilerplateSource {
         override suspend fun forFeed(feedId: Long): FeedBoilerplate = FeedBoilerplate.NONE
+        override fun cachedForFeed(feedId: Long): FeedBoilerplate = FeedBoilerplate.NONE
         override suspend fun relearn(articleIdsByFeed: Map<Long, List<String>>) = Unit
     }
 }
@@ -33,11 +35,13 @@ internal class FeedBoilerplateRepository(
     private val learned = ConcurrentHashMap<Long, LearnedBoilerplate>()
     private val previewsBuiltWith = ConcurrentHashMap<Long, FeedBoilerplate>()
 
+    override fun cachedForFeed(feedId: Long): FeedBoilerplate? {
+        val cached = learned[feedId] ?: return null
+        return cached.boilerplate.takeIf { cached.learnedAt.plus(LEARNED_BOILERPLATE_LIFETIME).isAfter(now()) }
+    }
+
     override suspend fun forFeed(feedId: Long): FeedBoilerplate {
-        val cached = learned[feedId]
-        if (cached != null && cached.learnedAt.plus(LEARNED_BOILERPLATE_LIFETIME).isAfter(now())) {
-            return cached.boilerplate
-        }
+        cachedForFeed(feedId)?.let { return it }
         return learn(feedId).boilerplate
     }
 

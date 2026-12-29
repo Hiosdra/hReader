@@ -23,4 +23,11 @@ class ReadingTimeTest {
         assertNull(credibleFeedMinutes(null))
         assertEquals(5, credibleFeedMinutes(5))
     }
+
+    @Test
+    fun `ignores scripts styles comments and separates block words`() {
+        assertNull(readingMinutes("<script>const x = 'hello world';</script><style>body{color:red}</style><!-- comment -->"))
+        assertEquals(2, readingMinutes((1..300).joinToString("") { "<p>word</p>" }))
+        assertEquals(1, readingMinutes("<p>It&rsquo;s fast &amp; reliable.</p>"))
+    }
 }

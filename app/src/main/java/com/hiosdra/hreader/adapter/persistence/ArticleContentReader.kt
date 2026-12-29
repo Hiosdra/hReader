@@ -5,6 +5,7 @@ import com.hiosdra.hreader.adapter.persistence.room.dao.ArticleContentDao
 import com.hiosdra.hreader.adapter.persistence.room.dao.ArticleRecordDao
 import com.hiosdra.hreader.adapter.persistence.room.entity.ArticleContent
 import com.hiosdra.hreader.core.application.content.articlePreviewHtml
+import com.hiosdra.hreader.core.application.content.couldBeMostlyPageNavigation
 import com.hiosdra.hreader.core.application.content.isMostlyPageNavigation
 import com.hiosdra.hreader.core.application.content.picturePostOrNull
 import com.hiosdra.hreader.core.application.port.out.FeedBackend
@@ -104,6 +105,7 @@ internal class ArticleContentReader(
     }
 
     private suspend fun picturePostInsteadOf(entryId: Long, page: String): String? {
+        if (!couldBeMostlyPageNavigation(page)) return null
         val feedContent = articleRecordDao.getArticlesImmediate(listOf(entryId.toString())).firstOrNull()?.content
         return withContext(Dispatchers.Default) {
             picturePostOrNull(feedContent)?.takeIf { isMostlyPageNavigation(page) }

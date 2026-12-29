@@ -50,6 +50,8 @@ class ArticlePreviewTest {
         assertFalse(hasReadableArticleText("<p> </p><img src=\"only-an-image.png\">"))
         assertFalse(hasReadableArticleText("<nav>Menu</nav><footer>Footer</footer>"))
         assertFalse(hasReadableArticleText("&nbsp;"))
+        assertFalse(hasReadableArticleText("<!-- hidden --><figure><figcaption>Only caption</figcaption></figure>"))
+        assertTrue(hasReadableArticleText("<nav>Menu</nav><p>Visible &amp; readable</p>"))
     }
 
     @Test

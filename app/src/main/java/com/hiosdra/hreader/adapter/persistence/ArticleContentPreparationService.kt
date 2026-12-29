@@ -30,6 +30,12 @@ internal object ArticleContentImageManifest {
         .ifEmpty { EMPTY_IMAGE_MANIFEST }
 }
 
+private val PREPARED_CLEANUP_MARKERS = arrayOf(
+    "<h1", "<h2", "<h3",
+    "<base", "<script", "<iframe", "<frame", "<object", "<embed", "<video", "<audio", "<form",
+    "<button", "<input", "<select", "<textarea", "<svg", "<ins"
+)
+
 internal class ArticleContentPreparationService(
     private val embeddedMediaLabel: () -> String,
     private val articleRecordDao: ArticleRecordDao,
@@ -66,7 +72,11 @@ internal class ArticleContentPreparationService(
         }
 
         val article = articleRecordDao.getArticlesImmediate(listOf(entryId.toString())).firstOrNull()
-        val feedBoilerplate = article?.let { boilerplate.forFeed(it.feedId) } ?: FeedBoilerplate.NONE
+        val feedBoilerplate = article?.let { boilerplate.cachedForFeed(it.feedId) } ?: FeedBoilerplate.NONE
+        if (feedBoilerplate.isEmpty && !mightNeedPreparedNormalization(stored.content)) {
+            return PreparedArticle(stored.content, storedImageUrls, stored.leadImageUrl)
+        }
+
         val normalizedContent = withContext(Dispatchers.Default) {
             ArticleHtmlTransformer.transform(
                 html = stored.content,
@@ -77,5 +87,12 @@ internal class ArticleContentPreparationService(
             )
         }
         return PreparedArticle(normalizedContent, storedImageUrls, stored.leadImageUrl)
+    }
+
+    private fun mightNeedPreparedNormalization(html: String): Boolean {
+        for (marker in PREPARED_CLEANUP_MARKERS) {
+            if (html.contains(marker, ignoreCase = true)) return true
+        }
+        return false
     }
 }
