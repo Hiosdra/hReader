@@ -18,6 +18,7 @@ import com.hiosdra.hreader.core.application.port.out.SpokenSection
 import com.hiosdra.hreader.core.application.util.runCatchingCancellable
 import com.hiosdra.hreader.core.application.port.out.TtsPreferences
 import com.hiosdra.hreader.core.application.port.out.TtsModelGateway
+import com.hiosdra.hreader.core.application.port.out.TtsSynthesis
 import com.hiosdra.hreader.core.application.tts.TtsModel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
@@ -224,6 +225,7 @@ class ArticleTtsController internal constructor(
                 paragraph
             ) ?: _state.value.currentChunk,
             paragraphIndex = paragraph,
+            synthesis = null,
             error = null
         )
         paragraphClock.restart(paused)
@@ -258,7 +260,7 @@ class ArticleTtsController internal constructor(
         fromParagraph: Int
     ): PlaybackSession? {
         val model = playbackSession.parts[part].model
-        _state.value = _state.value.copy(model = model)
+        _state.value = _state.value.copy(model = model, synthesis = null)
         val failure = runCatchingCancellable {
             if (model == TtsModel.ANDROID) speakWithAndroid(playbackSession, part, fromParagraph)
             else speakWithNeuralTts(playbackSession, part, fromParagraph)
@@ -273,6 +275,7 @@ class ArticleTtsController internal constructor(
         session = fallbackSession
         _state.value = _state.value.copy(
             model = TtsModel.ANDROID,
+            synthesis = null,
             isPreparing = true,
             error = neuralFallbackMessage(model, failure)
         )
@@ -292,7 +295,7 @@ class ArticleTtsController internal constructor(
         androidTts = null
     }
 
-    private fun markChunkStarted(chunks: List<TtsChunk>, index: Int) {
+    private fun markChunkStarted(chunks: List<TtsChunk>, index: Int, synthesis: TtsSynthesis? = null) {
         val paragraph = chunks[index].paragraphIndex
         if (index == 0 || chunks[index - 1].paragraphIndex != paragraph) {
             paragraphClock.restart(_state.value.isPaused)
@@ -302,6 +305,7 @@ class ArticleTtsController internal constructor(
             isPlaying = !_state.value.isPaused,
             currentChunk = index,
             totalChunks = chunks.size,
+            synthesis = synthesis,
             paragraphIndex = paragraph
         )
     }
@@ -368,6 +372,7 @@ class ArticleTtsController internal constructor(
             isPreparing = false,
             isPlaying = false,
             isPaused = false,
+            synthesis = null,
             error = message
         )
         playbackService.stop()
@@ -396,14 +401,17 @@ class ArticleTtsController internal constructor(
         coroutineScope {
             val generated = Channel<GeneratedSegment>(PREFETCH_SEGMENTS)
             launch(Dispatchers.Default) {
+                val meter = TtsSynthesisMeter()
                 TtsSpeechSegmenter.segments(chunks, startIndex, endIndex).forEach { segment ->
                     ensureActive()
-                    val audio = neuralTts.generate(
-                        model, segment.text, speed, chunks[segment.chunkIndex].language, settings
-                    )
+                    val language = chunks[segment.chunkIndex].language
+                    val start = SystemClock.elapsedRealtimeNanos()
+                    val audio = neuralTts.generate(model, segment.text, speed, language, settings)
+                    val elapsed = SystemClock.elapsedRealtimeNanos() - start
                     generated.send(
                         GeneratedSegment(
                             chunkIndex = segment.chunkIndex,
+                            synthesis = meter.record(audio.backend, segment.text, language, elapsed),
                             audio = audio.withTrailingSilence(segment.trailingSilenceMillis)
                         )
                     )
@@ -414,23 +422,41 @@ class ArticleTtsController internal constructor(
         }
     }
 
-    private class GeneratedSegment(val chunkIndex: Int, val audio: TtsAudio)
+    private class GeneratedSegment(val chunkIndex: Int, val synthesis: TtsSynthesis, val audio: TtsAudio)
 
-    private suspend fun streamSegments(chunks: List<TtsChunk>, generated: ReceiveChannel<GeneratedSegment>) {
+    private suspend fun streamSegments(chunks: List<TtsChunk>, generated: ReceiveChannel<GeneratedSegment>) = coroutineScope {
         var stream: NeuralAudioStream? = null
+        var preparationJob: Job? = null
         try {
             var currentChunk = -1
             for (segment in generated) {
-                val output = stream ?: openAudioStream(chunks, segment.audio.sampleRate).also { stream = it }
+                val output = stream ?: openAudioStream(segment.audio.sampleRate).also { stream = it }
                 check(segment.audio.sampleRate == output.sampleRate) { "Sample rate changed during playback" }
-                if (segment.chunkIndex != currentChunk) {
-                    currentChunk = segment.chunkIndex
-                    output.markChunkStart(segment.chunkIndex)
+                val index = segment.chunkIndex
+                val synthesis = segment.synthesis
+                val preparation = segment.audio.npuPreparation
+                output.markSegmentStart {
+                    preparationJob?.cancel()
+                    val pending = preparation?.takeUnless { it.isCompleted }
+                    val shown = if (pending == null) synthesis else synthesis.copy(isPreparingNpu = true)
+                    if (index != currentChunk) {
+                        currentChunk = index
+                        markChunkStarted(chunks, index, shown)
+                    } else {
+                        _state.value = _state.value.copy(synthesis = shown)
+                    }
+                    if (pending != null) {
+                        preparationJob = launch {
+                            pending.await()
+                            _state.value = _state.value.copy(synthesis = synthesis)
+                        }
+                    }
                 }
                 output.write(segment.audio.samples)
             }
             stream?.drain()
         } finally {
+            preparationJob?.cancel()
             stream?.let { output ->
                 if (audioTrack === output.track) audioTrack = null
                 output.close()
@@ -445,7 +471,7 @@ class ArticleTtsController internal constructor(
         _state.value = ArticleTtsState()
     }
 
-    private fun openAudioStream(chunks: List<TtsChunk>, sampleRate: Int): NeuralAudioStream {
+    private fun openAudioStream(sampleRate: Int): NeuralAudioStream {
         val minBuffer = AudioTrack.getMinBufferSize(
             sampleRate,
             AudioFormat.CHANNEL_OUT_MONO,
@@ -468,8 +494,7 @@ class ArticleTtsController internal constructor(
         return NeuralAudioStream(
             track = track,
             sampleRate = sampleRate,
-            awaitResumed = { resumeSignal.await() },
-            onChunkStarted = { markChunkStarted(chunks, it) }
+            awaitResumed = { resumeSignal.await() }
         )
     }
 

@@ -19,6 +19,11 @@
     <string name="tts_preparing_voice">%1$s hazırlanıyor</string>
     <string name="tts_paused">Duraklatıldı</string>
     <string name="tts_chunk_progress">%2$d parçanın %1$d. parçası</string>
+    <string name="tts_cpu_preparing_npu">CPU · NPU hazırlanıyor</string>
+    <plurals name="tts_synthesis_rate">
+        <item quantity="one">Ses sentezi · %1$,d kelime/dk</item>
+        <item quantity="other">Ses sentezi · %1$,d kelime/dk</item>
+    </plurals>
     <string name="tts_resume">Sürdür</string>
     <string name="tts_pause">Duraklat</string>
     <string name="tts_previous_paragraph">Önceki paragraf</string>

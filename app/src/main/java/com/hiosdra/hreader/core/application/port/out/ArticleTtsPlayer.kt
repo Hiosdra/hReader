@@ -3,6 +3,14 @@ package com.hiosdra.hreader.core.application.port.out
 import com.hiosdra.hreader.core.application.tts.TtsModel
 import kotlinx.coroutines.flow.StateFlow
 
+enum class TtsSynthesisBackend { CPU, NPU }
+
+data class TtsSynthesis(
+    val backend: TtsSynthesisBackend,
+    val wordsPerMinute: Int?,
+    val isPreparingNpu: Boolean = false
+)
+
 data class ArticleTtsState(
     val articleId: Long? = null,
     val title: String = "",
@@ -14,7 +22,8 @@ data class ArticleTtsState(
     val totalChunks: Int = 0,
     val paragraphIndex: Int = 0,
     val paragraphCount: Int = 0,
-    val error: String? = null
+    val error: String? = null,
+    val synthesis: TtsSynthesis? = null
 ) {
     val progress: Float
         get() = if (totalChunks == 0) 0f else currentChunk.toFloat() / totalChunks

@@ -1,6 +1,7 @@
 import argparse
 import difflib
 import hashlib
+import re
 import sys
 from pathlib import Path
 from zipfile import BadZipFile, ZipFile
@@ -19,6 +20,17 @@ TRACKED_FILES = (
     ROOT / "app/src/main/assets/tts/NOTICE",
 )
 LICENSE_ASSETS = ROOT / "app/src/main/assets/licenses"
+NPU_RECIPES = ROOT / "app/src/main/assets/npu"
+HTP_VERSIONS = (68, 69, 73, 75, 79, 81, 85)
+
+
+def release_assets() -> list[Path]:
+    licenses = [path for path in LICENSE_ASSETS.rglob("*") if path.is_file()]
+    recipes = list(NPU_RECIPES.glob("*.recipe"))
+    probe = NPU_RECIPES / "htp.probe"
+    if not licenses or not recipes or not probe.is_file():
+        raise ValueError("Missing license files, speech graph recipes or HTP probe")
+    return licenses + recipes + [probe]
 
 
 def sha256(path: Path) -> str:
@@ -45,7 +57,7 @@ def expected_snapshot() -> str:
         raise ValueError("Release dependency report is empty")
 
     files = [path for path in TRACKED_FILES if path.is_file()]
-    files.extend(sorted(path for path in LICENSE_ASSETS.rglob("*") if path.is_file()))
+    files.extend(release_assets())
     missing = [path.relative_to(ROOT) for path in TRACKED_FILES if not path.is_file()]
     if missing:
         raise ValueError("Tracked release notice inputs are missing: " + ", ".join(map(str, missing)))
@@ -65,17 +77,41 @@ def expected_snapshot() -> str:
     return "\n".join(lines) + "\n"
 
 
+def verify_speech_runtime(bundle: ZipFile) -> None:
+    directory = "base/lib/arm64-v8a/"
+    linked = ("libonnxruntime.so", "libonnxruntime4j_jni.so", "libsherpa-onnx-jni.so")
+    accelerator = (
+        "libonnxruntime_providers_qnn.so", "libQnnHtp.so", "libQnnSystem.so",
+        "libQnnHtpPrepare.so",
+    )
+    names = bundle.namelist()
+    drivers = sorted(name for name in names if re.search(r"/libQnnHtpV\d+(Stub|Skel)\.so$", name))
+    expected = sorted(
+        f"{directory}libQnnHtpV{version}{kind}.so"
+        for version in HTP_VERSIONS for kind in ("Stub", "Skel")
+    )
+    if drivers != expected:
+        raise ValueError("Unexpected QNN HTP drivers:\n" + "\n".join(difflib.ndiff(expected, drivers)))
+    for library in linked + accelerator:
+        if names.count(directory + library) != 1:
+            raise ValueError(f"Expected one arm64 copy of {library}")
+    versions = {
+        library: re.findall(rb"\x00VERS_([0-9.]+)\x00", bundle.read(directory + library))
+        for library in linked
+    }
+    if not versions[linked[0]] or any(v != versions[linked[0]] for v in versions.values()):
+        raise ValueError(f"Incompatible ONNX Runtime native interfaces: {versions}")
+
+
 def verify_aab(aab: Path) -> None:
     source_assets = {
         path.relative_to(ROOT / "app/src/main/assets").as_posix(): path
-        for path in LICENSE_ASSETS.rglob("*")
-        if path.is_file()
+        for path in release_assets()
     }
-    if not source_assets:
-        raise ValueError(f"No source license assets found under {LICENSE_ASSETS}")
 
     try:
         with ZipFile(aab) as bundle:
+            verify_speech_runtime(bundle)
             bundle_assets = set(bundle.namelist())
             missing = sorted(
                 relative_path
@@ -93,10 +129,10 @@ def verify_aab(aab: Path) -> None:
         raise ValueError(f"Could not read App Bundle {aab}: {error}") from error
 
     if missing:
-        raise ValueError("License assets missing from App Bundle: " + ", ".join(missing))
+        raise ValueError("Release assets missing from App Bundle: " + ", ".join(missing))
     if changed:
-        raise ValueError("License assets differ from the source files: " + ", ".join(changed))
-    print(f"Verified {len(source_assets)} license assets in {aab.name} (SHA-256 {sha256(aab)})")
+        raise ValueError("Release assets differ from the source files: " + ", ".join(changed))
+    print(f"Verified {len(source_assets)} release assets in {aab.name} (SHA-256 {sha256(aab)})")
 
 
 def main() -> int:
