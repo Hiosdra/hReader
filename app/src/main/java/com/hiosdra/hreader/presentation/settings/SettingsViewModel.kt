@@ -397,7 +397,7 @@ class SettingsViewModel(
                         args = listOf(subscriptionCount)
                     )
                 } else {
-                    UiText.Resource(R.string.settings_connect_failed)
+                    connectionFailureMessage(result.exceptionOrNull())
                 }
             )
         }

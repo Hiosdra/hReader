@@ -327,6 +327,8 @@
     <string name="settings_prepare_cache_failed">Impossibile preparare la cache locale.</string>
     <plurals name="settings_connected"><item quantity="one">Connesso. Trovato %1$d abbonamento.</item><item quantity="many">Connesso. Trovati %1$d abbonamenti.</item><item quantity="other">Connesso. Trovati %1$d abbonamenti.</item></plurals>
     <string name="settings_connect_failed">Impossibile connettersi al server.</string>
+    <string name="settings_connect_failed_secure">Impossibile stabilire una connessione sicura. Il server deve usare HTTPS con un certificato di un’autorità pubblica. I certificati autofirmati e privati non sono accettati.</string>
+    <string name="server_url_requires_https">Questa versione di hReader si connette solo tramite HTTPS. Configura HTTPS sul server e inserisci un indirizzo che inizi con https://.</string>
     <string name="settings_clear_articles_failed">Impossibile cancellare gli articoli scaricati.</string>
     <string name="server_url">URL server</string>
     <string name="server_url_placeholder">https://rss.example.com</string>
