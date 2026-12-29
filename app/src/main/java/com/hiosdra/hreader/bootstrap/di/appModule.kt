@@ -254,7 +254,8 @@ val appModule = module {
             imageStore = get(),
             credibilityStore = get(),
             boilerplate = get(),
-            curation = get()
+            curation = get(),
+            backgroundScope = get(named("applicationScope"))
         )
     }
     single { PendingArticleStatusUploader(api = get(), backendIdentity = get(), pendingChanges = get()) }

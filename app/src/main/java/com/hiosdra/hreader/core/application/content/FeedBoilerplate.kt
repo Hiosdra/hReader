@@ -80,21 +80,40 @@ fun stripFeedBoilerplate(document: Document, boilerplate: FeedBoilerplate): Bool
 }
 
 internal fun stripPreviewClutter(document: Document, boilerplate: FeedBoilerplate) {
-    val blocks = textBlocks(document).filter { blockFingerprint(it) != null }
-    val clutter = blocks.filterTo(mutableListOf()) {
-        blockFingerprint(it) in boilerplate.fingerprints || CREDIT_LINE.matches(normalizedBlockText(it))
+    val hasFingerprints = !boilerplate.isEmpty
+    val blocks = textBlocks(document).mapNotNull { block ->
+        val text = normalizedBlockText(block)
+        if (text.isEmpty()) {
+            null
+        } else {
+            PreviewBlock(
+                element = block,
+                text = text,
+                fingerprint = if (hasFingerprints) sha256Prefix(text) else null
+            )
+        }
+    }
+    if (blocks.isEmpty()) return
+    val clutter = blocks.filterTo(mutableListOf()) { block ->
+        (block.fingerprint != null && block.fingerprint in boilerplate.fingerprints) ||
+            CREDIT_LINE.matches(block.text)
     }
     if (clutter.size == blocks.size) return
     val first = blocks.first()
-    val learnedFollows = blocks.getOrNull(1)?.let(::blockFingerprint) in boilerplate.fingerprints
-    if (learnedFollows && first !in clutter && first.isByline()) clutter.add(first)
-    if (clutter.size < blocks.size) clutter.forEach(Element::remove)
+    val learnedFollows = hasFingerprints && blocks.getOrNull(1)?.fingerprint in boilerplate.fingerprints
+    if (learnedFollows && first !in clutter && first.element.isByline(first.text)) clutter.add(first)
+    if (clutter.size < blocks.size) clutter.forEach { it.element.remove() }
 }
 
-private fun Element.isByline(): Boolean {
+private data class PreviewBlock(
+    val element: Element,
+    val text: String,
+    val fingerprint: String?
+)
+
+private fun Element.isByline(normalizedText: String): Boolean {
     if (normalName() in HEADING_TAGS) return false
-    val text = normalizedBlockText(this)
-    return text.split(' ').size <= BYLINE_MAX_WORDS && text.last().isLetterOrDigit()
+    return normalizedText.split(' ').size <= BYLINE_MAX_WORDS && normalizedText.last().isLetterOrDigit()
 }
 
 private fun textBlocks(document: Document): List<Element> {
@@ -121,6 +140,10 @@ private val SHA256_DIGEST = ThreadLocal.withInitial { MessageDigest.getInstance(
 private fun blockFingerprint(block: Element): String? {
     val text = normalizedBlockText(block)
     if (text.isEmpty()) return null
+    return sha256Prefix(text)
+}
+
+private fun sha256Prefix(text: String): String {
     val digest = checkNotNull(SHA256_DIGEST.get())
     digest.reset()
     return digest.digest(text.toByteArray()).toHexString(0, FINGERPRINT_HEX_LENGTH / 2)

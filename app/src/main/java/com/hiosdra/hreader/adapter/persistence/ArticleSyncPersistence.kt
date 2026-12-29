@@ -11,18 +11,27 @@ import com.hiosdra.hreader.adapter.persistence.room.entity.ArticleEntity
 import com.hiosdra.hreader.adapter.persistence.room.entity.FeedEntity
 import com.hiosdra.hreader.adapter.persistence.room.entity.StagedArticle
 import com.hiosdra.hreader.adapter.persistence.room.entity.SyncRun
+import com.hiosdra.hreader.core.application.content.FeedBoilerplate
+import com.hiosdra.hreader.core.application.curation.mutes
 import com.hiosdra.hreader.core.application.exception.IncompleteSyncException
 import com.hiosdra.hreader.core.application.exception.StaleSyncSessionException
 import com.hiosdra.hreader.core.application.observability.ArticleSyncStats
 import com.hiosdra.hreader.core.application.port.out.ArticleImageStore
-import com.hiosdra.hreader.core.application.curation.mutes
 import com.hiosdra.hreader.core.application.port.out.CredibilityStore
 import com.hiosdra.hreader.core.application.port.out.CurationStore
 import com.hiosdra.hreader.core.domain.model.ArticleStatus
 import com.hiosdra.hreader.core.domain.model.Entry
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.launch
 
-private const val RECONCILE_BATCH_SIZE = 32
+private const val RECONCILE_BATCH_SIZE = 200
+private const val PARALLEL_MAP_THRESHOLD = 32
+private const val PARALLEL_MAP_CHUNK = 25
 private const val DELETE_CHUNK = 500
 private const val TAG = "ArticleSyncPersistence"
 
@@ -35,7 +44,8 @@ internal class ArticleSyncPersistence(
     private val imageStore: ArticleImageStore,
     private val credibilityStore: CredibilityStore,
     private val boilerplate: FeedBoilerplateSource,
-    private val curation: CurationStore
+    private val curation: CurationStore,
+    private val backgroundScope: CoroutineScope? = null
 ) {
     suspend fun startRun(runId: String) = db.withTransaction {
         stagingDao.clearArticles()
@@ -50,18 +60,38 @@ internal class ArticleSyncPersistence(
 
     suspend fun stagePage(entries: List<Entry>, runId: String): ArticleSyncStats {
         val mutedIds = mutedArticleIds(entries)
-        val rows = entries.chunked(RECONCILE_BATCH_SIZE).flatMap { batch ->
-            val local = articleRecordDao.getArticlesImmediate(batch.map { it.id.toString() }).associateBy { it.id }
-            batch.map { entry ->
-                val id = entry.id.toString()
-                StagedArticle(entry.toEntity(local[id]), id in mutedIds)
+        val local = HashMap<String, ArticleEntity>(entries.size)
+        for (batch in entries.chunked(RECONCILE_BATCH_SIZE)) {
+            articleRecordDao.getArticlesImmediate(batch.map { it.id.toString() }).forEach {
+                local[it.id] = it
             }
+        }
+        val rows = if (entries.size >= PARALLEL_MAP_THRESHOLD) {
+            coroutineScope {
+                entries.chunked(PARALLEL_MAP_CHUNK).map { chunk ->
+                    async(Dispatchers.Default) {
+                        chunk.map { entry -> mapToStaged(entry, local, mutedIds) }
+                    }
+                }.awaitAll().flatten()
+            }
+        } else {
+            entries.map { entry -> mapToStaged(entry, local, mutedIds) }
         }
         db.withTransaction {
             requireCurrent(runId)
             stagingDao.insertAll(rows)
         }
         return ArticleSyncStats(fetched = entries.size)
+    }
+
+    private fun mapToStaged(
+        entry: Entry,
+        local: Map<String, ArticleEntity>,
+        mutedIds: Set<String>
+    ): StagedArticle {
+        val id = entry.id.toString()
+        val cachedBoilerplate = boilerplate.cachedForFeed(entry.feed.id) ?: FeedBoilerplate.NONE
+        return StagedArticle(entry.toEntity(local[id], cachedBoilerplate), id in mutedIds)
     }
 
     suspend fun publish(
@@ -126,7 +156,7 @@ internal class ArticleSyncPersistence(
                 Log.w(TAG, "Could not invalidate cached credibility: ${error.message}")
             }
         }
-        relearnBoilerplate(changed)
+        scheduleOrRunRelearnBoilerplate(changed)
         return published
     }
 
@@ -140,7 +170,8 @@ internal class ArticleSyncPersistence(
         val now = java.time.Instant.now()
         val feeds = entries.associate { it.feed.id to it.feed.toArticleFeedEntity() }.values.toList()
         val articles = entries.map { entry ->
-            entry.toEntity().copy(
+            val cachedBoilerplate = boilerplate.cachedForFeed(entry.feed.id) ?: FeedBoilerplate.NONE
+            entry.toEntity(boilerplate = cachedBoilerplate).copy(
                 backlogFetchedAt = now,
                 readAt = now.takeIf { entry.status == ArticleStatus.READ }
             )
@@ -149,7 +180,19 @@ internal class ArticleSyncPersistence(
             feedDao.insertFeeds(feeds.preservingFeedSettings())
             articleRecordDao.insertArticles(articles)
         }
-        relearnBoilerplate(articles.groupBy({ it.feedId }, { it.id }))
+        scheduleOrRunRelearnBoilerplate(articles.groupBy({ it.feedId }, { it.id }))
+    }
+
+    private suspend fun scheduleOrRunRelearnBoilerplate(articleIdsByFeed: Map<Long, List<String>>) {
+        if (articleIdsByFeed.isEmpty()) return
+        val scope = backgroundScope
+        if (scope != null) {
+            scope.launch(Dispatchers.Default) {
+                relearnBoilerplate(articleIdsByFeed)
+            }
+            return
+        }
+        relearnBoilerplate(articleIdsByFeed)
     }
 
     private suspend fun relearnBoilerplate(articleIdsByFeed: Map<Long, List<String>>) {

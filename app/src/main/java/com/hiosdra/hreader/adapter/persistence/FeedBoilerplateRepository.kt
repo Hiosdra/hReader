@@ -7,6 +7,13 @@ import com.hiosdra.hreader.core.application.content.FeedBoilerplate
 import com.hiosdra.hreader.core.application.content.extractArticlePreview
 import com.hiosdra.hreader.core.application.content.learnFeedBoilerplate
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
 import java.time.Duration
 import java.time.Instant
@@ -14,7 +21,8 @@ import java.util.concurrent.ConcurrentHashMap
 
 private val LEARNED_BOILERPLATE_LIFETIME: Duration = Duration.ofHours(6)
 private const val UNREAD_PREVIEW_REFRESH_LIMIT = 500
-private const val PREVIEW_ID_CHUNK = 16
+private const val PREVIEW_ID_CHUNK = 200
+private const val MAX_PARALLEL_FEED_LEARNING = 4
 
 internal interface FeedBoilerplateSource {
     suspend fun forFeed(feedId: Long): FeedBoilerplate
@@ -34,6 +42,7 @@ internal class FeedBoilerplateRepository(
 ) : FeedBoilerplateSource {
     private val learned = ConcurrentHashMap<Long, LearnedBoilerplate>()
     private val previewsBuiltWith = ConcurrentHashMap<Long, FeedBoilerplate>()
+    private val relearnMutex = Mutex()
 
     override fun cachedForFeed(feedId: Long): FeedBoilerplate? {
         val cached = learned[feedId] ?: return null
@@ -45,26 +54,44 @@ internal class FeedBoilerplateRepository(
         return learn(feedId).boilerplate
     }
 
-    override suspend fun relearn(articleIdsByFeed: Map<Long, List<String>>) {
-        articleIdsByFeed.forEach { (feedId, articleIds) ->
-            val current = learn(feedId)
-            val ids = articleIds.toMutableSet()
-            if (previewsBuiltWith[feedId] != current.boilerplate) {
-                ids.addAll(dao.getUnreadBodyIds(feedId, UNREAD_PREVIEW_REFRESH_LIMIT))
-                current.sample.mapTo(ids) { it.id }
-            }
-            val previews = withContext(Dispatchers.Default) {
-                val result = mutableMapOf<String, String>()
-                val sample = current.sample.filter { ids.remove(it.id) }
-                addPreviews(result, sample, current.boilerplate)
-                for (batch in ids.chunked(PREVIEW_ID_CHUNK)) {
-                    addPreviews(result, dao.getBodies(batch), current.boilerplate)
+    override suspend fun relearn(articleIdsByFeed: Map<Long, List<String>>) = relearnMutex.withLock {
+        if (articleIdsByFeed.isEmpty()) return@withLock
+        val limiter = Semaphore(MAX_PARALLEL_FEED_LEARNING)
+        val allPreviews = coroutineScope {
+            articleIdsByFeed.entries.map { (feedId, articleIds) ->
+                async(Dispatchers.Default) {
+                    limiter.withPermit { computePreviewsForFeed(feedId, articleIds) }
                 }
-                result
-            }
-            if (previews.isNotEmpty()) dao.setPreviews(previews)
-            previewsBuiltWith[feedId] = current.boilerplate
+            }.awaitAll()
         }
+        val mergedPreviews = HashMap<String, String>()
+        allPreviews.forEach { mergedPreviews.putAll(it) }
+        if (mergedPreviews.isNotEmpty()) dao.setPreviews(mergedPreviews)
+    }
+
+    private suspend fun computePreviewsForFeed(
+        feedId: Long,
+        articleIds: List<String>
+    ): Map<String, String> {
+        val current = learn(feedId)
+        val previous = previewsBuiltWith[feedId]
+        if (current.boilerplate.isEmpty && (previous == null || previous.isEmpty)) {
+            previewsBuiltWith[feedId] = FeedBoilerplate.NONE
+            return emptyMap()
+        }
+        val ids = articleIds.toMutableSet()
+        if (previous != current.boilerplate) {
+            ids.addAll(dao.getUnreadBodyIds(feedId, UNREAD_PREVIEW_REFRESH_LIMIT))
+            current.sample.mapTo(ids) { it.id }
+        }
+        val result = HashMap<String, String>(ids.size)
+        val sample = current.sample.filter { ids.remove(it.id) }
+        addPreviews(result, sample, current.boilerplate)
+        for (batch in ids.chunked(PREVIEW_ID_CHUNK)) {
+            addPreviews(result, dao.getBodies(batch), current.boilerplate)
+        }
+        previewsBuiltWith[feedId] = current.boilerplate
+        return result
     }
 
     private suspend fun learn(feedId: Long): LearnedSample {
