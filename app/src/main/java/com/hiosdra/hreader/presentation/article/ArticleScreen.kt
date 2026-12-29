@@ -127,7 +127,6 @@ fun ArticleScreen(
                     sessionStart = Instant.ofEpochMilli(routeArguments.sessionStartMillis)
                 ),
                 startArticleId = routeArguments.startArticleId,
-                articleIds = routeArguments.articleIds
             )
         )
     }

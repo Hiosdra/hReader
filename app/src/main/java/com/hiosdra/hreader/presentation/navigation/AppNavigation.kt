@@ -13,7 +13,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.layout.ContentScale
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -25,8 +24,6 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import coil3.ImageLoader as CoilImageLoader
 import com.hiosdra.hreader.presentation.article.ArticleScreen
-import com.hiosdra.hreader.presentation.briefing.BriefingScreen
-import com.hiosdra.hreader.presentation.components.OfflineAwareImage
 import com.hiosdra.hreader.presentation.curation.CurationScreen
 import com.hiosdra.hreader.core.application.port.out.ArticleImageDownloader
 import com.hiosdra.hreader.core.application.port.out.ArticleImageLoader
@@ -208,7 +205,6 @@ fun AppNavigation(
                     defaultValue = 0L
                 },
                 navArgument("search") { type = NavType.StringType; defaultValue = "" },
-                navArgument("ids") { type = NavType.StringType; defaultValue = "" }
             )
         ) { backStackEntry ->
             val routeArguments = backStackEntry.arguments.toArticleRouteArguments()
@@ -274,41 +270,6 @@ fun AppNavigation(
             SyncHealthScreen(
                 navController = navController,
                 viewModel = koinViewModel()
-            )
-        }
-        composable(
-            route = Routes.BRIEFING,
-            arguments = listOf(navArgument("feedId") { type = NavType.LongType })
-        ) { entry ->
-            val feedId = entry.arguments?.getLong("feedId") ?: Routes.FEED_ID_NONE
-            val isOnline by networkStatus.isOnline.collectAsStateWithLifecycle()
-            BriefingScreen(
-                viewModel = koinViewModel { parametersOf(feedId) },
-                onBack = { navController.popBackStack() },
-                image = { article, url, modifier ->
-                    OfflineAwareImage(
-                        entryId = article.id,
-                        imageUrl = url,
-                        contentDescription = null,
-                        modifier = modifier,
-                        contentScale = ContentScale.Crop,
-                        isOnline = isOnline,
-                        articleImageLoader = articleImageLoader,
-                        coilImageLoader = coilImageLoader,
-                        remoteResourcePolicy = remoteResourcePolicy
-                    )
-                },
-                onOpen = { id, readingOrder ->
-                    navController.navigate(
-                        Routes.article(
-                            feedId = null,
-                            startArticleId = id,
-                            includeRead = true,
-                            sessionStartMillis = System.currentTimeMillis(),
-                            articleIds = readingOrder
-                        )
-                    )
-                }
             )
         }
         composable(Routes.CURATION) {

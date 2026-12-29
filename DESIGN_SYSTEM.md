@@ -67,7 +67,7 @@ Material 3 corner sizes are 4, 8, 12, 16, and 28 dp. Use full rounding for filte
 ## Sources and wide screens
 
 - `FeedIcon` identifies a source: 18 dp in article rows, 32 dp in subscriptions. It is decorative, so the source name always stands next to it, except in a single-source list, where rows show neither.
-- Lists, settings, and the briefing use `ReadableWidth`, which centers content at up to 760 dp like the reader.
+- Lists and settings use `ReadableWidth`, which centers content at up to 760 dp like the reader.
 - Choice chips are fully rounded everywhere.
 - Settings summaries hold one short fact and wrap instead of being cut off.
 - Text size changes in a bottom sheet without a scrim, so the article stays visible while it changes.
@@ -89,4 +89,4 @@ Material 3 corner sizes are 4, 8, 12, 16, and 28 dp. Use full rounding for filte
 
 ## Scope and validation
 
-Draft 1.4 covers shared tokens and the list, reader, settings, subscriptions, briefing, and loading states. The populated article flow was checked on an API 37 emulator with the local [Miniflux mock](docs/local-testing.md).
+Draft 1.4 covers shared tokens and the list, reader, settings, subscriptions, and loading states. The populated article flow was checked on an API 37 emulator with the local [Miniflux mock](docs/local-testing.md).

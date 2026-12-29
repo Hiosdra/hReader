@@ -71,23 +71,9 @@ class ArticleListCoordinatorTest {
     }
 
     @Test
-    fun `picks are read in their own order`() {
-        open(5L, listOf(9L, 5L, 7L))
-        assertEquals(listOf(9L, 5L, 7L), navigation.entries.map { it.id })
-        assertEquals(1, navigation.currentIndex)
-        assertEquals(2, navigation.currentListPosition)
-        assertEquals(3, navigation.listSize)
-    }
-
-    @Test
     fun `an article that is gone is reported instead of showing another one`() {
         coEvery { reader.getArticleListWindow(any(), any(), any()) } returns ArticleListWindow(emptyList(), 0, 0, 0)
         open(5L)
-        assertEquals(UiText.Resource(R.string.article_no_longer_available), navigation.error)
-        assertTrue(navigation.entries.isEmpty())
-
-        every { reader.observeArticles(any()) } returns flowOf(listOf(entry(9L)))
-        open(5L, listOf(9L, 5L))
         assertEquals(UiText.Resource(R.string.article_no_longer_available), navigation.error)
         assertTrue(navigation.entries.isEmpty())
     }
@@ -121,8 +107,8 @@ class ArticleListCoordinatorTest {
         onNode(androidx.compose.ui.test.hasText(text)).assertExists()
     }
 
-    private fun open(id: Long, articleIds: List<Long> = emptyList()) =
-        coordinator.open(ArticleListSource(ArticleListQuery(), id, articleIds))
+    private fun open(id: Long) =
+        coordinator.open(ArticleListSource(ArticleListQuery(), id))
 
     private fun step(by: Int) {
         val next = navigation.currentIndex + by
