@@ -8,7 +8,7 @@ private const val WORDS_PER_MINUTE = 250
 private const val CHARACTERS_PER_MINUTE = 500
 private const val SHORTEST_CREDIBLE_FEED_MINUTES = 2
 
-private val IGNORED_READING_TIME_TAGS = setOf("script", "style", "noscript")
+private val RAWTEXT_IGNORED_TAGS = setOf("script", "style")
 private val BLOCK_SEPARATOR_TAGS = setOf(
     "address", "article", "aside", "blockquote", "br", "dd", "div", "dl", "dt",
     "figcaption", "figure", "footer", "h1", "h2", "h3", "h4", "h5", "h6", "header",
@@ -68,54 +68,42 @@ private fun extractPlainTextForReadingTime(html: String): String {
     val output = StringBuilder(html.length / 2)
     val length = html.length
     var index = 0
-    var skippedTag: String? = null
-    var skippedDepth = 0
     while (index < length) {
-        val ch = html[index]
-        if (ch == '<') {
+        if (startsHtmlMarkup(html, index)) {
             if (html.startsWith("<!--", index)) {
                 val endComment = html.indexOf("-->", index + 4)
                 index = if (endComment < 0) length else endComment + 3
                 continue
             }
+            val marker = html[index + 1]
+            if (marker == '!' || marker == '?') {
+                val endDecl = html.indexOf('>', index + 2)
+                index = if (endDecl < 0) length else endDecl + 1
+                continue
+            }
             val tagEnd = findTagEnd(html, index + 1)
             val parsed = parseTagHeader(html, index + 1, tagEnd)
+            val afterTag = if (tagEnd < length) tagEnd + 1 else length
             if (parsed != null) {
-                val tagName = parsed.name
-                if (skippedTag != null) {
-                    if (tagName == skippedTag) {
-                        if (parsed.isClosing) {
-                            skippedDepth--
-                            if (skippedDepth <= 0) {
-                                skippedTag = null
-                                skippedDepth = 0
-                            }
-                        } else if (!parsed.isSelfClosing) {
-                            skippedDepth++
-                        }
-                    }
-                } else {
-                    if (!parsed.isClosing && !parsed.isSelfClosing && tagName in IGNORED_READING_TIME_TAGS) {
-                        skippedTag = tagName
-                        skippedDepth = 1
-                    } else if (tagName in BLOCK_SEPARATOR_TAGS) {
-                        output.append(' ')
-                    }
+                if (!parsed.isClosing && !parsed.isSelfClosing && parsed.name in RAWTEXT_IGNORED_TAGS) {
+                    index = findRawTextClosingTagEnd(html, afterTag, parsed.name)
+                    continue
+                }
+                if (parsed.name in BLOCK_SEPARATOR_TAGS) {
+                    output.append(' ')
                 }
             }
-            index = if (tagEnd < length) tagEnd + 1 else length
+            index = afterTag
             continue
         }
-        val nextTag = html.indexOf('<', index).let { if (it < 0) length else it }
-        if (skippedTag == null) {
-            val segment = html.substring(index, nextTag)
-            if (segment.indexOf('&') >= 0) {
-                output.append(Parser.unescapeEntities(segment, false))
-            } else {
-                output.append(segment)
-            }
+        val nextMarkup = nextMarkupStart(html, index + 1)
+        val segment = html.substring(index, nextMarkup)
+        if (segment.indexOf('&') >= 0) {
+            output.append(Parser.unescapeEntities(segment, false))
+        } else {
+            output.append(segment)
         }
-        index = nextTag
+        index = nextMarkup
     }
     return output.toString()
 }
@@ -125,6 +113,50 @@ internal data class HtmlTagHeader(
     val isClosing: Boolean,
     val isSelfClosing: Boolean
 )
+
+internal fun startsHtmlMarkup(html: String, index: Int): Boolean {
+    if (index >= html.length || html[index] != '<' || index + 1 >= html.length) return false
+    val next = html[index + 1]
+    return (next in 'a'..'z') || (next in 'A'..'Z') || next == '/' || next == '!' || next == '?'
+}
+
+internal fun nextMarkupStart(html: String, fromIndex: Int): Int {
+    val length = html.length
+    var cursor = fromIndex
+    while (cursor < length) {
+        val lt = html.indexOf('<', cursor)
+        if (lt < 0) return length
+        if (startsHtmlMarkup(html, lt)) return lt
+        cursor = lt + 1
+    }
+    return length
+}
+
+internal fun findRawTextClosingTagEnd(html: String, start: Int, tagName: String): Int {
+    val length = html.length
+    val nameLen = tagName.length
+    var cursor = start
+    while (cursor < length) {
+        val lt = html.indexOf('<', cursor)
+        if (lt < 0) return length
+        if (lt + 2 + nameLen <= length &&
+            html[lt + 1] == '/' &&
+            html.regionMatches(lt + 2, tagName, 0, nameLen, ignoreCase = true)
+        ) {
+            val afterName = lt + 2 + nameLen
+            val validBoundary = afterName == length ||
+                html[afterName] == '>' ||
+                html[afterName] == '/' ||
+                html[afterName].isWhitespace()
+            if (validBoundary) {
+                val closeEnd = html.indexOf('>', afterName)
+                return if (closeEnd < 0) length else closeEnd + 1
+            }
+        }
+        cursor = lt + 1
+    }
+    return length
+}
 
 internal fun findTagEnd(html: String, start: Int): Int {
     var index = start

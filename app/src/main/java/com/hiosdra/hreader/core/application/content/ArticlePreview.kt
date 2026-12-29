@@ -9,8 +9,9 @@ import org.jsoup.parser.Parser
 private const val PREVIEW_MAX_LENGTH = 400
 
 private val COLLAPSIBLE_WHITESPACE = Regex("\\s+")
+private val NON_READABLE_RAWTEXT_TAGS = setOf("script", "style")
 private val NON_READABLE_CONTAINER_TAGS = setOf(
-    "script", "style", "nav", "footer", "aside", "noscript", "svg", "figure", "figcaption", "video", "audio"
+    "nav", "footer", "aside", "noscript", "svg", "figure", "figcaption", "video", "audio"
 )
 
 fun extractArticlePreview(html: String?, boilerplate: FeedBoilerplate = FeedBoilerplate.NONE): String? {
@@ -26,31 +27,43 @@ fun hasReadableArticleText(html: String?): Boolean {
     var index = 0
     val skippedStack = ArrayDeque<String>()
     while (index < length) {
-        val ch = html[index]
-        if (ch == '<') {
+        if (startsHtmlMarkup(html, index)) {
             if (html.startsWith("<!--", index)) {
                 val endComment = html.indexOf("-->", index + 4)
                 index = if (endComment < 0) length else endComment + 3
                 continue
             }
+            val marker = html[index + 1]
+            if (marker == '!' || marker == '?') {
+                val endDecl = html.indexOf('>', index + 2)
+                index = if (endDecl < 0) length else endDecl + 1
+                continue
+            }
             val tagEnd = findTagEnd(html, index + 1)
             val parsed = parseTagHeader(html, index + 1, tagEnd)
-            if (parsed != null && parsed.name in NON_READABLE_CONTAINER_TAGS) {
-                if (parsed.isClosing) {
-                    val matchIndex = skippedStack.lastIndexOf(parsed.name)
-                    if (matchIndex >= 0) {
-                        while (skippedStack.size > matchIndex) skippedStack.removeLast()
+            val afterTag = if (tagEnd < length) tagEnd + 1 else length
+            if (parsed != null) {
+                if (!parsed.isClosing && !parsed.isSelfClosing && parsed.name in NON_READABLE_RAWTEXT_TAGS) {
+                    index = findRawTextClosingTagEnd(html, afterTag, parsed.name)
+                    continue
+                }
+                if (parsed.name in NON_READABLE_CONTAINER_TAGS) {
+                    if (parsed.isClosing) {
+                        val matchIndex = skippedStack.lastIndexOf(parsed.name)
+                        if (matchIndex >= 0) {
+                            while (skippedStack.size > matchIndex) skippedStack.removeLast()
+                        }
+                    } else if (!parsed.isSelfClosing) {
+                        skippedStack.addLast(parsed.name)
                     }
-                } else if (!parsed.isSelfClosing) {
-                    skippedStack.addLast(parsed.name)
                 }
             }
-            index = if (tagEnd < length) tagEnd + 1 else length
+            index = afterTag
             continue
         }
-        val nextTag = html.indexOf('<', index).let { if (it < 0) length else it }
+        val nextMarkup = nextMarkupStart(html, index + 1)
         if (skippedStack.isEmpty()) {
-            val segment = html.substring(index, nextTag)
+            val segment = html.substring(index, nextMarkup)
             val text = if (segment.indexOf('&') >= 0) {
                 Parser.unescapeEntities(segment, false)
             } else {
@@ -58,7 +71,7 @@ fun hasReadableArticleText(html: String?): Boolean {
             }
             if (text.isReadableText()) return true
         }
-        index = nextTag
+        index = nextMarkup
     }
     return false
 }
