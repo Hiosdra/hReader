@@ -19,6 +19,12 @@
     <string name="tts_preparing_voice">Preparando %1$s</string>
     <string name="tts_paused">Pausado</string>
     <string name="tts_chunk_progress">Bloco %1$d de %2$d</string>
+    <string name="tts_cpu_preparing_npu">CPU · Preparando a NPU</string>
+    <plurals name="tts_synthesis_rate">
+        <item quantity="one">Síntese · %1$,d palavra/min</item>
+        <item quantity="many">Síntese · %1$,d palavras/min</item>
+        <item quantity="other">Síntese · %1$,d palavras/min</item>
+    </plurals>
     <string name="tts_resume">Retomar</string>
     <string name="tts_pause">Pausar</string>
     <string name="tts_previous_paragraph">Parágrafo anterior</string>

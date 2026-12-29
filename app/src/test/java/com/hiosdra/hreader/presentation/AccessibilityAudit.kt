@@ -8,6 +8,7 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.junit4.ComposeTestRule
 import org.junit.Assert.assertEquals
+import org.robolectric.RuntimeEnvironment
 
 internal fun ComposeTestRule.assertControlsAreAccessible() {
     waitForIdle()
@@ -25,7 +26,13 @@ internal fun ComposeTestRule.assertControlsAreAccessible() {
     )
 }
 
-private val materialSheetControls = setOf("Close sheet", "Drag handle")
+private val materialSheetControls: Set<String>
+    get() = with(RuntimeEnvironment.getApplication()) {
+        setOf(
+            getString(androidx.compose.ui.R.string.close_sheet),
+            getString(androidx.compose.material3.R.string.m3c_bottom_sheet_drag_handle_description)
+        )
+    }
 
 private val isNotTextField = SemanticsMatcher("is not a text field") {
     SemanticsActions.SetText !in it.config

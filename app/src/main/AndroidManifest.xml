@@ -25,6 +25,13 @@
 
         <uses-native-library android:name="libvndksupport.so" android:required="false" />
         <uses-native-library android:name="libOpenCL.so" android:required="false" />
+        <uses-native-library android:name="libcdsprpc.so" android:required="false" />
+        <uses-native-library android:name="libadsprpc.so" android:required="false" />
+
+        <service
+            android:name=".adapter.tts.npu.NpuSpeechService"
+            android:exported="false"
+            android:process=":tts_npu" />
 
         <meta-data
             android:name="io.sentry.auto-init"

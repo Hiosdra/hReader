@@ -1,7 +1,9 @@
 package com.hiosdra.hreader.adapter.tts
 
+import com.hiosdra.hreader.core.application.port.out.TtsSynthesisBackend
 import com.hiosdra.hreader.core.application.tts.TtsAdvancedSettings
 import com.hiosdra.hreader.core.application.tts.TtsModel
+import kotlinx.coroutines.Deferred
 
 internal interface NeuralTtsEngine {
     val supportedModels: Set<TtsModel>
@@ -57,7 +59,9 @@ internal class NeuralTtsEngineRegistry(
 
 internal data class TtsAudio(
     val samples: FloatArray,
-    val sampleRate: Int
+    val sampleRate: Int,
+    val backend: TtsSynthesisBackend = TtsSynthesisBackend.CPU,
+    val npuPreparation: Deferred<Unit>? = null
 )
 
 internal fun TtsAudio.withTrailingSilence(durationMillis: Int): TtsAudio {

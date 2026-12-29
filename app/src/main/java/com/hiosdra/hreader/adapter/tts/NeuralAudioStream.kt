@@ -10,15 +10,14 @@ import kotlinx.coroutines.withContext
 internal class NeuralAudioStream(
     val track: AudioTrack,
     val sampleRate: Int,
-    private val awaitResumed: suspend () -> Unit,
-    private val onChunkStarted: (Int) -> Unit
+    private val awaitResumed: suspend () -> Unit
 ) {
-    private val markers = ArrayDeque<ChunkMarker>()
+    private val markers = ArrayDeque<SegmentMarker>()
     private val sliceFrames = maxOf(1, sampleRate / SLICES_PER_SECOND)
     private var writtenFrames = 0L
 
-    fun markChunkStart(chunkIndex: Int) {
-        markers.addLast(ChunkMarker(writtenFrames, chunkIndex))
+    fun markSegmentStart(onStart: () -> Unit) {
+        markers.addLast(SegmentMarker(writtenFrames, onStart))
     }
 
     suspend fun write(samples: FloatArray) {
@@ -60,11 +59,11 @@ internal class NeuralAudioStream(
     private fun dispatchMarkers() {
         val played = playedFrames()
         while (markers.isNotEmpty() && markers.first().frame <= played) {
-            onChunkStarted(markers.removeFirst().chunkIndex)
+            markers.removeFirst().onStart()
         }
     }
 
-    private data class ChunkMarker(val frame: Long, val chunkIndex: Int)
+    private data class SegmentMarker(val frame: Long, val onStart: () -> Unit)
 
     private companion object {
         const val SLICES_PER_SECOND = 20

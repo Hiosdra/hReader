@@ -43,10 +43,16 @@ which serializes requests for the Google AI Edge RAG embedding model.
 The AAR SHA-256 is
 `eaf71494b5246b5338091683868cfeed00b3a6325a893380f9c72f01224e6748`.
 
-The AAR contains ONNX Runtime in `libonnxruntime.so`. The binary exports
-`VERS_1.27.0`, matching the ONNX Runtime version recorded by the sherpa-onnx
-v1.13.4 release. The corresponding MIT license and complete upstream
-third-party notice are in `sherpa-onnx/onnxruntime/`.
+The APK uses the Sherpa Java classes and JNI library with the shared
+ONNX Runtime Android 1.27.0. The MIT license and upstream notices are in
+`sherpa-onnx/onnxruntime/`.
+
+## Qualcomm acceleration
+
+The MIT license and third-party notices for ONNX Runtime QNN 2.9.0 are in
+`onnxruntime-qnn/`. The Qualcomm AI Stack License and third-party notices for
+QNN Runtime 2.53.0 are in `qnn-runtime/`. The license text was extracted from
+the runtime AAR's `LICENSE.pdf`.
 
 ## Libraries under the MIT License
 

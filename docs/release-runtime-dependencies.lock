@@ -177,6 +177,9 @@ com.google.guava:guava:33.5.0-android
 com.google.guava:listenablefuture:9999.0-empty-to-avoid-conflict-with-guava
 com.google.j2objc:j2objc-annotations:3.1
 com.google.protobuf:protobuf-javalite:4.37.1
+com.microsoft.onnxruntime:onnxruntime-android:1.27.0
+com.qualcomm.qti:onnxruntime-android-qnn:2.9.0
+com.qualcomm.qti:qnn-runtime:2.53.0
 com.squareup.moshi:moshi-kotlin:1.15.2
 com.squareup.moshi:moshi:1.15.2
 com.squareup.okhttp3:logging-interceptor:5.5.1
@@ -273,9 +276,9 @@ org.jspecify:jspecify:1.0.0
 
 [releaseNoticeInputsSha256]
 d8a6cc31abc16b6748c7a21f21611f5a1ec33f67d22ca23d7da1c19b95496bee  LICENSE
-b2b60709db62b16e62874441cac56b3f75523d7ee0bff418dd8a0bbb0ce69508  NOTICE.md
+5927ac6d0a9a59ff0346bb5c3b16f9edd2ddc45175e154ff6a0089697e27ede2  NOTICE.md
 eaf71494b5246b5338091683868cfeed00b3a6325a893380f9c72f01224e6748  app/libs/sherpa-onnx-1.13.4-arm64.aar
-640ed06b563b0d50895db93f4494debf3b613a05e30f0fd7ae03dd5b09596565  app/src/main/assets/licenses/README.md
+9c9a4db7a0ad87df073056988162b5d17964aa7dacfd46eb18a6c535218abe94  app/src/main/assets/licenses/README.md
 ad69f0715c80c5550eefba7c177c99d014ca929a734df8764333b4ba2f6365f1  app/src/main/assets/licenses/epitaph/LICENSE
 f5d724c5818010c61bff2e177f5b6452434bc054807522bf241940bca8b1d6b1  app/src/main/assets/licenses/jsoup/LICENSE
 71c6915d04265772a0339bed47276942c678b45cc01534210ebe6984fd1aec65  app/src/main/assets/licenses/litert-runtime/LICENSE
@@ -295,17 +298,33 @@ ba898a14f729ba5e9965da34e3eecd5edd3795f2cc5d7c923b815ba79bb851b0  app/src/main/a
 a2c8de6e54b9638bb4721fd1a125f63c169e482712545c3df6943f12198a8f5d  app/src/main/assets/licenses/models/helpers/cppjieba/NOTICE.md
 8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903  app/src/main/assets/licenses/models/helpers/espeak-ng/COPYING
 407f6291133cd0ccdd414dd96d7e66f6295d28ca4610098a4f2692f94fb501d2  app/src/main/assets/licenses/models/helpers/espeak-ng/NOTICE.md
-c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4  app/src/main/assets/licenses/models/kokoro/LICENSE
+cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30  app/src/main/assets/licenses/models/kokoro/LICENSE
 ece62a778b17c204e45a049c6e83d1c2cc309296b91562dbb657954cba1e551b  app/src/main/assets/licenses/models/kokoro/NOTICE.md
 0d944a9110fed9a9602d60e0423a272903e7bd21ab060490774efc77c2275e9f  app/src/main/assets/licenses/models/supertonic-3/LICENSE
 6c1cc1e15a387775e0c6c1c16395e715211d2112b57da2f2ea1037f358158b36  app/src/main/assets/licenses/models/supertonic-3/NOTICE.md
+f11e754f932564a0d8a9ad2c233bf671253dde137d3e2ef3082448bbe83e1764  app/src/main/assets/licenses/onnxruntime-qnn/LICENSE
+d039f057d20690116daa1fc65165cd0221ee168208d770062a84c1b4d579abb1  app/src/main/assets/licenses/onnxruntime-qnn/ThirdPartyNotices.txt
 6e5e117324afd944dcf67f36cf329843bc1a92229a8cd9bb573d7a83130fea7d  app/src/main/assets/licenses/protobuf/LICENSE
+3363b88fdd363c35e8eba1d3a0a42a5dbfc31d8e46f6a4683ac63eec4b97c6f5  app/src/main/assets/licenses/qnn-runtime/LICENSE
+0c5e8aad3506d0ab881cabaf0dae8de64e1784dc1ee6c873caf24a78fbf01924  app/src/main/assets/licenses/qnn-runtime/NOTICE.txt
 c90147c075a17f4aecfea27a56510ddf7c76508c8488df533623402008b9d052  app/src/main/assets/licenses/sentry/LICENSE
 5ef07a3d95f1f779c1597c0fbaecbb7ba242128ff0587ed1e3214c7ac6154523  app/src/main/assets/licenses/sentry/LICENSE-native
 cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30  app/src/main/assets/licenses/sherpa-onnx/LICENSE
 2f07c72751aed99790b8a4869cf2311df85a860b22ded05fa22803587a48922c  app/src/main/assets/licenses/sherpa-onnx/onnxruntime/LICENSE
 0e07b95f3a8d6230037707c5c4a2b554d12c4cb67369669ac255635528ffcee2  app/src/main/assets/licenses/sherpa-onnx/onnxruntime/ThirdPartyNotices.txt
-4b89a875dc8f2e9097acd872afe382d685e8d8e500b465d5c82388939b40c334  app/src/main/assets/tts/NOTICE
+d603b89efb76ecba2c4fe6a0104b27f2ea72eb75eaac5c74a7fc3aa697987d84  app/src/main/assets/npu/coqui_flow.recipe
+c30f49a562cd4c156c8b31a71881e5258d54088fe05fa098ee309a9087afe44a  app/src/main/assets/npu/coqui_text.recipe
+a3e480c93ad2d3f6a7f6f42e4196a7e43f179bd7f6f34644270acacfe1af8305  app/src/main/assets/npu/coqui_tokens.recipe
+32c898722c33874decb6eed709dab0f4fe770d3ada0784e3c511559ea7652f80  app/src/main/assets/npu/coqui_wave.recipe
+0f06b79edfefb3765b2f7a1290bcaba6e3651c0e7b0d3f84fa16ab60804a38d5  app/src/main/assets/npu/htp.probe
+9ac80f979135f42e92b7c110e12f1e227a20b6798f8628f452f7b493439c366e  app/src/main/assets/npu/kokoro_encoder.recipe
+b55dfda94e0828df4d631eb981eef33c57962149b530a8e0cfcf25f07eb40f28  app/src/main/assets/npu/kokoro_generator.recipe
+0feaade58a775a899a5d5c53cf2989462dd40167692947fdbca268ba8c71fa50  app/src/main/assets/npu/kokoro_text.recipe
+fc9c548f3e29af9c0380c0e1a0e3aa23aa4e64471cf244efaff4d8aae4119f7f  app/src/main/assets/npu/kokoro_tokens.recipe
+97a5ca84d5ad0840845c0a0794c500d8a8d212aefc4eb6c75df2320aa2360d34  app/src/main/assets/npu/kokoro_wave.recipe
+6804e5b8848a5202216d8955da387c4954df0bdc2f03f810f80006281f9dc000  app/src/main/assets/npu/vector.recipe
+f55f84a5572179d410c3f9460b82e970b3ef0a745b5c7d6d6cb7c5f83e42901b  app/src/main/assets/npu/vocoder.recipe
+b1c661a578608fd8f4de292595654840573fcaf4952b0e9b994c78eed84abb09  app/src/main/assets/tts/NOTICE
 84c5d0da67b877f179bc0b88109258c74ddfd71bd90acb57cf1b1354b5faa74a  app/src/main/java/com/hiosdra/hreader/adapter/ai/gemma/Gemma4E2bModel.kt
 fa356d5007ffb350210e5e41af2b5f63bfcd9c0175dfb471940e682d41c8cebe  app/src/main/java/com/hiosdra/hreader/adapter/tts/TtsModelPackageCatalog.kt
-99c72cd46f498b4424a176f0db00eaecc2ec370e94fdfd8514e55368fcb9db99  docs/third-party-notices-inventory-2026-12-29.md
+08391fbf24c47e378ffc27f3cbd7ce4653b5d3d788b859164edaa03a2f6decba  docs/third-party-notices-inventory-2026-12-29.md

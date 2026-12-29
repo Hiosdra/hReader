@@ -96,6 +96,7 @@ import com.hiosdra.hreader.adapter.tts.NeuralTtsEngine
 import com.hiosdra.hreader.adapter.tts.NeuralTtsEngineRegistry
 import com.hiosdra.hreader.adapter.tts.SherpaTtsEngine
 import com.hiosdra.hreader.adapter.tts.TtsModelManager
+import com.hiosdra.hreader.adapter.tts.npu.AcceleratedTtsEngine
 import com.hiosdra.hreader.entrypoint.tts.ArticleTtsPlaybackServiceLauncher
 import com.hiosdra.hreader.presentation.article.ArticleViewModel
 import com.hiosdra.hreader.presentation.feeds.FeedsViewModel
@@ -451,7 +452,8 @@ val appModule = module {
     }
     single<GemmaModelDownloadRequester> { get<GemmaModelDownloadScheduler>() }
     single { SherpaTtsEngine(get()) }
-    single<NeuralTtsEngine> { NeuralTtsEngineRegistry(listOf(get<SherpaTtsEngine>())) }
+    single { AcceleratedTtsEngine(androidApplication(), get<SherpaTtsEngine>()) }
+    single<NeuralTtsEngine> { NeuralTtsEngineRegistry(listOf(get<AcceleratedTtsEngine>())) }
     single { ArticleTtsController(androidApplication(), get(), get(), get(), get()) }
     single<ArticleTtsPlayer> { get<ArticleTtsController>() }
     single<StorageDatabaseStatsStore> {

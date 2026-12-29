@@ -9,6 +9,11 @@
 # Moshi reads these annotations and the generated adapters at runtime.
 -keepattributes *Annotation*, Signature, InnerClasses, EnclosingMethod, RuntimeVisibleAnnotations, AnnotationDefault
 -keep class com.squareup.moshi.** { *; }
+-keep class ai.onnxruntime.** { *; }
+-keep class com.k2fsa.sherpa.onnx.OfflineTts** { *; }
+-keep class com.k2fsa.sherpa.onnx.GenerationConfig { *; }
+-keep class com.k2fsa.sherpa.onnx.GeneratedAudio { *; }
+-keep class com.hiosdra.hreader.adapter.tts.npu.SherpaSentenceCollector { *; }
 -keep @com.squareup.moshi.JsonQualifier @interface *
 -keepclassmembers class * {
     @com.squareup.moshi.FromJson <methods>;

@@ -9,13 +9,21 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.PlayArrow
@@ -44,7 +52,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -53,10 +63,14 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.hiosdra.hreader.R
 import com.hiosdra.hreader.core.application.port.out.ArticleTtsState
+import com.hiosdra.hreader.core.application.port.out.TtsSynthesis
+import com.hiosdra.hreader.core.application.port.out.TtsSynthesisBackend
 import com.hiosdra.hreader.core.application.tts.TtsModel
 import com.hiosdra.hreader.core.application.tts.TtsModelCatalog
 import com.hiosdra.hreader.core.application.tts.TtsModelStatus
 import com.hiosdra.hreader.presentation.components.rememberLastNonNull
+import com.hiosdra.hreader.presentation.theme.Amber80
+import com.hiosdra.hreader.presentation.theme.Blue80
 import com.hiosdra.hreader.presentation.theme.Motion
 import com.hiosdra.hreader.presentation.theme.MotionDuration
 
@@ -191,6 +205,7 @@ internal fun ArticleTtsPlayerSheet(
         if (state.isPaused) R.string.article_resume else R.string.article_pause
     )
     val playbackEnabled = state.isPaused || state.isPlaying
+    val controlPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp)
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
@@ -198,6 +213,7 @@ internal fun ArticleTtsPlayerSheet(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
                 .padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
@@ -224,14 +240,18 @@ internal fun ArticleTtsPlayerSheet(
                 progress = { state.progress.coerceIn(0f, 1f) },
                 modifier = Modifier.fillMaxWidth()
             )
-            Row(
+            FlowRow(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                maxItemsInEachRow = 2,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
+                val control = Modifier.weight(1f).widthIn(min = 140.dp * LocalDensity.current.fontScale)
                 OutlinedButton(
                     onClick = onSkipToPreviousParagraph,
+                    contentPadding = controlPadding,
                     enabled = state.canSkipParagraphs,
-                    modifier = Modifier.weight(1f)
+                    modifier = control
                 ) {
                     Icon(painterResource(R.drawable.ic_skip_previous_24), contentDescription = null)
                     Text(
@@ -243,8 +263,9 @@ internal fun ArticleTtsPlayerSheet(
                 }
                 OutlinedButton(
                     onClick = onSkipToNextParagraph,
+                    contentPadding = controlPadding,
                     enabled = state.hasNextParagraph,
-                    modifier = Modifier.weight(1f)
+                    modifier = control
                 ) {
                     Text(
                         text = stringResource(R.string.tts_next_paragraph),
@@ -254,28 +275,24 @@ internal fun ArticleTtsPlayerSheet(
                     )
                     Icon(painterResource(R.drawable.ic_skip_next_24), contentDescription = null)
                 }
-            }
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
                 OutlinedButton(
                     onClick = onStop,
-                    modifier = Modifier.weight(1f)
+                    contentPadding = controlPadding,
+                    modifier = control
                 ) {
                     Text(stringResource(R.string.article_stop_reading))
                 }
                 Button(
                     onClick = if (state.isPaused) onResume else onPause,
+                    contentPadding = controlPadding,
                     enabled = playbackEnabled,
-                    modifier = Modifier
-                        .weight(1f)
-                        .semantics { contentDescription = playbackAction }
+                    modifier = control.semantics { contentDescription = playbackAction }
                 ) {
                     Text(playbackAction)
                 }
             }
             HorizontalDivider(modifier = Modifier.padding(top = 4.dp))
+            state.synthesis?.let { ArticleTtsSynthesis(it) }
             ArticleTtsModelSelector(
                 temporaryModel = temporaryModel,
                 configuredModel = configuredModel,
@@ -306,6 +323,42 @@ internal fun ArticleTtsPlayerSheet(
                     Text(stringResource(R.string.action_retry))
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun ArticleTtsSynthesis(synthesis: TtsSynthesis) {
+    val (label, color) = when {
+        synthesis.backend == TtsSynthesisBackend.NPU -> R.string.ai_backend_npu to MaterialTheme.colorScheme.tertiary
+        synthesis.isPreparingNpu -> R.string.tts_cpu_preparing_npu to Amber80
+        else -> R.string.ai_backend_cpu to Blue80
+    }
+    FlowRow(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 4.dp)
+            .semantics(mergeDescendants = true) {},
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+        itemVerticalAlignment = Alignment.CenterVertically
+    ) {
+        Row(
+            modifier = Modifier
+                .background(color.copy(alpha = 0.12f), CircleShape)
+                .padding(horizontal = 10.dp, vertical = 5.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Box(Modifier.size(7.dp).background(color, CircleShape))
+            Text(stringResource(label), style = MaterialTheme.typography.labelMedium, color = color)
+        }
+        synthesis.wordsPerMinute?.let { rate ->
+            Text(
+                text = pluralStringResource(R.plurals.tts_synthesis_rate, rate, rate),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurface
+            )
         }
     }
 }

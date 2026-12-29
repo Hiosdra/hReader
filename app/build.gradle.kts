@@ -1,29 +1,73 @@
 import java.util.Properties
 import java.security.MessageDigest
+import java.util.zip.ZipEntry
+import java.util.zip.ZipFile
+import java.util.zip.ZipOutputStream
 import org.gradle.api.DefaultTask
 import org.gradle.api.artifacts.component.ModuleComponentIdentifier
+import org.gradle.api.file.ConfigurableFileCollection
 import org.gradle.api.file.RegularFileProperty
-import org.gradle.api.provider.Property
+import org.gradle.api.provider.MapProperty
 import org.gradle.api.tasks.Input
-import org.gradle.api.tasks.InputFile
+import org.gradle.api.tasks.InputFiles
+import org.gradle.api.tasks.OutputFile
 import org.gradle.api.tasks.PathSensitive
 import org.gradle.api.tasks.PathSensitivity
 import org.gradle.api.tasks.TaskAction
 
-abstract class VerifyLocalArtifactTask : DefaultTask() {
-    @get:InputFile
-    @get:PathSensitive(PathSensitivity.RELATIVE)
-    abstract val artifact: RegularFileProperty
+abstract class PrepareTtsRuntime : DefaultTask() {
+    @get:InputFiles
+    @get:PathSensitive(PathSensitivity.NAME_ONLY)
+    abstract val archives: ConfigurableFileCollection
 
     @get:Input
-    abstract val expectedSha256: Property<String>
+    abstract val checksums: MapProperty<String, String>
+
+    @get:OutputFile
+    abstract val runtime: RegularFileProperty
 
     @TaskAction
-    fun verifyArtifact() {
-        val file = artifact.get().asFile
-        check(file.isFile && file.sha256() == expectedSha256.get()) {
-            "Unexpected ${file.name}; update the pinned checksum only with an intentional dependency review"
+    fun assemble() {
+        val inputs = archives.files.associateBy { it.name }
+        check(inputs.keys == checksums.get().keys)
+        inputs.forEach { (name, file) ->
+            check(file.sha256() == checksums.get().getValue(name)) { "Unexpected checksum for $name" }
         }
+        ZipOutputStream(runtime.get().asFile.outputStream().buffered()).use { output ->
+            output.setLevel(0)
+            fun include(artifact: String, vararg entries: String) {
+                ZipFile(inputs.values.single { it.name.startsWith(artifact) }).use { archive ->
+                    for (entry in entries) {
+                        val path = if (entry.endsWith(".so")) "jni/arm64-v8a/$entry" else entry
+                        val target = if (artifact == "onnxruntime-android-1." && path == "classes.jar") {
+                            "libs/onnxruntime.jar"
+                        } else path
+                        output.putNextEntry(ZipEntry(target).apply { time = 0L })
+                        archive.getInputStream(checkNotNull(archive.getEntry(path))).use { it.copyTo(output) }
+                        output.closeEntry()
+                    }
+                }
+            }
+            include("sherpa-onnx-", "AndroidManifest.xml", "classes.jar", "R.txt", "libsherpa-onnx-jni.so")
+            include("onnxruntime-android-1.", "classes.jar", "libonnxruntime.so", "libonnxruntime4j_jni.so")
+            include("onnxruntime-android-qnn-", "libonnxruntime_providers_qnn.so")
+            val htpDrivers = htpDrivers(inputs.values.single { it.name.startsWith("qnn-runtime-") })
+            include(
+                "qnn-runtime-", "libQnnHtp.so", "libQnnSystem.so", "libQnnHtpPrepare.so",
+                *htpDrivers
+            )
+        }
+    }
+
+    private fun htpDrivers(runtime: java.io.File): Array<String> {
+        val driver = Regex("""jni/arm64-v8a/libQnnHtpV(\d+)(Stub|Skel)\.so""")
+        val versions = ZipFile(runtime).use { archive ->
+            archive.entries().asSequence()
+                .mapNotNull { driver.matchEntire(it.name)?.groupValues?.get(1) }
+                .toSortedSet()
+        }
+        check(versions.isNotEmpty()) { "No arm64 QNN HTP drivers" }
+        return versions.flatMap { listOf("libQnnHtpV${it}Stub.so", "libQnnHtpV${it}Skel.so") }.toTypedArray()
     }
 
     private fun java.io.File.sha256(): String {
@@ -98,9 +142,19 @@ val debugStoreFile = rootProject.file(
     signingValue("DEBUG_KEYSTORE_PATH") ?: "keystore/debug.keystore"
 )
 val sherpaOnnxAar = layout.projectDirectory.file("libs/sherpa-onnx-1.13.4-arm64.aar")
-val sherpaOnnxAarSha256 = "eaf71494b5246b5338091683868cfeed00b3a6325a893380f9c72f01224e6748"
+val speechLibraries = configurations.create("speechLibraries") {
+    isCanBeConsumed = false
+    isTransitive = false
+}
 
 val buildsAppBundle = gradle.startParameter.taskNames.any { it.substringAfterLast(':').startsWith("bundle") }
+val runsTtsBenchmark = providers.gradleProperty("android.testInstrumentationRunnerArguments.class")
+    .orNull.orEmpty().split(',').any {
+        it.substringBefore('#') in setOf(
+            "com.hiosdra.hreader.adapter.tts.TtsEngineBenchmarkTest",
+            "com.hiosdra.hreader.adapter.tts.NpuTtsEngineTest"
+        )
+    }
 
 android {
     namespace = "com.hiosdra.hreader"
@@ -140,6 +194,9 @@ android {
     }
 
     buildTypes {
+        debug {
+            if (runsTtsBenchmark) applicationIdSuffix = ".ttsbenchmark"
+        }
         release {
             signingConfig = signingConfigs.findByName("release")
             // R8 on: an unshrunk Compose build ships every unused library class and skips the
@@ -157,6 +214,7 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
     buildFeatures {
+        aidl = true
         compose = true
         buildConfig = true
         resValues = true
@@ -189,16 +247,18 @@ android {
     }
     packaging {
         jniLibs {
+            useLegacyPackaging = true
             excludes += setOf(
                 "**/libgecko_embedding_model_jni.so",
-                "**/libsherpa-onnx-c-api.so",
-                "**/libsherpa-onnx-cxx-api.so",
                 "**/libsqlite_vector_store_jni.so",
                 "**/libtext_chunker_jni.so"
             )
             keepDebugSymbols += setOf(
                 "**/libandroidx.graphics.path.so",
                 "**/libonnxruntime.so",
+                "**/libonnxruntime4j_jni.so",
+                "**/libonnxruntime_providers_qnn.so",
+                "**/libQnn*.so",
                 "**/libsherpa-onnx-jni.so",
                 "**/liblitertlm_jni.so"
             )
@@ -220,13 +280,13 @@ ksp {
     arg("room.incremental", "true")
 }
 
-val verifyLocalArtifacts = tasks.register<VerifyLocalArtifactTask>("verifyLocalArtifacts") {
-    artifact.set(sherpaOnnxAar)
-    expectedSha256.set(sherpaOnnxAarSha256)
-}
-
-tasks.named("preBuild") {
-    dependsOn(verifyLocalArtifacts)
+val prepareTtsRuntime = tasks.register<PrepareTtsRuntime>("prepareTtsRuntime") {
+    archives.from(sherpaOnnxAar, speechLibraries)
+    checksums.put("sherpa-onnx-1.13.4-arm64.aar", "eaf71494b5246b5338091683868cfeed00b3a6325a893380f9c72f01224e6748")
+    checksums.put("onnxruntime-android-1.27.0.aar", "077dec5e2d821234c7dc0aba584bec8f999854b546c754cab93a90741c56fbeb")
+    checksums.put("onnxruntime-android-qnn-2.9.0.aar", "a232f448629c0207532193d72d16640c6f46eb5712cc5cdcfb63681278b2133a")
+    checksums.put("qnn-runtime-2.53.0.aar", "19145be81c2a0d9d067a8b9570dbda29686946757f482337cff25fd8126bccb7")
+    runtime.set(layout.buildDirectory.file("generated/tts/speech.aar"))
 }
 
 sentry {
@@ -320,7 +380,10 @@ dependencies {
     implementation(libs.commons.compress)
 
     // On-device speech synthesis
-    implementation(files(sherpaOnnxAar))
+    speechLibraries(libs.onnxruntime.android)
+    speechLibraries(libs.qnn.provider)
+    speechLibraries(libs.qnn.runtime)
+    implementation(files(prepareTtsRuntime.flatMap { it.runtime }))
 
     // On-device Gemma inference
     implementation(libs.litert.lm.android)
@@ -369,7 +432,8 @@ tasks.register("writeReleaseRuntimeDependencyReport") {
     outputs.upToDateWhen { false }
 
     doLast {
-        val dependencies = runtimeClasspath.get().incoming.resolutionResult.allComponents
+        val dependencies = listOf(runtimeClasspath.get(), speechLibraries)
+            .flatMap { it.incoming.resolutionResult.allComponents }
             .mapNotNull { component -> component.id as? ModuleComponentIdentifier }
             .map { component -> "${component.group}:${component.module}:${component.version}" }
             .toSortedSet()
