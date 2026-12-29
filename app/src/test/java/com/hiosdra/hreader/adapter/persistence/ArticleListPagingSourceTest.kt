@@ -8,7 +8,16 @@ import com.hiosdra.hreader.adapter.persistence.room.entity.ArticleEntity
 import com.hiosdra.hreader.adapter.persistence.room.entity.FeedEntity
 import com.hiosdra.hreader.core.domain.model.ArticleListQuery
 import com.hiosdra.hreader.core.domain.model.ArticleStatus
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.asCoroutineDispatcher
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withContext
+import java.util.concurrent.Executors
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -126,6 +135,67 @@ class ArticleListPagingSourceTest {
             Thread.sleep(10)
         }
         assertTrue(invalidated)
+    }
+
+    @Test
+    fun `invalidation registration runs off caller thread and catches writes before query completes`() = runBlocking {
+        seed(5)
+        val mainExecutor = Executors.newSingleThreadExecutor { runnable -> Thread(runnable, "fake-main") }
+        val mainDispatcher = mainExecutor.asCoroutineDispatcher()
+        val observerScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+        val queryEntered = CompletableDeferred<Unit>()
+        val releaseQuery = CompletableDeferred<Unit>()
+        try {
+            val source = ArticleListPagingSource(
+                invalidationTracker = database.invalidationTracker,
+                observerScope = observerScope,
+                tables = arrayOf("articles")
+            ) { limit, offset ->
+                queryEntered.complete(Unit)
+                releaseQuery.await()
+                database.articleQueryDao().loadAllArticlesPage(
+                    includeRead = false,
+                    sessionStart = sessionStart,
+                    limit = limit,
+                    offset = offset
+                )
+            }
+            var invalidated = false
+            source.registerInvalidatedCallback { invalidated = true }
+
+            val loadJob = launch(mainDispatcher) {
+                val result = source.load(
+                    PagingSource.LoadParams.Refresh(key = null, loadSize = 40, placeholdersEnabled = false)
+                )
+                assertTrue(result is PagingSource.LoadResult.Invalid)
+            }
+            queryEntered.await()
+            database.articleMutationDao().updateStatusForIds(listOf("1"), ArticleStatus.READ, sessionStart)
+            database.invalidationTracker.refreshAsync()
+
+            val deadline = System.currentTimeMillis() + 2_000L
+            while (!invalidated && System.currentTimeMillis() < deadline) {
+                Thread.sleep(10)
+            }
+            assertTrue(invalidated)
+            releaseQuery.complete(Unit)
+            loadJob.join()
+        } finally {
+            observerScope.cancel()
+            mainDispatcher.close()
+        }
+    }
+
+    @Test
+    fun `invalidating before first load returns invalid without hanging`() = runBlocking {
+        seed(3)
+        val source = repository.createPagingSource(ArticleListQuery(sessionStart = sessionStart))
+        source.invalidate()
+
+        val result = source.load(
+            PagingSource.LoadParams.Refresh(key = null, loadSize = 40, placeholdersEnabled = false)
+        )
+        assertTrue(result is PagingSource.LoadResult.Invalid)
     }
 
     private suspend fun seed(count: Int) {

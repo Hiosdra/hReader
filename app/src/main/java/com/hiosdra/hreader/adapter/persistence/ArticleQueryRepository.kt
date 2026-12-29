@@ -22,7 +22,9 @@ import com.hiosdra.hreader.core.domain.model.ArticleListQuery
 import com.hiosdra.hreader.core.domain.model.ArticleStatusCounts
 import com.hiosdra.hreader.core.domain.model.Entry
 import com.hiosdra.hreader.core.domain.model.Feed
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flowOn
@@ -43,13 +45,17 @@ private val SEARCH_TABLES = arrayOf("articles", "feeds", "article_story_links", 
 internal class ArticleQueryRepository(
     private val articleQueryDao: ArticleQueryDao,
     private val feedDao: FeedDao,
-    private val invalidationTracker: InvalidationTracker? = null
+    private val invalidationTracker: InvalidationTracker? = null,
+    observerScope: CoroutineScope? = null
 ) : ArticleQueryStore {
+    private val pagingObserverScope: CoroutineScope =
+        observerScope ?: CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
     internal fun createPagingSource(query: ArticleListQuery): PagingSource<Int, RoomArticleListItem> {
         val match = buildFtsMatchQuery(query.searchQuery.trim())
         val titleQuery = match?.let { buildLikePattern(query.searchQuery) }
         val tables = if (match == null) LIST_TABLES else SEARCH_TABLES
-        return ArticleListPagingSource(invalidationTracker, tables) { limit, offset ->
+        return ArticleListPagingSource(invalidationTracker, pagingObserverScope, tables) { limit, offset ->
             when {
                 match == null && query.feedId == null -> articleQueryDao.loadAllArticlesPage(
                     includeRead = query.includeRead,

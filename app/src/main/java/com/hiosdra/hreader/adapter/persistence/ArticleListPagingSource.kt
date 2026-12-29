@@ -5,32 +5,36 @@ import androidx.paging.PagingState
 import androidx.room.InvalidationTracker
 import com.hiosdra.hreader.adapter.persistence.room.entity.ArticleListItem
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
 import java.util.concurrent.atomic.AtomicBoolean
 
 internal class ArticleListPagingSource(
     private val invalidationTracker: InvalidationTracker?,
-    tables: Array<String>,
+    private val observerScope: CoroutineScope,
+    private val tables: Array<String>,
     private val loadPage: suspend (limit: Int, offset: Int) -> List<ArticleListItem>
 ) : PagingSource<Int, ArticleListItem>() {
-    private val registered = AtomicBoolean(false)
-    private val observer = object : InvalidationTracker.Observer(tables) {
-        override fun onInvalidated(tables: Set<String>) {
-            invalidate()
-        }
-    }
+    private val trackingStarted = AtomicBoolean(false)
+    private val trackingReady = CompletableDeferred<Unit>()
+    @Volatile
+    private var invalidationJob: Job? = null
 
     init {
         registerInvalidatedCallback {
-            if (registered.compareAndSet(true, false)) {
-                invalidationTracker?.removeObserver(observer)
-            }
+            invalidationJob?.cancel()
+            trackingReady.complete(Unit)
         }
     }
 
     override suspend fun load(params: LoadParams<Int>): LoadResult<Int, ArticleListItem> {
-        if (invalidationTracker != null && registered.compareAndSet(false, true)) {
-            invalidationTracker.addWeakObserver(observer)
-        }
+        ensureTrackingStarted()
+        trackingReady.await()
+        if (invalid) return LoadResult.Invalid()
+
         val key = params.key ?: 0
         val offset = when (params) {
             is LoadParams.Prepend -> (key - params.loadSize).coerceAtLeast(0)
@@ -67,5 +71,32 @@ internal class ArticleListPagingSource(
         val anchorPosition = state.anchorPosition ?: return null
         val pageSize = state.config.pageSize
         return (anchorPosition - pageSize / 2).coerceAtLeast(0)
+    }
+
+    private fun ensureTrackingStarted() {
+        val tracker = invalidationTracker
+        if (tracker == null || invalid) {
+            trackingReady.complete(Unit)
+            return
+        }
+        if (!trackingStarted.compareAndSet(false, true)) return
+        val job = observerScope.launch(Dispatchers.IO) {
+            try {
+                var baselineCaptured = false
+                tracker.createFlow(*tables, emitInitialState = true).collect {
+                    if (!baselineCaptured) {
+                        baselineCaptured = true
+                        trackingReady.complete(Unit)
+                        return@collect
+                    }
+                    invalidate()
+                    throw CancellationException("PagingSource invalidated")
+                }
+            } finally {
+                trackingReady.complete(Unit)
+            }
+        }
+        invalidationJob = job
+        if (invalid) job.cancel()
     }
 }
