@@ -27,6 +27,8 @@ private const val SESSION_VISIBILITY_FILTER =
         "OR (a.readAt IS NOT NULL AND a.readAt >= :sessionStart))"
 private const val FEED_VISIBILITY_FILTER = "a.feedId = :feedId AND $SESSION_VISIBILITY_FILTER"
 private const val LIST_ORDER = "ORDER BY a.publishedAt ASC, a.id ASC"
+private const val MATCHES_FTS_ONLY =
+    "a.rowid IN (SELECT rowid FROM articles_fts WHERE articles_fts MATCH :ftsQuery)"
 private const val MATCHES_SEARCH =
     "a.rowid IN (SELECT rowid FROM articles_fts WHERE articles_fts MATCH :ftsQuery " +
         "UNION SELECT matchedArticles.rowid FROM articles matchedArticles " +
@@ -99,6 +101,87 @@ interface ArticleQueryDao {
         titleQuery: String,
         readStatus: ArticleStatus = ArticleStatus.READ
     ): PagingSource<Int, ArticleListItem>
+
+    @Query(
+        "SELECT $LIST_COLUMNS $FROM_ARTICLES_WITH_FEED " +
+            "WHERE $SESSION_VISIBILITY_FILTER $LIST_ORDER LIMIT :limit OFFSET :offset"
+    )
+    suspend fun loadAllArticlesPage(
+        includeRead: Boolean,
+        sessionStart: Instant,
+        limit: Int,
+        offset: Int,
+        readStatus: ArticleStatus = ArticleStatus.READ
+    ): List<ArticleListItem>
+
+    @Query(
+        "SELECT $LIST_COLUMNS $FROM_ARTICLES_WITH_FEED " +
+            "WHERE $FEED_VISIBILITY_FILTER $LIST_ORDER LIMIT :limit OFFSET :offset"
+    )
+    suspend fun loadFeedArticlesPage(
+        feedId: Long,
+        includeRead: Boolean,
+        sessionStart: Instant,
+        limit: Int,
+        offset: Int,
+        readStatus: ArticleStatus = ArticleStatus.READ
+    ): List<ArticleListItem>
+
+    @Query(
+        "SELECT $LIST_COLUMNS $FROM_ARTICLES_WITH_FEED " +
+            "WHERE $SESSION_VISIBILITY_FILTER AND $MATCHES_FTS_ONLY $LIST_ORDER LIMIT :limit OFFSET :offset"
+    )
+    suspend fun loadFtsSearchResultsAcrossFeedsPage(
+        includeRead: Boolean,
+        sessionStart: Instant,
+        ftsQuery: String,
+        limit: Int,
+        offset: Int,
+        readStatus: ArticleStatus = ArticleStatus.READ
+    ): List<ArticleListItem>
+
+    @Query(
+        "SELECT $LIST_COLUMNS $FROM_ARTICLES_WITH_FEED " +
+            "WHERE $SESSION_VISIBILITY_FILTER AND $MATCHES_SEARCH $LIST_ORDER LIMIT :limit OFFSET :offset"
+    )
+    suspend fun loadSearchResultsAcrossFeedsPage(
+        includeRead: Boolean,
+        sessionStart: Instant,
+        ftsQuery: String,
+        titleQuery: String,
+        limit: Int,
+        offset: Int,
+        readStatus: ArticleStatus = ArticleStatus.READ
+    ): List<ArticleListItem>
+
+    @Query(
+        "SELECT $LIST_COLUMNS $FROM_ARTICLES_WITH_FEED " +
+            "WHERE $FEED_VISIBILITY_FILTER AND $MATCHES_FTS_ONLY $LIST_ORDER LIMIT :limit OFFSET :offset"
+    )
+    suspend fun loadFtsSearchResultsInFeedPage(
+        feedId: Long,
+        includeRead: Boolean,
+        sessionStart: Instant,
+        ftsQuery: String,
+        limit: Int,
+        offset: Int,
+        readStatus: ArticleStatus = ArticleStatus.READ
+    ): List<ArticleListItem>
+
+    @Query(
+        "SELECT $LIST_COLUMNS $FROM_ARTICLES_WITH_FEED " +
+            "WHERE $FEED_VISIBILITY_FILTER AND $MATCHES_SEARCH $LIST_ORDER LIMIT :limit OFFSET :offset"
+    )
+    suspend fun loadSearchResultsInFeedPage(
+        feedId: Long,
+        includeRead: Boolean,
+        sessionStart: Instant,
+        ftsQuery: String,
+        titleQuery: String,
+        limit: Int,
+        offset: Int,
+        readStatus: ArticleStatus = ArticleStatus.READ
+    ): List<ArticleListItem>
 
     @Query("SELECT $WINDOW_SUMMARY_COLUMNS $FROM_ARTICLES WHERE $SESSION_VISIBILITY_FILTER")
     suspend fun summarizeAllArticlesWindow(

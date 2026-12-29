@@ -3,14 +3,17 @@ package com.hiosdra.hreader.adapter.persistence
 import androidx.paging.Pager
 import androidx.paging.PagingConfig
 import androidx.paging.PagingData
+import androidx.paging.PagingSource
 import androidx.paging.insertSeparators
 import androidx.paging.map
+import androidx.room.InvalidationTracker
 import com.hiosdra.hreader.adapter.persistence.room.buildFtsMatchQuery
 import com.hiosdra.hreader.adapter.persistence.room.buildLikePattern
 import com.hiosdra.hreader.adapter.persistence.room.dao.ArticleCountsRow
 import com.hiosdra.hreader.adapter.persistence.room.dao.ArticleQueryDao
 import com.hiosdra.hreader.adapter.persistence.room.dao.ArticleWindowSummary
 import com.hiosdra.hreader.adapter.persistence.room.dao.FeedDao
+import com.hiosdra.hreader.adapter.persistence.room.entity.ArticleListItem as RoomArticleListItem
 import com.hiosdra.hreader.core.application.port.out.ArticleListWindow
 import com.hiosdra.hreader.core.application.port.out.ArticleQueryStore
 import com.hiosdra.hreader.core.application.port.out.ListDirection
@@ -34,38 +37,83 @@ private val PAGING_CONFIG = PagingConfig(
     enablePlaceholders = false
 )
 
+private val LIST_TABLES = arrayOf("articles", "feeds", "article_story_links")
+private val SEARCH_TABLES = arrayOf("articles", "feeds", "article_story_links", "articles_fts")
+
 internal class ArticleQueryRepository(
     private val articleQueryDao: ArticleQueryDao,
-    private val feedDao: FeedDao
+    private val feedDao: FeedDao,
+    private val invalidationTracker: InvalidationTracker? = null
 ) : ArticleQueryStore {
-    fun pageArticles(query: ArticleListQuery): Flow<PagingData<ArticleListItem>> {
+    internal fun createPagingSource(query: ArticleListQuery): PagingSource<Int, RoomArticleListItem> {
         val match = buildFtsMatchQuery(query.searchQuery.trim())
-        return Pager(PAGING_CONFIG) {
+        val titleQuery = match?.let { buildLikePattern(query.searchQuery) }
+        val tables = if (match == null) LIST_TABLES else SEARCH_TABLES
+        return ArticleListPagingSource(invalidationTracker, tables) { limit, offset ->
             when {
-                match == null && query.feedId == null -> articleQueryDao.pageAllArticles(
+                match == null && query.feedId == null -> articleQueryDao.loadAllArticlesPage(
                     includeRead = query.includeRead,
-                    sessionStart = query.sessionStart
+                    sessionStart = query.sessionStart,
+                    limit = limit,
+                    offset = offset
                 )
-                match == null -> articleQueryDao.pageFeedArticles(
+                match == null -> articleQueryDao.loadFeedArticlesPage(
                     feedId = checkNotNull(query.feedId),
                     includeRead = query.includeRead,
-                    sessionStart = query.sessionStart
-                )
-                query.feedId == null -> articleQueryDao.pageSearchResultsAcrossFeeds(
-                    includeRead = query.includeRead,
                     sessionStart = query.sessionStart,
-                    ftsQuery = match,
-                    titleQuery = buildLikePattern(query.searchQuery)
+                    limit = limit,
+                    offset = offset
                 )
-                else -> articleQueryDao.pageSearchResultsInFeed(
-                    feedId = query.feedId,
-                    includeRead = query.includeRead,
-                    sessionStart = query.sessionStart,
-                    ftsQuery = match,
-                    titleQuery = buildLikePattern(query.searchQuery)
-                )
+                query.feedId == null -> {
+                    val like = checkNotNull(titleQuery)
+                    if (feedDao.hasFeedMatchingTitle(like)) {
+                        articleQueryDao.loadSearchResultsAcrossFeedsPage(
+                            includeRead = query.includeRead,
+                            sessionStart = query.sessionStart,
+                            ftsQuery = match,
+                            titleQuery = like,
+                            limit = limit,
+                            offset = offset
+                        )
+                    } else {
+                        articleQueryDao.loadFtsSearchResultsAcrossFeedsPage(
+                            includeRead = query.includeRead,
+                            sessionStart = query.sessionStart,
+                            ftsQuery = match,
+                            limit = limit,
+                            offset = offset
+                        )
+                    }
+                }
+                else -> {
+                    val like = checkNotNull(titleQuery)
+                    if (feedDao.hasFeedMatchingTitle(like)) {
+                        articleQueryDao.loadSearchResultsInFeedPage(
+                            feedId = query.feedId,
+                            includeRead = query.includeRead,
+                            sessionStart = query.sessionStart,
+                            ftsQuery = match,
+                            titleQuery = like,
+                            limit = limit,
+                            offset = offset
+                        )
+                    } else {
+                        articleQueryDao.loadFtsSearchResultsInFeedPage(
+                            feedId = query.feedId,
+                            includeRead = query.includeRead,
+                            sessionStart = query.sessionStart,
+                            ftsQuery = match,
+                            limit = limit,
+                            offset = offset
+                        )
+                    }
+                }
             }
-        }.flow
+        }
+    }
+
+    fun pageArticles(query: ArticleListQuery): Flow<PagingData<ArticleListItem>> {
+        return Pager(PAGING_CONFIG) { createPagingSource(query) }.flow
             .map { page -> page.map { ArticleListItem.Article(it.toListEntry()) } }
             .map { page ->
                 val zone = ZoneId.systemDefault()

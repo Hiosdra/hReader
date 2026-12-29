@@ -283,7 +283,7 @@ val appModule = module {
             backendIdentity = get()
         )
     }
-    single { ArticleQueryRepository(get(), get()) }
+    single { ArticleQueryRepository(get(), get(), get<AppDatabase>().invalidationTracker) }
     single<ArticleQueryStore> { get<ArticleQueryRepository>() }
     single<ArticleMutationStore> { ArticleMutationRepository(get(), get(), get()) }
     single<ArticleSyncStore> { get<ArticleSyncEngine>() }

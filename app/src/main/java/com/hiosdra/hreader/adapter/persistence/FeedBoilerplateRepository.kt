@@ -27,11 +27,13 @@ private const val MAX_PARALLEL_FEED_LEARNING = 4
 internal interface FeedBoilerplateSource {
     suspend fun forFeed(feedId: Long): FeedBoilerplate
     fun cachedForFeed(feedId: Long): FeedBoilerplate? = null
+    fun hasNonEmptyCachedBoilerplate(): Boolean = false
     suspend fun relearn(articleIdsByFeed: Map<Long, List<String>>)
 
     object None : FeedBoilerplateSource {
         override suspend fun forFeed(feedId: Long): FeedBoilerplate = FeedBoilerplate.NONE
         override fun cachedForFeed(feedId: Long): FeedBoilerplate = FeedBoilerplate.NONE
+        override fun hasNonEmptyCachedBoilerplate(): Boolean = false
         override suspend fun relearn(articleIdsByFeed: Map<Long, List<String>>) = Unit
     }
 }
@@ -48,6 +50,9 @@ internal class FeedBoilerplateRepository(
         val cached = learned[feedId] ?: return null
         return cached.boilerplate.takeIf { cached.learnedAt.plus(LEARNED_BOILERPLATE_LIFETIME).isAfter(now()) }
     }
+
+    override fun hasNonEmptyCachedBoilerplate(): Boolean =
+        learned.values.any { !it.boilerplate.isEmpty }
 
     override suspend fun forFeed(feedId: Long): FeedBoilerplate {
         cachedForFeed(feedId)?.let { return it }
