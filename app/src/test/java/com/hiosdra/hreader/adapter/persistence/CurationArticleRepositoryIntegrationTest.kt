@@ -56,20 +56,14 @@ class CurationArticleRepositoryIntegrationTest {
     }
 
     @Test
-    fun `briefing candidates retain story links and exclude read articles`() = runBlocking {
-        val rows = database.articleHistorySourceDao().briefCandidates(Instant.EPOCH, null, "model")
-
-        assertEquals(listOf("3" to null, "2" to 1L, "1" to 1L), rows.map { it.id to it.storyId })
-    }
-
-    @Test
     fun `mute rules still mark matching unread titles in the selected feed`() = runBlocking {
         val feed = "https://verge.example/feed"
         assertEquals(0, repository.markMatchingUnreadAsRead(feed, listOf("article 2")))
         assertEquals(1, repository.markMatchingUnreadAsRead(feed, listOf("article 3")))
         assertEquals(0, repository.markMatchingUnreadAsRead(feed, listOf("article 3")))
-        assertEquals(listOf("2", "1"), database.articleHistorySourceDao()
-            .briefCandidates(Instant.EPOCH, null, "model").map { it.id })
+        val articles = database.articleHistorySourceDao()
+        assertEquals(listOf("1"), articles.getUnreadTitlesForFeed(feed).map { it.id })
+        assertEquals(listOf("2"), articles.getUnreadTitlesForFeed("https://authority.example/feed").map { it.id })
     }
 
     private fun article(

@@ -2,18 +2,11 @@ package com.hiosdra.hreader.adapter.persistence.history
 
 import android.app.Application
 import androidx.room.Room
-import com.hiosdra.hreader.adapter.persistence.BriefingRepository
-import com.hiosdra.hreader.adapter.preferences.PreferenceStorage
-import com.hiosdra.hreader.core.application.briefing.Response
-import com.hiosdra.hreader.core.application.port.out.TextEmbedder
-import io.mockk.every
-import io.mockk.mockk
 import com.hiosdra.hreader.adapter.persistence.history.room.ReadingHistoryDatabase
 import com.hiosdra.hreader.adapter.persistence.room.AppDatabase
 import com.hiosdra.hreader.adapter.persistence.room.entity.ArticleContent
 import com.hiosdra.hreader.adapter.persistence.room.entity.ArticleEntity
 import com.hiosdra.hreader.adapter.persistence.room.entity.FeedEntity
-import com.hiosdra.hreader.adapter.persistence.room.entity.ArticleStoryLink
 import com.hiosdra.hreader.core.application.history.ArticleInteraction
 import com.hiosdra.hreader.core.application.history.ArticleOpenSource
 import com.hiosdra.hreader.core.application.history.ReadingSession
@@ -195,120 +188,6 @@ class ReadingHistoryRepositoryIntegrationTest {
         repository.clear()
 
         assertTrue(repository.observeSummary().first().isEmpty)
-    }
-
-    @Test
-    fun briefingPagesPastReviewedItemsWithEqualTimestampsAndRespectsExpiry() = runBlocking {
-        val storage = PreferenceStorage(RuntimeEnvironment.getApplication())
-        try {
-            val embedder = mockk<TextEmbedder>()
-            every { embedder.modelId } returns "test"
-            val source = BriefingRepository(cache.articleHistorySourceDao(), history, embedder, cache.articleMutationDao(), cache.articleStoryDao())
-            val oldest = source.candidates(Instant.EPOCH, 7L).single()
-            val ids = (1000L..2000L).toSet()
-            cache.articleRecordDao().insertArticles(ids.map {
-                article(it.toString(), "https://example.com/$it", "Story $it")
-            })
-            assertEquals(500, source.candidates(Instant.EPOCH, 7L).size)
-            val besidesStories = source.candidates(Instant.EPOCH, 7L) { it.title.startsWith("Story") }
-            assertEquals(501, besidesStories.size)
-            assertTrue(oldest in besidesStories)
-            repository.recordInteractions(ids, ArticleInteraction.BRIEF_REVIEWED, oldest.published)
-            repository.recordInteraction(2000L, ArticleInteraction.BRIEF_REVIEWED, oldest.published.plusSeconds(1))
-            val reviewed = source.reviewed(oldest.published)
-            assertEquals(1001, reviewed.size)
-            assertEquals(listOf(oldest), source.candidates(Instant.EPOCH, 7L, reviewed))
-            assertEquals(1, source.reviewed(oldest.published.plusSeconds(1)).size)
-            assertTrue(source.reviewed(oldest.published.plusSeconds(2)).isEmpty())
-        } finally {
-            storage.close()
-        }
-    }
-
-    @Test
-    fun briefingScopesUnreadAndKeepsFeedbackSeparateFromReadStatus() = runBlocking {
-        val storage = PreferenceStorage(RuntimeEnvironment.getApplication())
-        try {
-            val embedder = mockk<TextEmbedder>()
-            every { embedder.modelId } returns "test"
-            val source = BriefingRepository(cache.articleHistorySourceDao(), history, embedder, cache.articleMutationDao(), cache.articleStoryDao())
-            val item = source.candidates(Instant.EPOCH, null).single()
-            assertEquals(1L, item.id)
-            assertEquals(item, source.candidates(Instant.EPOCH, 7L).single())
-            assertTrue(source.candidates(Instant.EPOCH, 8L).isEmpty())
-            assertTrue(source.candidates(item.published.plusSeconds(1), null).isEmpty())
-
-            repository.recordSession(session(2))
-            repository.recordSession(session(3).copy(activeDuration = Duration.ofSeconds(2)))
-            repository.recordInteraction(1, ArticleInteraction.BRIEF_LESS, item.published)
-            assertEquals(setOf(item.key), source.dismissed(Instant.EPOCH))
-            repository.recordInteraction(1, ArticleInteraction.BRIEF_RESET, item.published)
-            assertTrue(source.dismissed(Instant.EPOCH).isEmpty())
-            assertEquals("Second", source.signals(Instant.EPOCH).single().title)
-            val deal = article("5", "https://example.com/five", "Google Pixel 10 drops to a record-low $499")
-                .copy(status = ArticleStatus.READ, preview = "The phone is now $499 on Amazon.")
-            cache.articleRecordDao().insertArticles(listOf(deal))
-            repository.recordSession(session(5))
-            assertEquals(deal.title, source.signals(Instant.EPOCH).single { it.promotion }.title)
-            repository.recordInteraction(1, ArticleInteraction.BRIEF_KNOWN, item.published)
-            assertEquals(Response.KNOWN, source.signals(Instant.EPOCH).first().response)
-            repository.recordInteraction(1, ArticleInteraction.BRIEF_REVIEWED, item.published)
-            assertEquals(setOf(item.key), source.reviewed(Instant.EPOCH))
-            assertTrue(source.reviewed(item.published.plusSeconds(1)).isEmpty())
-            repository.clear()
-            assertTrue(source.signals(Instant.EPOCH).isEmpty())
-            assertTrue(source.reviewed(Instant.EPOCH).isEmpty())
-            assertEquals(item, source.candidates(Instant.EPOCH, null).single())
-
-            assertEquals(setOf(1L), source.markRead(setOf(1L, 2L)))
-            assertTrue(source.candidates(Instant.EPOCH, null).isEmpty())
-            source.restoreUnread(setOf(1L))
-            assertEquals(item, source.candidates(Instant.EPOCH, null).single())
-            cache.articleRecordDao().insertArticles(listOf(article("4", "https://example.com/four", "Fourth")))
-            cache.articleStoryDao().insertLinks(listOf(ArticleStoryLink(1L, 9L, 0.9f), ArticleStoryLink(4L, 9L, 0.9f)))
-            assertEquals(setOf(1L, 4L), source.markRead(setOf(1L)))
-            source.restoreUnread(setOf(1L, 4L))
-            assertEquals(setOf(1L, 4L), source.candidates(Instant.EPOCH, null).mapTo(mutableSetOf()) { it.id })
-        } finally {
-            storage.close()
-        }
-    }
-
-    @Test
-    fun onlyListedArticlesLeftWithoutAReactionCountAsSkipped() = runBlocking {
-        val storage = PreferenceStorage(RuntimeEnvironment.getApplication())
-        try {
-            val embedder = mockk<TextEmbedder>()
-            every { embedder.modelId } returns "test"
-            val source = BriefingRepository(cache.articleHistorySourceDao(), history, embedder, cache.articleMutationDao(), cache.articleStoryDao())
-            val seen = Instant.parse("2026-12-01T10:00:00Z")
-            val ids = (10L..19L).toList()
-            cache.articleRecordDao().insertArticles(ids.map {
-                val title = if (it == 19L) "Save \$80 on a watch" else "Entry $it"
-                article(it.toString(), "https://example.com/$it", title)
-            })
-            repository.recordImpressions(ids, seen)
-            repository.recordSession(session(11))
-            repository.recordSession(session(12).copy(activeDuration = Duration.ofSeconds(3)))
-            repository.recordSession(
-                session(13).copy(activeDuration = Duration.ofSeconds(3), source = ArticleOpenSource.PAGER)
-            )
-            repository.recordSession(session(14).copy(source = ArticleOpenSource.PAGER))
-            repository.recordInteraction(15, ArticleInteraction.MARKED_READ_IN_BULK, seen)
-            repository.recordInteraction(16, ArticleInteraction.BRIEF_REVIEWED, seen)
-            repository.recordInteraction(17, ArticleInteraction.MARKED_UNREAD, seen)
-            repository.recordImpressions(listOf(18L), seen.plusSeconds(60))
-
-            suspend fun titles(settledBefore: Instant, opened: Boolean) = source.glances(Instant.EPOCH, settledBefore)
-                .filter { it.opened == opened }.map { it.title }.toSet()
-
-            assertEquals(setOf("Entry 10", "Entry 13", "Entry 15"), titles(seen, opened = false))
-            assertEquals(setOf("Entry 11", "Entry 14"), titles(seen, opened = true))
-            assertEquals(setOf("Entry 15"), titles(seen.minusSeconds(1), opened = false))
-            assertTrue(source.glances(seen.plusSeconds(86400), seen.plusSeconds(86400)).isEmpty())
-        } finally {
-            storage.close()
-        }
     }
 
     private fun article(id: String, url: String, title: String, readAt: Instant? = null) = ArticleEntity(

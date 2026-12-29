@@ -68,17 +68,14 @@ class RoutesTest {
             includeRead = true,
             sessionStartMillis = 1234L,
             searchQuery = "a & b",
-            articleIds = listOf(7L, 42L)
         )
-        assertTrue(route.endsWith("&search=a%20%26%20b&ids=7_42"))
+        assertTrue(route.endsWith("&search=a%20%26%20b"))
 
         val parsed = Bundle().apply {
             putLong("startId", 42L)
             putString("search", "a & b")
-            putString("ids", "7_42")
         }.toArticleRouteArguments()
         assertEquals("a & b", parsed?.searchQuery)
-        assertEquals(listOf(7L, 42L), parsed?.articleIds)
         assertEquals(false, parsed?.followsChronology)
     }
 

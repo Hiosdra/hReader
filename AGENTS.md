@@ -52,8 +52,8 @@ resolves the active implementation per call from `ServerConfig`.
 - The sync chain holds only downloads. AI previews and cache maintenance are separate unique work, enqueued by
   `SyncRequester.enqueueAfterDownload`, because waiting for a charger must not hold up the next sync.
 - Reconnecting never replaces running sync work, so an offline download continues where it stopped.
-- The reader pages through the list it was opened from: the feed, the search results, or the briefing picks in their
-  order. `ArticleListCoordinator` loads more articles at either end and keeps at most 300.
+- The reader pages through the list it was opened from: the feed or the search results.
+  `ArticleListCoordinator` loads more articles at either end and keeps at most 300.
 - `EntriesPage.cursor` is opaque: a Google Reader continuation token for FreshRSS, an offset for
   Miniflux.
 - Full article text always comes from the server — `fetch-content` on Miniflux, the per-feed
@@ -134,20 +134,6 @@ network belongs.
   reader opened is dropped.
 - Accepted mute rules match titles with plain keywords, never with the model, and mark matching new
   articles read during sync. Rules and proposals live in `hreader_prefs` as JSON.
-
-## For You briefing
-
-- Shopping offers are recognized from the title, or from price wording in the title plus a shop offer in
-  the preview. They are listed apart from the picks unless the reader keeps reading them.
-- `Habits` learns from articles seen on a list and left unopened. A feed or topic moves down only when it is
-  opened less often than the reader's usual rate, over 60 days with older records weighing less. It never hides
-  an article, needs five opened articles first, and ignores promotions, articles finished in the briefing,
-  articles with any other reaction, and stories opened from another feed.
-- Marking picks or promotions as read queues the change for the server and can be undone on the screen.
-- Only another article about the same story, by story link or title, counts as a repeat or an update.
-  Similarity of topic alone raises interest and never hides an article.
-- Listening reads each story as its own section, in the voice for that story's language, using only complete
-  sentences. A generated summary replaces the original title and preview.
 
 ## Listening
 

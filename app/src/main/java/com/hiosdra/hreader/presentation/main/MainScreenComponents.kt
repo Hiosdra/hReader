@@ -24,7 +24,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
@@ -251,7 +250,6 @@ internal fun InitialSyncState(modifier: Modifier) {
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun ArticleScopeBar(
-    onOpenBriefing: () -> Unit,
     feedId: Long?,
     searchQuery: String,
     showReadArticles: Boolean,
@@ -289,14 +287,6 @@ internal fun ArticleScopeBar(
                 selected = showReadArticles,
                 onClick = { onShowReadArticles(true) }
             )
-            if (searchQuery.isBlank() && feedId == null) {
-                Spacer(Modifier.width(HReaderSpacing.space2))
-                AssistChip(
-                    onClick = onOpenBriefing,
-                    label = { Text(stringResource(R.string.brief_title)) },
-                    shape = CircleShape
-                )
-            }
         }
     }
 }
