@@ -99,8 +99,9 @@ resolves the active implementation per call from `ServerConfig`.
   `proguard-rules.pro`; without one the release build closes at start while debug builds and unit tests pass.
 
 - `FreshRssPathTest` walks the same path over the Google Reader API, which `tools/mock_freshrss_api.py` adds to the mock
-  server. Both APIs share one state, so `/mock/state` reports what either of them received. It reads the screen with
-  `ReadingService` enabled, because WebView drops its text from the accessibility tree when no such service is running.
+  server. Both APIs share one state, so `/mock/state` reports what either of them received. It checks article
+  text through `ReadingService`, as a screen reader would. While a service is enabled, Compose marks embedded views as
+  invisible, so UiAutomator cannot find text inside the article.
 
 ## Configuration
 

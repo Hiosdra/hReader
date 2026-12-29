@@ -42,7 +42,7 @@ class FreshRssPathTest {
     @Test
     fun articlesAreSyncedAndReadStatesReachTheServer() {
         app.screenshot("freshrss-list")
-        app.open(ONLINE_TITLE, ONLINE_TEXT)
+        app.openWithReadingService(ONLINE_TITLE, ONLINE_TEXT)
         app.screenshot("freshrss-reader")
         app.leaveAndReturn { MockServer.awaitRead(ONLINE_ID) }
         app.back()
@@ -50,7 +50,7 @@ class FreshRssPathTest {
         MockServer.awaitPageFetched(OFFLINE_ID)
         app.whileOffline {
             app.find(By.textStartsWith("Offline — showing"))
-            app.open(OFFLINE_TITLE, OFFLINE_TEXT)
+            app.openWithReadingService(OFFLINE_TITLE, OFFLINE_TEXT)
             app.back()
             assertFalse(MockServer.isRead(OFFLINE_ID))
         }

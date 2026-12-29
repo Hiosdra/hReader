@@ -76,6 +76,15 @@ internal class ReaderApp(private val device: UiDevice) {
         find(By.textContains(expectedText))
     }
 
+    fun openWithReadingService(title: String, expectedText: String) {
+        open(title)
+        val deadline = System.currentTimeMillis() + TIMEOUT_MILLIS
+        while (!ReadingService.canRead(expectedText)) {
+            check(System.currentTimeMillis() < deadline) { "The reading service cannot read: $expectedText" }
+            Thread.sleep(SERVICE_POLL_MILLIS)
+        }
+    }
+
     fun back() {
         tap(By.desc("Back"))
         find(By.desc("Feeds"))
