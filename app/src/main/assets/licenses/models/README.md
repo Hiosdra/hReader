@@ -52,4 +52,4 @@ helper data with separate attribution requirements. The complete helper texts ar
 - `helpers/cppjieba/NOTICE.md`, `helpers/cppjieba/LICENSE`: cppjieba-derived data
 
 The supported archive hashes are recorded in the two model notice files and
-in `docs/third-party-notices-inventory-2026-09-22.md`.
+in `docs/third-party-notices-inventory-2026-12-29.md`.
