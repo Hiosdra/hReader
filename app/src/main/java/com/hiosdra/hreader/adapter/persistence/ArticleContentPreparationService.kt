@@ -71,14 +71,9 @@ internal class ArticleContentPreparationService(
             return prepare(entryId, stored.content, stored.url)
         }
 
-        val needsNormalization = mightNeedPreparedNormalization(stored.content)
-        if (!needsNormalization && !boilerplate.hasNonEmptyCachedBoilerplate()) {
-            return PreparedArticle(stored.content, storedImageUrls, stored.leadImageUrl)
-        }
-
         val article = articleRecordDao.getArticlesImmediate(listOf(entryId.toString())).firstOrNull()
-        val feedBoilerplate = article?.let { boilerplate.cachedForFeed(it.feedId) } ?: FeedBoilerplate.NONE
-        if (feedBoilerplate.isEmpty && !needsNormalization) {
+        val feedBoilerplate = article?.let { boilerplate.forFeed(it.feedId) } ?: FeedBoilerplate.NONE
+        if (feedBoilerplate.isEmpty && !mightNeedPreparedNormalization(stored.content)) {
             return PreparedArticle(stored.content, storedImageUrls, stored.leadImageUrl)
         }
 
