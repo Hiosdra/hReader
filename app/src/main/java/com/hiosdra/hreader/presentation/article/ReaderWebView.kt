@@ -7,9 +7,6 @@ import android.view.ActionMode
 import android.view.MotionEvent
 import android.view.ViewConfiguration
 import android.view.ViewGroup
-import android.view.accessibility.AccessibilityEvent
-import android.view.accessibility.AccessibilityManager
-import android.view.accessibility.AccessibilityNodeProvider
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.compose.foundation.layout.Arrangement
@@ -30,7 +27,6 @@ import kotlin.coroutines.resume
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
-private const val ACCESSIBILITY_REVEAL_TIMEOUT_MS = 3_000L
 private const val TRANSIENT_JAVASCRIPT_ATTEMPTS = 3
 private const val TRANSIENT_JAVASCRIPT_RETRY_DELAY_MS = 50L
 
@@ -360,34 +356,6 @@ internal class ReaderWebView(context: Context) : WebView(context) {
         }
     }
 
-    internal var isWithheldFromAccessibility = false
-        private set
-    private val revealAfterTimeout = Runnable { revealToAccessibility() }
-
-    fun withholdFromAccessibilityWhileLoading() {
-        if (released) return
-        isWithheldFromAccessibility = true
-        removeCallbacks(revealAfterTimeout)
-        postDelayed(revealAfterTimeout, ACCESSIBILITY_REVEAL_TIMEOUT_MS)
-    }
-
-    fun revealToAccessibility() {
-        removeCallbacks(revealAfterTimeout)
-        if (!isWithheldFromAccessibility) return
-        isWithheldFromAccessibility = false
-        if (released || !isAttachedToWindow) return
-        val accessibility = context.getSystemService(AccessibilityManager::class.java)
-        if (accessibility?.isEnabled != true) return
-        sendAccessibilityEventUnchecked(
-            AccessibilityEvent.obtain(AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED).apply {
-                contentChangeTypes = AccessibilityEvent.CONTENT_CHANGE_TYPE_SUBTREE
-            }
-        )
-    }
-
-    override fun getAccessibilityNodeProvider(): AccessibilityNodeProvider? =
-        if (isWithheldFromAccessibility) null else super.getAccessibilityNodeProvider()
-
     private var loadingHeightCallback: ((Int) -> Unit)? = null
 
     fun observeLoadingHeight(callback: (Int) -> Unit) {
@@ -473,7 +441,6 @@ internal class ReaderWebView(context: Context) : WebView(context) {
     private fun clearCallbacksAndClients() {
         parent?.requestDisallowInterceptTouchEvent(false)
         clearTouchState()
-        removeCallbacks(revealAfterTimeout)
         cancelContentHeightUpdates()
         setOnScrollChangeListener(null)
         setOnLongClickListener(null)

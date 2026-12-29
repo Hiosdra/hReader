@@ -167,7 +167,6 @@ internal fun ArticleReadingWebView(
                                 override fun onPageFinished(view: WebView?, url: String?) {
                                     super.onPageFinished(view, url)
                                     val readerView = view as? ReaderWebView ?: return
-                                    readerView.revealToAccessibility()
                                     readerView.cancelContentHeightUpdates()
                                     readerView.contentLayoutReady = markContentLayoutReady
                                     contentHeightSettled = false
@@ -225,7 +224,6 @@ internal fun ArticleReadingWebView(
                                     )
                                 }
                             }
-                            webView.withholdFromAccessibilityWhileLoading()
                             currentLoad.value(webView)
                             webView.postIfActive { webView.scrollTo(0, restoreY) }
                         }

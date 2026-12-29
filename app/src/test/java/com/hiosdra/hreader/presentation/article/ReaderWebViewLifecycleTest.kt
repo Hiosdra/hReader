@@ -1,6 +1,5 @@
 package com.hiosdra.hreader.presentation.article
 
-import android.app.Activity
 import android.app.Application
 import android.content.Context
 import android.os.Looper
@@ -8,16 +7,13 @@ import android.view.MotionEvent
 import android.widget.FrameLayout
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.robolectric.Robolectric
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows
 import org.robolectric.annotation.Config
-import java.time.Duration
 
 @RunWith(RobolectricTestRunner::class)
 @Config(application = ReaderWebViewLifecycleTestApplication::class, sdk = [35])
@@ -87,38 +83,6 @@ class ReaderWebViewLifecycleTest {
             assertEquals(0, callbackCount)
             assertEquals(0f, controller.consumeComposeScrollDelta(-50f), 0f)
             assertEquals(100, webView.scrollY)
-        } finally {
-            webView.releaseResources()
-        }
-    }
-
-    @Test
-    fun `a loading page is withheld from accessibility until it is revealed`() {
-        val webView = createWebView()
-        try {
-            webView.withholdFromAccessibilityWhileLoading()
-            assertTrue(webView.isWithheldFromAccessibility)
-            assertNull(webView.accessibilityNodeProvider)
-
-            webView.revealToAccessibility()
-            assertFalse(webView.isWithheldFromAccessibility)
-        } finally {
-            webView.releaseResources()
-        }
-    }
-
-    @Test
-    fun `a page that never finishes loading is still revealed to accessibility`() {
-        val activity = Robolectric.buildActivity(Activity::class.java).setup().get()
-        val webView = ReaderWebView(activity).also(activity::setContentView)
-        val mainLooper = Shadows.shadowOf(Looper.getMainLooper())
-        try {
-            webView.withholdFromAccessibilityWhileLoading()
-            mainLooper.idleFor(Duration.ofMillis(2_900))
-            assertTrue(webView.isWithheldFromAccessibility)
-
-            mainLooper.idleFor(Duration.ofMillis(200))
-            assertFalse(webView.isWithheldFromAccessibility)
         } finally {
             webView.releaseResources()
         }
