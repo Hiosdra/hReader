@@ -14,6 +14,8 @@ from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlsplit
 
+from mock_freshrss_api import USERNAME, GoogleReaderApi
+
 
 FEEDS = {
     11: {
@@ -475,6 +477,8 @@ class MockMinifluxHandler(BaseHTTPRequestHandler):
         request = urlsplit(self.path)
         if request.path == "/healthz":
             return self.send_json(HTTPStatus.OK, {"status": "ok", "name": "hReader mock Miniflux"})
+        if self.server.google_reader.handles(request.path):
+            return self.server.google_reader.get(self, request.path, request.query)
         if request.path.startswith("/v1/") and not self.authorized():
             return self.send_json(HTTPStatus.UNAUTHORIZED, {"error_message": "Invalid mock API token"})
         if request.path == "/v1/feeds":
@@ -507,6 +511,7 @@ class MockMinifluxHandler(BaseHTTPRequestHandler):
                     {
                         "read": sorted(key for key, entry in self.server.entries.items() if entry["status"] == "read"),
                         "content_fetched": sorted(self.server.content_fetched),
+                        "page_fetched": sorted(self.server.page_fetched),
                     },
                 )
         if request.path == "/mock/reset":
@@ -515,6 +520,7 @@ class MockMinifluxHandler(BaseHTTPRequestHandler):
                 self.server.feeds = feeds
                 self.server.entries = entries
                 self.server.content_fetched = set()
+                self.server.page_fetched = set()
             return self.send_empty(HTTPStatus.NO_CONTENT)
         if request.path.startswith("/articles/"):
             entry_id = self.entry_id_from_path(request.path, "")
@@ -522,6 +528,8 @@ class MockMinifluxHandler(BaseHTTPRequestHandler):
             if entry is None:
                 return self.send_text(HTTPStatus.NOT_FOUND, "Article not found", "text/plain; charset=utf-8")
             feed_title = self.server.feeds.get(entry["feed_id"], {}).get("title", "hReader Demo")
+            with STATE_LOCK:
+                self.server.page_fetched.add(entry_id)
             return self.send_text(HTTPStatus.OK, make_article_page(entry, feed_title), "text/html; charset=utf-8")
         if request.path.startswith("/assets/") and request.path.endswith(".png"):
             name = request.path.removeprefix("/assets/").removesuffix(".png")
@@ -565,6 +573,8 @@ class MockMinifluxHandler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         request = urlsplit(self.path)
+        if self.server.google_reader.handles(request.path):
+            return self.server.google_reader.post(self, request.path)
         if not request.path.startswith("/v1/") or not self.authorized():
             return self.send_json(HTTPStatus.UNAUTHORIZED, {"error_message": "Invalid mock API token"})
         body = self.read_json()
@@ -689,7 +699,7 @@ class MockMinifluxHandler(BaseHTTPRequestHandler):
         return value
 
     def entry_id_from_path(self, path, suffix):
-        value = path.removeprefix("/v1/entries/").removeprefix("/v1/feeds/")
+        value = path.removeprefix("/v1/entries/").removeprefix("/v1/feeds/").removeprefix("/articles/")
         if suffix:
             value = value.removesuffix(suffix)
         try:
@@ -703,6 +713,9 @@ class MockMinifluxHandler(BaseHTTPRequestHandler):
 
     def send_text(self, status, value, content_type):
         self.send_bytes(status, value.encode("utf-8"), content_type)
+
+    def send_artwork(self, name):
+        self.send_bytes(HTTPStatus.OK, artwork_png(name), "image/png")
 
     def send_empty(self, status):
         self.send_response(status)
@@ -739,7 +752,10 @@ def main():
     server.token = arguments.token
     server.base_url = base_url
     server.content_fetched = set()
+    server.page_fetched = set()
+    server.google_reader = GoogleReaderApi(server, STATE_LOCK, sorted(ARTWORK_PALETTES))
     print(f"Mock Miniflux API: {base_url}/v1/", flush=True)
+    print(f"Mock FreshRSS address: {base_url} (user {USERNAME})", flush=True)
     print(f"API token: {arguments.token}", flush=True)
     print(f"Host bind: {arguments.bind}:{arguments.port}; {len(feeds)} feeds, {len(entries)} articles", flush=True)
     try:

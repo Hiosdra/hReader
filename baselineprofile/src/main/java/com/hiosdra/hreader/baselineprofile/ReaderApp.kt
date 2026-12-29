@@ -42,7 +42,18 @@ internal class ReaderApp(private val device: UiDevice) {
     fun connectToMockServer() {
         tap(By.text("Miniflux"))
         find(TEXT_FIELD).text = MockServer.ADDRESS
-        tap(By.text("API token"))
+        finishSetup(secretLabel = "API token")
+    }
+
+    fun connectToMockFreshRss() {
+        tap(By.text("FreshRSS"))
+        textFields(count = 2)[0].text = MockServer.ADDRESS
+        textFields(count = 2)[1].text = MockServer.USERNAME
+        finishSetup(secretLabel = "API password")
+    }
+
+    private fun finishSetup(secretLabel: String) {
+        tap(By.text(secretLabel))
         val save = By.text("Save")
         find(save)
         find(TEXT_FIELD).text = MockServer.TOKEN
@@ -107,6 +118,16 @@ internal class ReaderApp(private val device: UiDevice) {
 
     fun find(selector: BySelector): UiObject2 =
         checkNotNull(device.wait(Until.findObject(selector), TIMEOUT_MILLIS)) { "Not on screen: $selector" }
+
+    private fun textFields(count: Int): List<UiObject2> {
+        val deadline = System.currentTimeMillis() + TIMEOUT_MILLIS
+        while (true) {
+            val fields = device.findObjects(TEXT_FIELD)
+            if (fields.size >= count) return fields
+            check(System.currentTimeMillis() < deadline) { "Only ${fields.size} of $count text fields on screen" }
+            device.waitForIdle()
+        }
+    }
 
     fun assertGone(selector: BySelector) =
         check(device.wait(Until.gone(selector), TIMEOUT_MILLIS)) { "Still on screen: $selector" }

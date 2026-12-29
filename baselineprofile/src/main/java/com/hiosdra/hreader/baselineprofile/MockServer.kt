@@ -6,6 +6,7 @@ import org.json.JSONObject
 
 internal object MockServer {
     const val ADDRESS = "http://127.0.0.1:8765"
+    const val USERNAME = "demo"
     const val TOKEN = "hreader-demo-token"
     private const val TIMEOUT_MILLIS = 120_000L
     private const val POLL_MILLIS = 500L
@@ -17,6 +18,8 @@ internal object MockServer {
     fun awaitRead(entryId: Long) = await("read", entryId)
 
     fun awaitContentFetched(entryId: Long) = await("content_fetched", entryId)
+
+    fun awaitPageFetched(entryId: Long) = await("page_fetched", entryId)
 
     fun isRead(entryId: Long): Boolean = entryId in ids("read")
 

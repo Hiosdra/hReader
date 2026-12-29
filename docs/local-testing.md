@@ -16,6 +16,10 @@ adb reverse tcp:8765 tcp:8765
 
 In hReader, select Miniflux and enter `http://127.0.0.1:8765` with the demo token
 `hreader-demo-token`. Run **Test connection**, save and synchronize.
+
+The same process also answers the Google Reader API. Select FreshRSS, enter the same address, the
+user `demo` and the demo token as the API password.
+
 The app only trusts the local host for remote article resources while it is the configured server or
 its connection is being tested. Keep the mock on its default loopback bind and use fictional data only.
 
