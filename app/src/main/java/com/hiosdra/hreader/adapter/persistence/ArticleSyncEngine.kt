@@ -14,6 +14,7 @@ import com.hiosdra.hreader.core.application.sync.ArticleSyncResult
 import com.hiosdra.hreader.core.application.sync.ArticleSyncCoordinator
 import com.hiosdra.hreader.core.application.sync.ArticleSyncRunResult
 import com.hiosdra.hreader.core.application.sync.SyncCheckpointMode
+import com.hiosdra.hreader.core.application.util.runCatchingCancellable
 import com.hiosdra.hreader.core.domain.model.Feed
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Deferred
@@ -94,7 +95,7 @@ internal class ArticleSyncEngine(
         ownerKey: String
     ): Pair<ArticleSyncRunResult, ArticleSyncPersistence.PublishedSync> = coroutineScope {
         var unreadBefore = emptyMap<Long, Int>()
-        var concurrentFeeds: Deferred<List<Feed>>? = null
+        var concurrentFeeds: Deferred<Result<List<Feed>>>? = null
         val run = performance.measureSyncTime(SyncPerformanceOperation.ARTICLE_PAGES) {
             syncCoordinator.run(
                 forceFullSync = forceFullSync,
@@ -102,8 +103,8 @@ internal class ArticleSyncEngine(
                 onStart = { checkpoint ->
                     if (checkpoint.mode == SyncCheckpointMode.FULL) {
                         unreadBefore = api.getUnreadCounts()
-                    } else {
-                        concurrentFeeds = async { api.getFeeds() }
+                    } else if (checkpoint.cursor == null) {
+                        concurrentFeeds = async { runCatchingCancellable { api.getFeeds() } }
                     }
                 }
             ) { entries, runId ->
@@ -113,8 +114,14 @@ internal class ArticleSyncEngine(
         }
         checkSession(ownerKey)
         val (feeds, unreadThroughout) = if (run.isIncremental) {
-            val fetchedFeeds = (concurrentFeeds?.await() ?: api.getFeeds()).map { it.toArticleFeedEntity() }
-            fetchedFeeds to null
+            val earlyFeeds = concurrentFeeds?.await()?.getOrThrow() ?: api.getFeeds()
+            val earlyFeedIds = earlyFeeds.mapTo(hashSetOf()) { it.id }
+            val resolvedFeeds = if (earlyFeedIds.containsAll(run.fetchedFeedIds)) {
+                earlyFeeds
+            } else {
+                api.getFeeds()
+            }
+            resolvedFeeds.map { it.toArticleFeedEntity() } to null
         } else {
             val feedsDeferred = async { api.getFeeds().map { it.toArticleFeedEntity() } }
             val unreadAfterDeferred = async { api.getUnreadCounts() }
