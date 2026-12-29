@@ -46,7 +46,7 @@ internal class ReaderApp(private val device: UiDevice) {
     }
 
     fun connectToMockFreshRss() {
-        tap(By.text("FreshRSS"))
+        tap(By.textStartsWith("FreshRSS"))
         textFields(count = 2)[0].text = MockServer.ADDRESS
         textFields(count = 2)[1].text = MockServer.USERNAME
         finishSetup(secretLabel = "API password")
