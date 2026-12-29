@@ -12,6 +12,8 @@ import com.hiosdra.hreader.adapter.tts.isComplete
 import com.hiosdra.hreader.core.application.tts.TtsModel
 import java.io.File
 import java.io.IOException
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption
 import java.security.MessageDigest
 
 internal fun npuCache(context: Context, model: TtsModel): File =
@@ -53,7 +55,12 @@ internal fun File.markVoiceReady(version: String) {
     check(snapshot != version)
     val pending = resolve("ready.tmp")
     pending.writeText(snapshot)
-    check(pending.renameTo(resolve("ready")))
+    Files.move(
+        pending.toPath(),
+        resolve("ready").toPath(),
+        StandardCopyOption.ATOMIC_MOVE,
+        StandardCopyOption.REPLACE_EXISTING
+    )
 }
 
 internal fun hasCompiledVoice(context: Context, model: TtsModel): Boolean =
