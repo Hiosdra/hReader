@@ -60,7 +60,7 @@ def expected_snapshot() -> str:
     ]
     lines.extend(
         f"{sha256(path)}  {path.relative_to(ROOT).as_posix()}"
-        for path in sorted(set(files))
+        for path in sorted(set(files), key=lambda path: path.relative_to(ROOT).as_posix())
     )
     return "\n".join(lines) + "\n"
 
