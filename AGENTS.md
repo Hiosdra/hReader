@@ -175,6 +175,10 @@ can still be reachable over a VPN.
 
 ## Accessibility
 
+- WebView sometimes gives an accessibility service an empty article for good, mostly the second one opened in the same
+  process. `scheduleAccessibilityRebuilds` adds a role to `body` 1.5 s after the page settles and removes it at 4 s,
+  because each change makes WebView rebuild the tree. A change within 0.5 s comes too early, and hiding the page from
+  accessibility while it loads does not help.
 - Article text follows the system font size multiplied by the reader's own setting (`articleTextZoom`).
 - Every control needs a spoken name and a role. Screen tests check it with `assertControlsAreAccessible`.
 

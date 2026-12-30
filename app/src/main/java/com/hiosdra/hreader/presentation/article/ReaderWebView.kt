@@ -7,6 +7,7 @@ import android.view.ActionMode
 import android.view.MotionEvent
 import android.view.ViewConfiguration
 import android.view.ViewGroup
+import android.view.accessibility.AccessibilityManager
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.compose.foundation.layout.Arrangement
@@ -33,6 +34,11 @@ private const val TRANSIENT_JAVASCRIPT_RETRY_DELAY_MS = 50L
 
 private const val HEIGHT_FALLBACK_DELAY_MS = 500L
 private const val HEIGHT_FALLBACK_ATTEMPTS = 20
+
+private val ACCESSIBILITY_REBUILDS = listOf(
+    1_500L to "document.body.setAttribute('role','article')",
+    4_000L to "document.body.removeAttribute('role')"
+)
 
 internal enum class ReaderGestureDirection {
     Horizontal,
@@ -338,6 +344,18 @@ internal class ReaderWebView(context: Context) : WebView(context) {
         private fun isActive() = !released && heightObservation === this
     }
 
+    private val accessibilityRebuilds = ACCESSIBILITY_REBUILDS.map { (delayMillis, script) ->
+        delayMillis to Runnable { evaluateTransientJavascript(script) {} }
+    }
+
+    fun scheduleAccessibilityRebuilds() {
+        cancelAccessibilityRebuilds()
+        if (released || context.getSystemService(AccessibilityManager::class.java)?.isEnabled != true) return
+        accessibilityRebuilds.forEach { (delayMillis, rebuild) -> postDelayed(rebuild, delayMillis) }
+    }
+
+    private fun cancelAccessibilityRebuilds() = accessibilityRebuilds.forEach { (_, rebuild) -> removeCallbacks(rebuild) }
+
     private fun contentHeightPx(): Int = (contentHeight * resources.displayMetrics.density).roundToInt()
 
     override fun onDraw(canvas: Canvas) {
@@ -362,6 +380,7 @@ internal class ReaderWebView(context: Context) : WebView(context) {
     fun cancelContentHeightUpdates() {
         heightObservation?.let(::removeCallbacks)
         heightObservation = null
+        cancelAccessibilityRebuilds()
     }
 
     fun releaseResources() {
