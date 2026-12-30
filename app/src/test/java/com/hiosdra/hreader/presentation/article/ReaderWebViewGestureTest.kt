@@ -7,17 +7,6 @@ import org.junit.Test
 class ReaderWebViewGestureTest {
 
     @Test
-    fun `slow images grow scroll range before page finish without settling reading progress`() {
-        val tracker = ContentHeightStabilityTracker(requiredStableSamples = 2)
-        assertNull(tracker.update(0, loading = true))
-        assertEquals(ContentHeightUpdate(1800, false), tracker.update(1800, loading = true))
-        repeat(100) { assertNull(tracker.update(1800, loading = true)) }
-        assertEquals(ContentHeightUpdate(2400, false), tracker.update(2400, loading = true))
-        assertNull(tracker.update(2400))
-        assertEquals(ContentHeightUpdate(2400, true), tracker.update(2400))
-    }
-
-    @Test
     fun `movement inside touch slop has no direction`() {
         assertNull(readerGestureDirection(deltaX = 4f, deltaY = 5f, touchSlop = 8f))
     }
@@ -37,24 +26,6 @@ class ReaderWebViewGestureTest {
             ReaderGestureDirection.Horizontal,
             readerGestureDirection(deltaX = 48f, deltaY = 20f, touchSlop = 8f)
         )
-    }
-
-    @Test
-    fun `content height waits for two equal measurements`() {
-        assertEquals(false, contentHeightIsSettled(0, 1200, 1))
-        assertEquals(true, contentHeightIsSettled(1200, 1200, 2))
-        assertEquals(false, contentHeightIsSettled(1200, 1400, 2))
-    }
-
-    @Test
-    fun `content height tracker reports changes and then settles them`() {
-        val tracker = ContentHeightStabilityTracker()
-
-        assertEquals(ContentHeightUpdate(1200, false), tracker.update(1200))
-        assertEquals(ContentHeightUpdate(1200, true), tracker.update(1200))
-        assertEquals(ContentHeightUpdate(1400, false), tracker.update(1400))
-        assertEquals(ContentHeightUpdate(1400, true), tracker.update(1400))
-        assertNull(tracker.update(1400))
     }
 
     @Test

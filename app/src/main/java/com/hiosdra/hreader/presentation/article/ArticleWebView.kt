@@ -187,7 +187,7 @@ internal fun ArticleWebView(
                 loadedLocalImagePathsKey != localImagePathsKey
             loadedLocalImagePathsKey = localImagePathsKey
             if ((textZoomChanged || localImagePathsChanged) && webView.contentLayoutReady) {
-                webView.restartContentHeightUpdatesWithSettled { height, settled ->
+                webView.observeLoadedHeight { height, settled ->
                     onContentHeightChanged?.invoke(
                         height,
                         webView.loadedContentTopInsetPx,

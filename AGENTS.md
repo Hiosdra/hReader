@@ -66,6 +66,9 @@ resolves the active implementation per call from `ServerConfig`.
   picture's `title` is shown as a caption (`PicturePost.kt`).
 - `prepareReaderDocument` removes page controls and marks small images that belong in a line of text. A stored
   picture with a transparent background and dark ink is flattened onto a light plate (`ImagePlate.kt`).
+- `ReaderWebView` measures the page on events: the visual state callback settles it and later draws report growth, with
+  a delayed check as a fallback. `RestoredArticleScroll` keeps the restored progress while the page grows, until the
+  reader scrolls.
 - Wide tables and code scroll inside the page. `ReaderWebView` keeps horizontal drags over them away from the pager.
 - Feed icons come only from the configured server, through `FeedBackend.fetchFeedIcon`. `FeedIconWorker` stores
   them in `files/feed_icons` after a sync; they are cleared with the cache and excluded from backup. A feed
