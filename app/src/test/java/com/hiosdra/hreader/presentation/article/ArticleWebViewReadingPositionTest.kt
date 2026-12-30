@@ -1,14 +1,23 @@
 package com.hiosdra.hreader.presentation.article
 
 import android.app.Application
+import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import java.util.concurrent.atomic.AtomicReference
+import kotlin.math.abs
 import kotlinx.coroutines.CompletableDeferred
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -128,6 +137,79 @@ class ArticleWebViewReadingPositionTest {
         composeTestRule.runOnIdle { showReader = false }
         composeTestRule.waitForIdle()
         assertTrue(writes.isEmpty())
+    }
+
+    @Test
+    fun `keeps the restored progress when the page grows afterwards`() {
+        val scrollState = ScrollState(0)
+        val restoredScroll = RestoredArticleScroll(ComposeArticleScrollTarget(scrollState))
+        val writes = mutableListOf<Float>()
+        var contentHeightPx by mutableIntStateOf(50_400)
+
+        composeTestRule.setContent {
+            val density = LocalDensity.current
+            LaunchedEffect(Unit) { restoredScroll.followContentHeight() }
+            ArticleReadingPositionTracker(
+                entryId = 1L,
+                contentKey = 1,
+                effectKey = contentHeightPx,
+                readingPositionLoaded = true,
+                savedReadingProgress = 0.5f,
+                positionReady = true,
+                currentProgress = { restoredScroll.progress to (scrollState.maxValue > 0) },
+                restorePosition = restoredScroll::restore,
+                onReadingProgressChanged = { _, progress -> writes.add(progress) },
+                onReadingCompleted = {}
+            )
+            Column(Modifier.height(with(density) { 400.toDp() }).verticalScroll(scrollState)) {
+                Spacer(Modifier.height(with(density) { contentHeightPx.toDp() }))
+            }
+        }
+        composeTestRule.waitForIdle()
+        assertEquals(25_000, scrollState.value)
+
+        composeTestRule.runOnIdle { contentHeightPx = 100_400 }
+        composeTestRule.waitForIdle()
+        composeTestRule.mainClock.advanceTimeBy(READING_POSITION_SAMPLE_MILLIS * 2)
+        composeTestRule.waitForIdle()
+
+        assertEquals(0.5f, articleScrollProgress(scrollState.value, scrollState.maxValue), 0.001f)
+        assertTrue(writes.isNotEmpty())
+        assertTrue(writes.all { abs(it - 0.5f) < 0.001f })
+
+        composeTestRule.runOnIdle { scrollState.dispatchRawDelta(10_000f) }
+        composeTestRule.mainClock.advanceTimeBy(READING_POSITION_SAMPLE_MILLIS * 2)
+        composeTestRule.waitForIdle()
+        assertEquals(0.6f, writes.last(), 0.001f)
+
+        composeTestRule.runOnIdle { contentHeightPx = 120_400 }
+        composeTestRule.waitForIdle()
+        assertEquals(60_000, scrollState.value)
+    }
+
+    @Test
+    fun `an internally scrolled page keeps its restored progress while it grows`() {
+        var offset by mutableIntStateOf(0)
+        var maxOffset by mutableIntStateOf(1_000)
+        val scroll = RestoredArticleScroll(WebViewArticleScrollTarget({ offset }, { maxOffset }) { offset = it })
+        composeTestRule.setContent {
+            LaunchedEffect(Unit) {
+                scroll.restore(0.5f)
+                scroll.followContentHeight()
+            }
+        }
+        composeTestRule.waitForIdle()
+        assertEquals(500, offset)
+
+        composeTestRule.runOnIdle { maxOffset = 3_000 }
+        composeTestRule.waitForIdle()
+        assertEquals(1_500, offset)
+        assertEquals(0.5f, scroll.progress, 0.001f)
+
+        composeTestRule.runOnIdle { offset = 2_000 }
+        composeTestRule.runOnIdle { maxOffset = 4_000 }
+        composeTestRule.waitForIdle()
+        assertEquals(2_000, offset)
     }
 
     @Test

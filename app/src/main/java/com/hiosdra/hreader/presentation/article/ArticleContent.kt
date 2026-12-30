@@ -29,9 +29,9 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.graphics.graphicsLayer
@@ -56,7 +56,6 @@ import java.time.Instant
 import java.time.ZoneId
 import java.util.Locale
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.first
 
 private const val OVERSIZED_ARTICLE_HEADER_RESIZE_DEBOUNCE_MS = 150L
 private const val ARTICLE_SCROLL_END_TOLERANCE_PX = 8
@@ -223,6 +222,24 @@ internal fun ArticleContent(
         (if (webViewNeedsInternalScroll) Int.MIN_VALUE else 0)
     val articleContentLayoutReady = contentState != ArticleContentLoadState.LOADING &&
         webContentHeightPx > 0 && webContentHeightSettled
+    val currentWebViewMaxScrollPx = rememberUpdatedState(webViewMaxScrollPx)
+    val restoredArticleScroll = remember(articleScrollState, contentPositionKey) {
+        RestoredArticleScroll(
+            if (webViewNeedsInternalScroll) {
+                WebViewArticleScrollTarget(
+                    currentOffset = { webViewScrollY },
+                    currentMaxOffset = { currentWebViewMaxScrollPx.value },
+                    onScrollTo = { offset ->
+                        webViewRestoreScrollY = offset
+                        webViewScrollY = offset
+                    }
+                )
+            } else {
+                ComposeArticleScrollTarget(articleScrollState)
+            }
+        )
+    }
+    LaunchedEffect(restoredArticleScroll) { restoredArticleScroll.followContentHeight() }
     ArticleReadingPositionTracker(
         entryId = entry.id,
         contentKey = contentPositionKey,
@@ -237,23 +254,10 @@ internal fun ArticleContent(
         savedReadingProgress = savedReadingProgress,
         positionReady = contentLoaded && articleContentLayoutReady && oversizedContentLayoutReady,
         currentProgress = {
-            if (webViewNeedsInternalScroll) {
-                articleScrollProgress(webViewScrollY, webViewMaxScrollPx) to (webViewMaxScrollPx > 0)
-            } else {
-                val maxValue = articleScrollState.maxValue
-                articleScrollProgress(articleScrollState.value, maxValue) to (maxValue > 0)
-            }
+            val maxScrollPx = if (webViewNeedsInternalScroll) webViewMaxScrollPx else articleScrollState.maxValue
+            restoredArticleScroll.progress to (maxScrollPx > 0)
         },
-        restorePosition = { progress ->
-            if (webViewNeedsInternalScroll) {
-                webViewRestoreScrollY = articleScrollOffset(progress, webViewMaxScrollPx)
-            } else {
-                val maxValue = snapshotFlow { articleScrollState.maxValue }.first { it > 0 }
-                if (articleScrollState.value == 0 && !articleScrollState.isScrollInProgress) {
-                    articleScrollState.scrollTo(articleScrollOffset(progress, maxValue))
-                }
-            }
-        },
+        restorePosition = restoredArticleScroll::restore,
         onReadingProgressChanged = onReadingProgressChanged,
         onReadingCompleted = onReadingCompleted
     )

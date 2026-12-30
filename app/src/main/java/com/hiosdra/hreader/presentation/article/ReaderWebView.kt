@@ -25,22 +25,14 @@ import com.hiosdra.hreader.R
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlin.coroutines.resume
 import kotlin.math.abs
+import kotlin.math.ceil
 import kotlin.math.roundToInt
 
 private const val TRANSIENT_JAVASCRIPT_ATTEMPTS = 3
 private const val TRANSIENT_JAVASCRIPT_RETRY_DELAY_MS = 50L
 
-private const val CONTENT_HEIGHT_UPDATE_ATTEMPTS = 40
-private const val CONTENT_HEIGHT_UPDATE_INITIAL_DELAY_MS = 32L
-private const val CONTENT_HEIGHT_UPDATE_MIDDLE_DELAY_MS = 120L
-private const val CONTENT_HEIGHT_UPDATE_FINAL_DELAY_MS = 300L
-private const val CONTENT_HEIGHT_STABLE_SAMPLES = 2
-
-private fun contentHeightUpdateDelayMs(attempts: Int): Long = when {
-    attempts < 10 -> CONTENT_HEIGHT_UPDATE_INITIAL_DELAY_MS
-    attempts < 20 -> CONTENT_HEIGHT_UPDATE_MIDDLE_DELAY_MS
-    else -> CONTENT_HEIGHT_UPDATE_FINAL_DELAY_MS
-}
+private const val HEIGHT_FALLBACK_DELAY_MS = 500L
+private const val HEIGHT_FALLBACK_ATTEMPTS = 20
 
 internal enum class ReaderGestureDirection {
     Horizontal,
@@ -68,52 +60,6 @@ internal fun readerWebViewScrollProgress(
     if (!readerWebViewIsScrollable(contentHeightPx, viewportHeightPx)) return 0f
     val maxScrollPx = (contentHeightPx - viewportHeightPx).coerceAtLeast(1f)
     return (scrollY.toFloat() / maxScrollPx).coerceIn(0f, 1f)
-}
-
-internal fun contentHeightIsSettled(
-    previousHeightPx: Int,
-    candidateHeightPx: Int,
-    stableSamples: Int,
-    requiredStableSamples: Int = CONTENT_HEIGHT_STABLE_SAMPLES
-): Boolean = candidateHeightPx > 0 &&
-    candidateHeightPx == previousHeightPx &&
-    stableSamples >= requiredStableSamples
-
-internal data class ContentHeightUpdate(
-    val heightPx: Int,
-    val settled: Boolean
-)
-
-internal class ContentHeightStabilityTracker(
-    private val requiredStableSamples: Int = CONTENT_HEIGHT_STABLE_SAMPLES
-) {
-    private var lastHeightPx = 0
-    private var stableSamples = 0
-    private var reportedHeightPx = 0
-    private var reportedSettled = false
-
-    fun update(candidateHeightPx: Int, loading: Boolean = false): ContentHeightUpdate? {
-        if (candidateHeightPx <= 0) return null
-        if (loading) {
-            lastHeightPx = candidateHeightPx
-            stableSamples = 0
-        } else if (candidateHeightPx == lastHeightPx) {
-            stableSamples += 1
-        } else {
-            lastHeightPx = candidateHeightPx
-            stableSamples = 1
-        }
-        val settled = contentHeightIsSettled(
-            previousHeightPx = lastHeightPx,
-            candidateHeightPx = candidateHeightPx,
-            stableSamples = stableSamples,
-            requiredStableSamples = requiredStableSamples
-        )
-        if (candidateHeightPx == reportedHeightPx && settled == reportedSettled) return null
-        reportedHeightPx = candidateHeightPx
-        reportedSettled = settled
-        return ContentHeightUpdate(candidateHeightPx, settled)
-    }
 }
 
 internal class ReaderWebViewScrollProgressReporter(
@@ -260,7 +206,7 @@ internal class ReaderWebView(context: Context) : WebView(context) {
     }
 
     private var released = false
-    private var contentHeightUpdateRunnable: Runnable? = null
+    private var heightObservation: HeightObservation? = null
     private var initialTouchX = 0f
     private var initialTouchY = 0f
     private var touchInProgress = false
@@ -356,69 +302,66 @@ internal class ReaderWebView(context: Context) : WebView(context) {
         }
     }
 
-    private var loadingHeightCallback: ((Int) -> Unit)? = null
+    private inner class HeightObservation(
+        private val onChanged: (Int, Boolean) -> Unit
+    ) : VisualStateCallback(), Runnable {
+        private val tracker = ContentHeightTracker(ceil(resources.displayMetrics.density).toInt())
+        private var remainingFallbacks = HEIGHT_FALLBACK_ATTEMPTS
 
-    fun observeLoadingHeight(callback: (Int) -> Unit) {
-        val tracker = ContentHeightStabilityTracker()
-        loadingHeightCallback = { height ->
-            tracker.update(height, loading = true)?.let { update ->
-                val observer = loadingHeightCallback
-                postIfActive {
-                    if (observer === loadingHeightCallback) callback(update.heightPx)
-                }
+        override fun onComplete(requestId: Long) {
+            if (isActive()) settle()
+        }
+
+        override fun run() {
+            if (!isActive()) return
+            settle()
+            remainingFallbacks -= 1
+            if (contentHeight <= 0 && remainingFallbacks > 0) postDelayed(this, HEIGHT_FALLBACK_DELAY_MS)
+        }
+
+        fun onDrawn() {
+            tracker.update(contentHeightPx())?.let { update ->
+                postIfActive { if (isActive()) deliver(update) }
             }
         }
+
+        private fun settle() {
+            tracker.layoutReady = true
+            tracker.update(contentHeightPx())?.let(::deliver)
+        }
+
+        private fun deliver(update: ContentHeightUpdate) {
+            onChanged(update.heightPx, update.settled)
+            if (update.settled) onContentSettled?.invoke()
+        }
+
+        private fun isActive() = !released && heightObservation === this
     }
+
+    private fun contentHeightPx(): Int = (contentHeight * resources.displayMetrics.density).roundToInt()
 
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
-        loadingHeightCallback?.invoke((contentHeight * resources.displayMetrics.density).roundToInt())
+        heightObservation?.onDrawn()
     }
 
-    fun scheduleContentHeightUpdates(onHeightChanged: (Int) -> Unit) {
-        scheduleContentHeightUpdatesWithSettled { height, settled ->
-            if (settled) onHeightChanged(height)
-        }
-    }
-
-    fun scheduleContentHeightUpdatesWithSettled(onHeightChanged: (Int, Boolean) -> Unit) {
-        if (contentHeightUpdateRunnable != null) return
-        val update = object : Runnable {
-            private var attempts = 0
-            private val stabilityTracker = ContentHeightStabilityTracker()
-
-            override fun run() {
-                if (released) return
-                val height = (contentHeight * resources.displayMetrics.density).roundToInt()
-                stabilityTracker.update(height)?.let { update ->
-                    onHeightChanged(update.heightPx, update.settled)
-                    if (update.settled) {
-                        contentHeightUpdateRunnable = null
-                        onContentSettled?.invoke()
-                        return
-                    }
-                }
-                if (attempts < CONTENT_HEIGHT_UPDATE_ATTEMPTS) {
-                    attempts += 1
-                    postDelayed(this, contentHeightUpdateDelayMs(attempts))
-                } else {
-                    contentHeightUpdateRunnable = null
-                }
-            }
-        }
-        contentHeightUpdateRunnable = update
-        post(update)
-    }
-
-    fun restartContentHeightUpdatesWithSettled(onHeightChanged: (Int, Boolean) -> Unit) {
+    fun observeLoadingHeight(onHeightChanged: (Int) -> Unit) {
         cancelContentHeightUpdates()
-        scheduleContentHeightUpdatesWithSettled(onHeightChanged)
+        heightObservation = HeightObservation { height, _ -> onHeightChanged(height) }
+    }
+
+    fun observeLoadedHeight(onHeightChanged: (Int, Boolean) -> Unit) {
+        cancelContentHeightUpdates()
+        if (released) return
+        val observation = HeightObservation(onHeightChanged)
+        heightObservation = observation
+        postVisualStateCallback(0L, observation)
+        postDelayed(observation, HEIGHT_FALLBACK_DELAY_MS)
     }
 
     fun cancelContentHeightUpdates() {
-        loadingHeightCallback = null
-        contentHeightUpdateRunnable?.let(::removeCallbacks)
-        contentHeightUpdateRunnable = null
+        heightObservation?.let(::removeCallbacks)
+        heightObservation = null
     }
 
     fun releaseResources() {

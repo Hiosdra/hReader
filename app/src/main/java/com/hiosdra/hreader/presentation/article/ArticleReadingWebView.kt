@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableFloatStateOf
@@ -78,6 +79,22 @@ internal fun ArticleReadingWebView(
         viewportHeightPx > 0 &&
         contentHeightSettled &&
         loadedWebView.value != null
+    val restoredScroll = remember(entryId, contentKey, pageKey, renderAttempt) {
+        RestoredArticleScroll(
+            WebViewArticleScrollTarget(
+                currentOffset = { scrollY },
+                currentMaxOffset = { readerWebViewMaxScrollPx(contentHeightPx, viewportHeightPx) },
+                onScrollTo = { offset ->
+                    scrollY = offset
+                    loadedWebView.value?.let { readerView ->
+                        readerView.pageLoadRestoreScrollY = offset
+                        readerView.postIfActive { readerView.scrollTo(0, offset) }
+                    }
+                }
+            )
+        )
+    }
+    LaunchedEffect(restoredScroll) { restoredScroll.followContentHeight() }
     ArticleReadingPositionTracker(
         entryId = entryId,
         contentKey = contentKey,
@@ -87,19 +104,9 @@ internal fun ArticleReadingWebView(
         positionReady = positionReady,
         currentProgress = {
             val maxScrollPx = readerWebViewMaxScrollPx(contentHeightPx, viewportHeightPx)
-            articleScrollProgress(scrollY, maxScrollPx) to (maxScrollPx > 0)
+            restoredScroll.progress to (maxScrollPx > 0)
         },
-        restorePosition = { progress ->
-            val maxScrollPx = readerWebViewMaxScrollPx(contentHeightPx, viewportHeightPx)
-            if (maxScrollPx > 0) {
-                val restoreScrollY = articleScrollOffset(progress, maxScrollPx)
-                scrollY = restoreScrollY
-                loadedWebView.value?.let { readerView ->
-                    readerView.pageLoadRestoreScrollY = restoreScrollY
-                    readerView.postIfActive { readerView.scrollTo(0, restoreScrollY) }
-                }
-            }
-        },
+        restorePosition = restoredScroll::restore,
         onReadingProgressChanged = onReadingProgressChanged,
         onReadingCompleted = onReadingCompleted
     )
@@ -173,7 +180,7 @@ internal fun ArticleReadingWebView(
                                     readerView.postIfActive {
                                         readerView.scrollTo(0, scrollY)
                                         updateScrollProgress(readerView)
-                                        readerView.scheduleContentHeightUpdatesWithSettled { height, settled ->
+                                        readerView.observeLoadedHeight { height, settled ->
                                             contentHeightSettled = settled
                                             updateScrollProgress(readerView)
                                             currentOnContentHeightChanged.value?.invoke(
