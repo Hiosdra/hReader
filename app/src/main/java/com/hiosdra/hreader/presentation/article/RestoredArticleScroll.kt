@@ -44,7 +44,7 @@ internal class WebViewArticleScrollTarget(
 }
 
 internal class RestoredArticleScroll(private val target: ArticleScrollTarget) {
-    private data class Restored(val progress: Float, val offset: Int)
+    private data class Restored(val progress: Float, val offset: Int, val previousOffset: Int)
 
     private var restored by mutableStateOf<Restored?>(null)
 
@@ -58,10 +58,14 @@ internal class RestoredArticleScroll(private val target: ArticleScrollTarget) {
     }
 
     suspend fun followContentHeight() {
-        snapshotFlow { target.maxOffset }.collect { maxOffset ->
+        snapshotFlow { target.maxOffset to target.offset }.collect { (maxOffset, offset) ->
             val current = restored ?: return@collect
-            if (!isUntouched(current) || target.isScrollInProgress) {
+            if (target.isScrollInProgress) {
                 restored = null
+                return@collect
+            }
+            if (!isUntouched(current)) {
+                if (offset != current.previousOffset) restored = null
                 return@collect
             }
             if (articleScrollOffset(current.progress, maxOffset) != current.offset) {
@@ -71,9 +75,10 @@ internal class RestoredArticleScroll(private val target: ArticleScrollTarget) {
     }
 
     private suspend fun scrollTo(progress: Float, maxOffset: Int) {
+        val previousOffset = target.offset
         val offset = articleScrollOffset(progress, maxOffset)
         target.scrollTo(offset)
-        restored = Restored(progress, offset)
+        restored = Restored(progress, offset, previousOffset)
     }
 
     private fun isUntouched(position: Restored): Boolean =

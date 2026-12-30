@@ -21,4 +21,6 @@ internal class ContentHeightTracker(private val tolerancePx: Int = 0) {
         ) return null
         return ContentHeightUpdate(heightPx, layoutReady).also { reported = it }
     }
+
+    fun isLatest(update: ContentHeightUpdate): Boolean = reported === update
 }

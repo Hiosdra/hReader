@@ -213,6 +213,48 @@ class ArticleWebViewReadingPositionTest {
     }
 
     @Test
+    fun `returning to the restored place does not resume following it`() {
+        var offset by mutableIntStateOf(0)
+        var maxOffset by mutableIntStateOf(1_000)
+        val scroll = RestoredArticleScroll(WebViewArticleScrollTarget({ offset }, { maxOffset }) { offset = it })
+        composeTestRule.setContent {
+            LaunchedEffect(Unit) {
+                scroll.restore(0.5f)
+                scroll.followContentHeight()
+            }
+        }
+        composeTestRule.waitForIdle()
+        composeTestRule.runOnIdle { offset = 700 }
+        composeTestRule.waitForIdle()
+        composeTestRule.runOnIdle { offset = 500 }
+        composeTestRule.waitForIdle()
+        composeTestRule.runOnIdle { maxOffset = 3_000 }
+        composeTestRule.waitForIdle()
+        assertEquals(500, offset)
+    }
+
+    @Test
+    fun `a late report of the offset before restoring does not stop following`() {
+        var offset by mutableIntStateOf(0)
+        var maxOffset by mutableIntStateOf(1_000)
+        val scroll = RestoredArticleScroll(WebViewArticleScrollTarget({ offset }, { maxOffset }) { offset = it })
+        composeTestRule.setContent {
+            LaunchedEffect(Unit) {
+                scroll.restore(0.5f)
+                scroll.followContentHeight()
+            }
+        }
+        composeTestRule.waitForIdle()
+        composeTestRule.runOnIdle { offset = 0 }
+        composeTestRule.waitForIdle()
+        composeTestRule.runOnIdle { offset = 500 }
+        composeTestRule.waitForIdle()
+        composeTestRule.runOnIdle { maxOffset = 3_000 }
+        composeTestRule.waitForIdle()
+        assertEquals(1_500, offset)
+    }
+
+    @Test
     fun `persists scroll changes after the effect starts`() {
         val persistedProgress = AtomicReference<Float>()
         var scrollY by mutableIntStateOf(0)

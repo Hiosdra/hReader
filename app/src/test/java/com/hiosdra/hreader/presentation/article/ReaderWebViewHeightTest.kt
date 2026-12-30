@@ -62,6 +62,16 @@ class ReaderWebViewHeightTest {
     }
 
     @Test
+    fun `a queued draw report does not undo settling`() {
+        shadow.height = 1_000
+        observe()
+        drawWithoutDelivery()
+        shadow.completeVisualState()
+        shadowOf(Looper.getMainLooper()).idle()
+        assertEquals(listOf(1_000 to true), reports)
+    }
+
+    @Test
     fun `settles without a visual state or a draw`() {
         observe()
         advance(600)
@@ -86,8 +96,11 @@ class ReaderWebViewHeightTest {
 
     private fun observe() = webView.observeLoadedHeight { height, settled -> reports += height to settled }
 
-    private fun drawPage() {
+    private fun drawWithoutDelivery() =
         webView.draw(Canvas(Bitmap.createBitmap(400, 800, Bitmap.Config.ARGB_8888)))
+
+    private fun drawPage() {
+        drawWithoutDelivery()
         shadowOf(Looper.getMainLooper()).idle()
     }
 

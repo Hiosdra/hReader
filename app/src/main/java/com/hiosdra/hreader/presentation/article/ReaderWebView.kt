@@ -321,7 +321,7 @@ internal class ReaderWebView(context: Context) : WebView(context) {
 
         fun onDrawn() {
             tracker.update(contentHeightPx())?.let { update ->
-                postIfActive { if (isActive()) deliver(update) }
+                postIfActive { if (isActive() && tracker.isLatest(update)) deliver(update) }
             }
         }
 
