@@ -117,6 +117,7 @@ internal fun ArticleWebView(
             }
             loadedContentTopInsetPx = contentTopInsetPx
             onContentSettled = {
+                scheduleAccessibilityRebuilds()
                 val plated = platedImageUrls(currentLocalImagePaths.value)
                 if (hasScrollableBlocks.value || plated.isNotEmpty()) {
                     evaluateTransientJavascript(readerLayoutScript(plated)) { result ->

@@ -5,10 +5,12 @@ import android.app.Application
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.os.Looper
+import android.view.accessibility.AccessibilityManager
 import android.webkit.WebView
 import java.time.Duration
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -93,6 +95,38 @@ class ReaderWebViewHeightTest {
         advance(1_000)
         assertTrue(reports.isEmpty())
     }
+
+    @Test
+    fun `rebuilds the accessibility tree twice after settling`() {
+        setAccessibilityEnabled(true)
+        webView.scheduleAccessibilityRebuilds()
+        advance(1_400)
+        assertNull(shadow.lastEvaluatedJavascript)
+        advance(200)
+        assertEquals("document.body.setAttribute('role','article')", shadow.lastEvaluatedJavascript)
+        advance(2_500)
+        assertEquals("document.body.removeAttribute('role')", shadow.lastEvaluatedJavascript)
+    }
+
+    @Test
+    fun `leaves the page alone without an accessibility service`() {
+        setAccessibilityEnabled(false)
+        webView.scheduleAccessibilityRebuilds()
+        advance(5_000)
+        assertNull(shadow.lastEvaluatedJavascript)
+    }
+
+    @Test
+    fun `a page replaced before the rebuild is not touched`() {
+        setAccessibilityEnabled(true)
+        webView.scheduleAccessibilityRebuilds()
+        webView.cancelContentHeightUpdates()
+        advance(5_000)
+        assertNull(shadow.lastEvaluatedJavascript)
+    }
+
+    private fun setAccessibilityEnabled(enabled: Boolean) =
+        shadowOf(webView.context.getSystemService(AccessibilityManager::class.java)).setEnabled(enabled)
 
     private fun observe() = webView.observeLoadedHeight { height, settled -> reports += height to settled }
 
