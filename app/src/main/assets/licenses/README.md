@@ -30,7 +30,7 @@ notice SHA-256 is
 `localagents-rag/LICENSE` is the Apache-2.0 license of
 `com.google.ai.edge.localagents:localagents-rag:0.3.0`, which runs EmbeddingGemma on the device.
 Only its `libgemma_embedding_model_jni.so` is packaged; the AAR ships no license or third-party
-notice of its own.
+notice of its own. `localagents-rag/THIRD_PARTY_NOTICE.txt` lists the code found in that library.
 
 ## protobuf-javalite 4.37.1
 
@@ -44,6 +44,9 @@ which serializes requests for the Google AI Edge RAG embedding model.
 tag, because the published one needs another ONNX Runtime version.
 The AAR SHA-256 is
 `6929d1fe06fcfb9f26a278a3374965add29f75b9b7cd2c90c7bcde141332a857`.
+
+The JNI library contains eSpeak NG, licensed under GPL-3.0-or-later, and other third-party code.
+`sherpa-onnx/THIRD_PARTY_NOTICE.txt` lists it with versions, licenses and the eSpeak NG source.
 
 The APK uses the Sherpa Java classes and JNI library with the shared
 ONNX Runtime Android 1.32.0. The MIT license and upstream notices are in

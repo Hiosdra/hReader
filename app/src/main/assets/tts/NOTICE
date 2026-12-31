@@ -1,6 +1,6 @@
 hReader TTS model and helper-data notice
 
-Inventory snapshot: hreader-notices-2026-12-29.3
+Inventory snapshot: hreader-notices-2026-12-29.5
 
 These files are downloaded or installed by hReader. They are not part of the
 hReader AGPL-3.0-only code license. Keep each model's own license and helper
@@ -45,9 +45,6 @@ Sources:
 The full model and helper-data texts are bundled under
 `app/src/main/assets/licenses/models/` and exposed by the in-app legal screen.
 
-## Release warning
-
-The final release APK/AAB must still be checked to confirm that every listed
-document is present and readable. This file is a model-focused summary; the
-versioned inventory records the full release gate and exact native/runtime
-notice actions.
+This file is a model-focused summary. The versioned inventory records the exact
+native libraries and their notices, and CI checks that every document is in the
+release APK and App Bundle.

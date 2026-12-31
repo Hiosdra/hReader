@@ -30,25 +30,18 @@ cover app-side Android behavior, such as touch-event routing. They do not verify
 Chromium rendering performance or WebView scrolling smoothness; use a physical
 device for that.
 
-Use JDK 21, matching CI. On the development machine it is installed through
-SDKMAN at `/home/hiosdra/.sdkman/candidates/java/21.0.12-tem`. JDK 26 can make
-Robolectric fail before tests run with `Unsupported class file major version 70`.
+Use JDK 21, matching CI, and point `JAVA_HOME` and `ANDROID_HOME` at your
+installation. JDK 26 can make Robolectric fail before tests run with `Unsupported class file major version 70`.
 
 Run the complete local validation with:
 
 ```bash
-JAVA_HOME=/home/hiosdra/.sdkman/candidates/java/21.0.12-tem \
-ANDROID_HOME=/home/hiosdra/Android/Sdk \
-ANDROID_SDK_ROOT=/home/hiosdra/Android/Sdk \
 ./gradlew lint test assembleDebug --no-daemon --console=plain
 ```
 
 To run only the article-scroll regressions:
 
 ```bash
-JAVA_HOME=/home/hiosdra/.sdkman/candidates/java/21.0.12-tem \
-ANDROID_HOME=/home/hiosdra/Android/Sdk \
-ANDROID_SDK_ROOT=/home/hiosdra/Android/Sdk \
 ./gradlew :app:testDebugUnitTest \
   --tests com.hiosdra.hreader.presentation.article.ReaderWebViewGestureTest \
   --tests com.hiosdra.hreader.presentation.article.ReaderWebViewScrollTest \
@@ -56,6 +49,30 @@ ANDROID_SDK_ROOT=/home/hiosdra/Android/Sdk \
   --no-daemon --console=plain
 ```
 
-No emulator or connected-device setup is required for these commands. The
-Moby-Dick feed in [manual-test-feeds.md](manual-test-feeds.md) is still needed
-to evaluate real WebView scrolling on a device.
+No emulator or connected-device setup is required for these commands. Real
+WebView scrolling still has to be checked on a device with the feed below.
+
+## Oversized article on a device
+
+The Moby-Dick fixture contains one Atom entry with the complete article body:
+
+- Feed: https://hreader-moby-dick-fixture.hiosdra.chatgpt.site/feed.xml
+- Article: https://hreader-moby-dick-fixture.hiosdra.chatgpt.site/moby-dick.html
+
+Use it to exercise the fallback path for documents above the 262,000 px WebView
+height limit. Add the feed to FreshRSS or Miniflux, sync it in hReader, and open
+the article after the entry has been downloaded.
+
+Verify that:
+
+1. an upward drag first hides the article header and then continues through the
+   WebView body without a visible pause;
+2. a downward drag brings the body to its beginning before revealing the header;
+3. changing direction near the handoff does not move the header and body at
+   different rates;
+4. releasing the finger keeps the scroll responsive and does not reset the
+   article position;
+5. reopening the article restores a position near the previous location.
+
+For a deterministic offline fallback check, sync the entry while online, enable
+airplane mode, and then open it again in hReader.

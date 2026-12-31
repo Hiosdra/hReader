@@ -1,6 +1,6 @@
 # hReader Visual Design System
 
-Draft 1.4 · dark theme only
+Dark theme only. The values live in `presentation/theme/`; when this file and the code disagree, fix one of them in the same change.
 
 ## Principles
 
@@ -12,7 +12,7 @@ Draft 1.4 · dark theme only
 
 ## Colors
 
-Values match `DarkColorScheme` in `presentation/theme/Color.kt`.
+Use the role from `MaterialTheme.colorScheme`, never the hex value. `Color.kt` defines the values and `Theme.kt` assigns them.
 
 | Role | Color |
 | --- | --- |
@@ -27,7 +27,14 @@ Values match `DarkColorScheme` in `presentation/theme/Color.kt`.
 | Success / warning / error | `#A4D388` / `#E7C358` / `#FFB3A3` |
 | Subtle outline | `#4B4640` |
 
-Use the matching `on*` role for text on tinted surfaces. Pair success, warning, and error colors with text or an icon; reserve `error` for actual errors.
+Use the matching `on*` role for text on tinted surfaces. Pair success, warning, and error colors with text or an icon; reserve `error` for actual errors. Credibility ratings take their colors from `LocalCredibilityColors`.
+
+## Icon and promotional images
+
+- The mark is a lowercase "h" drawn like the RSS symbol: a stem, an arch and a dot. The adaptive icon has a separate monochrome layer for themed icons.
+- The icon uses the app's own colors: the primary accent `#E0C295` as the background, the app background `#181611` for the mark, and dark sand `#5B4224` for the dot. A dark background disappears on dark wallpapers.
+- Images in the README and store listing use a graphite background and an amber accent, with headlines in bold Georgia. The app itself keeps the system font.
+- Screenshots show the real app with fictional articles only.
 
 ## Typography
 
@@ -62,6 +69,7 @@ Material 3 corner sizes are 4, 8, 12, 16, and 28 dp. Use full rounding for filte
 - **AI:** Keep summaries collapsed until a result is available. Explain cloud processing and request confirmation before sending article text.
 - **Images:** If the lead-image URL already occurs in the article HTML, omit the duplicate header image. App styling must not override source HTML.
 - **Settings:** Group related settings in cards. A collapsed group shows a title and a summary of up to two lines; controls share the same surface. Exclusive choices use radio rows; a small "Recommended" badge marks at most one of them, with the measured reason under the group title.
+- **Read-aloud:** Show progress as a percentage. Technical units such as chunks or parts never reach the reader.
 - **Loading:** Use a quiet skeleton shaped like the content it replaces. Reserve spinners for actions in progress.
 - **States and actions:** Distinguish empty results, missing subscriptions, and errors, and provide the relevant next action. Use filled, tonal, and text buttons for primary, secondary, and tertiary actions. Confirm destructive actions when their effects are hard to reverse.
 
@@ -77,17 +85,8 @@ Material 3 corner sizes are 4, 8, 12, 16, and 28 dp. Use full rounding for filte
 
 - Touch targets are at least 48 × 48 dp. State is not communicated through color alone.
 - Primary text has at least 4.5:1 contrast. Action names and status text remain readable with system text scaling.
-- The list and reader were checked on API 37 at 130% system font scale.
+- Check new layouts at 130% system font scale and on a wide screen.
+- Every control has a spoken name and a role.
 - `MotionDuration`: 120 ms for exit, 140 ms for quick changes, 240 ms for standard changes, and 320 ms for screens and moving rows. Respect the system's animation scale, including off.
 - Take transitions from `Motion` instead of writing new ones: `screen` for navigation, `contentFade` for replaced content, `expand`/`collapse` for panels, `iconSwap` for icons, and `count` for numbers.
 - Motion explains a change of state and never delays an action. Do not loop, bounce, or animate content the reader is reading; only loading states may repeat.
-
-## Product, UX, and engineering review
-
-- **Product:** Make topic, source, and read state easy to scan; keep filtering, opening an article, and changing its read state distinct.
-- **UX:** Short previews and flat rows improve scanning; a compact reader header brings the article into view sooner.
-- **Engineering:** Reuse Material 3 and Paging 3 without new dependencies. Keep models and sync unchanged, and keep server HTML separate from app chrome.
-
-## Scope and validation
-
-Draft 1.4 covers shared tokens and the list, reader, settings, subscriptions, and loading states. The populated article flow was checked on an API 37 emulator with the local [Miniflux mock](docs/local-testing.md).

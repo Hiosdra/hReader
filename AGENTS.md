@@ -19,15 +19,20 @@ Run all three before committing. Builds are slow — do not cancel them.
 
 ## Architecture
 
-These invariants are enforced by ArchUnit tests in `app/src/test/.../architecture/`:
+The code in `app/src/main/java/com/hiosdra/hreader/` is split into layers. Dependencies point inwards, and ArchUnit tests
+in `app/src/test/java/com/hiosdra/hreader/architecture/` enforce it:
 
-- Domain models (`data/model/`) depend on nothing but `java.time`. No Moshi, Room, Retrofit or
-  OkHttp, and no knowledge of any backend's wire format.
-- Each backend (`data/remote/freshrss/`, `data/remote/miniflux/`) owns its DTOs and maps them to
-  domain models. Backends never reference each other.
-- The UI never touches `data/remote`, Room entities or DAOs. It talks to ViewModels and domain
-  models only.
-- Repositories map between Room entities (internal) and domain models (public).
+- `core/domain`: models and rules. No Android frameworks, Moshi, Room, Retrofit or OkHttp, and no knowledge of any
+  backend's wire format.
+- `core/application`: use cases and the ports they need (`port/`). It knows no adapter, screen or worker, and no Room,
+  WorkManager, Paging, Retrofit, OkHttp or Moshi.
+- `adapter`: implementations of the ports. Each backend (`adapter/backend/freshrss/`, `adapter/backend/miniflux/`) owns its
+  DTOs and maps them to domain models; backends never reference each other. Room entities and DAOs stay in
+  `adapter/persistence/`, which maps them to domain models.
+- `presentation`: Compose screens and ViewModels. ViewModels depend on use cases, not on ports or other ViewModels.
+  Nothing here touches an adapter, and Koin is used only in `navigation/`.
+- `entrypoint`: workers, services and notifications. They call use cases and never adapters or screens.
+- `bootstrap`: the Koin modules in `bootstrap/di/`, the place that connects ports with adapters.
 
 `FeedBackend` is the single interface the rest of the app talks to; `DelegatingFeedBackend`
 resolves the active implementation per call from `ServerConfig`.
@@ -118,13 +123,14 @@ resolves the active implementation per call from `ServerConfig`.
 
 ## Configuration
 
-Server address, credentials and the optional OpenRouter key live in `PreferencesManager`, edited
+Server address, credentials and the optional OpenRouter key live in the stores of `adapter/preferences/`, edited
 in Settings and offered during first-launch setup. Never put secrets in `BuildConfig` or the
 build script.
 
 Secrets are kept in their own `hreader_secrets` preferences file, which `backup_rules.xml` and
 `data_extraction_rules.xml` exclude from cloud backup and device transfer; everything else in
-`hreader_prefs` is restored. A new secret goes in that file and in `SECRET_KEYS`.
+`hreader_prefs` is restored. A new secret needs a `SecretId` and an entry in `secretDefinitions`,
+which keeps it encrypted in that file.
 
 Every build trusts certificate authorities installed by the user, except for OpenRouter and Sentry. The four variants of
 `network_security_config.xml` must agree on this. `PrivateCertificateTest` connects to the mock server over HTTPS with
@@ -237,11 +243,18 @@ can still be reachable over a VPN.
 
 ## Making changes
 
+- A change bigger than a typo in a string needs its own issue, and every change needs tests that cover it.
+  `CONTRIBUTING.md` lists what an issue and a pull request must contain.
+- A change to a screen follows `DESIGN_SYSTEM.md`. Update it when the change sets a new rule.
+- A change to a runtime dependency, native library, model or licence text needs a reviewed `NOTICE.md` and notices
+  inventory. Then run `./gradlew :app:writeReleaseRuntimeDependencyReport` and
+  `python3 tools/verify_release_notices.py --update`, because CI compares their hashes with
+  `docs/release-runtime-dependencies.lock`. Editing either file alone needs the same.
 - A new backend capability means extending `FeedBackend` and implementing it in both backends.
 - Room schema changes need a version bump in `AppDatabase` and a `Migration` in
-  `data/local/Migrations.kt`, registered on the builder in `di/appModule.kt`. Destructive
+  `adapter/persistence/room/Migrations.kt`, registered on the builder in `bootstrap/di/appModule.kt`. Destructive
   fallback stays enabled as a last resort, so a missing migration costs the user their cache.
-- Update `di/appModule.kt` or `di/networkModule.kt` when adding types.
+- Update `appModule.kt` or `networkModule.kt` in `bootstrap/di/` when adding types.
 - Do not add dependencies without discussion.
 - The article list is Paging 3 over a Room `PagingSource`. Nothing may load the whole list into
   memory again: totals are counted in SQL, and filtering and search belong in the query.
