@@ -126,6 +126,10 @@ Secrets are kept in their own `hreader_secrets` preferences file, which `backup_
 `data_extraction_rules.xml` exclude from cloud backup and device transfer; everything else in
 `hreader_prefs` is restored. A new secret goes in that file and in `SECRET_KEYS`.
 
+Every build trusts certificate authorities installed by the user, except for OpenRouter and Sentry. The four variants of
+`network_security_config.xml` must agree on this. `PrivateCertificateTest` connects to the mock server over HTTPS with
+a certificate from an authority that `tools/start_test_emulator.sh` creates and installs.
+
 Release builds permit no cleartext traffic. The debug variant overrides
 `res/xml/network_security_config.xml` to allow it, which is where a plain-HTTP server on the local
 network belongs.

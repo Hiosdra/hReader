@@ -7,6 +7,7 @@ import org.json.JSONObject
 
 internal object MockServer {
     const val ADDRESS = "http://127.0.0.1:8765"
+    const val SECURE_ADDRESS = "https://127.0.0.1:8766"
     const val USERNAME = "demo"
     val OFFLINE_PICTURE_COLOR = Color.rgb(43, 71, 53)
     const val TOKEN = "hreader-demo-token"
