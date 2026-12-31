@@ -38,7 +38,7 @@ internal class SupertonicVoice(sessions: QnnSessions) : NpuVoice {
             )
         }
         short = open(96)
-        long = if (sessions.cached) lazy { open(LONG_WIDTH) } else lazyOf(open(LONG_WIDTH))
+        long = if (sessions.cached || !sessions.compilesContext) lazy { open(LONG_WIDTH) } else lazyOf(open(LONG_WIDTH))
     }
 
     override fun generate(text: String, language: String, speed: Float, settings: TtsAdvancedSettings): FloatArray? {

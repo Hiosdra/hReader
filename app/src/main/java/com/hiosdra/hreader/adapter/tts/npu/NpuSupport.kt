@@ -7,6 +7,17 @@ import com.hiosdra.hreader.core.application.tts.TtsModel
 import java.util.EnumMap
 import kotlin.math.abs
 
+internal object GpuDevice {
+    fun isCandidate(power: PowerManager): Boolean = isCandidate(
+        Process.is64Bit(),
+        Build.SUPPORTED_ABIS.firstOrNull(),
+        power.currentThermalStatus
+    )
+
+    fun isCandidate(is64Bit: Boolean, abi: String?, thermalStatus: Int): Boolean =
+        is64Bit && abi == "arm64-v8a" && thermalStatus < PowerManager.THERMAL_STATUS_MODERATE
+}
+
 internal object Snapdragon {
     private val platform = Regex("""(?:qualcomm|qti|qcom|snapdragon|(?:sm|sdm|msm|sc|qcs|qcm)\d)""", RegexOption.IGNORE_CASE)
 
@@ -27,7 +38,7 @@ internal object Snapdragon {
         manufacturer: String,
         model: String,
         hardware: String
-    ): Boolean = is64Bit && abi == "arm64-v8a" && thermalStatus < PowerManager.THERMAL_STATUS_MODERATE &&
+    ): Boolean = GpuDevice.isCandidate(is64Bit, abi, thermalStatus) &&
         listOf(manufacturer, model, hardware).any { platform.matchesAt(it.trimStart(), 0) }
 }
 

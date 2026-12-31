@@ -9,7 +9,9 @@ import android.os.StatFs
 import android.system.Os
 import com.hiosdra.hreader.adapter.tts.TtsModelPackageCatalog
 import com.hiosdra.hreader.adapter.tts.isComplete
+import com.hiosdra.hreader.core.application.port.out.TtsSynthesisBackend
 import com.hiosdra.hreader.core.application.tts.TtsModel
+import android.os.PowerManager
 import java.io.File
 import java.io.IOException
 import java.nio.file.Files
@@ -18,6 +20,14 @@ import java.security.MessageDigest
 
 internal fun npuCache(context: Context, model: TtsModel): File =
     File(context.cacheDir, "tts_npu/" + TtsModelPackageCatalog.directoryName(model))
+
+internal fun gpuCache(context: Context, model: TtsModel): File =
+    File(context.cacheDir, "tts_gpu/" + TtsModelPackageCatalog.directoryName(model))
+
+internal fun clearAcceleratorCache(context: Context, model: TtsModel) {
+    npuCache(context, model).deleteRecursively()
+    gpuCache(context, model).deleteRecursively()
+}
 
 private fun npuVersion(context: Context, model: TtsModel): String = buildString {
     val artifact = checkNotNull(TtsModelPackageCatalog.packageFor(model))
@@ -66,16 +76,38 @@ internal fun File.markVoiceReady(version: String) {
 internal fun hasCompiledVoice(context: Context, model: TtsModel): Boolean =
     npuCache(context, model).matchesVoice(npuVersion(context, model))
 
+internal fun hasGpuVoice(context: Context, model: TtsModel): Boolean =
+    gpuCache(context, model).matchesVoice(npuVersion(context, model))
+
+internal fun hasPreparedVoice(context: Context, model: TtsModel, backend: Int = INpuSpeech.BACKEND_AUTO): Boolean =
+    when (backend) {
+        INpuSpeech.BACKEND_NPU -> hasCompiledVoice(context, model)
+        INpuSpeech.BACKEND_GPU -> hasGpuVoice(context, model)
+        else -> {
+            val power = context.getSystemService(PowerManager::class.java)
+            if (power != null && Snapdragon.isCandidate(power)) {
+                hasCompiledVoice(context, model) || hasGpuVoice(context, model)
+            } else {
+                hasGpuVoice(context, model)
+            }
+        }
+    }
+
 internal class QnnSessions(
     private val context: Context,
     private val model: TtsModel,
-    private val threads: Int
+    private val threads: Int,
+    private val backend: TtsSynthesisBackend = TtsSynthesisBackend.NPU
 ) : AutoCloseable {
     private val artifact = checkNotNull(TtsModelPackageCatalog.packageFor(model))
     val source = File(context.filesDir, "tts_models/${artifact.directoryName}")
-    private val cache = npuCache(context, model)
+    val compilesContext: Boolean get() = backend == TtsSynthesisBackend.NPU
+    private val cache = if (compilesContext) npuCache(context, model) else gpuCache(context, model)
     private val resources = ArrayDeque<AutoCloseable>()
-    private lateinit var runtime: QnnRuntime
+    private var qnnRuntime: QnnRuntime? = null
+    private var webGpuRuntime: WebGpuRuntime? = null
+    private val environment: OrtEnvironment
+        get() = qnnRuntime?.environment ?: checkNotNull(webGpuRuntime).environment
     private val temporary = mutableSetOf<File>()
     private val inputs = mutableMapOf<File, GraphSource>()
     var cached = false
@@ -85,10 +117,15 @@ internal class QnnSessions(
         check(artifact.isComplete(source))
         val version = npuVersion(context, model)
         cached = cache.matchesVoice(version)
-        runtime = QnnRuntime.get(context, cached)
+        if (compilesContext) {
+            qnnRuntime = QnnRuntime.get(context, cached)
+        } else {
+            webGpuRuntime = WebGpuRuntime.get(context, cached)
+        }
+        val requiredSpace = if (compilesContext) MIN_PREPARATION_SPACE else MIN_GPU_PREPARATION_SPACE
         if (!cached) {
             cache.deleteRecursively()
-            check(StatFs(context.cacheDir.path).availableBytes > MIN_PREPARATION_SPACE)
+            check(StatFs(context.cacheDir.path).availableBytes > requiredSpace)
             check(cache.mkdirs())
         }
         try {
@@ -117,7 +154,7 @@ internal class QnnSessions(
     fun graph(name: String, from: String = "model.onnx", keep: Boolean = true): File {
         val target = cache.resolve("$name.onnx")
         if (cached) return target
-        if (!keep) temporary.add(target)
+        if (!keep && compilesContext) temporary.add(target)
         val input = source.resolve(from)
         val original = inputs.getOrPut(input) { GraphSource(input) }
         original.applyRecipe(context.assets.open("npu/$name.recipe"), target)
@@ -143,10 +180,22 @@ internal class QnnSessions(
 
     fun cpu(name: String): OrtSession {
         val options = own(sessionOptions(threads))
-        return own(runtime.environment.createSession(graph(name).path, options))
+        return own(environment.createSession(graph(name).path, options))
+    }
+
+    fun gpuOriginal(from: String = "model.onnx"): OrtSession {
+        val options = own(sessionOptions(threads))
+        checkNotNull(webGpuRuntime).configure(options)
+        return own(environment.createSession(source.resolve(from).path, options))
     }
 
     fun htp(name: String, graph: File, vararg dimensions: Pair<String, Int>): OrtSession {
+        if (!compilesContext) {
+            val options = own(sessionOptions(threads))
+            dimensions.forEach { (key, value) -> options.setSymbolicDimensionValue(key, value.toLong()) }
+            checkNotNull(webGpuRuntime).configure(options)
+            return own(environment.createSession(graph.path, options))
+        }
         val compiled = cache.resolve("$name.ctx.onnx")
         val options = own(sessionOptions(1))
         if (!cached) {
@@ -155,8 +204,8 @@ internal class QnnSessions(
             options.addConfigEntry("ep.context_embed_mode", "0")
             options.addConfigEntry("ep.context_file_path", compiled.absolutePath)
         }
-        runtime.configureHtp(options, cached)
-        val session = own(runtime.environment.createSession((if (cached) compiled else graph).path, options))
+        checkNotNull(qnnRuntime).configureHtp(options, cached)
+        val session = own(environment.createSession((if (cached) compiled else graph).path, options))
         check(compiled.length() > 0 && cache.resolve("$name.ctx_qnn.bin").length() > 0)
         return session
     }
@@ -175,6 +224,7 @@ internal class QnnSessions(
 
     private companion object {
         const val MIN_PREPARATION_SPACE = 1024L * 1024 * 1024
+        const val MIN_GPU_PREPARATION_SPACE = 256L * 1024 * 1024
     }
 }
 
@@ -238,6 +288,45 @@ private class QnnRuntime(directory: String) {
         fun get(context: Context, cached: Boolean): QnnRuntime = try {
             val runtime = instance ?: QnnRuntime(context.applicationInfo.nativeLibraryDir).also { instance = it }
             if (!cached) runtime.verifyHtp(context)
+            runtime
+        } catch (failure: Throwable) {
+            throw HtpUnavailable(failure)
+        }
+    }
+}
+
+private class WebGpuRuntime {
+    val environment = OrtEnvironment.getEnvironment().apply { setTelemetry(false) }
+    private var verified = false
+
+    fun configure(session: OrtSession.SessionOptions) {
+        session.addWebGPU(emptyMap())
+    }
+
+    private fun verify(context: Context) {
+        if (verified) return
+        val graph = context.assets.open("npu/htp.probe").use { it.readBytes() }
+        sessionOptions(1).use { options ->
+            options.addConfigEntry("session.disable_cpu_ep_fallback", "1")
+            configure(options)
+            environment.createSession(graph, options).use { session ->
+                Tensors().use { tensors ->
+                    val x = HtpProbe.input()
+                    val result = tensors.run(session, "x" to tensors.floats(x, 1, x.size)).tensor().samples()
+                    check(HtpProbe.accepts(result))
+                }
+            }
+        }
+        verified = true
+    }
+
+    companion object {
+        private var instance: WebGpuRuntime? = null
+
+        @Synchronized
+        fun get(context: Context, cached: Boolean): WebGpuRuntime = try {
+            val runtime = instance ?: WebGpuRuntime().also { instance = it }
+            if (!cached) runtime.verify(context)
             runtime
         } catch (failure: Throwable) {
             throw HtpUnavailable(failure)

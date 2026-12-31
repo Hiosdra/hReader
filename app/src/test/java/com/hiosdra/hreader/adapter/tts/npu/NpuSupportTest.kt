@@ -34,6 +34,16 @@ class NpuSupportTest {
     }
 
     @Test
+    fun `any cool arm64 device can try WebGPU`() {
+        assertTrue(GpuDevice.isCandidate(is64Bit = true, abi = "arm64-v8a", thermalStatus = PowerManager.THERMAL_STATUS_NONE))
+        assertTrue(GpuDevice.isCandidate(is64Bit = true, abi = "arm64-v8a", thermalStatus = PowerManager.THERMAL_STATUS_LIGHT))
+        assertFalse(GpuDevice.isCandidate(is64Bit = true, abi = "arm64-v8a", thermalStatus = PowerManager.THERMAL_STATUS_MODERATE))
+        assertFalse(GpuDevice.isCandidate(is64Bit = false, abi = "arm64-v8a", thermalStatus = PowerManager.THERMAL_STATUS_NONE))
+        assertFalse(GpuDevice.isCandidate(is64Bit = true, abi = "x86_64", thermalStatus = PowerManager.THERMAL_STATUS_NONE))
+        assertFalse(GpuDevice.isCandidate(is64Bit = true, abi = null, thermalStatus = PowerManager.THERMAL_STATUS_NONE))
+    }
+
+    @Test
     fun `only a cool arm64 process can start QNN`() {
         assertTrue(candidate(model = "SM8550", thermalStatus = PowerManager.THERMAL_STATUS_LIGHT))
         assertFalse(candidate(model = "SM8550", thermalStatus = PowerManager.THERMAL_STATUS_MODERATE))

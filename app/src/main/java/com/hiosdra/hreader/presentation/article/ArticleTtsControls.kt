@@ -332,6 +332,7 @@ internal fun ArticleTtsPlayerSheet(
 private fun ArticleTtsSynthesis(synthesis: TtsSynthesis) {
     val (label, color) = when {
         synthesis.backend == TtsSynthesisBackend.NPU -> R.string.ai_backend_npu to MaterialTheme.colorScheme.tertiary
+        synthesis.backend == TtsSynthesisBackend.GPU -> R.string.ai_backend_gpu to MaterialTheme.colorScheme.secondary
         synthesis.isPreparingNpu -> R.string.tts_cpu_preparing_npu to Amber80
         else -> R.string.ai_backend_cpu to Blue80
     }

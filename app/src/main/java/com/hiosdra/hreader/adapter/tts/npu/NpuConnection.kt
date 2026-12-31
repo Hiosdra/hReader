@@ -27,13 +27,15 @@ internal class NpuConnection(
     private val context: Context,
     private val model: TtsModel,
     private val threads: Int,
-    private val preload: Boolean = false
+    private val preload: Boolean = false,
+    private val backend: Int = INpuSpeech.BACKEND_AUTO
 ) : ServiceConnection, AutoCloseable {
     private val prepared = CompletableFuture<INpuSpeech?>()
     val preparation = prepared.thenApply { Unit }.asDeferred()
     private val closed = AtomicBoolean(false)
     private val power = context.getSystemService(PowerManager::class.java)
-    private var cached = hasCompiledVoice(context, model)
+    private var cached = hasPreparedVoice(context, model, backend)
+    @Volatile private var activeBackend = TtsSynthesisBackend.NPU
 
     fun bind(): Boolean {
         val intent = Intent(context, NpuSpeechService::class.java)
@@ -44,12 +46,21 @@ internal class NpuConnection(
         return true
     }
 
+    suspend fun awaitReady(): Boolean = prepared.await() != null
+
     override fun onServiceConnected(name: ComponentName, service: IBinder) {
         if (closed.get() || prepared.isDone) return
         val remote = INpuSpeech.Stub.asInterface(service)
         try {
-            when (remote.prepare(model.name, threads, preload)) {
-                INpuSpeech.READY -> prepared.complete(remote)
+            when (remote.prepare(model.name, threads, preload, backend)) {
+                INpuSpeech.READY -> {
+                    activeBackend = TtsSynthesisBackend.NPU
+                    prepared.complete(remote)
+                }
+                INpuSpeech.READY_GPU -> {
+                    activeBackend = TtsSynthesisBackend.GPU
+                    prepared.complete(remote)
+                }
                 INpuSpeech.SKIPPED -> close()
                 INpuSpeech.HTP_UNAVAILABLE -> failed(deviceFailure = true)
                 else -> failed()
@@ -93,7 +104,7 @@ internal class NpuConnection(
             try {
                 val samples = FloatArray(count)
                 buffer.order(ByteOrder.nativeOrder()).asFloatBuffer().get(samples)
-                return TtsAudio(samples, rate, TtsSynthesisBackend.NPU)
+                return TtsAudio(samples, rate, activeBackend)
             } finally {
                 SharedMemory.unmap(buffer)
             }
@@ -120,7 +131,7 @@ internal class NpuConnection(
         private val availability = NpuAvailability()
 
         suspend fun afterDownload(context: Context, model: TtsModel) {
-            if (!supported(context, model) || hasCompiledVoice(context, model)) return
+            if (!supported(context, model) || hasPreparedVoice(context, model)) return
             NpuConnection(context, model, 1, preload = true).use { connection ->
                 connection.bind()
                 withTimeoutOrNull(300_000L) { connection.prepared.await() }
@@ -129,6 +140,6 @@ internal class NpuConnection(
 
         fun supported(context: Context, model: TtsModel): Boolean =
             availability.canTry(model, SystemClock.elapsedRealtime()) &&
-                Snapdragon.isCandidate(context.getSystemService(PowerManager::class.java))
+                GpuDevice.isCandidate(context.getSystemService(PowerManager::class.java))
     }
 }
