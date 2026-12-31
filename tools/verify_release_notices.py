@@ -10,6 +10,7 @@ from zipfile import BadZipFile, ZipFile
 ROOT = Path(__file__).resolve().parents[1]
 DEPENDENCY_REPORT = ROOT / "app/build/reports/release-runtime-dependencies.txt"
 SNAPSHOT = ROOT / "docs/release-runtime-dependencies.lock"
+TTS_NOTICE = ROOT / "app/src/main/assets/tts/NOTICE"
 TRACKED_FILES = (
     ROOT / "LICENSE",
     ROOT / "NOTICE.md",
@@ -17,7 +18,7 @@ TRACKED_FILES = (
     ROOT / "app/libs/sherpa-onnx-1.13.8-arm64.aar",
     ROOT / "app/src/main/java/com/hiosdra/hreader/adapter/ai/gemma/Gemma4E2bModel.kt",
     ROOT / "app/src/main/java/com/hiosdra/hreader/adapter/tts/TtsModelPackageCatalog.kt",
-    ROOT / "app/src/main/assets/tts/NOTICE",
+    TTS_NOTICE,
 )
 LICENSE_ASSETS = ROOT / "app/src/main/assets/licenses"
 NPU_RECIPES = ROOT / "app/src/main/assets/npu"
@@ -30,7 +31,7 @@ def release_assets() -> list[Path]:
     probe = NPU_RECIPES / "htp.probe"
     if not licenses or not recipes or not probe.is_file():
         raise ValueError("Missing license files, speech graph recipes or HTP probe")
-    return licenses + recipes + [probe]
+    return licenses + recipes + [probe, TTS_NOTICE]
 
 
 def sha256(path: Path) -> str:
@@ -103,36 +104,37 @@ def verify_speech_runtime(bundle: ZipFile) -> None:
         raise ValueError(f"Incompatible ONNX Runtime native interfaces: {versions}")
 
 
-def verify_aab(aab: Path) -> None:
+def verify_package(package: Path, assets: str) -> None:
     source_assets = {
         path.relative_to(ROOT / "app/src/main/assets").as_posix(): path
         for path in release_assets()
     }
 
     try:
-        with ZipFile(aab) as bundle:
-            verify_speech_runtime(bundle)
+        with ZipFile(package) as bundle:
+            if package.suffix == ".aab":
+                verify_speech_runtime(bundle)
             bundle_assets = set(bundle.namelist())
             missing = sorted(
                 relative_path
                 for relative_path in source_assets
-                if f"base/assets/{relative_path}" not in bundle_assets
+                if f"{assets}{relative_path}" not in bundle_assets
             )
             changed = sorted(
                 relative_path
                 for relative_path, source in source_assets.items()
-                if f"base/assets/{relative_path}" in bundle_assets
-                and hashlib.sha256(bundle.read(f"base/assets/{relative_path}")).hexdigest()
+                if f"{assets}{relative_path}" in bundle_assets
+                and hashlib.sha256(bundle.read(f"{assets}{relative_path}")).hexdigest()
                 != sha256(source)
             )
     except (BadZipFile, OSError) as error:
-        raise ValueError(f"Could not read App Bundle {aab}: {error}") from error
+        raise ValueError(f"Could not read {package}: {error}") from error
 
     if missing:
-        raise ValueError("Release assets missing from App Bundle: " + ", ".join(missing))
+        raise ValueError(f"Release assets missing from {package.name}: " + ", ".join(missing))
     if changed:
         raise ValueError("Release assets differ from the source files: " + ", ".join(changed))
-    print(f"Verified {len(source_assets)} release assets in {aab.name} (SHA-256 {sha256(aab)})")
+    print(f"Verified {len(source_assets)} release assets in {package.name} (SHA-256 {sha256(package)})")
 
 
 def main() -> int:
@@ -141,6 +143,7 @@ def main() -> int:
     mode.add_argument("--check", action="store_true")
     mode.add_argument("--update", action="store_true")
     parser.add_argument("--aab", type=Path)
+    parser.add_argument("--apk", type=Path)
     args = parser.parse_args()
 
     try:
@@ -168,7 +171,9 @@ def main() -> int:
             print("Release dependency and notice-input snapshot is current")
 
         if args.aab:
-            verify_aab(args.aab.resolve())
+            verify_package(args.aab.resolve(), "base/assets/")
+        if args.apk:
+            verify_package(args.apk.resolve(), "assets/")
     except (OSError, ValueError) as error:
         print(str(error), file=sys.stderr)
         return 1

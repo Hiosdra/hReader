@@ -1,61 +1,78 @@
-<div align="center">
+<img src="docs/images/hero.webp" width="100%" alt="hReader. The whole article. Even in a tunnel. An Android reader for your own FreshRSS or Miniflux server.">
 
-<img src="docs/images/icon.png" width="112" alt="hReader icon">
+<p align="center">
+<a href="https://github.com/Hiosdra/hReader/actions/workflows/ci.yml"><img src="https://github.com/Hiosdra/hReader/actions/workflows/ci.yml/badge.svg?branch=master" alt="CI"></a>
+<a href="LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0--only-E0C295" alt="License: AGPL-3.0-only"></a>
+<img src="https://img.shields.io/badge/Android-10%2B-A4D388" alt="Android 10 or newer">
+</p>
 
-# hReader
+<p align="center">
+<b>No ads. No tracking. No hReader account.</b><br>
+<a href="#get-hreader">Get hReader</a> · <a href="#is-it-for-you">Is it for you?</a> · <a href="#how-it-works">How it works</a> · <a href="#privacy">Privacy</a>
+</p>
 
-**A calm Android reader for your own FreshRSS or Miniflux server.**<br>
-Full articles, offline, read aloud. No ads, no tracking, no hReader account.
+## Take your feeds with you
 
-[![CI](https://github.com/Hiosdra/hReader/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/Hiosdra/hReader/actions/workflows/ci.yml)
-[![License: AGPL-3.0-only](https://img.shields.io/badge/license-AGPL--3.0--only-E0C295)](LICENSE)
-![Android 10+](https://img.shields.io/badge/Android-10%2B-A4D388)
+You already run your own RSS server. hReader is the part you take with you: it downloads your
+articles in full, keeps them on your phone, and tells the server what you have read once you are
+back online.
 
-<img src="docs/images/list.webp" width="24%" alt="Unread articles grouped by day">
-<img src="docs/images/reader.webp" width="24%" alt="An article open in the reader">
-<img src="docs/images/listen.webp" width="24%" alt="An article being read aloud">
-<img src="docs/images/travel.webp" width="24%" alt="Travel mode with every article ready offline">
+<p align="center">
+<img src="docs/images/card-article.webp" width="49%" alt="Teasers become full articles. An article with its picture open in the reader.">
+<img src="docs/images/card-offline.webp" width="49%" alt="No signal? Keep reading. The article list without a connection.">
+<img src="docs/images/card-listen.webp" width="49%" alt="Eyes busy? Listen. An article being read aloud.">
+<img src="docs/images/card-stories.webp" width="49%" alt="Same story, once. An article marked as covered by two more sources.">
+</p>
 
-</div>
+- **Full articles.** When a feed carries only a teaser, hReader shows the full text fetched by your
+  server.
+- **Offline by default.** Text and pictures are downloaded as articles arrive. Going away? Travel
+  mode prepares up to 1,000 articles, with the original web pages if you want them.
+- **Read aloud.** Pick the system voice or download a neural one. Reading continues with the screen
+  off, and you control it from the lock screen.
+- **Fewer repeats.** The list shows how many of your sources carry the same story.
+  Tap the number to open the others. Mark one as read
+  and the others are marked too.
+- **Less noise.** Mute rules mark topics you do not care about as read. hReader can suggest them from
+  the titles you keep skipping.
+- **AI only if you want it.** Summaries can run entirely on your phone, and one switch turns off
+  every AI feature.
 
-## Why hReader
+It also has search, OPML import and export, adding feeds from the browser's share menu, adjustable
+text size, Bionic Reading, support for your own certificate authority, and 11 languages.
 
-- **The whole article, not the teaser.** When a feed carries only a summary, hReader shows the full
-  text fetched by your server.
-- **Really offline.** Text and images are stored as articles arrive. Before a trip, Travel mode
-  downloads up to 1,000 articles, with the original web pages if you want them.
-- **Listen instead.** Use the system voice or a neural voice that runs on your phone, with the
-  screen off.
-- **Less noise.** Mute topics you never open, and see how many of your sources carry the same story.
-- **Yours.** The app talks directly to your server. AI is optional, can run on the phone, and one
-  switch turns all of it off.
+## Is it for you?
 
-Also: search, OPML import and export, subscribing from the browser's share menu, adjustable text
-size, Bionic Reading, and an interface in 11 languages.
+| hReader fits if you | Look elsewhere if you |
+| --- | --- |
+| run Miniflux or FreshRSS, or plan to | want an app that works with someone's cloud |
+| like your data to stay yours | like your data stolen by advertisers |
+| read on trains, planes, or bad Wi-Fi | need several servers connected at once |
+| like a dark, quiet screen | need a light theme |
+| want to finish your list | want to save articles for later |
 
-## Get started
+## Get hReader
 
-You need Android 10 or newer and a running [Miniflux](https://miniflux.app) or
-[FreshRSS](https://freshrss.org) server. hReader is a client, not an RSS service.
+**The first public release is on its way** to
+[GitHub Releases](https://github.com/Hiosdra/hReader/releases) and Google Play. To hear about it,
+choose **Watch → Custom → Releases** at the top of this page.
 
-**Install.** There is no stable release yet. The first one will appear in
-[GitHub Releases](https://github.com/Hiosdra/hReader/releases) and on Google Play.
+Then you need three things: a phone with Android 10 or newer, your server's HTTPS address, and its
+API credentials.
 
-**Connect.** Choose your server, enter its address, for example `https://rss.example.com`, and your
-credentials. Then select **Test connection** and **Start reading**.
+1. Choose your server and enter its address, for example `https://rss.example.com`.
+2. Enter the credentials:
 
-| Server | What to enter | Where to find it |
-| --- | --- | --- |
-| Miniflux | API token | **Settings → API keys** |
-| FreshRSS (experimental) | Username and API password | **Profile → API management** |
+   | Server | What to enter | Where to find it |
+   | --- | --- | --- |
+   | Miniflux | API token | **Settings → API keys** |
+   | FreshRSS (experimental) | Username and API password | **Profile → API management** |
 
-The server must use HTTPS, with a certificate from a public authority or from your own authority
-installed in Android settings.
+3. Select **Test connection**, then **Start reading**. Your feeds appear after the first sync.
 
-**Add feeds.** Paste a feed or website address in the subscriptions panel, or import an OPML file.
-Feeds already on your server appear after the first sync.
+The certificate can come from a public authority or from your own, installed in Android settings.
 
-## Learn more
+## How it works
 
 <details>
 <summary><b>Reading</b></summary>
@@ -157,33 +174,28 @@ deleted from the previous server.
 
 ## Privacy
 
-hReader does not create user accounts, operate its own backend, show ads, or
-use behavioral trackers. The app connects directly to the RSS server you
-configure.
+The app talks directly to your server. There is no hReader backend, no ads, and no behavioral
+tracking.
 
-- Server credentials and the OpenRouter key are stored in the app's private storage and excluded from backups and device transfer.
-- Articles, reading state, and settings are stored locally so offline reading works.
-- Article text is sent to OpenRouter when you use cloud AI features; manual analysis requires confirmation, while automatic summaries require that you enable them for a feed first.
-- When you use local Gemma, article text is not sent to a cloud provider.
-- Optional diagnostics may send technical crash reports to Sentry and can be disabled in Settings.
-- Downloading pages, images, voice models, and AI models may connect to the servers that host those resources.
+- **On your phone:** articles, reading state, and settings. Server credentials and the OpenRouter
+  key are excluded from backups and device transfer.
+- **Cloud AI:** article text goes to OpenRouter only when you use it. You confirm each manual
+  analysis, and automatic summaries are off until you enable them for a feed.
+- **On-device AI:** article text does not leave the phone.
+- **Crash reports:** sent to Sentry only if you agree.
+- **Downloads:** pages, pictures, and voice and AI models come from the servers that host them.
+  Paywall-bypass services are optional and have their own privacy policies.
 
 Read the full [privacy policy](PRIVACY_POLICY.md).
 
-## Good to know
-
-- FreshRSS support is currently experimental.
-- AI results are useful for getting oriented in an article, not proof that its claims are true.
-- Opening an article through a paywall-bypass service is optional and subject to that service's
-  privacy policy.
-
 ## Help and contributing
 
-Report problems and suggestions in [GitHub Issues](https://github.com/Hiosdra/hReader/issues) with
-your phone model, Android version, and server type. Never include passwords, tokens, or complete
-server credentials.
+Something broken or missing? [Open an issue](https://github.com/Hiosdra/hReader/issues) with your
+phone model, Android version, and server type. Never include passwords, tokens, or complete server
+credentials.
 
-To build the app or send a change, read [CONTRIBUTING.md](CONTRIBUTING.md).
+Want to change something? Open an issue first, unless you only fix a typo. [CONTRIBUTING.md](CONTRIBUTING.md)
+says what an issue and a pull request need.
 
 ## How AI is used in this project
 
@@ -203,7 +215,4 @@ The hReader project code is licensed under [GNU AGPL-3.0-only](LICENSE). See
 the [third-party notices](NOTICE.md), the [versioned notices inventory](docs/third-party-notices-inventory-2026-12-29.md),
 the [bundled runtime licenses](app/src/main/assets/licenses/README.md), and the
 [TTS model notice](app/src/main/assets/tts/NOTICE) for the current
-attribution and release-gate status.
-
-For maintainers preparing a Google Play release, see the
-[Google Play release guide](docs/google-play-release.md).
+attribution.

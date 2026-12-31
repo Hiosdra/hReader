@@ -57,8 +57,14 @@ internal val LICENSED_COMPONENTS = listOf(
         "LiteRT",
         listOf(license("litert-runtime/LICENSE"), thirdParty("litert-runtime/THIRD_PARTY_NOTICE.txt"))
     ),
-    LicensedComponent("Google AI Edge RAG", listOf(license("localagents-rag/LICENSE"))),
-    LicensedComponent("sherpa-onnx", listOf(license("sherpa-onnx/LICENSE"))),
+    LicensedComponent(
+        "Google AI Edge RAG",
+        listOf(license("localagents-rag/LICENSE"), thirdParty("localagents-rag/THIRD_PARTY_NOTICE.txt"))
+    ),
+    LicensedComponent(
+        "sherpa-onnx",
+        listOf(license("sherpa-onnx/LICENSE"), thirdParty("sherpa-onnx/THIRD_PARTY_NOTICE.txt"))
+    ),
     LicensedComponent(
         "ONNX Runtime",
         listOf(

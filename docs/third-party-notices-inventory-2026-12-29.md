@@ -1,10 +1,9 @@
 # hReader production third-party notices inventory
 
-Inventory ID: `hreader-notices-2026-12-29.4`\
-Snapshot date: `2026-12-29`  
+Inventory ID: `hreader-notices-2026-12-29.5`\
+Snapshot date: `2026-12-31`  
 Source tree anchor: `100980836246c9ac2869477864e70dda78a7154c` plus the
-changes committed with this file; this inventory
-supersedes [`third-party-notices-inventory-2026-09-27.md`](third-party-notices-inventory-2026-09-27.md).
+changes committed with this file. Earlier inventories are in the Git history.
 
 This is the versioned inventory for the production Android runtime. It is a
 release input, not a claim that every model is cleared for redistribution. A
@@ -65,7 +64,7 @@ native runtimes, model weights, voices, datasets or helper data.
 | Jsoup: `org.jsoup:jsoup:1.24.1` | MIT | Jonathan Hedley and contributors | Shipped at `assets/licenses/jsoup/LICENSE` |
 | Apache Commons: `org.apache.commons:commons-compress:1.28.0`; resolved `commons-codec:1.19.0`, `commons-io:2.20.0`, `commons-lang3:3.18.0` | Apache-2.0 | Apache Software Foundation | Include the Apache Commons notices |
 | Sentry JVM/Android: `io.sentry:sentry-android-core:8.69.1`, `sentry-android-ndk:8.69.1`; resolved `sentry:8.69.1`, `sentry-native-ndk:0.17.8` | MIT | Sentry and contributors | Shipped at `assets/licenses/sentry/` |
-| Google AI Edge RAG: `com.google.ai.edge.localagents:localagents-rag:0.3.0`; resolved `com.google.guava:guava:33.5.0-android`, `failureaccess:1.0.3`, `com.google.j2objc:j2objc-annotations:3.1`; `org.json` and `tasks-genai` excluded | Apache-2.0 | Google AI Edge authors | `assets/licenses/localagents-rag/LICENSE`; only `libgemma_embedding_model_jni.so` is packaged, and its embedded native components still need a notice review |
+| Google AI Edge RAG: `com.google.ai.edge.localagents:localagents-rag:0.3.0`; resolved `com.google.guava:guava:33.5.0-android`, `failureaccess:1.0.3`, `com.google.j2objc:j2objc-annotations:3.1`; `org.json` and `tasks-genai` excluded | Apache-2.0 | Google AI Edge authors | `assets/licenses/localagents-rag/LICENSE`; only `libgemma_embedding_model_jni.so` is packaged. Its embedded components were read from source paths and symbols in the library and are listed in `assets/licenses/localagents-rag/THIRD_PARTY_NOTICE.txt` |
 | LiteRT-LM: `com.google.ai.edge.litertlm:litertlm-android:0.21.0`; resolved `com.google.code.gson:gson:2.14.0` and Kotlin/coroutines dependencies | Apache-2.0 for LiteRT-LM and Gson | Google AI Edge / ODML authors; Gson contributors | Preserve the exact AAR `LICENSE` and `THIRD_PARTY_NOTICE.txt`; see native section |
 | LiteRT: `com.google.ai.edge.litert:litert-api:2.5.0`, `litert-gpu:2.5.0`, `litert-ynnpack:2.5.0` | Apache-2.0 | Google AI Edge / ODML authors | Shipped at `assets/licenses/litert-runtime/`; see native section |
 | Protocol Buffers: `com.google.protobuf:protobuf-javalite:4.37.1`, `androidx.datastore:datastore-preferences-external-protobuf:1.3.0` | BSD-3-Clause | Google LLC | Shipped at `assets/licenses/protobuf/LICENSE` |
@@ -100,10 +99,10 @@ Upstream license references:
 | Artifact | Evidence | License and action |
 | --- | --- | --- |
 | `app/libs/sherpa-onnx-1.13.8-arm64.aar` | 2,188,500 bytes; SHA-256 `6929d1fe06fcfb9f26a278a3374965add29f75b9b7cd2c90c7bcde141332a857` | sherpa-onnx source is Apache-2.0. The AAR itself contains no `LICENSE`, `NOTICE` or `COPYING` file; hReader now ships the upstream license at `assets/licenses/sherpa-onnx/LICENSE` |
-| `libsherpa-onnx-jni.so` | Same AAR and hash. Built by `tools/build_sherpa_onnx.sh` from upstream commit `11afbd009a7f8c08f4bcf2fc1b265d0df4670fbf` with NDK 29.0.14206865; the Java classes come from the published AAR | Apache-2.0 sherpa-onnx code. The app uses the JNI entry point and Java classes. |
+| `libsherpa-onnx-jni.so` | Same AAR and hash. Built by `tools/build_sherpa_onnx.sh` from upstream commit `11afbd009a7f8c08f4bcf2fc1b265d0df4670fbf` with NDK 29.0.14206865; the Java classes come from the published AAR | Apache-2.0 sherpa-onnx code with eSpeak NG (GPL-3.0-or-later) and other libraries compiled in. All are listed in `assets/licenses/sherpa-onnx/THIRD_PARTY_NOTICE.txt`. The app uses the JNI entry point and Java classes. |
 | ONNX Runtime Android 1.32.0 | `com.microsoft.onnxruntime:onnxruntime-android` | MIT. Sherpa JNI and the QNN provider share one copy from Microsoft's full Android AAR. The license and notices are in `licenses/sherpa-onnx/onnxruntime/`. |
 | ONNX Runtime QNN 2.9.0 | `com.qualcomm.qti:onnxruntime-android-qnn` | MIT. Provider license and notices in `licenses/onnxruntime-qnn/`. |
-| QNN Runtime 2.53.0 | `com.qualcomm.qti:qnn-runtime` | Proprietary AI Stack License. The V68, V69, V73, V75, V79, V81 and V85 stub and skeleton pairs, HTP backend, preparation and system libraries retain their own terms. See `licenses/qnn-runtime/`. Review combined distribution before release. |
+| QNN Runtime 2.53.0 | `com.qualcomm.qti:qnn-runtime` | Proprietary AI Stack License. The V68, V69, V73, V75, V79, V81 and V85 stub and skeleton pairs, HTP backend, preparation and system libraries retain their own terms. See `licenses/qnn-runtime/`. |
 
 The build verifies all four AAR hashes before selecting the arm64 libraries.
 The runtime notices refer to the packaged versions.
@@ -141,8 +140,9 @@ because hReader downloads or converts the files.
 
 Helper-data rules:
 
-- `espeak-ng-data` is a distributed runtime component. eSpeak NG identifies
-  itself as GPL-3.0-or-later; retain the GPL notice and source reference.
+- `espeak-ng-data` is downloaded with the Kokoro voice, and the eSpeak NG
+  code is compiled into the Sherpa library. eSpeak NG identifies itself as
+  GPL-3.0-or-later; retain the GPL notice and source reference.
 - `dict` in the Kokoro archives comes from cppjieba-related data. CppJieba is
   MIT; retain that attribution separately from the sherpa and Kokoro notices.
 - `tokens.txt`, lexicons, FSTs and voice tables are not automatically covered
@@ -154,8 +154,8 @@ The inventory work closes the missing versioned record and bundles the current
 model/helper notices, but it does not make the release legally complete. Before
 a public/commercial release:
 
-1. manually smoke-test the legal screen and confirm that every listed asset
-   opens from the final APK/AAB;
+1. let CI confirm that every notice is in the release APK and App Bundle; a unit
+   test confirms that the legal screen lists each of them;
 2. let CI compare the resolved release dependency graph and the hashes of
    model/native/license inputs against the reviewed snapshot; and
 3. inspect any CI snapshot mismatch, review the corresponding license or
@@ -173,7 +173,6 @@ silence a CI failure.
 - [Gemma 4 Apache-2.0 terms](https://ai.google.dev/gemma/apache_2)
 - [Kokoro v1.0 model card](https://huggingface.co/hexgrad/Kokoro-82M)
 - [LJ Speech public-domain statement](https://keithito.com/LJ-Speech-Dataset/)
-- [Blizzard 2013 Lessac research license](https://www.cstr.ed.ac.uk/projects/blizzard/2013/lessac_blizzard2013/license.html)
 - [eSpeak NG GPL-3.0-or-later statement](https://github.com/espeak-ng/espeak-ng)
 - [CppJieba MIT license](https://github.com/yanyiwu/cppjieba/blob/master/LICENSE)
 - [ONNX Runtime 1.32.0 MIT license](https://raw.githubusercontent.com/microsoft/onnxruntime/v1.32.0/LICENSE)
