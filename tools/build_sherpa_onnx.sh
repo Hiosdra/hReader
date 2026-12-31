@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-sherpa_version=1.13.8
-sherpa_commit=11afbd009a7f8c08f4bcf2fc1b265d0df4670fbf
-sherpa_aar_sha256=633c24321e06b1fe79feafa03ea16cbc0f8a286641e2da3559bac91bdb13bd96
+sherpa_version=2.0.4
+sherpa_commit=4d40f91e0ddedf4bc7937aee5a2ca5862785a745
+sherpa_aar_sha256=1a0408dd0b315e20c2f7a340476c56e5581e923f44e0dc38e9f7750640905efc
 onnxruntime_version=1.32.0
 onnxruntime_aar_sha256=8e8dbb412ed4939675a157702f0c1e3621b436a645af7f7244536ac20bfad628
 ndk_revision=29.0.14206865

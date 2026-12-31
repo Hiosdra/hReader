@@ -1,6 +1,6 @@
 hReader TTS model and helper-data notice
 
-Inventory snapshot: hreader-notices-2026-12-29.5
+Inventory snapshot: hreader-notices-2026-12-31.1
 
 These files are downloaded or installed by hReader. They are not part of the
 hReader AGPL-3.0-only code license. Keep each model's own license and helper
@@ -27,7 +27,7 @@ The exact archive contains an Apache-2.0 LICENSE. The model card for Kokoro
 v1.0 declares Apache-2.0 for the model weights. The archive also
 contains helper data that has separate notices:
 
-- eSpeak NG data: GPL-3.0-or-later;
+- eSpeak NG data: GPL-3.0-or-later, not used by hReader and deleted after unpacking;
 - cppjieba-related dictionary data: MIT attribution;
 - lexicons, FSTs and voice tables: retain the provenance of the exact archive.
 
@@ -41,6 +41,14 @@ Sources:
 - https://github.com/k2-fsa/sherpa-onnx/releases/tag/tts-models
 - https://github.com/espeak-ng/espeak-ng
 - https://github.com/yanyiwu/cppjieba/blob/master/LICENSE
+
+## English pronunciation model
+
+Apache-2.0. Gives the pronunciation of English words missing from the Kokoro
+lexicon and is downloaded with that voice from a pinned revision. SHA-256:
+dc4a02e62d4fcb4bb4097ecf00db89b8e1a12a549a52ab6adfbba220b80a55c5
+
+Source: https://huggingface.co/PeterReid/graphemes_to_phonemes_en_us
 
 The full model and helper-data texts are bundled under
 `app/src/main/assets/licenses/models/` and exposed by the in-app legal screen.

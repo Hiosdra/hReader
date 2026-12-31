@@ -1,6 +1,6 @@
 # hReader production third-party notices inventory
 
-Inventory ID: `hreader-notices-2026-12-29.5`\
+Inventory ID: `hreader-notices-2026-12-31.1`\
 Snapshot date: `2026-12-31`  
 Source tree anchor: `100980836246c9ac2869477864e70dda78a7154c` plus the
 changes committed with this file. Earlier inventories are in the Git history.
@@ -98,15 +98,15 @@ Upstream license references:
 
 | Artifact | Evidence | License and action |
 | --- | --- | --- |
-| `app/libs/sherpa-onnx-1.13.8-arm64.aar` | 2,188,500 bytes; SHA-256 `6929d1fe06fcfb9f26a278a3374965add29f75b9b7cd2c90c7bcde141332a857` | sherpa-onnx source is Apache-2.0. The AAR itself contains no `LICENSE`, `NOTICE` or `COPYING` file; hReader now ships the upstream license at `assets/licenses/sherpa-onnx/LICENSE` |
-| `libsherpa-onnx-jni.so` | Same AAR and hash. Built by `tools/build_sherpa_onnx.sh` from upstream commit `11afbd009a7f8c08f4bcf2fc1b265d0df4670fbf` with NDK 29.0.14206865; the Java classes come from the published AAR | Apache-2.0 sherpa-onnx code with eSpeak NG (GPL-3.0-or-later) and other libraries compiled in. All are listed in `assets/licenses/sherpa-onnx/THIRD_PARTY_NOTICE.txt`. The app uses the JNI entry point and Java classes. |
+| `app/libs/sherpa-onnx-2.0.4-arm64.aar` | 3,063,409 bytes; SHA-256 `b808db3dd3cc373f11732c8f4b1eed32a62410c2150fe6a770985c9eb2f1d026` | sherpa-onnx source is Apache-2.0. The AAR itself contains no `LICENSE`, `NOTICE` or `COPYING` file; hReader now ships the upstream license at `assets/licenses/sherpa-onnx/LICENSE` |
+| `libsherpa-onnx-jni.so` | Same AAR and hash. Built by `tools/build_sherpa_onnx.sh` from upstream commit `4d40f91e0ddedf4bc7937aee5a2ca5862785a745` with NDK 29.0.14206865; the Java classes come from the published AAR | Apache-2.0 sherpa-onnx code with other libraries compiled in. All are listed in `assets/licenses/sherpa-onnx/THIRD_PARTY_NOTICE.txt`. The app uses the JNI entry point and Java classes. |
 | ONNX Runtime Android 1.32.0 | `com.microsoft.onnxruntime:onnxruntime-android` | MIT. Sherpa JNI and the QNN provider share one copy from Microsoft's full Android AAR. The license and notices are in `licenses/sherpa-onnx/onnxruntime/`. |
 | ONNX Runtime QNN 2.9.0 | `com.qualcomm.qti:onnxruntime-android-qnn` | MIT. Provider license and notices in `licenses/onnxruntime-qnn/`. |
 | QNN Runtime 2.53.0 | `com.qualcomm.qti:qnn-runtime` | Proprietary AI Stack License. The V68, V69, V73, V75, V79, V81 and V85 stub and skeleton pairs, HTP backend, preparation and system libraries retain their own terms. See `licenses/qnn-runtime/`. |
 
 The build verifies all four AAR hashes before selecting the arm64 libraries.
 The runtime notices refer to the packaged versions.
-See [sherpa-onnx v1.13.8](https://github.com/k2-fsa/sherpa-onnx/releases/tag/v1.13.8)
+See [sherpa-onnx v2.0.4](https://github.com/k2-fsa/sherpa-onnx/releases/tag/v2.0.4)
 and [ONNX Runtime QNN v2.9.0](https://github.com/onnxruntime/onnxruntime-qnn/tree/v2.9.0).
 
 ### LiteRT-LM Android AAR
@@ -137,12 +137,13 @@ because hReader downloads or converts the files.
 | Supertonic 3 int8 | `supertonic-3-int8-2026-05-11.tar.bz2`; SHA-256 `2b9f11979b0b0f85a2653e63ea567bc819994822e0ff3b7b5ee1b06068fc5c78`; 128,784,503 bytes; HF LICENSE SHA-256 `0d944a9110fed9a9602d60e0423a272903e7bd21ab060490774efc77c2275e9f` at revision `724fb5abbf5502583fb520898d45929e62f02c0b` | OpenRAIL-M terms are downloaded with the model and the complete pinned license is bundled under `assets/licenses/models/supertonic-3/`. | Yellow pending final APK/AAB asset and UI scan |
 | Coqui Polish VITS `mai_female` | HF revision `19e9a1a8e697491e5b9849f8f904584792d60fb8`; `model.onnx` SHA-256 `74bd98e84c42961d58b3523ec2a9a98549480b23c3d9e8e1dd52e2f03eb00575` (71,024,119 bytes); `tokens.txt` SHA-256 `4b4ba3385bf661b87735835de24365e25623d250be0621bc184dff050df4c2fb` (1,410 bytes) | Coqui metadata identifies the model as BSD-3-Clause. The metadata provenance and full BSD-3-Clause text are bundled under `assets/licenses/models/coqui-pl-mai-female/`. | Yellow pending final APK/AAB asset and UI scan |
 | Kokoro v1.0 multilingual | `kokoro-multi-lang-v1_0-2026-12-26.tar.bz2` from the `tts-models-v1` release of this repository; SHA-256 `554078e536e7f426be00f3bda601307dbc26b3baa3607af962abe61fe167c25c`; 349,894,751 bytes | Archive contains the same Apache-2.0 `LICENSE` (SHA-256 `cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30`) and a README that attributes the voices to the official Kokoro-82M source. Model and helper-data notices are bundled under `assets/licenses/models/kokoro/` and `assets/licenses/models/helpers/`. It is an unmodified copy of the file sherpa-onnx published on 2026-12-26, which differs from the previous one only in `lexicon-zh.txt`. | Yellow pending final APK/AAB asset and UI scan |
+| English pronunciation model for Kokoro | `https://huggingface.co/PeterReid/graphemes_to_phonemes_en_us/resolve/a5631b285d18d59483c32c0c3379cb9fac924f4b/model.safetensors`; SHA-256 `dc4a02e62d4fcb4bb4097ecf00db89b8e1a12a549a52ab6adfbba220b80a55c5`; 3,011,692 bytes | The model card declares Apache-2.0. It was trained on the Misaki dictionaries, also Apache-2.0. The license and attribution are bundled under `assets/licenses/models/english-pronunciation/`. | Yellow pending final APK/AAB asset and UI scan |
 
 Helper-data rules:
 
-- `espeak-ng-data` is downloaded with the Kokoro voice, and the eSpeak NG
-  code is compiled into the Sherpa library. eSpeak NG identifies itself as
-  GPL-3.0-or-later; retain the GPL notice and source reference.
+- `espeak-ng-data` in the Kokoro archive is not used and is deleted after
+  unpacking. eSpeak NG identifies itself as GPL-3.0-or-later; the
+  `tts-models-v1` release that hosts the archive keeps its license text.
 - `dict` in the Kokoro archives comes from cppjieba-related data. CppJieba is
   MIT; retain that attribution separately from the sherpa and Kokoro notices.
 - `tokens.txt`, lexicons, FSTs and voice tables are not automatically covered
@@ -172,6 +173,8 @@ silence a CI failure.
 - [Gemma 4 model card](https://ai.google.dev/gemma/docs/core/model_card_4)
 - [Gemma 4 Apache-2.0 terms](https://ai.google.dev/gemma/apache_2)
 - [Kokoro v1.0 model card](https://huggingface.co/hexgrad/Kokoro-82M)
+- [English pronunciation model card](https://huggingface.co/PeterReid/graphemes_to_phonemes_en_us)
+- [Misaki](https://github.com/hexgrad/misaki)
 - [LJ Speech public-domain statement](https://keithito.com/LJ-Speech-Dataset/)
 - [eSpeak NG GPL-3.0-or-later statement](https://github.com/espeak-ng/espeak-ng)
 - [CppJieba MIT license](https://github.com/yanyiwu/cppjieba/blob/master/LICENSE)

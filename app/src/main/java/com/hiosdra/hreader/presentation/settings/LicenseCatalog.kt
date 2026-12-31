@@ -45,8 +45,8 @@ internal val LICENSED_COMPONENTS = listOf(
         listOf(license("models/coqui-pl-mai-female/LICENSE"), origin("models/coqui-pl-mai-female/NOTICE.md"))
     ),
     LicensedComponent(
-        "eSpeak NG",
-        listOf(license("models/helpers/espeak-ng/COPYING"), origin("models/helpers/espeak-ng/NOTICE.md"))
+        "English pronunciation model",
+        listOf(license("models/english-pronunciation/LICENSE"), origin("models/english-pronunciation/NOTICE.md"))
     ),
     LicensedComponent(
         "cppjieba",

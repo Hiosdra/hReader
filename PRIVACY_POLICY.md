@@ -147,7 +147,8 @@ from addresses in the configuration or supplied by articles.
 
 It may also download models:
 
-- voice models from GitHub or Hugging Face, when the user chooses to download a voice;
+- voice models from GitHub or Hugging Face, when the user chooses to download a voice. An installed
+  Kokoro voice may later download a small missing pronunciation file (3 MB) automatically;
 - the Gemma model from Hugging Face, when the user chooses to download it;
 - the EmbeddingGemma model from GitHub, automatically on supported devices over an unmetered
   network. The model is about 184 MB and groups articles about the same story on the device.

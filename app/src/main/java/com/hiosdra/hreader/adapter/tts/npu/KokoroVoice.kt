@@ -1,11 +1,17 @@
 package com.hiosdra.hreader.adapter.tts.npu
 
+import com.hiosdra.hreader.adapter.tts.SherpaModelFiles
+import com.hiosdra.hreader.adapter.tts.TtsModelPackageCatalog
+import com.hiosdra.hreader.adapter.tts.pronunciation.KokoroPhonemizer
+import com.hiosdra.hreader.adapter.tts.pronunciation.KokoroTokens
 import com.hiosdra.hreader.core.application.tts.TtsAdvancedSettings
 import com.hiosdra.hreader.core.application.tts.TtsModel
 
 internal class KokoroVoice(sessions: QnnSessions) : NpuVoice {
-    private val tokenizer = sessions.own(SherpaTokenizer(sessions, TtsModel.KOKORO))
-    private val styles = sessions.source.resolve("voices.bin")
+    private val files = checkNotNull(TtsModelPackageCatalog.packageFor(TtsModel.KOKORO)).engineFiles as SherpaModelFiles.Kokoro
+    private val phonemizer = KokoroPhonemizer.open(sessions.source, files)
+    private val vocabulary = KokoroTokens(sessions.source.resolve(files.tokens))
+    private val styles = sessions.source.resolve(files.voices)
     private val head = sessions.cpu("kokoro_text")
     private val encoder = sessions.htp("encoder", sessions.graph("kokoro_encoder", keep = false))
     private val generator = sessions.htp("generator", sessions.graph("kokoro_generator", keep = false))
@@ -14,9 +20,8 @@ internal class KokoroVoice(sessions: QnnSessions) : NpuVoice {
     override fun generate(text: String, language: String, speed: Float, settings: TtsAdvancedSettings) =
         synthesizeParts(text, if (language == "zh") 18 else 64) { piece ->
             val speaker = settings.kokoroSpeaker
-            tokenizer.sentences(piece, speaker).synthesizeSentences { tokens ->
-                if (tokens.size !in 3..511 || tokens.first() != 0L || tokens.last() != 0L) return@synthesizeSentences null
-                if ((1 until tokens.lastIndex).any { tokens[it] == 0L }) return@synthesizeSentences null
+            phonemizer.sentences(piece).map(vocabulary::of).synthesizeSentences { tokens ->
+                if (tokens.size !in 3..511) return@synthesizeSentences null
                 val offset = (speaker * 510 + tokens.size - 2) * 256 * Float.SIZE_BYTES
                 val audio = synthesize(tokens, styles.readStyle(offset, 256), speed)
                 audio?.scaleSilence(TtsModel.KOKORO.sampleRate, settings.silenceScale)

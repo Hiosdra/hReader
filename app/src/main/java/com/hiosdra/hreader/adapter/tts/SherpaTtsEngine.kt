@@ -3,6 +3,7 @@ package com.hiosdra.hreader.adapter.tts
 import com.k2fsa.sherpa.onnx.GenerationConfig
 import com.k2fsa.sherpa.onnx.OfflineTts
 import com.k2fsa.sherpa.onnx.OfflineTtsConfig
+import com.hiosdra.hreader.adapter.tts.pronunciation.KokoroPhonemizer
 import com.hiosdra.hreader.core.application.tts.TtsAdvancedSettings
 import com.hiosdra.hreader.core.application.tts.TtsEngineFamily
 import com.hiosdra.hreader.core.application.tts.TtsModel
@@ -21,6 +22,7 @@ internal class SherpaTtsEngine(
         .toSet()
     private var loadedConfiguration: LoadedConfiguration? = null
     private var tts: OfflineTts? = null
+    private var phonemizer: KokoroPhonemizer? = null
 
     @Synchronized
     override fun prepare(model: TtsModel, settings: TtsAdvancedSettings) {
@@ -41,7 +43,9 @@ internal class SherpaTtsEngine(
             this.speed = speed
             silenceScale = settings.silenceScale
             adapter.configureGeneration(this, settings, language)
+            phonemeCodepoints = phonemizer?.sentences(text)?.map { it.codePoints().toArray() }?.toTypedArray()
         }
+        if (config.phonemeCodepoints?.isEmpty() == true) return TtsAudio(FloatArray(0), engine.sampleRate())
         val audio = engine.generateWithConfig(text, config)
         return TtsAudio(samples = audio.samples, sampleRate = audio.sampleRate)
     }
@@ -50,6 +54,7 @@ internal class SherpaTtsEngine(
     override fun release() {
         tts?.release()
         tts = null
+        phonemizer = null
         loadedConfiguration = null
     }
 
@@ -68,6 +73,7 @@ internal class SherpaTtsEngine(
         check(modelManager.hasValidIntegrity(model)) {
             "Model ${model.name} is missing or corrupt"
         }
+        phonemizer = adapter.phonemizer(modelManager.directory(model), modelPackage)
         return OfflineTts(
             null,
             OfflineTtsConfig(

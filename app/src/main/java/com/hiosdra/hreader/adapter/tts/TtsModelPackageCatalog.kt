@@ -18,14 +18,14 @@ internal sealed interface SherpaModelFiles {
         val model: String,
         val voices: String,
         val tokens: String,
-        val dataDir: String,
-        val lexicon: String
+        val englishLexicon: String,
+        val chineseLexicon: String,
+        val pronunciationModel: String
     ) : SherpaModelFiles
 
     data class Vits(
         val model: String,
-        val tokens: String,
-        val dataDir: String
+        val tokens: String
     ) : SherpaModelFiles
 }
 
@@ -33,10 +33,10 @@ internal data class TtsModelPackage(
     val directoryName: String,
     val engineFiles: SherpaModelFiles,
     val requiredFiles: List<String>,
-    val requiredDirectories: List<String> = emptyList(),
     val files: List<RemoteFile> = emptyList(),
     val supplementalFiles: List<RemoteFile> = emptyList(),
-    val archive: RemoteFile? = null
+    val archive: RemoteFile? = null,
+    val unusedEntries: List<String> = emptyList()
 )
 
 internal object TtsModelPackageCatalog {
@@ -67,8 +67,9 @@ internal object TtsModelPackageCatalog {
                 model = "model.onnx",
                 voices = "voices.bin",
                 tokens = "tokens.txt",
-                dataDir = "espeak-ng-data",
-                lexicon = "lexicon-us-en.txt,lexicon-zh.txt"
+                englishLexicon = "lexicon-us-en.txt",
+                chineseLexicon = "lexicon-zh.txt",
+                pronunciationModel = ENGLISH_PRONUNCIATION_MODEL.name
             ),
             requiredFiles = listOf(
                 "model.onnx",
@@ -77,20 +78,20 @@ internal object TtsModelPackageCatalog {
                 "lexicon-us-en.txt",
                 "lexicon-zh.txt"
             ),
-            requiredDirectories = listOf("espeak-ng-data"),
+            supplementalFiles = listOf(ENGLISH_PRONUNCIATION_MODEL),
             archive = RemoteFile(
                 name = "kokoro-multi-lang-v1_0-2026-12-26.tar.bz2",
                 url = "$TTS_RELEASE_ROOT/kokoro-multi-lang-v1_0-2026-12-26.tar.bz2",
                 sha256 = "554078e536e7f426be00f3bda601307dbc26b3baa3607af962abe61fe167c25c",
                 size = 349_894_751
-            )
+            ),
+            unusedEntries = listOf("espeak-ng-data", "dict")
         ),
         TtsModel.COQUI_PL_MAI_FEMALE to TtsModelPackage(
             directoryName = "vits-coqui-pl-mai_female",
             engineFiles = SherpaModelFiles.Vits(
                 model = "model.onnx",
-                tokens = "tokens.txt",
-                dataDir = ""
+                tokens = "tokens.txt"
             ),
             requiredFiles = listOf("model.onnx", "tokens.txt"),
             files = COQUI_FILES
@@ -112,13 +113,10 @@ internal data class RemoteFile(
 
 internal fun TtsModelPackage.isComplete(directory: File): Boolean =
     requiredFiles.all { File(directory, it).isFile } &&
-        requiredDirectories.all {
-            val required = File(directory, it)
-            required.isDirectory && required.walkTopDown().any(File::isFile)
-        } &&
-        (files + supplementalFiles).all { remote ->
-            File(directory, remote.name).let { it.isFile && it.length() == remote.size }
-        }
+        files.all { it.isPresent(directory) }
+
+internal fun RemoteFile.isPresent(directory: File): Boolean =
+    File(directory, name).let { it.isFile && it.length() == size }
 
 internal fun TtsModelPackage.requiredStorageBytes(): Long {
     val downloadBytes = (archive?.size ?: 0L) +
@@ -131,6 +129,13 @@ internal fun TtsModelPackage.requiredStorageBytes(): Long {
 internal fun hasEnoughTtsModelStorage(availableBytes: Long, requiredBytes: Long): Boolean =
     availableBytes >= requiredBytes
 
+private val ENGLISH_PRONUNCIATION_MODEL = RemoteFile(
+    name = "graphemes-to-phonemes-en-us.safetensors",
+    url = "https://huggingface.co/PeterReid/graphemes_to_phonemes_en_us/resolve/" +
+        "a5631b285d18d59483c32c0c3379cb9fac924f4b/model.safetensors",
+    sha256 = "dc4a02e62d4fcb4bb4097ecf00db89b8e1a12a549a52ab6adfbba220b80a55c5",
+    size = 3_011_692
+)
 private const val SUPERTONIC_HF_REVISION = "cca5a0e6c96e1d2c720986bf7e75fcc81dee3ae4"
 private const val COQUI_HF_REVISION = "19e9a1a8e697491e5b9849f8f904584792d60fb8"
 private const val TTS_RELEASE_ROOT =
