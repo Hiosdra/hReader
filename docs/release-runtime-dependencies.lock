@@ -107,7 +107,7 @@ androidx.lifecycle:lifecycle-viewmodel-ktx:2.11.1
 androidx.lifecycle:lifecycle-viewmodel-savedstate-android:2.11.1
 androidx.lifecycle:lifecycle-viewmodel-savedstate:2.11.1
 androidx.lifecycle:lifecycle-viewmodel:2.11.1
-androidx.loader:loader:1.0.0
+androidx.loader:loader:1.1.0
 androidx.navigation:navigation-common-android:2.10.2
 androidx.navigation:navigation-common:2.10.2
 androidx.navigation:navigation-compose-android:2.10.2
@@ -170,6 +170,13 @@ com.google.ai.edge.litert:litert-gpu:2.5.0
 com.google.ai.edge.litert:litert-ynnpack:2.5.0
 com.google.ai.edge.litertlm:litertlm-android:0.21.0
 com.google.ai.edge.localagents:localagents-rag:0.3.0
+com.google.android.gms:play-services-auth-api-phone:18.0.2
+com.google.android.gms:play-services-auth-base:18.0.10
+com.google.android.gms:play-services-auth:21.4.0
+com.google.android.gms:play-services-base:18.5.0
+com.google.android.gms:play-services-basement:18.5.0
+com.google.android.gms:play-services-fido:20.0.1
+com.google.android.gms:play-services-tasks:18.2.0
 com.google.code.gson:gson:2.14.0
 com.google.errorprone:error_prone_annotations:2.48.0
 com.google.guava:failureaccess:1.0.3
@@ -276,7 +283,7 @@ org.jspecify:jspecify:1.0.0
 
 [releaseNoticeInputsSha256]
 d8a6cc31abc16b6748c7a21f21611f5a1ec33f67d22ca23d7da1c19b95496bee  LICENSE
-da780ef74f1e6a19da0b122d6bd16ac6cb9536d5518343fc9be702d2e24b5396  NOTICE.md
+482b4fb5284e0dc496d9f24e4e21999244df9437b4d52fe077fc0485d4f19c1e  NOTICE.md
 6929d1fe06fcfb9f26a278a3374965add29f75b9b7cd2c90c7bcde141332a857  app/libs/sherpa-onnx-1.13.8-arm64.aar
 5cf43e303a65c0d2ff1faae9ac6868e954985af110cb655903124221518e2e3b  app/src/main/assets/licenses/README.md
 ad69f0715c80c5550eefba7c177c99d014ca929a734df8764333b4ba2f6365f1  app/src/main/assets/licenses/epitaph/LICENSE

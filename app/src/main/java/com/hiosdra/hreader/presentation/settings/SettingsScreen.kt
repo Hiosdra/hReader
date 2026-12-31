@@ -59,6 +59,7 @@ import com.hiosdra.hreader.presentation.theme.Motion
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsScreen(
+    backups: @Composable () -> Unit = {},
     navController: NavController? = null,
     onSignedOut: () -> Unit = {},
     settingsViewModel: SettingsViewModel,
@@ -296,6 +297,7 @@ fun SettingsScreen(
                                 onCleanup = actions.storage.onCleanup
                             )
 
+                            SettingsPage.BACKUPS -> backups()
                             SettingsPage.LICENSES -> Unit
                         }
                     }

@@ -53,6 +53,7 @@ internal enum class SettingsPage(
     CLOUD_AI(R.string.settings_ai_features, R.drawable.ic_cloud_24, SettingsCategory.READING),
     PRIVACY(R.string.settings_privacy_diagnostics, R.drawable.ic_lock_24, SettingsCategory.APP),
     STORAGE(R.string.settings_storage, R.drawable.ic_storage_24, SettingsCategory.APP),
+    BACKUPS(R.string.backup_title, R.drawable.ic_cloud_24, SettingsCategory.APP),
     LICENSES(R.string.settings_licenses, R.drawable.ic_description_24, SettingsCategory.APP);
 
     val configuresAi: Boolean

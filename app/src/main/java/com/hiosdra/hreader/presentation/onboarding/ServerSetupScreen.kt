@@ -37,6 +37,7 @@ import com.hiosdra.hreader.presentation.theme.sectionCardColors
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ServerSetupScreen(
+    backups: @Composable () -> Unit = {},
     onSetupFinished: () -> Unit,
     settingsViewModel: SettingsViewModel
 ) {
@@ -76,6 +77,7 @@ fun ServerSetupScreen(
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
+            backups()
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = MaterialTheme.shapes.medium,

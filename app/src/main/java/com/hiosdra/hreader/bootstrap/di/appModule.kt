@@ -3,6 +3,10 @@ package com.hiosdra.hreader.bootstrap.di
 import com.hiosdra.hreader.core.application.usecase.settings.SmartFeaturesUseCase
 import com.hiosdra.hreader.adapter.preferences.SmartFeaturesPreferencesStore
 import com.hiosdra.hreader.core.application.port.out.SmartFeaturesPreferences
+import com.hiosdra.hreader.presentation.settings.BackupViewModel
+import com.hiosdra.hreader.adapter.backup.SettingsBackups
+import com.hiosdra.hreader.core.application.usecase.settings.Backups
+import com.hiosdra.hreader.entrypoint.worker.BackupWorker
 import com.hiosdra.hreader.adapter.persistence.FeedContentAdvisor
 import com.hiosdra.hreader.core.application.port.out.FeedBackend
 import androidx.room.Room
@@ -414,6 +418,11 @@ val appModule = module {
     single { PaywallBypassService() }
     single<PaywallBypass> { get<PaywallBypassService>() }
     single { PreferenceStorage(androidApplication()) }
+    single<Backups> {
+        val context = androidApplication()
+        SettingsBackups(context, get(), get()) { BackupWorker.schedule(context, it) }
+    }
+    worker { BackupWorker(get(), get(), get()) }
     single { SecretPreferences(get()) }
     single<PreferenceWriteBarrier> { get<PreferenceStorage>() }
     single<AiModelCatalogCache> { AiModelCatalogCacheStore(get()) }
@@ -618,6 +627,7 @@ val appModule = module {
     viewModel { ArticleViewModel(get(), get(), get()) }
     viewModel { AddFeedViewModel(get()) }
     viewModel { SettingsViewModel(get(), get(), get(), get(), get(), get()) }
+    viewModel { BackupViewModel(get()) }
     viewModel { ReadingHistoryViewModel(get()) }
     single { SyncHealthUseCase(get(), get(), get(), get(), get()) }
     viewModel { SyncHealthViewModel(get(), get()) }

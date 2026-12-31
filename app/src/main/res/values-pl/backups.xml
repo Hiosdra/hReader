@@ -1,0 +1,20 @@
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
+    <string name="backup_title">Kopie ustawień</string>
+    <string name="backup_summary">Codzienna szyfrowana kopia ustawień czytania, synchronizacji, AI, głosów i reguł wyciszania. Zachowujemy 7 kopii na instalację. Bez kont, danych logowania i historii czytania.</string>
+    <string name="backup_last">Ostatnia sprawdzona kopia: %1$s</string>
+    <string name="backup_now">Utwórz kopię teraz</string>
+    <string name="backup_disable">Wyłącz automatyczne kopie</string>
+    <string name="backup_drive">Zapisuj na Dysku Google</string>
+    <string name="backup_folder">Wybierz folder na kopie</string>
+    <string name="backup_from_drive">Przywróć z Dysku Google</string>
+    <string name="backup_from_file">Przywróć z pliku</string>
+    <string name="backup_password">Hasło kopii</string>
+    <string name="backup_hint">Użyj minimum 12 znaków. Zachowaj hasło w bezpiecznym miejscu. Będzie potrzebne na nowym urządzeniu.</string>
+    <string name="backup_repeat">Powtórz hasło</string>
+    <string name="backup_replace">Zastąpisz ustawienia czytania, synchronizacji, AI, głosów i reguły wyciszania. Konto pozostanie bez zmian.</string>
+    <string name="backup_restore">Zastąp ustawienia</string>
+    <string name="backup_enable">Włącz codzienne kopie</string>
+    <string name="backup_error">Operacja nie powiodła się. Sprawdź dostęp, połączenie, plik i hasło.</string>
+    <string name="backup_empty">Nie znaleziono kopii na tym koncie.</string>
+    <string name="backup_restored">Przywrócono ustawienia. Uruchom ponownie hReader, aby zastosować wszystkie zmiany.</string>
+</resources>

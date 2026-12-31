@@ -61,6 +61,21 @@ account or new device. These settings include the server address and mute rules.
 username, passwords, tokens, the OpenRouter key, downloaded articles and images, reading history,
 and downloaded models are excluded.
 
+## Optional settings backups
+
+When you enable daily backups, hReader writes password-encrypted settings to a folder you choose
+or to the hReader Backups folder on your Google Drive. The archive includes reading, sync, AI
+and voice preferences and feed curation data, which may contain feed URLs, titles and keywords.
+It excludes server credentials, API keys, reading history and downloaded articles. The selected
+destination and backup password are encrypted locally using Android Keystore and excluded from
+Android backup and device transfer.
+
+For Google Drive, hReader uses the drive.file permission to create, list, verify, restore and
+rotate backup files directly on your account. The publisher receives no files or tokens.
+Each installation keeps seven recent backups in the selected destination. Turning backups off
+removes the local backup configuration. Existing files remain until you delete them in your
+folder or Drive. You can revoke access in your Google Account.
+
 ## Connections to RSS servers
 
 The user chooses the FreshRSS or Miniflux instance to which hReader connects. The application

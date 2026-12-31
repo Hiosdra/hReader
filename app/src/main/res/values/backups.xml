@@ -1,0 +1,20 @@
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
+    <string name="backup_title">Settings backups</string>
+    <string name="backup_summary">Daily encrypted backup of reading, sync, AI, voice settings and mute rules. Keeps seven copies per installation. Excludes accounts, credentials and reading history.</string>
+    <string name="backup_last">Last verified backup: %1$s</string>
+    <string name="backup_now">Back up now</string>
+    <string name="backup_disable">Stop automatic backups</string>
+    <string name="backup_drive">Back up to Google Drive</string>
+    <string name="backup_folder">Choose a backup folder</string>
+    <string name="backup_from_drive">Restore from Google Drive</string>
+    <string name="backup_from_file">Restore from file</string>
+    <string name="backup_password">Backup password</string>
+    <string name="backup_hint">Use at least 12 characters. Keep this password somewhere safe. You will need it on a new device.</string>
+    <string name="backup_repeat">Confirm password</string>
+    <string name="backup_replace">This replaces reading, sync, AI and voice settings and mute rules. Your account stays unchanged.</string>
+    <string name="backup_restore">Replace settings</string>
+    <string name="backup_enable">Enable daily backups</string>
+    <string name="backup_error">Backup operation failed. Check access, connection, file and password.</string>
+    <string name="backup_empty">No backups found on this account.</string>
+    <string name="backup_restored">Settings restored. Restart hReader to apply all changes.</string>
+</resources>
