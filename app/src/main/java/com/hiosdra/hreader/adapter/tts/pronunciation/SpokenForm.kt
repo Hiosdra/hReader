@@ -53,7 +53,7 @@ internal class SpokenForm(private val language: String, private val numberWords:
         private const val SOFT_HYPHEN = "\u00ad"
         private val DOT_DECIMALS = setOf("hi", "ja")
         private val WEB_ADDRESS = Regex("""(?i)\bhttps?://(?:www\.)?""")
-        private val TIME = Regex("""(?<![\d:])([01]?\d|2[0-3])[:h]([0-5]\d)(?![\d:])""")
+        private val TIME = Regex("""(?<![\d:])([01]?\d|2[0-3])[h:]([0-5]\d)(?![\d:])""")
         private val NUMBER = Regex(
             """([$€£]\s?)?(\p{Nd}{1,3}(?:[  \u202f]\p{Nd}{3})+(?:[.,]\p{Nd}+)?|\p{Nd}+(?:[.,]\p{Nd}+)*)(\s?[$€£%])?"""
         )
