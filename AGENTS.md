@@ -51,6 +51,14 @@ resolves the active implementation per call from `ServerConfig`.
   for Miniflux). FreshRSS needs the whole unread list.
 - The sync chain holds only downloads. AI previews and cache maintenance are separate unique work, enqueued by
   `SyncRequester.enqueueAfterDownload`, because waiting for a charger must not hold up the next sync.
+- `article_image_manifest` lists every image of a stored article and is the only record of what is still missing.
+  `ArticleImageWorker` downloads the missing ones: as its own work after a sync, on Wi-Fi only unless the reader turns
+  that off, and as a stage of an offline preparation, on any network allowed for syncing. The text download fetches
+  only the lead image.
+- An image that cannot be stored, or failed in three runs in which others succeeded, is reported as unavailable and is
+  tried again only by an offline preparation. Clearing downloaded images marks them the same way.
+- When the image limit is full, images of read articles go first, then the oldest unread. An image is evicted only for
+  one that is needed more, so a full limit does not download the same images over and over.
 - Reconnecting never replaces running sync work, so an offline download continues where it stopped.
 - The reader pages through the list it was opened from: the feed or the search results.
   `ArticleListCoordinator` loads more articles at either end and keeps at most 300.
@@ -101,6 +109,8 @@ resolves the active implementation per call from `ServerConfig`.
 - Only this test runs shrunk code. A class stored through the reflective Moshi adapter needs a rule in
   `proguard-rules.pro`; without one the release build closes at start while debug builds and unit tests pass.
 
+- Both path tests read an article offline and look for its picture on a screenshot, because the picture has to come from
+  the storage: the server announces no enclosure for that article and forbids caching.
 - `FreshRssPathTest` walks the same path over the Google Reader API, which `tools/mock_freshrss_api.py` adds to the mock
   server. Both APIs share one state, so `/mock/state` reports what either of them received. It checks article
   text through `ReadingService`, as a screen reader would. While a service is enabled, Compose marks embedded views as

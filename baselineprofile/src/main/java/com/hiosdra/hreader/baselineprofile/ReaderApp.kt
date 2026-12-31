@@ -2,6 +2,8 @@ package com.hiosdra.hreader.baselineprofile
 
 import android.app.UiAutomation
 import android.content.Intent
+import android.graphics.BitmapFactory
+import android.graphics.Color
 import android.graphics.Point
 import android.net.wifi.WifiManager
 import androidx.test.platform.app.InstrumentationRegistry
@@ -12,6 +14,7 @@ import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.UiObject2
 import androidx.test.uiautomator.Until
 import java.io.File
+import kotlin.math.abs
 
 internal const val PACKAGE = "com.hiosdra.hreader"
 
@@ -161,6 +164,27 @@ internal class ReaderApp(private val device: UiDevice) {
     fun assertGone(selector: BySelector) =
         check(device.wait(Until.gone(selector), TIMEOUT_MILLIS)) { "Still on screen: $selector" }
 
+    fun assertPictureShown(color: Int) {
+        val file = File(InstrumentationRegistry.getInstrumentation().context.cacheDir, "picture.png")
+        val deadline = System.currentTimeMillis() + TIMEOUT_MILLIS
+        while (!(device.takeScreenshot(file) && showsColor(file, color))) {
+            check(System.currentTimeMillis() < deadline) { "The picture is not on screen" }
+            Thread.sleep(PICTURE_POLL_MILLIS)
+        }
+    }
+
+    private fun showsColor(screenshot: File, color: Int): Boolean {
+        val bitmap = checkNotNull(BitmapFactory.decodeFile(screenshot.path))
+        val pixels = IntArray(bitmap.width * bitmap.height)
+        bitmap.getPixels(pixels, 0, bitmap.width, 0, 0, bitmap.width, bitmap.height)
+        return pixels.count { it.isCloseTo(color) } > pixels.size / PICTURE_PIXEL_SHARE
+    }
+
+    private fun Int.isCloseTo(color: Int): Boolean =
+        abs(Color.red(this) - Color.red(color)) <= COLOR_TOLERANCE &&
+            abs(Color.green(this) - Color.green(color)) <= COLOR_TOLERANCE &&
+            abs(Color.blue(this) - Color.blue(color)) <= COLOR_TOLERANCE
+
     fun screenshot(name: String) {
         val directory = InstrumentationRegistry.getArguments().getString("additionalTestOutputDir") ?: return
         device.waitForIdle()
@@ -172,6 +196,9 @@ internal class ReaderApp(private val device: UiDevice) {
     private companion object {
         const val TIMEOUT_MILLIS = 30_000L
         const val SERVICE_POLL_MILLIS = 100L
+        const val PICTURE_POLL_MILLIS = 500L
+        const val PICTURE_PIXEL_SHARE = 500
+        const val COLOR_TOLERANCE = 6
         const val SWIPE_STEPS = 12
         val TEXT_FIELD: BySelector = By.clazz("android.widget.EditText")
     }
