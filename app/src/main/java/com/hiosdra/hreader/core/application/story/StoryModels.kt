@@ -17,6 +17,15 @@ class StoryEmbedding(
     val vector: FloatArray
 )
 
+data class StoryArticle(
+    val id: Long,
+    val title: String,
+    val feedId: Long,
+    val feedTitle: String,
+    val publishedAt: Instant,
+    val isRead: Boolean
+)
+
 data class StoryLink(
     val entryId: Long,
     val storyId: Long,

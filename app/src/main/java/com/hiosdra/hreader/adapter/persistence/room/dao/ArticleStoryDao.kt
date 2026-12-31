@@ -8,8 +8,10 @@ import androidx.room.Transaction
 import com.hiosdra.hreader.adapter.persistence.room.entity.ArticleEmbedding
 import com.hiosdra.hreader.adapter.persistence.room.entity.ArticleStoryLink
 import com.hiosdra.hreader.adapter.persistence.room.entity.StoredEmbeddingRow
+import com.hiosdra.hreader.adapter.persistence.room.entity.StoryArticleRow
 import com.hiosdra.hreader.adapter.persistence.room.entity.StoryCandidateRow
 import com.hiosdra.hreader.core.domain.model.ArticleStatus
+import kotlinx.coroutines.flow.Flow
 import java.time.Instant
 
 @Dao
@@ -66,6 +68,20 @@ abstract class ArticleStoryDao {
         entryIds: List<Long>,
         readStatus: ArticleStatus = ArticleStatus.READ
     ): List<String>
+
+    @Query(
+        """
+        SELECT a.id AS articleId, a.title AS title, a.feedId AS feedId, f.title AS feedTitle,
+            a.publishedAt AS publishedAt, a.status AS status
+        FROM article_story_links mine
+        INNER JOIN article_story_links member ON member.storyId = mine.storyId
+        INNER JOIN articles a ON a.id = CAST(member.entryId AS TEXT)
+        LEFT JOIN feeds f ON f.id = a.feedId
+        WHERE mine.entryId = :entryId
+        ORDER BY a.publishedAt ASC, a.id ASC
+        """
+    )
+    abstract fun observeStoryArticles(entryId: Long): Flow<List<StoryArticleRow>>
 
     @Query("DELETE FROM article_embeddings WHERE CAST(entryId AS TEXT) NOT IN (SELECT id FROM articles)")
     abstract suspend fun deleteOrphanEmbeddings(): Int

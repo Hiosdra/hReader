@@ -213,6 +213,8 @@ can still be reachable over a VPN.
   hours, and stores vectors and links in `article_embeddings` and `article_story_links`.
 - The list shows how many other sources carry the same story, counted in SQL. Marking one article
   of a story read marks the other unread articles of that story read.
+- The count opens `RelatedSourcesSheet`, in the list and in the reader. An article chosen there opens in a reader that
+  pages only through that story (`ArticleRouteArguments.storyOnly`), so going back returns to where the sheet was opened.
 - `localagents-rag` needs `protobuf-javalite` at runtime, which only its excluded `tasks-genai` brings.
   Without it every embedding fails silently.
 

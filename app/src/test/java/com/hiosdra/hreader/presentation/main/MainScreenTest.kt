@@ -5,9 +5,11 @@ import com.hiosdra.hreader.presentation.assertControlsAreAccessible
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.dp
 import android.app.Application
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertTouchHeightIsEqualTo
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -259,6 +261,24 @@ class MainScreenTest {
     }
 
     @Test
+    fun `the source count opens the other sources instead of the article`() {
+        val shown = mutableListOf<Long>()
+        val navController = mockk<NavController>(relaxed = true)
+        val article = probeArticle().let { it.copy(entry = it.entry.copy(relatedStoryCount = 2)) }
+        val viewModel = viewModel(MainUiState(readCount = 1), PagingData.from(listOf<ArticleListItem>(article)))
+        setContent(viewModel, navController = navController, fontScale = 2f, onShowRelatedSources = shown::add)
+        composeTestRule.assertControlsAreAccessible()
+
+        composeTestRule.onNodeWithContentDescription(
+            RuntimeEnvironment.getApplication().resources
+                .getQuantityString(R.plurals.article_show_related_sources, 2, 2)
+        ).assertTouchHeightIsEqualTo(48.dp).performClick()
+
+        assertEquals(listOf(7L), shown)
+        verify(exactly = 0) { navController.navigate(any<String>()) }
+    }
+
+    @Test
     fun `closing the search returns to the same place on the list`() {
         val articles = (1L..40L).map { probeArticle(id = it, title = "Article number $it.") }
         val state = MutableStateFlow(MainUiState(readCount = 1))
@@ -319,7 +339,8 @@ class MainScreenTest {
         viewModel: MainViewModel,
         feedId: Long? = null,
         navController: NavController = mockk(relaxed = true),
-        fontScale: Float = 1f
+        fontScale: Float = 1f,
+        onShowRelatedSources: (Long) -> Unit = {}
     ) {
         composeTestRule.setContent {
             CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, fontScale)) {
@@ -328,7 +349,8 @@ class MainScreenTest {
                         navController = navController,
                         onOpenSubscriptions = {},
                         feedId = feedId,
-                        viewModel = viewModel
+                        viewModel = viewModel,
+                        onShowRelatedSources = onShowRelatedSources
                     )
                 }
             }

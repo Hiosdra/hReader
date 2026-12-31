@@ -14,7 +14,8 @@ data class Entry(
     val readingTime: Int?,
     val enclosures: List<Enclosure> = emptyList(),
     val status: ArticleStatus = ArticleStatus.UNREAD,
-    val isBacklog: Boolean = false
+    val isBacklog: Boolean = false,
+    val relatedStoryCount: Int = 0
 )
 
 data class ArticleListEntry(

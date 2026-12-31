@@ -37,6 +37,7 @@ internal data class ArticlePagerBindings(
     val onAnalyzeCredibility: ((Long, Boolean) -> Unit)? = null,
     val defaultPaywallBypassMethod: PaywallBypassMethod = PaywallBypassMethod.SMRY_AI,
     val canUsePaywallBypass: (String) -> Boolean = { false },
+    val onShowRelatedSources: (Long) -> Unit = {},
     val onOpenInChrome: (String) -> Unit = {},
     val onBypassPaywall: (String, PaywallBypassMethod) -> Unit = { _, _ -> },
     val ttsStartAnchors: ArticleTtsStartAnchors? = null,

@@ -24,7 +24,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.scale
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
@@ -39,6 +38,7 @@ import androidx.compose.ui.unit.dp
 import com.hiosdra.hreader.R
 import com.hiosdra.hreader.presentation.components.FeedIcon
 import com.hiosdra.hreader.presentation.components.ReadToggle
+import com.hiosdra.hreader.presentation.story.RelatedSourcesChip
 import com.hiosdra.hreader.presentation.theme.HReaderSpacing
 import com.hiosdra.hreader.presentation.theme.Motion
 
@@ -47,11 +47,13 @@ internal fun ArticleRow(
     entry: ArticleRowModel,
     onOpen: (Long) -> Unit,
     onCheckedChange: (entryId: Long, checked: Boolean) -> Unit,
+    onShowRelatedSources: (Long) -> Unit,
     readStateAnimationEnabled: Boolean,
     showFeed: Boolean,
     modifier: Modifier = Modifier
 ) {
     val checked = entry.isRead
+    val hasRelatedSources = entry.relatedStoryCount > 0
     val readStateDescription = stringResource(
         if (checked) R.string.article_read else R.string.article_unread
     )
@@ -118,75 +120,69 @@ internal fun ArticleRow(
                         start = HReaderSpacing.space4,
                         top = HReaderSpacing.space3,
                         end = HReaderSpacing.space2,
-                        bottom = HReaderSpacing.space4
+                        bottom = if (hasRelatedSources) HReaderSpacing.space1 else HReaderSpacing.space4
                     ),
                 horizontalArrangement = Arrangement.spacedBy(HReaderSpacing.space2),
                 verticalAlignment = Alignment.Top
             ) {
-                Column(modifier = Modifier.weight(1f).alpha(contentAlpha)) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier.padding(bottom = HReaderSpacing.space1)
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .size(8.dp)
-                                .scale(indicatorScale)
-                                .clip(CircleShape)
-                                .background(indicatorColor)
-                                .clearAndSetSemantics { }
-                        )
-                        Spacer(modifier = Modifier.width(HReaderSpacing.space2))
-                        if (showFeed) {
-                            FeedIcon(entry.feedId, entry.feedTitle, size = 18.dp)
-                            Spacer(modifier = Modifier.width(HReaderSpacing.space2))
-                            Text(
-                                text = entry.feedTitle,
-                                style = MaterialTheme.typography.labelMedium,
-                                color = MaterialTheme.colorScheme.primary,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                                modifier = Modifier.weight(1f, fill = false)
+                Column(modifier = Modifier.weight(1f)) {
+                    Column(modifier = Modifier.alpha(contentAlpha)) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier.padding(bottom = HReaderSpacing.space1)
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .size(8.dp)
+                                    .scale(indicatorScale)
+                                    .clip(CircleShape)
+                                    .background(indicatorColor)
+                                    .clearAndSetSemantics { }
                             )
                             Spacer(modifier = Modifier.width(HReaderSpacing.space2))
-                        }
-                        Text(
-                            text = entry.publishedTime,
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 1,
-                            softWrap = false
-                        )
-                        if (entry.relatedStoryCount > 0) {
-                            Spacer(modifier = Modifier.width(HReaderSpacing.space2))
+                            if (showFeed) {
+                                FeedIcon(entry.feedId, entry.feedTitle, size = 18.dp)
+                                Spacer(modifier = Modifier.width(HReaderSpacing.space2))
+                                Text(
+                                    text = entry.feedTitle,
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = MaterialTheme.colorScheme.primary,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                    modifier = Modifier.weight(1f, fill = false)
+                                )
+                                Spacer(modifier = Modifier.width(HReaderSpacing.space2))
+                            }
                             Text(
-                                text = pluralStringResource(
-                                    R.plurals.article_related_sources,
-                                    entry.relatedStoryCount,
-                                    entry.relatedStoryCount
-                                ),
+                                text = entry.publishedTime,
                                 style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.tertiary,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 maxLines = 1,
                                 softWrap = false
                             )
                         }
-                    }
-                    Text(
-                        text = entry.title,
-                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = titleWeight),
-                        color = MaterialTheme.colorScheme.onSurface,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.padding(bottom = HReaderSpacing.space1)
-                    )
-                    entry.preview?.takeIf { it.isNotBlank() }?.let { preview ->
                         Text(
-                            text = preview,
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            text = entry.title,
+                            style = MaterialTheme.typography.titleMedium.copy(fontWeight = titleWeight),
+                            color = MaterialTheme.colorScheme.onSurface,
                             maxLines = 2,
-                            overflow = TextOverflow.Ellipsis
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.padding(bottom = HReaderSpacing.space1)
+                        )
+                        entry.preview?.takeIf { it.isNotBlank() }?.let { preview ->
+                            Text(
+                                text = preview,
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                    }
+                    if (hasRelatedSources) {
+                        RelatedSourcesChip(
+                            count = entry.relatedStoryCount,
+                            onClick = { onShowRelatedSources(entry.id) }
                         )
                     }
                 }

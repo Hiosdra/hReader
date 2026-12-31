@@ -3,4 +3,8 @@
     <plurals name="article_related_sources">
         <item quantity="other">+%d 个来源</item>
     </plurals>
+    <plurals name="article_show_related_sources">
+        <item quantity="other">显示此话题的其他 %d 个来源</item>
+    </plurals>
+    <string name="related_sources_title">此话题的其他来源</string>
 </resources>

@@ -45,6 +45,7 @@ import androidx.compose.ui.unit.dp
 import com.hiosdra.hreader.core.application.paywall.PaywallBypassMethod
 import com.hiosdra.hreader.core.domain.model.isRead
 import com.hiosdra.hreader.R
+import com.hiosdra.hreader.presentation.story.showRelatedSourcesLabel
 import com.hiosdra.hreader.presentation.theme.Motion
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -71,7 +72,9 @@ internal fun ArticleTopBar(
     onBypassPaywall: (PaywallBypassMethod) -> Unit = {},
     onOpenPaywallMethodPicker: () -> Unit = {},
     markUnreadAsReadUpToLabel: String? = null,
-    onMarkUnreadAsReadUpTo: () -> Unit = {}
+    onMarkUnreadAsReadUpTo: () -> Unit = {},
+    relatedSourceCount: Int = 0,
+    onShowRelatedSources: () -> Unit = {}
 ) {
     TopAppBar(
         title = {
@@ -131,6 +134,16 @@ internal fun ArticleTopBar(
                             }
                         )
                         HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
+                    }
+                    if (relatedSourceCount > 0) {
+                        DropdownMenuItem(
+                            text = { Text(showRelatedSourcesLabel(relatedSourceCount)) },
+                            onClick = {
+                                overflowExpanded.value = false
+                                onShowRelatedSources()
+                            },
+                            leadingIcon = { Icon(painterResource(R.drawable.ic_layers_24), contentDescription = null) }
+                        )
                     }
                     if (!entryUrl.isNullOrBlank()) {
                         val externalActionOfflineDescription = stringResource(

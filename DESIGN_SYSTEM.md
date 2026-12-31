@@ -56,6 +56,7 @@ Material 3 corner sizes are 4, 8, 12, 16, and 28 dp. Use full rounding for filte
 
 - **List:** Filters never scroll sideways; they wrap when space runs out, with a round button for leaving a source and a removable search chip first. The mark-read button stays visible while scrolling. Show the unread count beside a single-line title. Retain date headings and subtle dividers.
 - **Article row:** Show source and time, a title up to two lines, and a preview up to two lines. Rows have no thumbnail.
+- **Related sources:** A chip with a layers icon under the preview, and first among the reader actions, shows how many other sources carry the story. It opens a bottom sheet with source, title, date, and read state; the reader's app-bar menu offers the same.
 - **Read state:** Use SemiBold and an accent marker for unread titles; keep read titles legible. The read-state control is a round toggle with its own 48 dp touch target.
 - **Reader:** Keep the title and metadata in a compact header; the source is named only in the app bar. AI, source, and original-page actions form one compact group that wraps instead of scrolling sideways, each with its own icon; the original page is an icon-only button. A content warning comes first, and complete articles need no status chip. Put original-page, share, and external-tool actions in the app-bar menu.
 - **AI:** Keep summaries collapsed until a result is available. Explain cloud processing and request confirmation before sending article text.

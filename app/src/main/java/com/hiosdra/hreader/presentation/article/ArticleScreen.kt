@@ -48,6 +48,9 @@ import com.hiosdra.hreader.presentation.feedback.FeedbackKind
 import com.hiosdra.hreader.presentation.feedback.FeedbackRequest
 import com.hiosdra.hreader.presentation.feedback.showFeedback
 import com.hiosdra.hreader.presentation.navigation.ArticleRouteArguments
+import com.hiosdra.hreader.presentation.navigation.Routes
+import com.hiosdra.hreader.presentation.story.RelatedSourcesSheet
+import com.hiosdra.hreader.presentation.story.RelatedSourcesViewModel
 import kotlin.math.roundToInt
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -94,7 +97,8 @@ fun ArticleScreen(
     remoteResourcePolicy: RemoteResourcePolicy,
     articleImageSharer: ArticleImageSharer,
     articleImageDownloader: ArticleImageDownloader,
-    viewModel: ArticleViewModel
+    viewModel: ArticleViewModel,
+    relatedSourcesViewModel: RelatedSourcesViewModel
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val navigation = uiState.navigation
@@ -108,7 +112,7 @@ fun ArticleScreen(
     val dispatchEffect: (ArticleRouteEffect) -> Unit = remember(effectChannel) {
         { effect -> effectChannel.trySend(effect) }
     }
-    var isWebViewMode by remember { mutableStateOf(false) }
+    var isWebViewMode by rememberSaveable { mutableStateOf(false) }
     val textScale = displayPreferences.textScale
     var textSizeSheetVisible by rememberSaveable { mutableStateOf(false) }
     var pagerPositioned by remember { mutableStateOf(false) }
@@ -127,6 +131,7 @@ fun ArticleScreen(
                     sessionStart = Instant.ofEpochMilli(routeArguments.sessionStartMillis)
                 ),
                 startArticleId = routeArguments.startArticleId,
+                storyOnly = routeArguments.storyOnly,
             )
         )
     }
@@ -330,9 +335,20 @@ fun ArticleScreen(
         defaultPaywallBypassMethod = configuredPaywallBypassMethod,
         canUsePaywallBypass = canUsePaywallBypass,
         displayedProvenance = currentDisplayedProvenance,
-        markUnreadAsReadUpToLabel = markUnreadAsReadUpToLabel
+        markUnreadAsReadUpToLabel = markUnreadAsReadUpToLabel,
+        relatedSourceCount = currentEntry?.relatedStoryCount ?: 0
     )
+    val openRelatedSource: (Long) -> Unit = { articleId ->
+        val page = if (routeArguments.storyOnly) navigation.entries.indexOfFirst { it.id == articleId } else -1
+        if (page >= 0) {
+            feedbackScope.launch { pagerState.animateScrollToPage(page) }
+        } else {
+            viewModel.onReaderPaused()
+            navController.navigate(Routes.storyArticle(articleId))
+        }
+    }
     val topBarActions = ArticleScreenTopBarActions(
+        onShowRelatedSources = { currentEntry?.let { relatedSourcesViewModel.show(it.id) } },
         onOpenTextSize = { textSizeSheetVisible = true },
         onToggleRead = { viewModel.toggleReadStatus(navigation.currentIndex) },
         onBack = { navController.popBackStack() },
@@ -403,6 +419,7 @@ fun ArticleScreen(
         canUsePaywallBypass = { url ->
             url.isNotBlank() && !paywallBypassService.isPaywallBypassUrl(url)
         },
+        onShowRelatedSources = relatedSourcesViewModel::show,
         onOpenInChrome = openArticleInChrome,
         onBypassPaywall = openArticleThroughPaywall,
         ttsStartAnchors = ttsStartAnchors,
@@ -468,6 +485,7 @@ fun ArticleScreen(
             onDismissPaywallPicker = { paywallMethodPickerVisible = false }
         )
     )
+    RelatedSourcesSheet(relatedSourcesViewModel, onOpen = openRelatedSource)
     if (textSizeSheetVisible) {
         ArticleTextSizeSheet(
             textScale = textScale,

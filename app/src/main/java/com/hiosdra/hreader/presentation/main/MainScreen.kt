@@ -57,6 +57,7 @@ internal fun MainScreen(
     viewModel: MainViewModel,
     needsLocalNetworkAccess: Boolean = false,
     onAllowLocalNetwork: () -> Unit = {},
+    onShowRelatedSources: (Long) -> Unit = {},
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val isSearching = uiState.searchQuery.isNotBlank()
@@ -288,6 +289,7 @@ internal fun MainScreen(
                             listState = listState,
                             onOpen = onOpenArticle,
                             onCheckedChange = viewModel::updateEntryReadStatus,
+                            onShowRelatedSources = onShowRelatedSources,
                             readStateAnimationEnabled = !uiState.isBulkReadStateUpdating &&
                                 uiState.syncState != com.hiosdra.hreader.core.application.sync.SyncOperationState.RUNNING,
                             showFeed = feedId == null,

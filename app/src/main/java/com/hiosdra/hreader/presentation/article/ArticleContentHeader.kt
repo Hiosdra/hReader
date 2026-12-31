@@ -21,6 +21,7 @@ import com.hiosdra.hreader.R
 import com.hiosdra.hreader.core.domain.model.ArticleContentProvenance
 import com.hiosdra.hreader.core.domain.model.Entry
 import com.hiosdra.hreader.presentation.components.OfflineAwareImage
+import com.hiosdra.hreader.presentation.story.RelatedSourcesChip
 import com.hiosdra.hreader.presentation.theme.HReaderSpacing
 
 @Composable
@@ -88,6 +89,12 @@ internal fun ArticleContentHeader(
             onAnalyzeCredibility = onAnalyzeCredibility,
             leadingActions = {
                 if (contentState.needsAttention()) provenanceStatus()
+                if (entry.relatedStoryCount > 0) {
+                    RelatedSourcesChip(
+                        count = entry.relatedStoryCount,
+                        onClick = { bindings.onShowRelatedSources(entry.id) }
+                    )
+                }
             },
             trailingActions = {
                 if (entry.url.isNotBlank()) {

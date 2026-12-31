@@ -193,6 +193,20 @@ class ArticleTopBarTest {
         assertEquals(defaultMethod, selected.get())
     }
 
+    @Test
+    fun `overflow menu opens the other sources also over the web page`() {
+        val opens = AtomicInteger()
+        val context = RuntimeEnvironment.getApplication()
+        setContent(isWebViewMode = true, relatedSourceCount = 2, onShowRelatedSources = { opens.incrementAndGet() })
+
+        composeTestRule.onNodeWithContentDescription(context.getString(R.string.action_more)).performClick()
+        composeTestRule.onNodeWithText(
+            context.resources.getQuantityString(R.plurals.article_show_related_sources, 2, 2)
+        ).performClick()
+
+        assertEquals(1, opens.get())
+    }
+
     private fun setContent(
         isWebViewMode: Boolean = false,
         canUseWebView: Boolean = false,
@@ -206,7 +220,9 @@ class ArticleTopBarTest {
         canUsePaywallBypass: Boolean = false,
         onBypassPaywall: (PaywallBypassMethod) -> Unit = {},
         markUnreadAsReadUpToLabel: String? = null,
-        onMarkUnreadAsReadUpTo: () -> Unit = {}
+        onMarkUnreadAsReadUpTo: () -> Unit = {},
+        relatedSourceCount: Int = 0,
+        onShowRelatedSources: () -> Unit = {}
     ) {
         composeTestRule.setContent {
             HReaderTheme {
@@ -231,7 +247,9 @@ class ArticleTopBarTest {
                     canUsePaywallBypass = canUsePaywallBypass,
                     onBypassPaywall = onBypassPaywall,
                     markUnreadAsReadUpToLabel = markUnreadAsReadUpToLabel,
-                    onMarkUnreadAsReadUpTo = onMarkUnreadAsReadUpTo
+                    onMarkUnreadAsReadUpTo = onMarkUnreadAsReadUpTo,
+                    relatedSourceCount = relatedSourceCount,
+                    onShowRelatedSources = onShowRelatedSources
                 )
             }
         }

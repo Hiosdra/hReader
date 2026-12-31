@@ -3,6 +3,7 @@ package com.hiosdra.hreader.adapter.persistence.room.entity
 import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
+import com.hiosdra.hreader.core.domain.model.ArticleStatus
 import java.time.Instant
 
 @Entity(tableName = "article_embeddings")
@@ -26,6 +27,15 @@ data class StoryCandidateRow(
     val preview: String?,
     val publishedAt: Instant,
     val feedUrl: String
+)
+
+data class StoryArticleRow(
+    val articleId: String,
+    val title: String,
+    val feedId: Long,
+    val feedTitle: String?,
+    val publishedAt: Instant,
+    val status: ArticleStatus?
 )
 
 class StoredEmbeddingRow(

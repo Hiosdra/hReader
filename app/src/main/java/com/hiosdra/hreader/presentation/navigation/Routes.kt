@@ -9,9 +9,10 @@ data class ArticleRouteArguments(
     val includeRead: Boolean,
     val sessionStartMillis: Long,
     val searchQuery: String = "",
+    val storyOnly: Boolean = false,
 ) {
     val followsChronology: Boolean
-        get() = searchQuery.isBlank()
+        get() = searchQuery.isBlank() && !storyOnly
 }
 
 object Routes {
@@ -24,7 +25,7 @@ object Routes {
     const val ADD_FEED = "add_feed?url={url}"
 
     const val ARTICLE = "article?feedId={feedId}&startId={startId}" +
-        "&includeRead={includeRead}&session={session}&search={search}"
+        "&includeRead={includeRead}&session={session}&search={search}&story={story}"
     const val SETTINGS = "settings"
     const val CURATION = "curation"
 
@@ -51,10 +52,21 @@ object Routes {
         )
     )
 
+    fun storyArticle(articleId: Long): String = article(
+        ArticleRouteArguments(
+            feedId = null,
+            startArticleId = articleId,
+            includeRead = true,
+            sessionStartMillis = 0L,
+            storyOnly = true,
+        )
+    )
+
     fun article(arguments: ArticleRouteArguments): String =
         "article?feedId=${arguments.feedId ?: FEED_ID_NONE}&startId=${arguments.startArticleId}" +
             "&includeRead=${arguments.includeRead}&session=${arguments.sessionStartMillis}" +
-            (if (arguments.searchQuery.isBlank()) "" else "&search=${Uri.encode(arguments.searchQuery)}")
+            (if (arguments.searchQuery.isBlank()) "" else "&search=${Uri.encode(arguments.searchQuery)}") +
+            (if (arguments.storyOnly) "&story=true" else "")
 
     fun feed(feedId: Long): String = "feed/$feedId"
 }
@@ -72,12 +84,15 @@ fun Bundle?.toArticleRouteArguments(): ArticleRouteArguments? {
         ?: if (arguments.containsKey("includeRead")) return null else false
     val sessionStartMillis = arguments.longOrNull("session")
         ?: if (arguments.containsKey("session")) return null else 0L
+    val storyOnly = arguments.booleanOrNull("story")
+        ?: if (arguments.containsKey("story")) return null else false
     return ArticleRouteArguments(
         feedId = feedId,
         startArticleId = startArticleId,
         includeRead = includeRead,
         sessionStartMillis = sessionStartMillis,
         searchQuery = arguments.getString("search").orEmpty(),
+        storyOnly = storyOnly,
     )
 }
 
