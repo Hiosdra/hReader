@@ -98,6 +98,7 @@ import com.hiosdra.hreader.adapter.tts.NeuralTtsEngineRegistry
 import com.hiosdra.hreader.adapter.tts.SherpaTtsEngine
 import com.hiosdra.hreader.adapter.tts.TtsModelManager
 import com.hiosdra.hreader.adapter.tts.npu.AcceleratedTtsEngine
+import com.hiosdra.hreader.adapter.tts.npu.TtsBackendBenchmarkRunner
 import com.hiosdra.hreader.entrypoint.tts.ArticleTtsPlaybackServiceLauncher
 import com.hiosdra.hreader.presentation.article.ArticleViewModel
 import com.hiosdra.hreader.presentation.feeds.FeedsViewModel
@@ -154,6 +155,7 @@ import com.hiosdra.hreader.core.application.port.out.ReaderPreferences
 import com.hiosdra.hreader.core.application.port.out.SentryPreferences
 import com.hiosdra.hreader.core.application.port.out.SyncPreferences
 import com.hiosdra.hreader.core.application.port.out.SyncHealthStore
+import com.hiosdra.hreader.core.application.port.out.TtsBackendBenchmarker
 import com.hiosdra.hreader.core.application.port.out.TtsModelDownloadRequester
 import com.hiosdra.hreader.core.application.port.out.TtsModelGateway
 import com.hiosdra.hreader.core.application.port.out.TtsPreferences
@@ -456,7 +458,8 @@ val appModule = module {
     }
     single<GemmaModelDownloadRequester> { get<GemmaModelDownloadScheduler>() }
     single { SherpaTtsEngine(get()) }
-    single { AcceleratedTtsEngine(androidApplication(), get<SherpaTtsEngine>()) }
+    single { AcceleratedTtsEngine(androidApplication(), get<SherpaTtsEngine>(), preferences = get<TtsPreferences>()) }
+    single<TtsBackendBenchmarker> { TtsBackendBenchmarkRunner(androidApplication(), get(), get()) }
     single<NeuralTtsEngine> { NeuralTtsEngineRegistry(listOf(get<AcceleratedTtsEngine>())) }
     single { ArticleTtsController(androidApplication(), get(), get(), get(), get()) }
     single<ArticleTtsPlayer> { get<ArticleTtsController>() }

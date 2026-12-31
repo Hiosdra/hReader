@@ -2,6 +2,7 @@ package com.hiosdra.hreader.adapter.preferences
 
 import com.hiosdra.hreader.core.application.port.out.TtsPreferences
 import com.hiosdra.hreader.core.application.tts.TtsAdvancedSettings
+import com.hiosdra.hreader.core.application.tts.TtsBackendPreference
 import com.hiosdra.hreader.core.application.tts.TtsModel
 import com.hiosdra.hreader.core.application.tts.TtsModelCatalog
 import com.hiosdra.hreader.core.application.tts.parseTtsLanguageOverrides
@@ -14,6 +15,13 @@ internal class TtsPreferencesStore(
 
     override fun setTtsModel(model: TtsModel) {
         storage.set(TtsPreferenceKeys.ttsModel, model.name)
+    }
+
+    override fun getTtsBackendPreference(): TtsBackendPreference =
+        TtsBackendPreference.fromName(storage.get(TtsPreferenceKeys.ttsBackend))
+
+    override fun setTtsBackendPreference(preference: TtsBackendPreference) {
+        storage.set(TtsPreferenceKeys.ttsBackend, preference.name)
     }
 
     override fun getTtsModelForLanguage(language: String): TtsModel =

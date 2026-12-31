@@ -132,6 +132,7 @@ internal object SyncPreferenceKeys {
 
 internal object TtsPreferenceKeys {
     const val TTS_MODEL = "tts_model"
+    const val TTS_BACKEND = "tts_backend"
     const val TTS_SPEED = "tts_speed"
     const val TTS_LANGUAGE_OVERRIDES = "tts_language_overrides"
     const val TTS_THREADS = "tts_threads"
@@ -147,6 +148,7 @@ internal object TtsPreferenceKeys {
     const val LEGACY_TTS_VITS_DURATION_NOISE_SCALE = "tts_gosia_duration_noise_scale"
 
     val ttsModel = stringPreferencesKey(TTS_MODEL)
+    val ttsBackend = stringPreferencesKey(TTS_BACKEND)
     val ttsSpeed = floatPreferencesKey(TTS_SPEED)
     val ttsLanguageOverrides = stringSetPreferencesKey(TTS_LANGUAGE_OVERRIDES)
     val ttsThreads = intPreferencesKey(TTS_THREADS)

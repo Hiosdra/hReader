@@ -6,14 +6,20 @@ import android.os.SystemClock
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.hiosdra.hreader.adapter.tts.npu.AcceleratedTtsEngine
+import com.hiosdra.hreader.adapter.tts.npu.INpuSpeech
 import com.hiosdra.hreader.adapter.tts.npu.NpuConnection
 import com.hiosdra.hreader.adapter.tts.npu.QnnSessions
 import com.hiosdra.hreader.adapter.tts.npu.SherpaTokenizer
+import com.hiosdra.hreader.adapter.tts.npu.TtsBackendBenchmarkRunner
+import com.hiosdra.hreader.adapter.tts.npu.gpuCache
 import com.hiosdra.hreader.adapter.tts.npu.hasCompiledVoice
+import com.hiosdra.hreader.adapter.tts.npu.hasGpuVoice
 import com.hiosdra.hreader.adapter.tts.npu.npuCache
 import com.hiosdra.hreader.adapter.tts.npu.sampleRate
+import com.hiosdra.hreader.core.application.port.out.TtsPreferences
 import com.hiosdra.hreader.core.application.port.out.TtsSynthesisBackend
 import com.hiosdra.hreader.core.application.tts.TtsAdvancedSettings
+import com.hiosdra.hreader.core.application.tts.TtsBackendPreference
 import com.hiosdra.hreader.core.application.tts.TtsModel
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
@@ -193,6 +199,72 @@ class NpuTtsEngineTest {
     }
 
     @Test
+    fun prepareAndSynthesizeGpu() {
+        val start = SystemClock.elapsedRealtime()
+        QnnSessions(context, model, settings.numThreads, TtsSynthesisBackend.GPU).use { sessions ->
+            val voice = sessions.open()
+            val ready = SystemClock.elapsedRealtime()
+            val cache = gpuCache(context, model)
+            status("gpuOpenMs=${ready - start} bytes=${cache.walk().filter { it.isFile }.sumOf { it.length() }}")
+            val samples = checkNotNull(voice.generate(text, language, 1f, settings))
+            validate(samples, "gpuDirect", SystemClock.elapsedRealtime() - ready)
+            val other = settings.copy(supertonicSpeaker = 8, supertonicSteps = 4, kokoroSpeaker = 7)
+            val phrase = if (model == TtsModel.KOKORO) "Today is a sunny day." else "Dzisiaj jest słoneczny dzień."
+            val before = SystemClock.elapsedRealtime()
+            validate(checkNotNull(voice.generate(phrase, language, 1.15f, other)), "gpuAlternate", SystemClock.elapsedRealtime() - before)
+        }
+    }
+
+    @Test
+    fun cachedGpuPlaybackUsesTheService() {
+        if (!hasGpuVoice(context, model)) {
+            QnnSessions(context, model, settings.numThreads, TtsSynthesisBackend.GPU).use { it.open() }
+        }
+        check(hasGpuVoice(context, model))
+        val cpu = object : NeuralTtsEngine {
+            override val supportedModels = setOf(model)
+            override fun prepare(model: TtsModel, settings: TtsAdvancedSettings) = error("Unexpected CPU preparation")
+            override fun generate(
+                model: TtsModel,
+                text: String,
+                speed: Float,
+                language: String,
+                settings: TtsAdvancedSettings
+            ): TtsAudio = error("Unexpected CPU fallback")
+            override fun release() = Unit
+        }
+        runPlayback(AcceleratedTtsEngine(context, cpu, INpuSpeech.BACKEND_GPU), TtsSynthesisBackend.GPU)
+    }
+
+    @Test
+    fun benchmarkSelectsBestBackend() {
+        var saved: TtsBackendPreference? = null
+        val preferences = object : TtsPreferences {
+            override fun getTtsModel() = model
+            override fun setTtsModel(model: TtsModel) = Unit
+            override fun getTtsModelForLanguage(language: String) = model
+            override fun getTtsLanguageOverrides() = emptyMap<String, TtsModel>()
+            override fun setTtsLanguageOverride(language: String, model: TtsModel?) = Unit
+            override fun getTtsSpeed() = 1f
+            override fun setTtsSpeed(speed: Float) = Unit
+            override fun getTtsAdvancedSettings() = settings
+            override fun setTtsAdvancedSettings(settings: TtsAdvancedSettings) = Unit
+            override fun getTtsBackendPreference() = saved ?: TtsBackendPreference.AUTO
+            override fun setTtsBackendPreference(preference: TtsBackendPreference) {
+                saved = preference
+            }
+        }
+        val runner = TtsBackendBenchmarkRunner(context, manager(), preferences)
+        val outcome = runBlocking { runner.benchmark(model) }
+        assertTrue(outcome.measurements.isNotEmpty())
+        assertEquals(outcome.recommended, saved)
+        status("recommended=${outcome.recommended}")
+        outcome.measurements.forEach {
+            status("bench backend=${it.backend} startupMs=${it.startupMs} wpm=${it.wordsPerMinute} effWpm=${it.effectiveWordsPerMinute}")
+        }
+    }
+
+    @Test
     fun originalSherpaStillWorks() {
         runPlayback(SherpaTtsEngine(manager()), TtsSynthesisBackend.CPU)
     }
@@ -200,7 +272,11 @@ class NpuTtsEngineTest {
     private fun manager() = TtsModelManager(context, OkHttpClient())
 
     private fun runPlayback(engine: NeuralTtsEngine, expected: TtsSynthesisBackend) {
-        val label = if (expected == TtsSynthesisBackend.NPU) "service" else "cpu"
+        val label = when (expected) {
+            TtsSynthesisBackend.NPU -> "service"
+            TtsSynthesisBackend.GPU -> "gpu"
+            TtsSynthesisBackend.CPU -> "cpu"
+        }
         val power = checkNotNull(context.getSystemService(PowerManager::class.java))
         val wakeLock = power.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "hreader:tts-benchmark")
         status("$label interactive=${power.isInteractive} powerSave=${power.isPowerSaveMode}")

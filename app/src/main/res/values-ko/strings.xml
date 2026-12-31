@@ -19,6 +19,13 @@
     <string name="tts_preparing_voice">%1$s 준비 중</string>
     <string name="tts_paused">일시중지됨</string>
     <string name="tts_cpu_preparing_npu">CPU · NPU 준비 중</string>
+    <string name="tts_backend_title">합성 백엔드</string>
+    <string name="tts_backend_choose_best">이 기기에 가장 적합한 백엔드 선택</string>
+    <string name="tts_backend_benchmarking">%1$s 테스트 중…</string>
+    <string name="tts_backend_benchmark_result">%1$s · 시작 %2$.1f초 · %3$d단어/분</string>
+    <string name="tts_backend_benchmark_selected">%2$s에 %1$s 선택됨</string>
+    <string name="tts_backend_benchmark_failed">벤치마크를 완료할 수 없습니다</string>
+    <string name="tts_backend_benchmark_needs_voice">벤치마크를 실행하려면 신경망 음성을 다운로드하세요</string>
     <plurals name="tts_synthesis_rate">
         <item quantity="other">음성 합성 · 분당 %1$,d단어</item>
     </plurals>
