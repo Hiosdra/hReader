@@ -1,6 +1,6 @@
 # hReader production third-party notices inventory
 
-Inventory ID: `hreader-notices-2026-12-29.3`\
+Inventory ID: `hreader-notices-2026-12-29.4`\
 Snapshot date: `2026-12-29`  
 Source tree anchor: `100980836246c9ac2869477864e70dda78a7154c` plus the
 changes committed with this file; this inventory
@@ -15,7 +15,7 @@ model URL, revision, archive or license changes.
 
 Included:
 
-- `:app:releaseRuntimeClasspath` resolved on `2026-12-29`;
+- `:app:releaseRuntimeClasspath` resolved on `2026-12-31`;
 - the local `sherpa-onnx` AAR and the ONNX Runtime and Qualcomm AARs resolved by `speechLibraries`
 - the LiteRT-LM and LiteRT Android AARs and their embedded third-party notices;
 - model and helper-data downloads referenced by
@@ -99,15 +99,15 @@ Upstream license references:
 
 | Artifact | Evidence | License and action |
 | --- | --- | --- |
-| `app/libs/sherpa-onnx-1.13.4-arm64.aar` | 11,822,046 bytes; SHA-256 `eaf71494b5246b5338091683868cfeed00b3a6325a893380f9c72f01224e6748` | sherpa-onnx source is Apache-2.0. The AAR itself contains no `LICENSE`, `NOTICE` or `COPYING` file; hReader now ships the upstream license at `assets/licenses/sherpa-onnx/LICENSE` |
-| `libsherpa-onnx-jni.so` | Same AAR and hash | Apache-2.0 sherpa-onnx code. The app uses the JNI entry point and Java classes. |
-| ONNX Runtime Android 1.27.0 | `com.microsoft.onnxruntime:onnxruntime-android` | MIT. Sherpa JNI and the QNN provider share one copy from Microsoft's full Android AAR. The license and notices are in `licenses/sherpa-onnx/onnxruntime/`. |
+| `app/libs/sherpa-onnx-1.13.8-arm64.aar` | 2,188,500 bytes; SHA-256 `6929d1fe06fcfb9f26a278a3374965add29f75b9b7cd2c90c7bcde141332a857` | sherpa-onnx source is Apache-2.0. The AAR itself contains no `LICENSE`, `NOTICE` or `COPYING` file; hReader now ships the upstream license at `assets/licenses/sherpa-onnx/LICENSE` |
+| `libsherpa-onnx-jni.so` | Same AAR and hash. Built by `tools/build_sherpa_onnx.sh` from upstream commit `11afbd009a7f8c08f4bcf2fc1b265d0df4670fbf` with NDK 29.0.14206865; the Java classes come from the published AAR | Apache-2.0 sherpa-onnx code. The app uses the JNI entry point and Java classes. |
+| ONNX Runtime Android 1.32.0 | `com.microsoft.onnxruntime:onnxruntime-android` | MIT. Sherpa JNI and the QNN provider share one copy from Microsoft's full Android AAR. The license and notices are in `licenses/sherpa-onnx/onnxruntime/`. |
 | ONNX Runtime QNN 2.9.0 | `com.qualcomm.qti:onnxruntime-android-qnn` | MIT. Provider license and notices in `licenses/onnxruntime-qnn/`. |
 | QNN Runtime 2.53.0 | `com.qualcomm.qti:qnn-runtime` | Proprietary AI Stack License. The V68, V69, V73, V75, V79, V81 and V85 stub and skeleton pairs, HTP backend, preparation and system libraries retain their own terms. See `licenses/qnn-runtime/`. Review combined distribution before release. |
 
 The build verifies all four AAR hashes before selecting the arm64 libraries.
 The runtime notices refer to the packaged versions.
-See [sherpa-onnx v1.13.4](https://github.com/k2-fsa/sherpa-onnx/releases/tag/v1.13.4)
+See [sherpa-onnx v1.13.8](https://github.com/k2-fsa/sherpa-onnx/releases/tag/v1.13.8)
 and [ONNX Runtime QNN v2.9.0](https://github.com/onnxruntime/onnxruntime-qnn/tree/v2.9.0).
 
 ### LiteRT-LM Android AAR
@@ -176,5 +176,5 @@ silence a CI failure.
 - [Blizzard 2013 Lessac research license](https://www.cstr.ed.ac.uk/projects/blizzard/2013/lessac_blizzard2013/license.html)
 - [eSpeak NG GPL-3.0-or-later statement](https://github.com/espeak-ng/espeak-ng)
 - [CppJieba MIT license](https://github.com/yanyiwu/cppjieba/blob/master/LICENSE)
-- [ONNX Runtime 1.27.0 MIT license](https://raw.githubusercontent.com/microsoft/onnxruntime/v1.27.0/LICENSE)
-- [ONNX Runtime 1.27.0 third-party notices](https://raw.githubusercontent.com/microsoft/onnxruntime/v1.27.0/ThirdPartyNotices.txt)
+- [ONNX Runtime 1.32.0 MIT license](https://raw.githubusercontent.com/microsoft/onnxruntime/v1.32.0/LICENSE)
+- [ONNX Runtime 1.32.0 third-party notices](https://raw.githubusercontent.com/microsoft/onnxruntime/v1.32.0/ThirdPartyNotices.txt)

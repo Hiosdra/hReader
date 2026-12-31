@@ -37,14 +37,16 @@ notice of its own.
 `protobuf/LICENSE` is the upstream BSD-3-Clause license of `com.google.protobuf:protobuf-javalite`,
 which serializes requests for the Google AI Edge RAG embedding model.
 
-## sherpa-onnx 1.13.4
+## sherpa-onnx 1.13.8
 
 `sherpa-onnx/LICENSE` is the upstream Apache-2.0 license for the local AAR.
+`tools/build_sherpa_onnx.sh` builds its JNI library from the unmodified upstream
+tag, because the published one needs another ONNX Runtime version.
 The AAR SHA-256 is
-`eaf71494b5246b5338091683868cfeed00b3a6325a893380f9c72f01224e6748`.
+`6929d1fe06fcfb9f26a278a3374965add29f75b9b7cd2c90c7bcde141332a857`.
 
 The APK uses the Sherpa Java classes and JNI library with the shared
-ONNX Runtime Android 1.27.0. The MIT license and upstream notices are in
+ONNX Runtime Android 1.32.0. The MIT license and upstream notices are in
 `sherpa-onnx/onnxruntime/`.
 
 ## Qualcomm acceleration

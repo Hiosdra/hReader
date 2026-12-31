@@ -44,9 +44,9 @@ internal class ReaderApp(private val device: UiDevice) {
         device.executeShellCommand("am force-stop $PACKAGE")
     }
 
-    fun connectToMockServer() {
+    fun connectToMockServer(address: String = MockServer.ADDRESS) {
         tap(By.text("Miniflux"))
-        find(TEXT_FIELD).text = MockServer.ADDRESS
+        find(TEXT_FIELD).text = address
         finishSetup(secretLabel = "API token")
     }
 

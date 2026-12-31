@@ -177,7 +177,7 @@ com.google.guava:guava:33.5.0-android
 com.google.guava:listenablefuture:9999.0-empty-to-avoid-conflict-with-guava
 com.google.j2objc:j2objc-annotations:3.1
 com.google.protobuf:protobuf-javalite:4.37.1
-com.microsoft.onnxruntime:onnxruntime-android:1.27.0
+com.microsoft.onnxruntime:onnxruntime-android:1.32.0
 com.qualcomm.qti:onnxruntime-android-qnn:2.9.0
 com.qualcomm.qti:qnn-runtime:2.53.0
 com.squareup.moshi:moshi-kotlin:1.15.2
@@ -276,9 +276,9 @@ org.jspecify:jspecify:1.0.0
 
 [releaseNoticeInputsSha256]
 d8a6cc31abc16b6748c7a21f21611f5a1ec33f67d22ca23d7da1c19b95496bee  LICENSE
-5927ac6d0a9a59ff0346bb5c3b16f9edd2ddc45175e154ff6a0089697e27ede2  NOTICE.md
-eaf71494b5246b5338091683868cfeed00b3a6325a893380f9c72f01224e6748  app/libs/sherpa-onnx-1.13.4-arm64.aar
-9c9a4db7a0ad87df073056988162b5d17964aa7dacfd46eb18a6c535218abe94  app/src/main/assets/licenses/README.md
+da780ef74f1e6a19da0b122d6bd16ac6cb9536d5518343fc9be702d2e24b5396  NOTICE.md
+6929d1fe06fcfb9f26a278a3374965add29f75b9b7cd2c90c7bcde141332a857  app/libs/sherpa-onnx-1.13.8-arm64.aar
+5cf43e303a65c0d2ff1faae9ac6868e954985af110cb655903124221518e2e3b  app/src/main/assets/licenses/README.md
 ad69f0715c80c5550eefba7c177c99d014ca929a734df8764333b4ba2f6365f1  app/src/main/assets/licenses/epitaph/LICENSE
 f5d724c5818010c61bff2e177f5b6452434bc054807522bf241940bca8b1d6b1  app/src/main/assets/licenses/jsoup/LICENSE
 71c6915d04265772a0339bed47276942c678b45cc01534210ebe6984fd1aec65  app/src/main/assets/licenses/litert-runtime/LICENSE
@@ -311,7 +311,7 @@ c90147c075a17f4aecfea27a56510ddf7c76508c8488df533623402008b9d052  app/src/main/a
 5ef07a3d95f1f779c1597c0fbaecbb7ba242128ff0587ed1e3214c7ac6154523  app/src/main/assets/licenses/sentry/LICENSE-native
 cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30  app/src/main/assets/licenses/sherpa-onnx/LICENSE
 2f07c72751aed99790b8a4869cf2311df85a860b22ded05fa22803587a48922c  app/src/main/assets/licenses/sherpa-onnx/onnxruntime/LICENSE
-0e07b95f3a8d6230037707c5c4a2b554d12c4cb67369669ac255635528ffcee2  app/src/main/assets/licenses/sherpa-onnx/onnxruntime/ThirdPartyNotices.txt
+d8696258afcf9df7827a5e01d6b6d55ee9b461b4e82020f5f48242deb9cc2270  app/src/main/assets/licenses/sherpa-onnx/onnxruntime/ThirdPartyNotices.txt
 d603b89efb76ecba2c4fe6a0104b27f2ea72eb75eaac5c74a7fc3aa697987d84  app/src/main/assets/npu/coqui_flow.recipe
 c30f49a562cd4c156c8b31a71881e5258d54088fe05fa098ee309a9087afe44a  app/src/main/assets/npu/coqui_text.recipe
 a3e480c93ad2d3f6a7f6f42e4196a7e43f179bd7f6f34644270acacfe1af8305  app/src/main/assets/npu/coqui_tokens.recipe
@@ -327,4 +327,4 @@ f55f84a5572179d410c3f9460b82e970b3ef0a745b5c7d6d6cb7c5f83e42901b  app/src/main/a
 b1c661a578608fd8f4de292595654840573fcaf4952b0e9b994c78eed84abb09  app/src/main/assets/tts/NOTICE
 84c5d0da67b877f179bc0b88109258c74ddfd71bd90acb57cf1b1354b5faa74a  app/src/main/java/com/hiosdra/hreader/adapter/ai/gemma/Gemma4E2bModel.kt
 fa356d5007ffb350210e5e41af2b5f63bfcd9c0175dfb471940e682d41c8cebe  app/src/main/java/com/hiosdra/hreader/adapter/tts/TtsModelPackageCatalog.kt
-08391fbf24c47e378ffc27f3cbd7ce4653b5d3d788b859164edaa03a2f6decba  docs/third-party-notices-inventory-2026-12-29.md
+460598df659497d52fa1b11a549a5b259175867b7e4240f025ecf2a427d95674  docs/third-party-notices-inventory-2026-12-29.md

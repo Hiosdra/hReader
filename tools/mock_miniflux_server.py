@@ -4,6 +4,7 @@ import copy
 import html
 import json
 import math
+import ssl
 import struct
 import threading
 import time
@@ -738,6 +739,18 @@ class MockMinifluxHandler(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
 
+def start_tls_server(server, arguments):
+    context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+    context.load_cert_chain(arguments.tls_certificate)
+    tls_server = ThreadingHTTPServer(
+        (arguments.bind, arguments.tls_port),
+        lambda request, client_address, _: MockMinifluxHandler(request, client_address, server),
+    )
+    tls_server.socket = context.wrap_socket(tls_server.socket, server_side=True, do_handshake_on_connect=False)
+    threading.Thread(target=tls_server.serve_forever, daemon=True).start()
+    print(f"HTTPS: https://{arguments.emulator_host}:{arguments.tls_port}", flush=True)
+
+
 def main():
     parser = argparse.ArgumentParser(description="Local Miniflux API fixture for hReader emulator reviews.")
     parser.add_argument("--bind", default="127.0.0.1", help="Host interface to bind; defaults to loopback only.")
@@ -748,6 +761,8 @@ def main():
         default="127.0.0.1",
         help="Host embedded in article and image URLs; use 127.0.0.1 with adb reverse.",
     )
+    parser.add_argument("--tls-port", type=int, default=8766, help="Local HTTPS port, used with --tls-certificate.")
+    parser.add_argument("--tls-certificate", help="PEM file with a certificate and its key; also serves HTTPS.")
     arguments = parser.parse_args()
     base_url = f"http://{arguments.emulator_host}:{arguments.port}"
     feeds, entries = make_state(base_url)
@@ -764,6 +779,8 @@ def main():
     print(f"Mock FreshRSS address: {base_url} (user {USERNAME})", flush=True)
     print(f"API token: {arguments.token}", flush=True)
     print(f"Host bind: {arguments.bind}:{arguments.port}; {len(feeds)} feeds, {len(entries)} articles", flush=True)
+    if arguments.tls_certificate:
+        start_tls_server(server, arguments)
     try:
         server.serve_forever()
     except KeyboardInterrupt:

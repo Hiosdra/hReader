@@ -14,7 +14,7 @@ TRACKED_FILES = (
     ROOT / "LICENSE",
     ROOT / "NOTICE.md",
     ROOT / "docs/third-party-notices-inventory-2026-12-29.md",
-    ROOT / "app/libs/sherpa-onnx-1.13.4-arm64.aar",
+    ROOT / "app/libs/sherpa-onnx-1.13.8-arm64.aar",
     ROOT / "app/src/main/java/com/hiosdra/hreader/adapter/ai/gemma/Gemma4E2bModel.kt",
     ROOT / "app/src/main/java/com/hiosdra/hreader/adapter/tts/TtsModelPackageCatalog.kt",
     ROOT / "app/src/main/assets/tts/NOTICE",

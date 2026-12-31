@@ -399,7 +399,7 @@ Zsynchronizuj artykuły, aby zobaczyć statystyki.</string>
     <string name="settings_prepare_cache_failed">Nie można przygotować pamięci lokalnej.</string>
     <plurals name="settings_connected"><item quantity="one">Połączono. Znaleziono %1$d subskrypcję.</item><item quantity="few">Połączono. Znaleziono %1$d subskrypcje.</item><item quantity="many">Połączono. Znaleziono %1$d subskrypcji.</item><item quantity="other">Połączono. Znaleziono %1$d subskrypcji.</item></plurals>
     <string name="settings_connect_failed">Nie można połączyć się z serwerem.</string>
-    <string name="settings_connect_failed_secure">Nie udało się nawiązać bezpiecznego połączenia. Serwer musi obsługiwać HTTPS z certyfikatem publicznego urzędu. Certyfikaty własne i prywatne nie są akceptowane.</string>
+    <string name="settings_connect_failed_secure">Nie udało się nawiązać bezpiecznego połączenia. Serwer musi obsługiwać HTTPS z zaufanym certyfikatem. Jeśli używa własnego urzędu certyfikacji, najpierw zainstaluj certyfikat tego urzędu w ustawieniach Androida.</string>
     <string name="server_url_requires_https">Ta wersja hReadera łączy się tylko przez HTTPS. Skonfiguruj HTTPS na serwerze i wpisz adres zaczynający się od https://.</string>
     <string name="settings_clear_articles_failed">Nie można usunąć pobranych artykułów.</string>
     <string name="server_url">URL serwera</string>

@@ -87,7 +87,8 @@ article text can be processed locally.
 
 hReader does not provide its own RSS server or user account. You connect it to
 the FreshRSS or Miniflux instance you choose. The server must use HTTPS with a
-certificate from a public authority. Credentials are stored in the
+certificate from a public authority or from your own authority installed in
+Android settings. Credentials are stored in the
 app's private storage and excluded from backup and device transfer.
 ```
 

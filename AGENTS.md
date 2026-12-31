@@ -126,6 +126,10 @@ Secrets are kept in their own `hreader_secrets` preferences file, which `backup_
 `data_extraction_rules.xml` exclude from cloud backup and device transfer; everything else in
 `hreader_prefs` is restored. A new secret goes in that file and in `SECRET_KEYS`.
 
+Every build trusts certificate authorities installed by the user, except for OpenRouter and Sentry. The four variants of
+`network_security_config.xml` must agree on this. `PrivateCertificateTest` connects to the mock server over HTTPS with
+a certificate from an authority that `tools/start_test_emulator.sh` creates and installs.
+
 Release builds permit no cleartext traffic. The debug variant overrides
 `res/xml/network_security_config.xml` to allow it, which is where a plain-HTTP server on the local
 network belongs.
@@ -175,6 +179,10 @@ can still be reachable over a VPN.
 
 - `SpeechAudioFocus` takes full audio focus, so other apps stop playing. A call or another short sound pauses reading
   and it resumes by itself; disconnecting headphones or pausing by hand waits for the reader.
+- Sherpa and the QNN provider share one ONNX Runtime, and the Sherpa library loads only with the exact version it was built
+  against. `tools/build_sherpa_onnx.sh` builds it for the version in `libs.versions.toml`; raise both together.
+- Sherpa stays on 1.13: version 2 removed eSpeak NG, so Kokoro would silently skip English words missing from its lexicon,
+  such as names.
 - `ArticleTtsPlaybackService` holds a partial wake lock only while an article is being read, because on-device voices
   need the processor with the screen off.
 

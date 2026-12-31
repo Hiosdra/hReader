@@ -164,7 +164,7 @@ jobs:
         run: tools/start_test_emulator.sh
 
       - name: Walk through the main path
-        run: ./gradlew :baselineprofile:connectedBenchmarkReleaseAndroidTest "$TEST_ARGUMENT.MainPathTest,com.hiosdra.hreader.baselineprofile.FreshRssPathTest"
+        run: ./gradlew :baselineprofile:connectedBenchmarkReleaseAndroidTest "$TEST_ARGUMENT.MainPathTest,com.hiosdra.hreader.baselineprofile.FreshRssPathTest,com.hiosdra.hreader.baselineprofile.PrivateCertificateTest"
 
       - name: Generate the baseline profile
         if: inputs.baseline_profile

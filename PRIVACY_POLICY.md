@@ -1,6 +1,6 @@
 # hReader Privacy Policy
 
-Last updated: 29 December 2026
+Last updated: 31 December 2026
 
 ## Publisher and contact
 
@@ -202,8 +202,9 @@ Deleting data from an external server requires contacting that server's operator
 ## Security
 
 hReader uses private app storage and excludes secrets from backups and device transfer. Production
-builds do not allow unencrypted HTTP and accept only certificates from authorities trusted by
-Android. The HTTP exception is available only in the debug variant for
+builds do not allow unencrypted HTTP. They accept certificates from authorities trusted by
+Android and from authorities the user has installed on the device; connections to OpenRouter and
+Sentry accept only the former. The HTTP exception is available only in the debug variant for
 local test servers. The user is responsible for securing and configuring their RSS instance and
 protecting their OpenRouter key.
 

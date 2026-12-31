@@ -333,7 +333,7 @@
     <string name="settings_prepare_cache_failed">Não foi possível preparar o cache local.</string>
     <plurals name="settings_connected"><item quantity="one">Conectado. %1$d assinatura encontrada.</item><item quantity="many">Conectado. %1$d assinaturas encontradas.</item><item quantity="other">Conectado. %1$d assinaturas encontradas.</item></plurals>
     <string name="settings_connect_failed">Não foi possível conectar ao servidor.</string>
-    <string name="settings_connect_failed_secure">Não foi possível estabelecer uma conexão segura. O servidor precisa de HTTPS com um certificado de uma autoridade pública. Certificados autoassinados e privados não são aceitos.</string>
+    <string name="settings_connect_failed_secure">Não foi possível estabelecer uma conexão segura. O servidor precisa de HTTPS com um certificado confiável. Se ele usa sua própria autoridade de certificação, instale primeiro o certificado dela nas configurações do Android.</string>
     <string name="server_url_requires_https">Esta versão do hReader se conecta apenas por HTTPS. Configure o HTTPS no servidor e insira um endereço que comece com https://.</string>
     <string name="settings_clear_articles_failed">Não foi possível limpar os artigos baixados.</string>
     <string name="server_url">URL do servidor</string>
