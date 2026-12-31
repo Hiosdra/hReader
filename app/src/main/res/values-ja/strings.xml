@@ -464,6 +464,12 @@
     <string name="offline_progress_count"> %2$d 件中 %1$d 件</string>
     <string name="offline_syncing_articles">記事を同期中…</string>
     <string name="offline_downloading_content">記事の内容をダウンロード中%1$s…</string>
+    <string name="notification_images_text">記事の画像をダウンロード中</string>
+    <string name="offline_downloading_images">記事の画像をダウンロード中%1$s…</string>
+    <string name="offline_images_wifi_only">本文の画像はWi-Fiのみ</string>
+    <string name="offline_images_wifi_only_description">本文のダウンロード後に行うバックグラウンド同期に適用されます。「オフライン閲覧用にダウンロード」では、同期に許可されたすべての接続を使用します。</string>
+    <string name="offline_images_unavailable">利用できない画像: %1$d</string>
+    <string name="offline_image_limit_reached">画像のストレージ上限に達しました。新しい未読記事の画像が優先されます。</string>
     <string name="offline_saving_pages">元のページを保存中%1$s…</string>
     <string name="offline_downloading_full_pages">ページ全体をダウンロード中…</string>
     <string name="offline_downloading">オフライン閲覧用にダウンロード中…</string>

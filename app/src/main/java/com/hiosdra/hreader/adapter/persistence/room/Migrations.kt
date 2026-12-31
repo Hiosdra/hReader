@@ -403,6 +403,28 @@ val MIGRATION_31_32 = object : Migration(31, 32) {
     }
 }
 
+val MIGRATION_32_33 = object : Migration(32, 33) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE `article_image_manifest` ADD COLUMN `failedAttempts` INTEGER NOT NULL DEFAULT 0")
+        db.compileStatement(
+            "INSERT OR IGNORE INTO `article_image_manifest` (`entryId`, `originalUrl`) VALUES (?, ?)"
+        ).use { insert ->
+            db.query("SELECT entryId, imageUrls FROM article_contents WHERE imageUrls LIKE '%http%'").use { contents ->
+                while (contents.moveToNext()) {
+                    contents.getString(1)
+                        .split(IMAGE_MANIFEST_SEPARATOR)
+                        .filter { it.startsWith("http://") || it.startsWith("https://") }
+                        .forEach { imageUrl ->
+                            insert.bindLong(1, contents.getLong(0))
+                            insert.bindString(2, imageUrl)
+                            insert.executeInsert()
+                        }
+                }
+            }
+        }
+    }
+}
+
 private fun migrateSyncTables(db: SupportSQLiteDatabase) {
     db.execSQL("DROP TABLE IF EXISTS full_sync_seen")
     db.execSQL("CREATE TABLE IF NOT EXISTS sync_run (slot INTEGER NOT NULL PRIMARY KEY, runId TEXT NOT NULL)")
@@ -436,8 +458,10 @@ val APP_MIGRATIONS = arrayOf(
     MIGRATION_28_29,
     MIGRATION_29_30,
     MIGRATION_30_31,
-    MIGRATION_31_32
+    MIGRATION_31_32,
+    MIGRATION_32_33
 )
 
+private const val IMAGE_MANIFEST_SEPARATOR = "\u001e"
 private const val ENCLOSURE_RECORD_SEPARATOR = "\u001e"
 private const val ENCLOSURE_FIELD_SEPARATOR = "\u001f"

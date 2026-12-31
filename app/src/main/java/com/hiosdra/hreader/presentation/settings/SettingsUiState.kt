@@ -53,10 +53,14 @@ data class AiModelsUiState(
         get() = models.find { it.id == selectedModelId }?.displayName ?: selectedModelId
 }
 
+private const val IMAGE_LIMIT_MARGIN_MB = 2L
+private const val BYTES_PER_MEGABYTE = 1024L * 1024
+
 data class OfflineUiState(
     val readiness: OfflineReadiness = OfflineReadiness(),
     val backlogTarget: Int = 0,
     val imageDownloadEnabled: Boolean = true,
+    val imagesUnmeteredOnly: Boolean = true,
     val imageCacheBudgetMegabytes: Int = 0,
     val isPreparing: Boolean = false,
     val preparationDone: Int = 0,
@@ -67,6 +71,10 @@ data class OfflineUiState(
 ) {
     val preparationProgress: Float?
         get() = preparationTotal.takeIf { it > 0 }?.let { preparationDone.toFloat() / it }
+
+    val isImageLimitReached: Boolean
+        get() = imageDownloadEnabled && imageCacheBudgetMegabytes > 0 && readiness.missingImageCount > 0 &&
+            readiness.storedImageBytes > (imageCacheBudgetMegabytes - IMAGE_LIMIT_MARGIN_MB) * BYTES_PER_MEGABYTE
 }
 
 data class SyncUiState(

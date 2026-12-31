@@ -53,6 +53,7 @@ import com.hiosdra.hreader.adapter.persistence.ArticleImageIndex
 import com.hiosdra.hreader.adapter.persistence.ArticleImageMaintenance
 import com.hiosdra.hreader.adapter.persistence.ArticleImageRemoteDownloader
 import com.hiosdra.hreader.adapter.persistence.ArticleImageRepository
+import com.hiosdra.hreader.adapter.persistence.OfflineImageDownloadService
 import com.hiosdra.hreader.adapter.persistence.ArticleMaintenanceRepository
 import com.hiosdra.hreader.adapter.persistence.ArticleMutationRepository
 import com.hiosdra.hreader.adapter.persistence.ArticlePageRepository
@@ -121,6 +122,7 @@ import com.hiosdra.hreader.core.application.port.out.ArticleImageLoader
 import com.hiosdra.hreader.core.application.port.out.ArticleImageSharer
 import com.hiosdra.hreader.core.application.port.out.ArticleImageDownloader
 import com.hiosdra.hreader.core.application.port.out.ArticleImageStore
+import com.hiosdra.hreader.core.application.port.out.OfflineImageStore
 import com.hiosdra.hreader.core.application.port.out.ArticlePageStore
 import com.hiosdra.hreader.core.application.port.out.ArticleReadingPositionStore
 import com.hiosdra.hreader.core.application.port.out.ArticleMaintenanceStore
@@ -173,6 +175,7 @@ import com.hiosdra.hreader.core.application.usecase.settings.NetworkStatusUseCas
 import com.hiosdra.hreader.core.application.usecase.settings.StorageUseCase
 import com.hiosdra.hreader.core.application.usecase.sync.SyncHealthUseCase
 import com.hiosdra.hreader.entrypoint.worker.ArticleContentSyncWorker
+import com.hiosdra.hreader.entrypoint.worker.ArticleImageWorker
 import com.hiosdra.hreader.entrypoint.worker.ArticleAiOverviewPreloadWorker
 import com.hiosdra.hreader.entrypoint.worker.ContentSyncWorker
 import com.hiosdra.hreader.entrypoint.worker.CacheMaintenanceWorker
@@ -314,6 +317,7 @@ val appModule = module {
     single { ArticleImageRepository(get(), get(), get(), get()) }
     single<ArticleImageStore> { get<ArticleImageRepository>() }
     single { ArticleImageMaintenance(get(), get(), get()) }
+    single<OfflineImageStore> { OfflineImageDownloadService(get(), get(), get()) }
     single<coil3.ImageLoader> {
         val okHttpClient = get<okhttp3.OkHttpClient>().newBuilder()
             .apply { interceptors().clear() }
@@ -597,6 +601,7 @@ val appModule = module {
     worker { FeedCurationWorker(get(), get(), get()) }
     worker { StoryGroupingWorker(get(), get(), get(), get()) }
     worker { EmbeddingModelDownloadWorker(get(), get(), get(), get()) }
+    worker { ArticleImageWorker(get(), get(), get(), get(), get(), get(), get()) }
     worker { FeedIconWorker(get(), get(), get()) }
     worker { ReadStatusUploadWorker(get(), get(), get()) }
     viewModel { CurationViewModel(get()) }

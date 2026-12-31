@@ -4,6 +4,9 @@ import com.hiosdra.hreader.adapter.persistence.room.dao.ArticleImageDao
 import com.hiosdra.hreader.adapter.persistence.room.entity.ArticleImage
 import com.hiosdra.hreader.adapter.persistence.room.entity.ArticleImageFile
 import com.hiosdra.hreader.adapter.persistence.room.entity.ArticleImageManifest
+import com.hiosdra.hreader.adapter.persistence.room.entity.MAX_IMAGE_ATTEMPTS
+import com.hiosdra.hreader.adapter.persistence.room.entity.PendingArticleImage
+import com.hiosdra.hreader.adapter.persistence.room.entity.StoredArticleImage
 import kotlinx.coroutines.flow.Flow
 
 private const val IMAGE_ID_BATCH_SIZE = 400
@@ -36,15 +39,26 @@ internal class ArticleImageIndex(
     }
 
     suspend fun setExpectedImages(entryId: Long, imageUrls: List<String>) {
-        val expectedUrls = imageUrls.distinct()
-        val existingUrls = dao.getExpectedImageUrls(entryId)
-        if (existingUrls.size == expectedUrls.size && existingUrls.toSet() == expectedUrls.toSet()) {
-            return
-        }
-        dao.deleteExpectedImagesForArticle(entryId)
-        val expected = expectedUrls.map { url -> ArticleImageManifest(entryId, url) }
-        if (expected.isNotEmpty()) dao.insertExpectedImages(expected)
+        val expectedUrls = imageUrls.toSet()
+        val existingUrls = dao.getExpectedImageUrls(entryId).toSet()
+        (existingUrls - expectedUrls).chunked(IMAGE_ID_BATCH_SIZE).forEach { dao.deleteExpectedImages(entryId, it) }
+        val added = (expectedUrls - existingUrls).map { url -> ArticleImageManifest(entryId, url) }
+        if (added.isNotEmpty()) dao.insertExpectedImages(added)
     }
+
+    suspend fun countPendingImages(): Int = dao.countPendingImages()
+
+    suspend fun getPendingImages(limit: Int): List<PendingArticleImage> = dao.getPendingImages(limit)
+
+    suspend fun getLeastNeededImages(limit: Int): List<StoredArticleImage> = dao.getLeastNeededImages(limit)
+
+    suspend fun markUnavailable(image: PendingArticleImage) =
+        dao.addFailedAttempts(image.entryId, image.originalUrl, MAX_IMAGE_ATTEMPTS)
+
+    suspend fun recordFailedAttempts(images: List<PendingArticleImage>) =
+        images.forEach { dao.addFailedAttempts(it.entryId, it.originalUrl, 1) }
+
+    suspend fun retryUnavailableImages() = dao.setFailedAttemptsOfAll(0)
 
     suspend fun deleteImagesForArticles(entryIds: List<Long>) {
         dao.deleteImagesForArticles(entryIds)
@@ -54,9 +68,9 @@ internal class ArticleImageIndex(
         dao.deleteExpectedImagesForArticles(entryIds)
     }
 
-    suspend fun clearAll() {
+    suspend fun clearStoredImages() {
         dao.clearAll()
-        dao.clearExpectedImages()
+        dao.setFailedAttemptsOfAll(MAX_IMAGE_ATTEMPTS)
     }
 
     suspend fun getOrphanedImageEntryIds(limit: Int): List<Long> =
@@ -72,7 +86,4 @@ internal class ArticleImageIndex(
         dao.getImageFilesAfterId(afterId, limit)
 
     suspend fun getTotalImageBytes(): Long = dao.getTotalImageBytes()
-
-    suspend fun getImagesOldestFirst(limit: Int): List<ArticleImage> =
-        dao.getImagesOldestFirst(limit)
 }

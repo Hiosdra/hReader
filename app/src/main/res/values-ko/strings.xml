@@ -464,6 +464,12 @@
     <string name="offline_progress_count"> %2$d개 중 %1$d개</string>
     <string name="offline_syncing_articles">기사 동기화 중…</string>
     <string name="offline_downloading_content">기사 콘텐츠 다운로드 중%1$s…</string>
+    <string name="notification_images_text">기사 이미지 다운로드 중</string>
+    <string name="offline_downloading_images">기사 이미지 다운로드 중%1$s…</string>
+    <string name="offline_images_wifi_only">본문 이미지는 Wi-Fi에서만</string>
+    <string name="offline_images_wifi_only_description">본문을 받은 뒤 실행되는 백그라운드 동기화에 적용됩니다. ‘오프라인 읽기용으로 다운로드’는 동기화에 허용된 모든 연결을 사용합니다.</string>
+    <string name="offline_images_unavailable">사용할 수 없는 이미지: %1$d</string>
+    <string name="offline_image_limit_reached">이미지 저장 한도에 도달했습니다. 최신 읽지 않은 기사의 이미지가 우선합니다.</string>
     <string name="offline_saving_pages">원본 페이지 저장 중%1$s…</string>
     <string name="offline_downloading_full_pages">전체 페이지 다운로드 중…</string>
     <string name="offline_downloading">오프라인 읽기용 다운로드 중…</string>

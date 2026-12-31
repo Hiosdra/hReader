@@ -24,14 +24,12 @@ internal class ArticleContentService(
         entryId: Long,
         url: String,
         allowNetwork: Boolean,
-        downloadAllImages: Boolean = false,
         imageLimiter: Semaphore? = null
     ): ArticleText = when (val selection = reader.read(entryId, url, allowNetwork)) {
         is ArticleContentSelection.Stored -> prepareStoredContent(
             entryId,
             selection.content,
             allowNetwork,
-            downloadAllImages,
             imageLimiter
         )
         is ArticleContentSelection.Acquired -> storeContent(
@@ -42,27 +40,14 @@ internal class ArticleContentService(
             selection.delivery,
             selection.isFeedContent,
             allowNetwork,
-            downloadAllImages,
             imageLimiter
         )
-    }
-
-    suspend fun markAllImagesPreparedIfComplete(entryId: Long) {
-        val content = articleContentDao.getArticleContent(entryId) ?: return
-        val expectedUrls = (
-            ArticleContentImageManifest.decode(content.imageUrls) + listOfNotNull(content.leadImageUrl)
-            ).distinct()
-        val storedUrls = articleImageStore.getLocalImagePaths(entryId).keys
-        if (expectedUrls.all { it in storedUrls }) {
-            articleContentDao.markAllImagesPrepared(entryId)
-        }
     }
 
     private suspend fun prepareStoredContent(
         entryId: Long,
         stored: ArticleContent,
         allowNetwork: Boolean,
-        downloadAllImages: Boolean,
         imageLimiter: Semaphore?
     ): ArticleText {
         val prepared = preparation.prepareStored(entryId, stored)
@@ -70,7 +55,6 @@ internal class ArticleContentService(
             entryId,
             prepared,
             allowNetwork,
-            downloadAllImages,
             imageLimiter
         )
         val updated = stored.copy(
@@ -98,7 +82,6 @@ internal class ArticleContentService(
         delivery: ArticleContentDelivery,
         isFeedContent: Boolean,
         allowNetwork: Boolean,
-        downloadAllImages: Boolean,
         imageLimiter: Semaphore?
     ): ArticleText {
         credibilityStore.invalidateForEntries(listOf(entryId))
@@ -108,7 +91,6 @@ internal class ArticleContentService(
             entryId,
             prepared,
             allowNetwork,
-            downloadAllImages,
             imageLimiter
         )
         articleContentDao.insertArticleContent(
@@ -140,23 +122,13 @@ internal class ArticleContentService(
         entryId: Long,
         prepared: PreparedArticle,
         allowNetwork: Boolean,
-        downloadAllImages: Boolean,
         imageLimiter: Semaphore?
     ) {
-        val expectedImages = if (downloadAllImages) {
-            (listOfNotNull(prepared.leadImageUrl) + prepared.imageUrls).distinct()
-        } else {
-            listOfNotNull(prepared.leadImageUrl)
-        }
+        val expectedImages = (listOfNotNull(prepared.leadImageUrl) + prepared.imageUrls).filter(::isRemoteImage)
         articleImageStore.setExpectedImages(entryId, expectedImages)
-        if (allowNetwork) {
-            imageDownloads.schedule(
-                entryId,
-                prepared.imageUrls,
-                prepared.leadImageUrl,
-                downloadAllImages,
-                imageLimiter
-            )
-        }
+        if (allowNetwork) imageDownloads.schedule(entryId, prepared.leadImageUrl, imageLimiter)
     }
+
+    private fun isRemoteImage(url: String): Boolean =
+        url.startsWith("https://", ignoreCase = true) || url.startsWith("http://", ignoreCase = true)
 }

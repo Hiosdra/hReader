@@ -36,11 +36,8 @@ internal class ArticleMaintenanceRepository(
             }
         }
 
-    override suspend fun getPrefetchTargets(
-        limit: Int,
-        downloadAllImages: Boolean
-    ): List<PrefetchTarget> = articleMaintenanceDao
-        .getPrefetchTargetsMissingContent(limit, downloadAllImages)
+    override suspend fun getPrefetchTargets(limit: Int): List<PrefetchTarget> = articleMaintenanceDao
+        .getPrefetchTargetsMissingContent(limit)
         .mapNotNull { target ->
             target.id.toLongOrNull()?.let { id ->
                 PrefetchTarget(id = id, url = target.url, enclosures = target.enclosures)

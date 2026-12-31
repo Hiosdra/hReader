@@ -474,6 +474,12 @@
     <string name="offline_progress_count"> %1$d di %2$d</string>
     <string name="offline_syncing_articles">Sincronizzazione articoli…</string>
     <string name="offline_downloading_content">Download contenuto articoli%1$s…</string>
+    <string name="notification_images_text">Download delle immagini degli articoli</string>
+    <string name="offline_downloading_images">Download delle immagini degli articoli%1$s…</string>
+    <string name="offline_images_wifi_only">Immagini nel testo solo con Wi-Fi</string>
+    <string name="offline_images_wifi_only_description">Vale per la sincronizzazione in background, dopo il download del testo. «Scarica per la lettura offline» usa qualsiasi connessione consentita per la sincronizzazione.</string>
+    <string name="offline_images_unavailable">Immagini non disponibili: %1$d</string>
+    <string name="offline_image_limit_reached">Il limite di spazio per le immagini è pieno. Gli articoli non letti più recenti hanno la precedenza.</string>
     <string name="offline_saving_pages">Salvataggio pagine originali%1$s…</string>
     <string name="offline_downloading_full_pages">Download pagine complete…</string>
     <string name="offline_downloading">Download per la lettura offline…</string>

@@ -293,6 +293,7 @@ class SettingsSectionsTest {
     fun `offline section forwards preparation and cache choices`() {
         val prepareCalls = mutableListOf<Boolean>()
         val imageSetting = AtomicReference<Boolean>()
+        val imagesOnWifi = AtomicReference<Boolean>()
         val cacheBudget = AtomicInteger()
 
         composeTestRule.setContent {
@@ -306,6 +307,7 @@ class SettingsSectionsTest {
                         onPrepare = { prepareCalls += it },
                         onBacklogTargetChange = {},
                         onImageDownloadEnabledChange = imageSetting::set,
+                        onImagesUnmeteredOnlyChange = imagesOnWifi::set,
                         onImageCacheBudgetChange = cacheBudget::set
                     )
                 }
@@ -318,12 +320,14 @@ class SettingsSectionsTest {
         composeTestRule.onNodeWithText(context.getString(R.string.offline_download_pages)).performClick()
         composeTestRule.onNodeWithText(context.getString(R.string.offline_download_reading)).performClick()
         composeTestRule.onNodeWithText(context.getString(R.string.offline_download_images)).performScrollTo().performClick()
+        composeTestRule.onNodeWithText(context.getString(R.string.offline_images_wifi_only)).performScrollTo().performClick()
         composeTestRule.onNode(
             hasText(context.getString(R.string.offline_image_budget, 500)) and hasClickAction()
         ).performScrollTo().performClick()
 
         assertEquals(listOf(false, true), prepareCalls)
         assertEquals(false, imageSetting.get())
+        assertEquals(false, imagesOnWifi.get())
         assertEquals(500, cacheBudget.get())
     }
 
@@ -345,6 +349,7 @@ class SettingsSectionsTest {
                     onPrepare = {},
                     onBacklogTargetChange = {},
                     onImageDownloadEnabledChange = {},
+                    onImagesUnmeteredOnlyChange = {},
                     onImageCacheBudgetChange = {},
                     onRetry = { retryCalls.incrementAndGet() }
                 )
@@ -358,6 +363,46 @@ class SettingsSectionsTest {
         composeTestRule.onNodeWithText(context.getString(R.string.action_retry)).performClick()
 
         assertEquals(1, retryCalls.get())
+    }
+
+    @Test
+    fun `a full image limit is explained instead of offering a pointless retry`() {
+        val context = RuntimeEnvironment.getApplication()
+
+        composeTestRule.setContent {
+            HReaderTheme {
+                OfflineReadinessSection(
+                    state = OfflineUiState(
+                        readiness = OfflineReadiness(
+                            offlineTargetCount = 2,
+                            storedContentCount = 2,
+                            storedImageBytes = 200L * 1024 * 1024,
+                            expectedImageCount = 5,
+                            storedExpectedImageCount = 3,
+                            unavailableImageCount = 1
+                        ),
+                        imageCacheBudgetMegabytes = 200,
+                        preparationStatus = SyncOperationStatus(SyncOperationState.SUCCEEDED)
+                    ),
+                    onPrepare = {},
+                    onBacklogTargetChange = {},
+                    onImageDownloadEnabledChange = {},
+                    onImagesUnmeteredOnlyChange = {},
+                    onImageCacheBudgetChange = {},
+                    onRetry = {}
+                )
+            }
+        }
+
+        composeTestRule.onNodeWithText(context.getString(R.string.offline_image_limit_reached)).assertExists()
+        composeTestRule.onNodeWithText(
+            context.getString(R.string.offline_images_unavailable, 1),
+            substring = true
+        ).assertExists()
+        composeTestRule.onNodeWithText(
+            context.resources.getQuantityString(R.plurals.offline_download_complete_missing_images, 3, 3)
+        ).assertExists()
+        composeTestRule.onNodeWithText(context.getString(R.string.action_retry)).assertDoesNotExist()
     }
 
     @Test

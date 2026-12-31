@@ -511,6 +511,7 @@ private fun SyncPerformanceRecord.operationLabelRes(): Int = when (operationName
     SyncPerformanceOperation.ARTICLE_REFRESH.key -> R.string.settings_operation_article_refresh
     SyncPerformanceOperation.ORPHANED_CONTENT_CLEANUP.key -> R.string.settings_operation_orphaned_content_cleanup
     SyncPerformanceOperation.ARTICLE_CONTENT_PREFETCH.key -> R.string.settings_operation_article_content_prefetch
+    SyncPerformanceOperation.ARTICLE_IMAGES_DOWNLOAD.key -> R.string.notification_images_text
     SyncPerformanceOperation.ENCLOSURE_IMAGES_DOWNLOAD.key -> R.string.settings_operation_enclosure_images_download
     SyncPerformanceOperation.BATCH_PROCESSING.key -> R.string.settings_operation_batch_processing
     SyncPerformanceOperation.ARTICLE_RECONCILIATION.key -> R.string.settings_operation_article_reconciliation

@@ -14,10 +14,17 @@ import okhttp3.Request
 import java.io.ByteArrayOutputStream
 import java.io.File
 
-internal data class DownloadedArticleImage(
-    val contentType: String,
-    val fileSize: Long
-)
+internal const val MAX_ARTICLE_IMAGE_BYTES = 2L * 1024 * 1024
+
+private const val REQUEST_TIMEOUT = 408
+private const val TOO_EARLY = 425
+private const val TOO_MANY_REQUESTS = 429
+
+internal sealed interface ArticleImageDownload {
+    data class Downloaded(val contentType: String, val fileSize: Long) : ArticleImageDownload
+    data object Unavailable : ArticleImageDownload
+    data object Failed : ArticleImageDownload
+}
 
 internal class ArticleImageRemoteDownloader(
     httpClient: OkHttpClient,
@@ -37,9 +44,9 @@ internal class ArticleImageRemoteDownloader(
         .dns(remoteResourcePolicy.dns())
         .build()
 
-    suspend fun download(imageUrl: String, staging: File): DownloadedArticleImage? =
+    suspend fun download(imageUrl: String, staging: File): ArticleImageDownload =
         withContext(Dispatchers.IO) {
-            if (!remoteResourcePolicy.allows(imageUrl)) return@withContext null
+            if (!remoteResourcePolicy.allows(imageUrl)) return@withContext ArticleImageDownload.Failed
             try {
                 withNetworkRetries {
                     val request = Request.Builder().url(imageUrl).build()
@@ -48,27 +55,34 @@ internal class ArticleImageRemoteDownloader(
                             throw HttpStatusException(response.code, response.header(RETRY_AFTER_HEADER))
                         }
                         if (!remoteResourcePolicy.allows(response.request.url.toString())) {
-                            return@withNetworkRetries null
+                            return@withNetworkRetries ArticleImageDownload.Unavailable
                         }
                         val body = response.body
                         val contentType = normalizedRasterImageContentType(body.contentType()?.toString())
-                            ?: return@withNetworkRetries null
+                            ?: return@withNetworkRetries ArticleImageDownload.Unavailable
                         val declaredLength = body.contentLength()
-                        if (declaredLength > MAX_IMAGE_BYTES) return@withNetworkRetries null
-                        val bytes = body.byteStream().readAtMost(MAX_IMAGE_BYTES)
+                        if (declaredLength > MAX_ARTICLE_IMAGE_BYTES) {
+                            return@withNetworkRetries ArticleImageDownload.Unavailable
+                        }
+                        val bytes = body.byteStream().readAtMost(MAX_ARTICLE_IMAGE_BYTES)
                             ?.takeIf { isSafeRasterImage(contentType, it) }
-                            ?: return@withNetworkRetries null
+                            ?: return@withNetworkRetries ArticleImageDownload.Unavailable
                         staging.writeBytes(bytes)
                         val fileSize = bytes.size.toLong()
-                        DownloadedArticleImage(contentType, fileSize)
+                        ArticleImageDownload.Downloaded(contentType, fileSize)
                     }
                 }
             } catch (e: CancellationException) {
                 throw e
+            } catch (e: HttpStatusException) {
+                if (e.isPermanent()) ArticleImageDownload.Unavailable else ArticleImageDownload.Failed
             } catch (_: Exception) {
-                null
+                ArticleImageDownload.Failed
             }
         }
+
+    private fun HttpStatusException.isPermanent(): Boolean =
+        statusCode in 400..499 && statusCode !in setOf(REQUEST_TIMEOUT, TOO_EARLY, TOO_MANY_REQUESTS)
 
     private fun java.io.InputStream.readAtMost(limit: Long): ByteArray? {
         val output = ByteArrayOutputStream()
@@ -84,9 +98,5 @@ internal class ArticleImageRemoteDownloader(
             }
         }
         return output.toByteArray()
-    }
-
-    private companion object {
-        const val MAX_IMAGE_BYTES = 2L * 1024 * 1024
     }
 }

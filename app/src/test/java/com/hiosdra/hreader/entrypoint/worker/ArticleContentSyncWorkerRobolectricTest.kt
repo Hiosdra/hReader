@@ -77,8 +77,6 @@ class ArticleContentSyncWorkerRobolectricTest {
             contentStore.imageBatches.single()
         )
         assertEquals(1, contentStore.missingContentCalls)
-        assertEquals(0, contentStore.missingFullPreparationCalls)
-        assertEquals(false, contentStore.lastDownloadAllImages)
     }
 
     @Test
@@ -98,41 +96,17 @@ class ArticleContentSyncWorkerRobolectricTest {
     }
 
     @Test
-    fun `full offline preparation downloads every image and uses full-preparation query`() = runBlocking {
-        val target = target(
-            enclosures = listOf(
-                Enclosure("https://example.com/one.jpg", "image/jpeg"),
-                Enclosure("https://example.com/two.png", "image/png")
-            )
-        )
-        val contentStore = ArticleContentStoreFake(
-            missingFullPreparation = listOf(target.id to target.url)
-        )
-        val repository = ArticleContentMaintenanceStore(listOf(target))
+    fun `images are left to the next stage of an offline preparation`() = runBlocking {
+        val scheduler = mockk<SyncRequester>(relaxed = true)
 
-        val result = createWorker(
-            repository = repository,
-            contentStore = contentStore,
-            inputData = Data.Builder()
-                .putBoolean(KEY_DOWNLOAD_ALL_IMAGES, true)
-                .build()
+        createWorker(
+            repository = ArticleContentMaintenanceStore(emptyList()),
+            contentStore = ArticleContentStoreFake(),
+            syncScheduler = scheduler,
+            inputData = Data.Builder().putBoolean(KEY_IMAGES_FOLLOW, true).build()
         ).doWork()
 
-        assertTrue(result is Success)
-        assertEquals(
-            listOf(
-                listOf(
-                    target.id to listOf(
-                        "https://example.com/one.jpg",
-                        "https://example.com/two.png"
-                    )
-                )
-            ),
-            contentStore.imageBatches
-        )
-        assertEquals(0, contentStore.missingContentCalls)
-        assertEquals(1, contentStore.missingFullPreparationCalls)
-        assertEquals(true, contentStore.lastDownloadAllImages)
+        verify(exactly = 1) { scheduler.enqueueAfterDownload(downloadImages = false) }
     }
 
     @Test
@@ -185,7 +159,7 @@ class ArticleContentSyncWorkerRobolectricTest {
             inputData = Data.Builder().putBoolean(KEY_DRAIN_REMAINING, true).build()
         )
         assertTrue(unfinished.doWork() is Retry)
-        verify(exactly = 0) { scheduler.enqueueAfterDownload() }
+        verify(exactly = 0) { scheduler.enqueueAfterDownload(any()) }
 
         val finished = createWorker(
             repository = ArticleContentMaintenanceStore(emptyList()),
@@ -360,14 +334,11 @@ private class ArticleContentMaintenanceStore(
 
 private class ArticleContentStoreFake(
     private val missingContent: List<Pair<Long, String>> = emptyList(),
-    private val missingFullPreparation: List<Pair<Long, String>> = emptyList(),
     private val prefetchFailure: Throwable? = null
 ) : ArticleContentStore {
     var missingContentCalls = 0
-    var missingFullPreparationCalls = 0
     var prefetchCalls = 0
     var imageDownloadCalls = 0
-    var lastDownloadAllImages: Boolean? = null
     var lastSyncMode: SyncMode? = null
     var prefetchedEntries: List<Pair<Long, String>> = emptyList()
     val imageBatches = mutableListOf<List<Pair<Long, List<String>>>>()
@@ -380,23 +351,14 @@ private class ArticleContentStoreFake(
         return missingContent
     }
 
-    override suspend fun entriesMissingFullOfflinePreparation(
-        entries: List<Pair<Long, String>>
-    ): List<Pair<Long, String>> {
-        missingFullPreparationCalls += 1
-        return missingFullPreparation
-    }
-
     override suspend fun prefetchArticleContent(
         entries: List<Pair<Long, String>>,
         limit: Int?,
-        downloadAllImages: Boolean,
         syncMode: SyncMode,
         onProgress: (done: Int, total: Int) -> Unit
     ) {
         prefetchCalls += 1
         prefetchedEntries = entries
-        lastDownloadAllImages = downloadAllImages
         lastSyncMode = syncMode
         prefetchFailure?.let { throw it }
         onProgress(entries.size, entries.size)

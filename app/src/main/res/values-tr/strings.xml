@@ -469,6 +469,12 @@
     <string name="offline_progress_count"> %2$d içinde %1$d</string>
     <string name="offline_syncing_articles">Makaleler senkronize ediliyor…</string>
     <string name="offline_downloading_content">Makale içeriği indiriliyor%1$s…</string>
+    <string name="notification_images_text">Makale görselleri indiriliyor</string>
+    <string name="offline_downloading_images">Makale görselleri indiriliyor%1$s…</string>
+    <string name="offline_images_wifi_only">Metindeki görseller yalnızca Wi-Fi ile</string>
+    <string name="offline_images_wifi_only_description">Metin indirildikten sonra arka planda yapılan eşitleme için geçerlidir. “Çevrimdışı okuma için indir”, eşitleme için izin verilen tüm bağlantıları kullanır.</string>
+    <string name="offline_images_unavailable">Kullanılamayan görseller: %1$d</string>
+    <string name="offline_image_limit_reached">Görsel depolama sınırı doldu. Daha yeni okunmamış makalelerin görselleri önceliklidir.</string>
     <string name="offline_saving_pages">Özgün sayfalar kaydediliyor%1$s…</string>
     <string name="offline_downloading_full_pages">Tam sayfalar indiriliyor…</string>
     <string name="offline_downloading">Çevrimdışı okuma için indiriliyor…</string>

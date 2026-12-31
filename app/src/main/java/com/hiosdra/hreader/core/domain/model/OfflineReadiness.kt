@@ -14,7 +14,8 @@ data class OfflineReadiness(
     val storedFullContentCount: Int = storedContentCount,
     val expectedImageCount: Int = 0,
     val storedExpectedImageCount: Int = 0,
-    val storedFullPageCount: Int = 0
+    val storedFullPageCount: Int = 0,
+    val unavailableImageCount: Int = 0
 ) {
     val missingContentCount: Int
         get() = (offlineTargetCount - storedContentCount).coerceAtLeast(0)

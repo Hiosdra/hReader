@@ -72,6 +72,13 @@ internal class SyncPreferencesStore(
         storage.set(SyncPreferenceKeys.imageDownloadEnabled, enabled)
     }
 
+    override fun getImagesOnUnmeteredOnly(): Boolean =
+        storage.value(SyncPreferenceKeys.imagesOnUnmeteredOnly, true)
+
+    override fun setImagesOnUnmeteredOnly(enabled: Boolean) {
+        storage.set(SyncPreferenceKeys.imagesOnUnmeteredOnly, enabled)
+    }
+
     override fun getImageCacheBudgetMegabytes(): Int =
         storage.value(SyncPreferenceKeys.imageCacheBudgetMegabytes, DEFAULT_IMAGE_CACHE_BUDGET_MB)
             .coerceAtLeast(0)

@@ -35,12 +35,12 @@ internal class ArticleImageMaintenance(
         if (storedBytes <= budgetBytes) return
 
         while (storedBytes > budgetBytes) {
-            val images = index.getImagesOldestFirst(DELETE_CHUNK)
+            val images = index.getLeastNeededImages(DELETE_CHUNK)
             if (images.isEmpty()) break
             for (image in images) {
                 if (storedBytes <= budgetBytes) break
                 File(image.localFilePath).delete()
-                index.delete(image)
+                index.deleteByIds(listOf(image.id))
                 storedBytes -= image.fileSize ?: 0L
             }
         }
@@ -48,6 +48,7 @@ internal class ArticleImageMaintenance(
     }
 
     suspend fun repairFiles() {
+        val settledBefore = System.currentTimeMillis() - RECENT_DOWNLOAD_MILLIS
         val referencedPaths = mutableSetOf<String>()
         var afterId = ""
         while (true) {
@@ -64,7 +65,7 @@ internal class ArticleImageMaintenance(
         withContext(Dispatchers.IO) {
             files.files().forEach { file ->
                 val path = runCatching { file.canonicalPath }.getOrNull() ?: return@forEach
-                if (file.isFile && !path.endsWith(".tmp") && path !in referencedPaths) {
+                if (file.isFile && file.lastModified() < settledBefore && path !in referencedPaths) {
                     file.delete()
                 }
             }
@@ -73,6 +74,7 @@ internal class ArticleImageMaintenance(
 
     private companion object {
         const val DELETE_CHUNK = 500
+        const val RECENT_DOWNLOAD_MILLIS = 60L * 60 * 1000
         const val BYTES_PER_MEGABYTE = 1024L * 1024
         const val TAG = "ArticleImageMaintenance"
     }

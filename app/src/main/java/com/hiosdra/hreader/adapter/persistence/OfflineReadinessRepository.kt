@@ -40,9 +40,16 @@ class OfflineReadinessRepository(
         articleImageDao.observeImageCount(),
         articleImageDao.observeImageBytes(),
         articleImageDao.observeOfflineExpectedImageCount(),
-        articleImageDao.observeOfflineStoredExpectedImageCount()
-    ) { imageCount, imageBytes, expectedImageCount, storedExpectedImageCount ->
-        ImageReadiness(imageCount, imageBytes, expectedImageCount, storedExpectedImageCount)
+        articleImageDao.observeOfflineStoredExpectedImageCount(),
+        articleImageDao.observeOfflineUnavailableImageCount()
+    ) { imageCount, imageBytes, expectedImageCount, storedExpectedImageCount, unavailableImageCount ->
+        ImageReadiness(
+            imageCount,
+            imageBytes,
+            expectedImageCount,
+            storedExpectedImageCount,
+            unavailableImageCount
+        )
     }
 
     override fun observe(): Flow<OfflineReadiness> = combine(
@@ -63,6 +70,7 @@ class OfflineReadinessRepository(
             storedFullContentCount = content.fullContentCount,
             expectedImageCount = images.expectedImageCount,
             storedExpectedImageCount = images.storedExpectedImageCount,
+            unavailableImageCount = images.unavailableImageCount,
             storedFullPageCount = storedFullPageCount,
             lastSyncAt = lastSync.takeIf { it > 0 }?.let(Instant::ofEpochMilli)
         )
@@ -84,6 +92,7 @@ class OfflineReadinessRepository(
         val imageCount: Int,
         val imageBytes: Long,
         val expectedImageCount: Int,
-        val storedExpectedImageCount: Int
+        val storedExpectedImageCount: Int,
+        val unavailableImageCount: Int
     )
 }

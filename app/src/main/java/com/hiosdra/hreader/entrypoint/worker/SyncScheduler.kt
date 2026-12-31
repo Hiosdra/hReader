@@ -57,6 +57,7 @@ private const val MAINTENANCE_WORK = "SyncMaintenance"
 private const val CURATION_WORK = "FeedCuration"
 private const val AI_PRELOAD_WORK = "AiPreload"
 private const val STORY_GROUPING_WORK = "StoryGrouping"
+private const val ARTICLE_IMAGE_WORK = "ArticleImages"
 private const val FEED_ICON_WORK = "FeedIcons"
 private const val READ_STATUS_WORK = "ReadStatusUpload"
 private const val FEED_ICON_DELAY_SECONDS = 20L
@@ -66,6 +67,7 @@ private const val OFFLINE_PREPARATION_TAG = "OfflinePreparation"
 private const val FULL_OFFLINE_PREPARATION_TAG = "FullOfflinePreparation"
 private const val OFFLINE_SYNC_STAGE_TAG = "OfflineSyncStage"
 private const val OFFLINE_CONTENT_STAGE_TAG = "OfflineContentStage"
+private const val OFFLINE_IMAGES_STAGE_TAG = "OfflineImagesStage"
 private const val OFFLINE_PAGES_STAGE_TAG = "OfflinePagesStage"
 
 private const val BACKOFF_DELAY_SECONDS = 30L
@@ -73,7 +75,8 @@ private const val CHAINED_SYNC_THROTTLE_MILLIS = 2 * 60 * 1000L
 
 internal const val KEY_FORCE_FULL_SYNC = "force_full_sync"
 internal const val KEY_ENQUEUE_PREFETCH = "enqueue_prefetch"
-internal const val KEY_DOWNLOAD_ALL_IMAGES = "download_all_images"
+internal const val KEY_IMAGES_FOLLOW = "images_follow"
+internal const val KEY_RETRY_UNAVAILABLE_IMAGES = "retry_unavailable_images"
 internal const val KEY_IGNORE_QUIET_HOURS = "ignore_quiet_hours"
 internal const val KEY_DRAIN_REMAINING = "drain_remaining"
 internal const val KEY_PROGRESS_DONE = "progress_done"
@@ -87,6 +90,7 @@ internal const val KEY_SYNC_RUN_ID = "sync_run_id"
 internal fun offlinePreparationStage(tags: Set<String>): OfflinePreparationStage = when {
     OFFLINE_SYNC_STAGE_TAG in tags -> OfflinePreparationStage.SYNCING
     OFFLINE_CONTENT_STAGE_TAG in tags -> OfflinePreparationStage.DOWNLOADING_CONTENT
+    OFFLINE_IMAGES_STAGE_TAG in tags -> OfflinePreparationStage.DOWNLOADING_IMAGES
     OFFLINE_PAGES_STAGE_TAG in tags -> OfflinePreparationStage.ARCHIVING_PAGES
     else -> OfflinePreparationStage.IDLE
 }
@@ -125,9 +129,9 @@ class SyncScheduler(
 
     private fun networkConstraints(
         avoidLowStorage: Boolean = false,
-        avoidLowBattery: Boolean = false
+        avoidLowBattery: Boolean = false,
+        unmeteredOnly: Boolean = syncPreferences.getSyncOnUnmeteredOnly()
     ): Constraints {
-        val unmeteredOnly = syncPreferences.getSyncOnUnmeteredOnly()
         val networkType = if (unmeteredOnly) NetworkType.UNMETERED else NetworkType.CONNECTED
         val builder = Constraints.Builder()
 
@@ -235,11 +239,31 @@ class SyncScheduler(
         enqueueFeedIcons()
     }
 
-    override fun enqueueAfterDownload() {
+    override fun enqueueAfterDownload(downloadImages: Boolean) {
+        if (downloadImages) enqueueImages(ExistingWorkPolicy.KEEP)
         if (smartFeatures.areSmartFeaturesEnabled()) {
             workManager.enqueueUniqueWork(AI_PRELOAD_WORK, ExistingWorkPolicy.KEEP, aiOverviewPreloadRequest())
         }
         enqueueMaintenance()
+    }
+
+    override fun rescheduleImageDownload() = enqueueImages(ExistingWorkPolicy.REPLACE)
+
+    private fun enqueueImages(policy: ExistingWorkPolicy) {
+        if (!backendPreferences.hasBackendCredentials() || !syncPreferences.getImageDownloadEnabled()) {
+            workManager.cancelUniqueWork(ARTICLE_IMAGE_WORK)
+            return
+        }
+        val unmeteredOnly = syncPreferences.getSyncOnUnmeteredOnly() ||
+            syncPreferences.getImagesOnUnmeteredOnly()
+        val request = oneTimeRequest<ArticleImageWorker>(
+            constraints = networkConstraints(
+                avoidLowStorage = true,
+                avoidLowBattery = true,
+                unmeteredOnly = unmeteredOnly
+            )
+        )
+        workManager.enqueueUniqueWork(ARTICLE_IMAGE_WORK, policy, request)
     }
 
     override fun request(intent: SyncIntent): SyncOperationId? {
@@ -276,6 +300,10 @@ class SyncScheduler(
         var continuation = workManager
             .beginUniqueWork(SYNC_PIPELINE_WORK, policy, syncWork)
             .then(prefetchRequest(plan, operationTitle, syncRunId))
+        if (plan.offlinePreparation) {
+            workManager.cancelUniqueWork(ARTICLE_IMAGE_WORK)
+            continuation = continuation.then(imageRequest(plan, operationTitle, syncRunId))
+        }
         if (plan.includeFullPages) {
             continuation = continuation.then(fullPageRequest(plan, operationTitle, syncRunId))
         }
@@ -330,6 +358,7 @@ class SyncScheduler(
     override suspend fun cancelAllSync() = cancelAndAwait(
         CONTENT_SYNC_WORK,
         SYNC_PIPELINE_WORK,
+        ARTICLE_IMAGE_WORK,
         READ_STATUS_WORK,
         AI_PRELOAD_WORK,
         MAINTENANCE_WORK
@@ -444,10 +473,27 @@ class SyncScheduler(
         inputData = Data.Builder()
             .putOperationData(plan, operationTitle, runId)
             .putBoolean(KEY_DRAIN_REMAINING, plan.drainRemaining)
-            .putBoolean(KEY_DOWNLOAD_ALL_IMAGES, plan.fullOfflinePreparation)
+            .putBoolean(KEY_IMAGES_FOLLOW, plan.offlinePreparation)
             .build(),
         expedited = plan.expedited,
         tags = planTags(plan, OFFLINE_CONTENT_STAGE_TAG)
+    )
+
+    private fun imageRequest(
+        plan: SyncPlan,
+        operationTitle: String,
+        runId: String
+    ) = oneTimeRequest<ArticleImageWorker>(
+        constraints = networkConstraints(
+            avoidLowStorage = true,
+            avoidLowBattery = !plan.expedited
+        ),
+        inputData = Data.Builder()
+            .putOperationData(plan, operationTitle, runId)
+            .putBoolean(KEY_RETRY_UNAVAILABLE_IMAGES, true)
+            .build(),
+        expedited = plan.expedited,
+        tags = planTags(plan, OFFLINE_IMAGES_STAGE_TAG)
     )
 
     private fun aiOverviewPreloadRequest(): OneTimeWorkRequest {

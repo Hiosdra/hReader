@@ -22,7 +22,6 @@ internal class ArticleContentPrefetchService(
     suspend fun prefetchArticleContent(
         entries: List<Pair<Long, String>>,
         limit: Int?,
-        downloadAllImages: Boolean,
         syncMode: SyncMode,
         onProgress: (done: Int, total: Int) -> Unit
     ) = coroutineScope {
@@ -37,18 +36,14 @@ internal class ArticleContentPrefetchService(
                     prefetchLimiter.withPermit {
                         try {
                             val stored = articleContentDao.getArticleContent(entryId)
-                            if (downloadAllImages || stored == null || stored.source != ArticleContentSource.FULL) {
+                            if (stored == null || stored.source != ArticleContentSource.FULL) {
                                 contentService.getArticleContent(
                                     entryId = entryId,
                                     url = url,
                                     allowNetwork = true,
-                                    downloadAllImages = downloadAllImages,
                                     imageLimiter = imageLimiter
                                 )
                                 imageDownloads.await(entryId)
-                                if (downloadAllImages) {
-                                    contentService.markAllImagesPreparedIfComplete(entryId)
-                                }
                             }
                         } catch (e: CancellationException) {
                             throw e

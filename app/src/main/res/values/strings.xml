@@ -570,6 +570,12 @@
     <string name="offline_progress_count"> %1$d of %2$d</string>
     <string name="offline_syncing_articles">Syncing articles…</string>
     <string name="offline_downloading_content">Downloading article content%1$s…</string>
+    <string name="notification_images_text">Downloading article images</string>
+    <string name="offline_downloading_images">Downloading article images%1$s…</string>
+    <string name="offline_images_wifi_only">Pictures inside articles on Wi-Fi only</string>
+    <string name="offline_images_wifi_only_description">Applies to background syncing, after the text is downloaded. “Download for offline reading” uses any connection allowed for syncing.</string>
+    <string name="offline_images_unavailable">Unavailable images: %1$d</string>
+    <string name="offline_image_limit_reached">The image storage limit is full. Newer unread articles keep their images first.</string>
     <string name="offline_saving_pages">Saving original pages%1$s…</string>
     <string name="offline_downloading_full_pages">Downloading full pages…</string>
     <string name="offline_downloading">Downloading for offline reading…</string>

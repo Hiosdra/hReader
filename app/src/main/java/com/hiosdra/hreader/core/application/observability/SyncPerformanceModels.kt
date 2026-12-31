@@ -7,6 +7,7 @@ enum class SyncPerformanceOperation(val key: String) {
     ARTICLE_REFRESH("article_refresh"),
     ORPHANED_CONTENT_CLEANUP("orphaned_content_cleanup"),
     ARTICLE_CONTENT_PREFETCH("article_content_prefetch"),
+    ARTICLE_IMAGES_DOWNLOAD("article_images_download"),
     ENCLOSURE_IMAGES_DOWNLOAD("enclosure_images_download"),
     BATCH_PROCESSING("batch_processing"),
     ARTICLE_RECONCILIATION("article_reconciliation"),
