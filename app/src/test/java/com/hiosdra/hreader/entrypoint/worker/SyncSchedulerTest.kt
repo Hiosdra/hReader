@@ -106,7 +106,7 @@ class SyncSchedulerTest {
                 any<OneTimeWorkRequest>()
             )
         }
-        verify(exactly = 1) { workContinuation.then(any<OneTimeWorkRequest>()) }
+        verify(exactly = 2) { workContinuation.then(any<OneTimeWorkRequest>()) }
         assertTrue(request.captured.tags.none { it == "FullOfflinePreparation" })
     }
 
@@ -129,7 +129,8 @@ class SyncSchedulerTest {
         verify { workManager.cancelUniqueWork("SyncMaintenance") }
         verify { workManager.cancelUniqueWork("AiPreload") }
         verify { workManager.cancelUniqueWork("ReadStatusUpload") }
-        verify(exactly = 5) { workManager.cancelUniqueWork(any()) }
+        verify { workManager.cancelUniqueWork("ArticleImages") }
+        verify(exactly = 6) { workManager.cancelUniqueWork(any()) }
     }
 
     @Test
@@ -382,7 +383,7 @@ class SyncSchedulerTest {
         assertNotNull(scheduler.prepareFullOffline())
 
         assertTrue(request.captured.tags.contains("FullOfflinePreparation"))
-        verify(exactly = 2) { workContinuation.then(any<OneTimeWorkRequest>()) }
+        verify(exactly = 3) { workContinuation.then(any<OneTimeWorkRequest>()) }
     }
 
     @Test
@@ -407,7 +408,9 @@ class SyncSchedulerTest {
         assertTrue(stageRequests[0].workSpec.constraints.requiresBatteryNotLow())
         assertTrue(stageRequests[1].workSpec.constraints.requiresStorageNotLow())
         assertTrue(stageRequests[1].workSpec.constraints.requiresBatteryNotLow())
-        assertEquals(2, stageRequests.size)
+        assertTrue(stageRequests[2].workSpec.constraints.requiresStorageNotLow())
+        assertTrue(stageRequests[2].workSpec.constraints.requiresBatteryNotLow())
+        assertEquals(3, stageRequests.size)
     }
 
     @Test
@@ -419,6 +422,10 @@ class SyncSchedulerTest {
         assertEquals(
             OfflinePreparationStage.DOWNLOADING_CONTENT,
             offlinePreparationStage(setOf("OfflineContentStage"))
+        )
+        assertEquals(
+            OfflinePreparationStage.DOWNLOADING_IMAGES,
+            offlinePreparationStage(setOf("OfflineImagesStage"))
         )
         assertEquals(
             OfflinePreparationStage.ARCHIVING_PAGES,
@@ -496,7 +503,11 @@ class SyncSchedulerTest {
         scheduler.enqueueBackgroundSyncChain()
 
         assertEquals(
-            setOf(ArticleContentSyncWorker::class.java.name, FullPageSyncWorker::class.java.name),
+            setOf(
+                ArticleContentSyncWorker::class.java.name,
+                ArticleImageWorker::class.java.name,
+                FullPageSyncWorker::class.java.name
+            ),
             stageRequests.map { it.workSpec.workerClassName }.toSet()
         )
     }
@@ -509,6 +520,46 @@ class SyncSchedulerTest {
             workManager.enqueueUniqueWork("AiPreload", ExistingWorkPolicy.KEEP, any<OneTimeWorkRequest>())
             workManager.enqueueUniqueWork("SyncMaintenance", ExistingWorkPolicy.KEEP, any<OneTimeWorkRequest>())
         }
+    }
+
+    @Test
+    fun articleImages_followTheirOwnNetworkSettingAndTheSyncOne() {
+        val requests = mutableListOf<OneTimeWorkRequest>()
+        every { syncPreferences.getImageDownloadEnabled() } returns true
+        every {
+            workManager.enqueueUniqueWork("ArticleImages", any<ExistingWorkPolicy>(), capture(requests))
+        } returns cancelOperation
+
+        for ((syncOnWifi, imagesOnWifi) in listOf(false to true, false to false, true to false)) {
+            every { syncPreferences.getSyncOnUnmeteredOnly() } returns syncOnWifi
+            every { syncPreferences.getImagesOnUnmeteredOnly() } returns imagesOnWifi
+            scheduler.rescheduleImageDownload()
+        }
+
+        assertEquals(
+            listOf(NetworkType.UNMETERED, NetworkType.CONNECTED, NetworkType.UNMETERED),
+            requests.map { it.workSpec.constraints.requiredNetworkType }
+        )
+        verify(exactly = 3) {
+            workManager.enqueueUniqueWork("ArticleImages", ExistingWorkPolicy.REPLACE, any<OneTimeWorkRequest>())
+        }
+    }
+
+    @Test
+    fun articleImages_continueAfterTheTextAndStopWhenTurnedOff() {
+        every { syncPreferences.getImageDownloadEnabled() } returns true
+        scheduler.enqueueAfterDownload(downloadImages = false)
+        verify(exactly = 0) {
+            workManager.enqueueUniqueWork("ArticleImages", any<ExistingWorkPolicy>(), any<OneTimeWorkRequest>())
+        }
+        scheduler.enqueueAfterDownload()
+        verify(exactly = 1) {
+            workManager.enqueueUniqueWork("ArticleImages", ExistingWorkPolicy.KEEP, any<OneTimeWorkRequest>())
+        }
+
+        every { syncPreferences.getImageDownloadEnabled() } returns false
+        scheduler.rescheduleImageDownload()
+        verify(exactly = 1) { workManager.cancelUniqueWork("ArticleImages") }
     }
 
     private fun capturePreload() = slot<OneTimeWorkRequest>().also { request ->

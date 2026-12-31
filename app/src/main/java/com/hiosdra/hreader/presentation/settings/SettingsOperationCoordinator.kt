@@ -273,11 +273,19 @@ internal class SettingsOperationCoordinator(
 
     fun onImageDownloadEnabledChange(enabled: Boolean) {
         settings.setImageDownloadEnabled(enabled)
+        settings.rescheduleImageDownload()
         _offline.update { it.copy(imageDownloadEnabled = enabled) }
+    }
+
+    fun onImagesUnmeteredOnlyChange(enabled: Boolean) {
+        settings.setImagesOnUnmeteredOnly(enabled)
+        settings.rescheduleImageDownload()
+        _offline.update { it.copy(imagesUnmeteredOnly = enabled) }
     }
 
     fun onImageCacheBudgetChange(megabytes: Int) {
         settings.setImageCacheBudgetMegabytes(megabytes)
+        settings.rescheduleImageDownload()
         _offline.update { it.copy(imageCacheBudgetMegabytes = megabytes) }
     }
 
@@ -335,6 +343,7 @@ internal class SettingsOperationCoordinator(
     private fun currentOfflineSettings() = OfflineUiState(
         backlogTarget = settings.getOfflineBacklogTarget(),
         imageDownloadEnabled = settings.getImageDownloadEnabled(),
+        imagesUnmeteredOnly = settings.getImagesOnUnmeteredOnly(),
         imageCacheBudgetMegabytes = settings.getImageCacheBudgetMegabytes()
     )
 

@@ -34,13 +34,12 @@ interface ArticleMaintenanceDao {
         "SELECT a.id, a.url, a.enclosures FROM articles a " +
             "LEFT JOIN article_contents c ON c.entryId = CAST(a.id AS INTEGER) " +
             "WHERE ((a.status IS NULL OR a.status != :readStatus) OR a.backlogFetchedAt IS NOT NULL) " +
-            "AND (c.entryId IS NULL OR c.source != 'FULL' OR (:downloadAllImages = 1 AND c.allImagesPrepared = 0)) " +
+            "AND (c.entryId IS NULL OR c.source != 'FULL') " +
             "ORDER BY CASE WHEN (a.status IS NULL OR a.status != :readStatus) THEN 0 ELSE 1 END, " +
             "a.publishedAt DESC, a.id DESC LIMIT :limit"
     )
     suspend fun getPrefetchTargetsMissingContent(
         limit: Int,
-        downloadAllImages: Boolean,
         readStatus: ArticleStatus = ArticleStatus.READ
     ): List<PrefetchTarget>
 

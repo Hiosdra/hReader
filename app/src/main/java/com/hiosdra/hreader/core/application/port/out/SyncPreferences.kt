@@ -21,6 +21,8 @@ interface SyncPreferences {
     fun setOfflineBacklogTarget(target: Int)
     fun getImageDownloadEnabled(): Boolean
     fun setImageDownloadEnabled(enabled: Boolean)
+    fun getImagesOnUnmeteredOnly(): Boolean
+    fun setImagesOnUnmeteredOnly(enabled: Boolean)
     fun getImageCacheBudgetMegabytes(): Int
     fun setImageCacheBudgetMegabytes(megabytes: Int)
     fun getSyncIntervalMinutes(): Int

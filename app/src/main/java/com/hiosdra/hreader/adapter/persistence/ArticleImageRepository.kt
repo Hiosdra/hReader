@@ -6,6 +6,7 @@ import com.hiosdra.hreader.BuildConfig
 import com.hiosdra.hreader.adapter.persistence.room.dao.ArticleImageDao
 import com.hiosdra.hreader.adapter.persistence.room.entity.ArticleImage
 import com.hiosdra.hreader.core.application.port.out.ArticleImageStore
+import com.hiosdra.hreader.core.application.port.out.ImageDownloadOutcome
 import com.hiosdra.hreader.core.application.port.out.PLATED_IMAGE_SUFFIX
 import com.hiosdra.hreader.core.application.port.out.SyncPreferences
 import kotlinx.coroutines.CancellationException
@@ -44,13 +45,13 @@ internal class ArticleImageRepository(
 
     private val storageMutex = Mutex()
 
-    override suspend fun downloadAndStoreImage(entryId: Long, imageUrl: String): Unit =
+    override suspend fun downloadAndStoreImage(entryId: Long, imageUrl: String): ImageDownloadOutcome =
         withContext(Dispatchers.IO) {
-            if (!preferences.getImageDownloadEnabled()) return@withContext
+            if (!preferences.getImageDownloadEnabled()) return@withContext ImageDownloadOutcome.SKIPPED
 
             val existingImage = index.getImageForArticleByUrl(entryId, imageUrl)
             if (existingImage != null && files.exists(existingImage.localFilePath)) {
-                return@withContext
+                return@withContext ImageDownloadOutcome.STORED
             }
 
             val imageId = ArticleImageFileStore.imageId(entryId, imageUrl)
@@ -58,7 +59,11 @@ internal class ArticleImageRepository(
             var stored = false
             var target: File? = null
             try {
-                val downloaded = downloader.download(imageUrl, staging) ?: return@withContext
+                val downloaded = when (val result = downloader.download(imageUrl, staging)) {
+                    is ArticleImageDownload.Downloaded -> result
+                    ArticleImageDownload.Unavailable -> return@withContext ImageDownloadOutcome.UNAVAILABLE
+                    ArticleImageDownload.Failed -> return@withContext ImageDownloadOutcome.FAILED
+                }
                 val plated = plateDarkTransparentImage(staging, downloaded.contentType)
                 val extension = if (plated) PLATED_IMAGE_SUFFIX else getFileExtension(downloaded.contentType, imageUrl)
                 val targetFile = files.target(imageId, extension)
@@ -78,12 +83,14 @@ internal class ArticleImageRepository(
                     )
                     stored = true
                 }
+                ImageDownloadOutcome.STORED
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
                 if (BuildConfig.DEBUG) {
                     Log.e(TAG, "Failed to index image $imageUrl for entry $entryId", e)
                 }
+                ImageDownloadOutcome.FAILED
             } finally {
                 if (!stored) {
                     files.delete(staging)
@@ -146,7 +153,7 @@ internal class ArticleImageRepository(
 
     override suspend fun clearAll(): Unit = storageMutex.withLock {
         withContext(Dispatchers.IO) {
-            index.clearAll()
+            index.clearStoredImages()
             files.clearAll()
         }
     }

@@ -29,28 +29,14 @@ internal class ArticleContentRepository(
         return entries.filterNot { (entryId, _) -> entryId in full }
     }
 
-    override suspend fun entriesMissingFullOfflinePreparation(
-        entries: List<Pair<Long, String>>
-    ): List<Pair<Long, String>> {
-        val prepared = entries
-            .chunked(DELETE_CHUNK)
-            .flatMap { chunk ->
-                articleContentDao.getFullyImagePreparedEntryIds(chunk.map { it.first })
-            }
-            .toHashSet()
-        return entries.filterNot { (entryId, _) -> entryId in prepared }
-    }
-
     override suspend fun prefetchArticleContent(
         entries: List<Pair<Long, String>>,
         limit: Int?,
-        downloadAllImages: Boolean,
         syncMode: SyncMode,
         onProgress: (done: Int, total: Int) -> Unit
     ) = prefetchService.prefetchArticleContent(
         entries = entries,
         limit = limit,
-        downloadAllImages = downloadAllImages,
         syncMode = syncMode,
         onProgress = onProgress
     )
@@ -59,8 +45,4 @@ internal class ArticleContentRepository(
         entries: List<Pair<Long, List<String>>>,
         syncMode: SyncMode
     ) = prefetchService.downloadEnclosureImages(entries, syncMode)
-
-    private companion object {
-        const val DELETE_CHUNK = 500
-    }
 }

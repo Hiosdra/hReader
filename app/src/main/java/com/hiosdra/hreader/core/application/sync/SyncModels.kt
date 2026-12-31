@@ -116,6 +116,7 @@ enum class OfflinePreparationStage {
     IDLE,
     SYNCING,
     DOWNLOADING_CONTENT,
+    DOWNLOADING_IMAGES,
     ARCHIVING_PAGES
 }
 

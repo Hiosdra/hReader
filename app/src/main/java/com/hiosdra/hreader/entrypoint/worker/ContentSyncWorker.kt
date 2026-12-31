@@ -17,10 +17,8 @@ import com.hiosdra.hreader.core.application.port.out.SyncPreferences
 import com.hiosdra.hreader.core.application.port.out.SyncHealthStore
 import com.hiosdra.hreader.core.application.sync.ArticleSyncResult
 import com.hiosdra.hreader.core.application.sync.SyncFailureStage
-import com.hiosdra.hreader.core.domain.service.isWithinQuietHours
 import kotlinx.coroutines.CancellationException
 import java.time.Clock
-import java.time.LocalTime
 import java.util.UUID
 
 private const val MAX_RUN_ATTEMPTS = 5
@@ -54,7 +52,7 @@ class ContentSyncWorker(
         )
 
     override suspend fun doWork(): Result {
-        if (isSilenced()) {
+        if (isSilencedByQuietHours(preferencesManager, clock)) {
             Log.i(TAG, "Inside quiet hours; skipping this run")
             return Result.success()
         }
@@ -140,15 +138,5 @@ class ContentSyncWorker(
             foregroundUnavailable = true
             Log.w(TAG, "Foreground notification unavailable; continuing without it")
         }
-    }
-
-    private fun isSilenced(): Boolean {
-        if (inputData.getBoolean(KEY_IGNORE_QUIET_HOURS, false)) return false
-        if (!preferencesManager.getQuietHoursEnabled()) return false
-        return isWithinQuietHours(
-            hour = LocalTime.now(clock).hour,
-            startHour = preferencesManager.getQuietHoursStartHour(),
-            endHour = preferencesManager.getQuietHoursEndHour()
-        )
     }
 }

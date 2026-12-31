@@ -17,14 +17,12 @@ import com.hiosdra.hreader.core.application.port.out.SyncHealthStore
 import com.hiosdra.hreader.core.application.sync.SyncFailure
 import com.hiosdra.hreader.core.application.sync.SyncFailureReason
 import com.hiosdra.hreader.core.application.sync.SyncFailureStage
-import com.hiosdra.hreader.core.domain.service.isWithinQuietHours
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import java.time.Clock
-import java.time.LocalTime
 import java.util.concurrent.atomic.AtomicInteger
 
 private const val MAX_RUN_ATTEMPTS = 5
@@ -65,7 +63,7 @@ class FullPageSyncWorker(
         )
 
     override suspend fun doWork(): Result {
-        if (isSilenced()) return Result.success()
+        if (isSilencedByQuietHours(preferencesManager, clock)) return Result.success()
 
         return try {
             if (inputData.getBoolean(KEY_USER_VISIBLE, false)) updateForeground()
@@ -166,15 +164,5 @@ class FullPageSyncWorker(
             foregroundUnavailable = true
             Log.w(TAG, "Foreground notification unavailable; continuing without it")
         }
-    }
-
-    private fun isSilenced(): Boolean {
-        if (inputData.getBoolean(KEY_IGNORE_QUIET_HOURS, false)) return false
-        if (!preferencesManager.getQuietHoursEnabled()) return false
-        return isWithinQuietHours(
-            hour = LocalTime.now(clock).hour,
-            startHour = preferencesManager.getQuietHoursStartHour(),
-            endHour = preferencesManager.getQuietHoursEndHour()
-        )
     }
 }

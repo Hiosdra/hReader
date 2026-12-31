@@ -47,6 +47,7 @@ internal fun TravelModeSettingsSection(
                 },
                 onBacklogTargetChange = actions.onBacklogTargetChange,
                 onImageDownloadEnabledChange = actions.onImageDownloadEnabledChange,
+                onImagesUnmeteredOnlyChange = actions.onImagesUnmeteredOnlyChange,
                 onImageCacheBudgetChange = actions.onImageCacheBudgetChange,
                 canPrepare = isOnline,
                 onRetry = if (isOnline) {
@@ -86,6 +87,7 @@ internal fun TravelModeSettingsSection(
                 state = offline,
                 onBacklogTargetChange = actions.onBacklogTargetChange,
                 onImageDownloadEnabledChange = actions.onImageDownloadEnabledChange,
+                onImagesUnmeteredOnlyChange = actions.onImagesUnmeteredOnlyChange,
                 onImageCacheBudgetChange = actions.onImageCacheBudgetChange
             )
         }

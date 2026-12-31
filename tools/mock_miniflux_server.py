@@ -173,6 +173,7 @@ ARTICLE_FIXTURES = [
         "hours_ago": 145,
         "status": "unread",
         "artwork": "garden",
+        "enclosure": False,
         "caption": "Ptaki odpoczywające na zielonym dachu.",
         "preview": "Obserwatorzy z kilku dzielnic przesyłają krótkie notatki o przelotach. Zebrane dane pomagają wskazać miejsca odpoczynku.",
         "paragraphs": [
@@ -263,7 +264,7 @@ def make_state(base_url):
     for fixture in ARTICLE_FIXTURES:
         published_at = now - timedelta(hours=fixture["hours_ago"])
         image_url = (
-            f"{base_url}/assets/{fixture['artwork']}.png"
+            f"{base_url}/assets/{fixture['artwork']}.png?article={fixture['id']}"
             if fixture["artwork"]
             else None
         )
@@ -512,6 +513,7 @@ class MockMinifluxHandler(BaseHTTPRequestHandler):
                         "read": sorted(key for key, entry in self.server.entries.items() if entry["status"] == "read"),
                         "content_fetched": sorted(self.server.content_fetched),
                         "page_fetched": sorted(self.server.page_fetched),
+                        "image_fetched": sorted(self.server.image_fetched),
                     },
                 )
         if request.path == "/mock/reset":
@@ -521,6 +523,7 @@ class MockMinifluxHandler(BaseHTTPRequestHandler):
                 self.server.entries = entries
                 self.server.content_fetched = set()
                 self.server.page_fetched = set()
+                self.server.image_fetched = set()
             return self.send_empty(HTTPStatus.NO_CONTENT)
         if request.path.startswith("/articles/"):
             entry_id = self.entry_id_from_path(request.path, "")
@@ -535,6 +538,8 @@ class MockMinifluxHandler(BaseHTTPRequestHandler):
             name = request.path.removeprefix("/assets/").removesuffix(".png")
             if name not in ARTWORK_PALETTES:
                 return self.send_text(HTTPStatus.NOT_FOUND, "Image not found", "text/plain; charset=utf-8")
+            with STATE_LOCK:
+                self.server.image_fetched.update(map(int, parse_qs(request.query).get("article", [])))
             return self.send_bytes(HTTPStatus.OK, artwork_png(name), "image/png")
         if request.path == "/":
             return self.send_json(HTTPStatus.OK, {"name": "hReader mock Miniflux", "api": "/v1/"})
@@ -660,7 +665,7 @@ class MockMinifluxHandler(BaseHTTPRequestHandler):
         feed = copy.deepcopy(self.server.feeds.get(entry["feed_id"], {}))
         enclosures = (
             [{"url": entry["image_url"], "mime_type": "image/png"}]
-            if entry["image_url"]
+            if entry["image_url"] and entry.get("enclosure", True)
             else []
         )
         return {
@@ -753,6 +758,7 @@ def main():
     server.base_url = base_url
     server.content_fetched = set()
     server.page_fetched = set()
+    server.image_fetched = set()
     server.google_reader = GoogleReaderApi(server, STATE_LOCK, sorted(ARTWORK_PALETTES))
     print(f"Mock Miniflux API: {base_url}/v1/", flush=True)
     print(f"Mock FreshRSS address: {base_url} (user {USERNAME})", flush=True)

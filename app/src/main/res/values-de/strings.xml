@@ -481,6 +481,12 @@ Artikel synchronisieren, um Leistungswerte zu sehen.</string>
     <string name="offline_progress_count"> %1$d von %2$d</string>
     <string name="offline_syncing_articles">Artikel werden synchronisiert…</string>
     <string name="offline_downloading_content">Artikelinhalte werden heruntergeladen%1$s…</string>
+    <string name="notification_images_text">Artikelbilder werden heruntergeladen</string>
+    <string name="offline_downloading_images">Artikelbilder werden heruntergeladen%1$s…</string>
+    <string name="offline_images_wifi_only">Bilder im Artikeltext nur über WLAN</string>
+    <string name="offline_images_wifi_only_description">Gilt für die Synchronisierung im Hintergrund, nachdem der Text geladen ist. „Für Offline-Lesen herunterladen“ nutzt jede für die Synchronisierung erlaubte Verbindung.</string>
+    <string name="offline_images_unavailable">Nicht verfügbare Bilder: %1$d</string>
+    <string name="offline_image_limit_reached">Das Speicherlimit für Bilder ist erreicht. Neuere ungelesene Artikel haben Vorrang.</string>
     <string name="offline_saving_pages">Originalseiten werden gespeichert%1$s…</string>
     <string name="offline_downloading_full_pages">Vollständige Seiten werden heruntergeladen…</string>
     <string name="offline_downloading">Für Offline-Lesen wird heruntergeladen…</string>

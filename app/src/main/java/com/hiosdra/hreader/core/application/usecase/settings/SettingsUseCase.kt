@@ -54,6 +54,9 @@ class SettingsUseCase(
     fun setOfflineBacklogTarget(target: Int) = syncPreferences.setOfflineBacklogTarget(target)
     fun getImageDownloadEnabled() = syncPreferences.getImageDownloadEnabled()
     fun setImageDownloadEnabled(enabled: Boolean) = syncPreferences.setImageDownloadEnabled(enabled)
+    fun getImagesOnUnmeteredOnly() = syncPreferences.getImagesOnUnmeteredOnly()
+    fun setImagesOnUnmeteredOnly(enabled: Boolean) = syncPreferences.setImagesOnUnmeteredOnly(enabled)
+    fun rescheduleImageDownload() = sync.rescheduleImageDownload()
     fun getImageCacheBudgetMegabytes() = syncPreferences.getImageCacheBudgetMegabytes()
     fun setImageCacheBudgetMegabytes(megabytes: Int) = syncPreferences.setImageCacheBudgetMegabytes(megabytes)
 

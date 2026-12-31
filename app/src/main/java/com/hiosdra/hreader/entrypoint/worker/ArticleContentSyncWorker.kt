@@ -19,14 +19,12 @@ import com.hiosdra.hreader.core.application.port.out.SyncHealthStore
 import com.hiosdra.hreader.core.application.sync.PrefetchTarget
 import com.hiosdra.hreader.core.application.sync.SyncMode
 import com.hiosdra.hreader.core.application.sync.SyncFailureStage
-import com.hiosdra.hreader.core.domain.service.isWithinQuietHours
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import java.time.Clock
-import java.time.LocalTime
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicInteger
 
@@ -71,11 +69,15 @@ class ArticleContentSyncWorker(
         )
 
     override suspend fun doWork(): Result = download().also { result ->
-        if (result == Result.success()) syncScheduler.enqueueAfterDownload()
+        if (result == Result.success()) {
+            syncScheduler.enqueueAfterDownload(
+                downloadImages = !inputData.getBoolean(KEY_IMAGES_FOLLOW, false)
+            )
+        }
     }
 
     private suspend fun download(): Result {
-        if (isSilenced()) {
+        if (isSilencedByQuietHours(preferencesManager, clock)) {
             Log.i(TAG, "Inside quiet hours; skipping the prefetch")
             return Result.success()
         }
@@ -83,17 +85,9 @@ class ArticleContentSyncWorker(
         Log.i(TAG, "Starting ArticleContentSyncWorker")
         return try {
             if (inputData.getBoolean(KEY_USER_VISIBLE, false)) updateForeground()
-            val downloadAllImages = inputData.getBoolean(KEY_DOWNLOAD_ALL_IMAGES, false)
             val syncMode = preferencesManager.getSyncMode()
-            val contentTargets = articleRepository.getPrefetchTargets(
-                limit = MAX_ARTICLES_PER_RUN,
-                downloadAllImages = downloadAllImages
-            )
-            val imageTargets = if (downloadAllImages) {
-                emptyList()
-            } else {
-                articleRepository.getPrefetchTargetsWithEnclosures(MAX_ARTICLES_PER_RUN)
-            }
+            val contentTargets = articleRepository.getPrefetchTargets(MAX_ARTICLES_PER_RUN)
+            val imageTargets = articleRepository.getPrefetchTargetsWithEnclosures(MAX_ARTICLES_PER_RUN)
             val targets = (contentTargets + imageTargets).distinctBy { it.id }
             Log.i(TAG, "Found ${targets.size} local articles to prefetch")
 
@@ -102,11 +96,7 @@ class ArticleContentSyncWorker(
                 return Result.success()
             }
 
-            downloadEnclosureImages(
-                targets = targets,
-                downloadAllImages = downloadAllImages,
-                syncMode = syncMode
-            )
+            downloadEnclosureImages(targets, syncMode)
             val remaining = prefetchArticleContent(targets, syncMode)
 
             if (remaining > 0 && shouldDrainRemaining() && runAttemptCount < MAX_RUN_ATTEMPTS) {
@@ -145,27 +135,12 @@ class ArticleContentSyncWorker(
 
     private fun shouldDrainRemaining(): Boolean = inputData.getBoolean(KEY_DRAIN_REMAINING, false)
 
-    private fun isSilenced(): Boolean {
-        if (inputData.getBoolean(KEY_IGNORE_QUIET_HOURS, false)) return false
-        if (!preferencesManager.getQuietHoursEnabled()) return false
-        return isWithinQuietHours(
-            hour = LocalTime.now(clock).hour,
-            startHour = preferencesManager.getQuietHoursStartHour(),
-            endHour = preferencesManager.getQuietHoursEndHour()
-        )
-    }
-
     private suspend fun prefetchArticleContent(
         targets: List<PrefetchTarget>,
         syncMode: SyncMode
     ): Int = coroutineScope {
-        val downloadAllImages = inputData.getBoolean(KEY_DOWNLOAD_ALL_IMAGES, false)
         val targetEntries = targets.map { it.id to it.url }
-        val outstanding = if (downloadAllImages) {
-            articleContentRepository.entriesMissingFullOfflinePreparation(targetEntries)
-        } else {
-            articleContentRepository.entriesMissingContent(targetEntries)
-        }
+        val outstanding = articleContentRepository.entriesMissingContent(targetEntries)
         val batch = outstanding.take(MAX_ARTICLES_PER_RUN)
         if (batch.isEmpty()) return@coroutineScope 0
 
@@ -184,7 +159,6 @@ class ArticleContentSyncWorker(
                 articleContentRepository.prefetchArticleContent(
                     entries = batch,
                     limit = null,
-                    downloadAllImages = downloadAllImages,
                     syncMode = syncMode,
                     onProgress = { completed, _ -> done.set(completed) }
                 )
@@ -216,13 +190,10 @@ class ArticleContentSyncWorker(
 
     private suspend fun downloadEnclosureImages(
         targets: List<PrefetchTarget>,
-        downloadAllImages: Boolean,
         syncMode: SyncMode
     ) {
         val enclosureImageEntries = targets.mapNotNull { target ->
-            target.imageEnclosureUrls(downloadAllImages).takeIf { it.isNotEmpty() }?.let { urls ->
-                target.id to urls
-            }
+            target.enclosures.firstOrNull { it.isImage }?.let { target.id to listOf(it.url) }
         }
         if (enclosureImageEntries.isEmpty()) return
 
@@ -240,9 +211,4 @@ class ArticleContentSyncWorker(
         }
         Log.i(TAG, "Enclosure images downloaded for $handled of ${enclosureImageEntries.size} articles")
     }
-}
-
-private fun PrefetchTarget.imageEnclosureUrls(downloadAllImages: Boolean): List<String> {
-    val imageUrls = enclosures.filter { it.isImage }.map { it.url }
-    return if (downloadAllImages) imageUrls else imageUrls.take(1)
 }

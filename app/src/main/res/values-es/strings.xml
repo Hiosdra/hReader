@@ -477,6 +477,12 @@ Sincroniza artículos para ver las métricas.</string>
     <string name="offline_progress_count"> %1$d de %2$d</string>
     <string name="offline_syncing_articles">Sincronizando artículos…</string>
     <string name="offline_downloading_content">Descargando contenido de artículos%1$s…</string>
+    <string name="notification_images_text">Descargando imágenes de artículos</string>
+    <string name="offline_downloading_images">Descargando imágenes de artículos%1$s…</string>
+    <string name="offline_images_wifi_only">Imágenes del texto solo por Wi‑Fi</string>
+    <string name="offline_images_wifi_only_description">Se aplica a la sincronización en segundo plano, tras descargar el texto. «Descargar para leer sin conexión» usa cualquier red permitida para sincronizar.</string>
+    <string name="offline_images_unavailable">Imágenes no disponibles: %1$d</string>
+    <string name="offline_image_limit_reached">El límite de almacenamiento de imágenes está lleno. Los artículos no leídos más recientes tienen prioridad.</string>
     <string name="offline_saving_pages">Guardando páginas originales%1$s…</string>
     <string name="offline_downloading_full_pages">Descargando páginas completas…</string>
     <string name="offline_downloading">Descargando para leer sin conexión…</string>

@@ -99,6 +99,7 @@ internal object SyncPreferenceKeys {
     const val SYNC_HEALTH = "sync_health"
     const val OFFLINE_BACKLOG_TARGET = "offline_backlog_target"
     const val IMAGE_DOWNLOAD_ENABLED = "image_download_enabled"
+    const val IMAGES_UNMETERED_ONLY = "images_unmetered_only"
     const val IMAGE_CACHE_BUDGET_MB = "image_cache_budget_mb"
     const val LAST_CHAINED_SYNC_TIMESTAMP = "last_chained_sync_timestamp"
     const val SYNC_INTERVAL_MINUTES = "sync_interval_minutes"
@@ -117,6 +118,7 @@ internal object SyncPreferenceKeys {
     val syncHealth = stringPreferencesKey(SYNC_HEALTH)
     val offlineBacklogTarget = intPreferencesKey(OFFLINE_BACKLOG_TARGET)
     val imageDownloadEnabled = booleanPreferencesKey(IMAGE_DOWNLOAD_ENABLED)
+    val imagesOnUnmeteredOnly = booleanPreferencesKey(IMAGES_UNMETERED_ONLY)
     val imageCacheBudgetMegabytes = intPreferencesKey(IMAGE_CACHE_BUDGET_MB)
     val lastChainedSyncTimestamp = longPreferencesKey(LAST_CHAINED_SYNC_TIMESTAMP)
     val syncIntervalMinutes = intPreferencesKey(SYNC_INTERVAL_MINUTES)

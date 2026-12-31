@@ -57,8 +57,8 @@ class MigrationsTest {
 
     @Test
     fun migrationsFormAContinuousChainToTheCurrentSchema() {
-        assertEquals((15..31).toList(), APP_MIGRATIONS.map { it.startVersion })
-        assertEquals((16..32).toList(), APP_MIGRATIONS.map { it.endVersion })
+        assertEquals((15..32).toList(), APP_MIGRATIONS.map { it.startVersion })
+        assertEquals((16..33).toList(), APP_MIGRATIONS.map { it.endVersion })
         APP_MIGRATIONS.asList().zipWithNext().forEach { (current, next) ->
             assertEquals(current.endVersion, next.startVersion)
         }
@@ -66,14 +66,14 @@ class MigrationsTest {
 
     @Test
     fun everySupportedSchemaVersionMigratesToTheCurrentSchema() {
-        (15..28).forEach { startVersion ->
+        listOf(15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 32).forEach { startVersion ->
             val databaseName = "migration-$startVersion-${System.nanoTime()}"
             migrationHelper.createDatabase(databaseName, startVersion).also { database ->
                 seedDatabase(database, startVersion)
                 database.close()
             }
 
-            migrationHelper.runMigrationsAndValidate(databaseName, 32, true, *APP_MIGRATIONS).also {
+            migrationHelper.runMigrationsAndValidate(databaseName, 33, true, *APP_MIGRATIONS).also {
                 assertMigratedData(it, startVersion)
                 it.close()
             }
@@ -111,7 +111,7 @@ class MigrationsTest {
                 it.execSQL("INSERT INTO article_triage VALUES (42, 'keep', NULL, NULL, 1$flag)")
                 it.version = 27
             }
-            migrationHelper.runMigrationsAndValidate(name, 32, true, *APP_MIGRATIONS).use {
+            migrationHelper.runMigrationsAndValidate(name, 33, true, *APP_MIGRATIONS).use {
                 assertMigratedData(it, 27)
                 assertEquals(if (hasFlag) 1 else 0, scalarInt(it, "SELECT keptByUser FROM article_triage WHERE entryId = 42"))
             }
@@ -169,7 +169,7 @@ class MigrationsTest {
                 put("source", "FULL")
                 put("isPrepared", 1)
                 put("leadImageUrl", "https://example.com/image.jpg")
-                put("imageUrls", "https://example.com/image.jpg")
+                put("imageUrls", "https://example.com/image.jpg\u001ehttps://example.com/body.jpg\u001edata:image/png;base64,AA==")
                 if (version >= 18) put("allImagesPrepared", 1)
             }
         )
@@ -269,7 +269,17 @@ class MigrationsTest {
             scalarInt(database, "SELECT allImagesPrepared FROM article_contents WHERE entryId = 42")
         )
         assertEquals(1, scalarInt(database, "SELECT COUNT(*) FROM article_images WHERE entryId = 42"))
-        assertEquals(1, scalarInt(database, "SELECT COUNT(*) FROM article_image_manifest WHERE entryId = 42"))
+        assertEquals(
+            2,
+            scalarInt(database, "SELECT COUNT(*) FROM article_image_manifest WHERE entryId = 42 AND failedAttempts = 0")
+        )
+        assertEquals(
+            "https://example.com/body.jpg",
+            scalarString(
+                database,
+                "SELECT originalUrl FROM article_image_manifest WHERE originalUrl != 'https://example.com/image.jpg'"
+            )
+        )
         assertEquals(1, scalarInt(database, "SELECT COUNT(*) FROM article_page_snapshots WHERE entryId = 42"))
         assertEquals(1, scalarInt(database, "SELECT COUNT(*) FROM article_reading_positions WHERE articleId = '42'"))
         assertEquals("Legacy overview", scalarString(database, "SELECT overview FROM article_ai_overviews"))

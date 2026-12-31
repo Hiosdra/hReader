@@ -464,6 +464,12 @@
     <string name="offline_progress_count"> %2$d 篇中的第 %1$d 篇</string>
     <string name="offline_syncing_articles">正在同步文章…</string>
     <string name="offline_downloading_content">正在下载文章内容%1$s…</string>
+    <string name="notification_images_text">正在下载文章图片</string>
+    <string name="offline_downloading_images">正在下载文章图片%1$s…</string>
+    <string name="offline_images_wifi_only">正文图片仅通过 Wi-Fi 下载</string>
+    <string name="offline_images_wifi_only_description">适用于文字下载完成后的后台同步。“下载以供离线阅读”会使用允许同步的任何网络。</string>
+    <string name="offline_images_unavailable">无法获取的图片：%1$d</string>
+    <string name="offline_image_limit_reached">图片存储已达上限。较新的未读文章的图片优先保留。</string>
     <string name="offline_saving_pages">正在保存原始页面%1$s…</string>
     <string name="offline_downloading_full_pages">正在下载完整页面…</string>
     <string name="offline_downloading">正在下载以供离线阅读…</string>

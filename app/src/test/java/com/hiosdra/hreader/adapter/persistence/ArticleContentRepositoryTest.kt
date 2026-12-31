@@ -6,6 +6,7 @@ import com.hiosdra.hreader.adapter.persistence.room.entity.ArticleContent
 import com.hiosdra.hreader.adapter.persistence.room.entity.ArticleEntity
 import com.hiosdra.hreader.adapter.persistence.ArticleContentRepository
 import com.hiosdra.hreader.core.application.port.out.ArticleImageStore
+import com.hiosdra.hreader.core.application.port.out.ImageDownloadOutcome
 import com.hiosdra.hreader.core.application.port.out.CredibilityStore
 import com.hiosdra.hreader.core.domain.model.Enclosure
 import com.hiosdra.hreader.core.domain.model.ArticleContentDelivery
@@ -160,7 +161,7 @@ class ArticleContentRepositoryTest {
     }
 
     @Test
-    fun `the pictures a fetched article references are downloaded under the address it renders`() =
+    fun `the pictures a fetched article references are expected under the address it renders`() =
         runBlocking {
             coEvery { articleContentDao.getArticleContent(entryId) } returns null
             coEvery { backend.fetchFullContent(entryId, articleUrl) } returns """<img src="/media/photo.jpg">"""
@@ -169,14 +170,13 @@ class ArticleContentRepositoryTest {
             contentService.getArticleContent(
                 entryId,
                 articleUrl,
-                allowNetwork = true,
-                downloadAllImages = true
+                allowNetwork = true
             )
 
             coVerify {
-                articleImageStore.downloadAndStoreImage(
+                articleImageStore.setExpectedImages(
                     entryId,
-                    "https://example.com/media/photo.jpg"
+                    listOf("https://example.com/media/photo.jpg")
                 )
             }
         }
@@ -247,18 +247,20 @@ class ArticleContentRepositoryTest {
         val releaseDownload = CompletableDeferred<Unit>()
         coEvery { articleContentDao.getArticleContent(entryId) } returns null
         coEvery { backend.fetchFullContent(entryId, articleUrl) } returns
-            """<p>Text</p><img src="/media/photo.jpg">"""
-        coEvery { articleDao.getArticlesImmediate(any()) } returns listOf(article())
+            "<p>Text</p>"
+        coEvery { articleDao.getArticlesImmediate(any()) } returns listOf(
+            article(enclosures = listOf(Enclosure("https://example.com/photo.jpg", "image/jpeg")))
+        )
         coEvery { articleImageStore.downloadAndStoreImage(entryId, any()) } coAnswers {
             downloadStarted.complete(Unit)
             releaseDownload.await()
+            ImageDownloadOutcome.STORED
         }
 
         val text = contentService.getArticleContent(
             entryId,
             articleUrl,
-            allowNetwork = true,
-            downloadAllImages = true
+            allowNetwork = true
         )
 
         assertTrue(downloadStarted.isCompleted)
@@ -279,8 +281,7 @@ class ArticleContentRepositoryTest {
             val text = contentService.getArticleContent(
                 entryId,
                 articleUrl,
-                allowNetwork = true,
-                downloadAllImages = true
+                allowNetwork = true
             )
 
             coVerify { articleContentDao.insertArticleContent(capture(written)) }
@@ -288,9 +289,9 @@ class ArticleContentRepositoryTest {
             assertTrue(written.captured.content.contains("https://example.com/media/photo.jpg"))
             assertEquals(written.captured.content, text.html)
             coVerify {
-                articleImageStore.downloadAndStoreImage(
+                articleImageStore.setExpectedImages(
                     entryId,
-                    "https://example.com/media/photo.jpg"
+                    listOf("https://example.com/media/photo.jpg")
                 )
             }
             coVerify(exactly = 0) { backend.fetchFullContent(any(), any()) }
@@ -390,29 +391,6 @@ class ArticleContentRepositoryTest {
     }
 
     @Test
-    fun `full offline preparation skips content already marked complete`() = runBlocking {
-        val secondEntryId = 8L
-        coEvery {
-            articleContentDao.getFullyImagePreparedEntryIds(
-                listOf(entryId, secondEntryId),
-                ArticleContentSource.FULL
-            )
-        } returns listOf(entryId)
-
-        val missing = repository.entriesMissingFullOfflinePreparation(
-            listOf(
-                entryId to articleUrl,
-                secondEntryId to "https://example.com/posts/two"
-            )
-        )
-
-        assertEquals(
-            listOf(secondEntryId to "https://example.com/posts/two"),
-            missing
-        )
-    }
-
-    @Test
     fun `safe prefetch keeps at most eight article downloads in flight`() = runBlocking {
         assertEquals(
             SyncMode.SAFE.maxConcurrentArticleContent,
@@ -443,6 +421,7 @@ class ArticleContentRepositoryTest {
             if (started.incrementAndGet() == expectedStarted) expectedBatchStarted.complete(Unit)
             try {
                 release.await()
+                ImageDownloadOutcome.STORED
             } finally {
                 active.decrementAndGet()
             }

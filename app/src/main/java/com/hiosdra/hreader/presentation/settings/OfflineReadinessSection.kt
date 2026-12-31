@@ -45,6 +45,7 @@ fun OfflineReadinessSection(
     onPrepare: (includeFullPages: Boolean) -> Unit,
     onBacklogTargetChange: (Int) -> Unit,
     onImageDownloadEnabledChange: (Boolean) -> Unit,
+    onImagesUnmeteredOnlyChange: (Boolean) -> Unit,
     onImageCacheBudgetChange: (Int) -> Unit,
     modifier: Modifier = Modifier,
     canPrepare: Boolean = true,
@@ -76,6 +77,13 @@ fun OfflineReadinessSection(
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
+            if (state.isImageLimitReached) {
+                Text(
+                    text = stringResource(R.string.offline_image_limit_reached),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
         }
         Text(
             text = stringResource(R.string.offline_last_sync, readiness.lastSyncLabel()),
@@ -182,6 +190,7 @@ fun OfflineReadinessSection(
                 state = state,
                 onBacklogTargetChange = onBacklogTargetChange,
                 onImageDownloadEnabledChange = onImageDownloadEnabledChange,
+                onImagesUnmeteredOnlyChange = onImagesUnmeteredOnlyChange,
                 onImageCacheBudgetChange = onImageCacheBudgetChange
             )
         }
@@ -194,6 +203,7 @@ internal fun OfflineDownloadOptionsSection(
     state: OfflineUiState,
     onBacklogTargetChange: (Int) -> Unit,
     onImageDownloadEnabledChange: (Boolean) -> Unit,
+    onImagesUnmeteredOnlyChange: (Boolean) -> Unit,
     onImageCacheBudgetChange: (Int) -> Unit
 ) {
     Text(
@@ -230,6 +240,13 @@ internal fun OfflineDownloadOptionsSection(
     )
 
     if (state.imageDownloadEnabled) {
+        ToggleSettingRow(
+            title = stringResource(R.string.offline_images_wifi_only),
+            description = stringResource(R.string.offline_images_wifi_only_description),
+            checked = state.imagesUnmeteredOnly,
+            onCheckedChange = onImagesUnmeteredOnlyChange,
+            modifier = Modifier.padding(top = 8.dp)
+        )
         Text(
             text = stringResource(R.string.offline_image_limit),
             style = MaterialTheme.typography.titleSmall,
@@ -265,7 +282,7 @@ private fun RetryOfflinePreparationButton(onRetry: (() -> Unit)?) {
 private fun OfflineUiState.missingPreparationCount(): Int {
     val missingContent = missingContentForPreparation
     val missingPages = if (isFullOfflinePreparation) readiness.missingFullPageCount else 0
-    val missingImages = if (imageDownloadEnabled) readiness.missingImageCount else 0
+    val missingImages = if (imageDownloadEnabled && !isImageLimitReached) readiness.missingImageCount else 0
     return missingContent + missingImages + missingPages
 }
 
@@ -290,11 +307,11 @@ private fun OfflineUiState.completionMessage(): String =
 
 @Composable
 private fun OfflineReadiness.downloadCompleteMessage(includeImages: Boolean): String =
-    if (includeImages && missingImageCount > 0) {
+    if (includeImages && missingImageCount + unavailableImageCount > 0) {
         pluralStringResource(
             R.plurals.offline_download_complete_missing_images,
-            missingImageCount,
-            missingImageCount
+            missingImageCount + unavailableImageCount,
+            missingImageCount + unavailableImageCount
         )
     } else {
         stringResource(R.string.offline_download_complete)
@@ -348,8 +365,10 @@ private fun OfflineReadiness.detailLine(): String {
         storedFullPageCount,
         offlineTargetCount
     ).takeIf { storedFullPageCount > 0 }
+    val unavailable = stringResource(R.string.offline_images_unavailable, unavailableImageCount)
+        .takeIf { unavailableImageCount > 0 }
     val size = "%.0f MB".format(storedImageBytes / BYTES_PER_MEGABYTE)
-    return listOfNotNull(images, pages, size).joinToString(" · ")
+    return listOfNotNull(images, unavailable, pages, size).joinToString(" · ")
 }
 
 @Composable
@@ -373,6 +392,7 @@ private fun OfflineUiState.preparationLabel(): String {
     return when (preparationStage) {
         OfflinePreparationStage.SYNCING -> stringResource(R.string.offline_syncing_articles)
         OfflinePreparationStage.DOWNLOADING_CONTENT -> stringResource(R.string.offline_downloading_content, count)
+        OfflinePreparationStage.DOWNLOADING_IMAGES -> stringResource(R.string.offline_downloading_images, count)
         OfflinePreparationStage.ARCHIVING_PAGES -> stringResource(R.string.offline_saving_pages, count)
         OfflinePreparationStage.IDLE -> if (isFullOfflinePreparation) {
             stringResource(R.string.offline_downloading_full_pages)

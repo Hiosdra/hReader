@@ -13,7 +13,8 @@ interface SyncRequester {
     fun start()
     fun schedulePeriodicSync()
     fun enqueuePrefetch(runId: String? = null)
-    fun enqueueAfterDownload()
+    fun enqueueAfterDownload(downloadImages: Boolean = true)
+    fun rescheduleImageDownload()
     fun request(intent: SyncIntent): SyncOperationId?
     fun syncNow(
         forceFullSync: Boolean = false,

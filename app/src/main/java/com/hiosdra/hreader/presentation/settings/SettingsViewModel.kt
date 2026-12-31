@@ -61,6 +61,7 @@ class SettingsViewModel(
             onTravelModePrepare = ::prepareTravelMode,
             onBacklogTargetChange = ::onBacklogTargetChange,
             onImageDownloadEnabledChange = ::onImageDownloadEnabledChange,
+            onImagesUnmeteredOnlyChange = ::onImagesUnmeteredOnlyChange,
             onImageCacheBudgetChange = ::onImageCacheBudgetChange
         ),
         storage = StorageSettingsActions(
@@ -220,6 +221,9 @@ class SettingsViewModel(
 
     fun onImageDownloadEnabledChange(enabled: Boolean) =
         operations.onImageDownloadEnabledChange(enabled)
+
+    fun onImagesUnmeteredOnlyChange(enabled: Boolean) =
+        operations.onImagesUnmeteredOnlyChange(enabled)
 
     fun onImageCacheBudgetChange(megabytes: Int) =
         operations.onImageCacheBudgetChange(megabytes)

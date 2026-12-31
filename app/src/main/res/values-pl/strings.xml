@@ -556,6 +556,12 @@ Zsynchronizuj artykuły, aby zobaczyć statystyki.</string>
     <string name="offline_progress_count"> %1$d z %2$d</string>
     <string name="offline_syncing_articles">Synchronizowanie artykułów…</string>
     <string name="offline_downloading_content">Pobieranie treści artykułów%1$s…</string>
+    <string name="notification_images_text">Pobieranie obrazów z artykułów</string>
+    <string name="offline_downloading_images">Pobieranie obrazów z artykułów%1$s…</string>
+    <string name="offline_images_wifi_only">Obrazy z treści tylko przez Wi-Fi</string>
+    <string name="offline_images_wifi_only_description">Dotyczy synchronizacji w tle, po pobraniu tekstu. „Pobierz do czytania offline” korzysta z każdej sieci dozwolonej dla synchronizacji.</string>
+    <string name="offline_images_unavailable">Niedostępne obrazy: %1$d</string>
+    <string name="offline_image_limit_reached">Limit miejsca na obrazy jest pełny. Pierwszeństwo mają nowsze nieprzeczytane artykuły.</string>
     <string name="offline_saving_pages">Zapisywanie oryginalnych stron%1$s…</string>
     <string name="offline_downloading_full_pages">Pobieranie pełnych stron…</string>
     <string name="offline_downloading">Pobieranie do czytania offline…</string>

@@ -57,12 +57,14 @@ class MainPathTest {
     @Test
     fun readingOfflineReachesTheServerAfterTheNetworkReturns() {
         MockServer.awaitContentFetched(OFFLINE_ID)
+        MockServer.awaitImageFetched(OFFLINE_ID)
         app.whileOffline {
             app.find(By.textStartsWith("Offline — showing"))
             app.stop()
             app.start()
 
             app.open(OFFLINE_TITLE, OFFLINE_TEXT)
+            app.assertPictureShown(MockServer.OFFLINE_PICTURE_COLOR)
             app.screenshot("reader-offline")
             app.back()
             assertFalse(MockServer.isRead(OFFLINE_ID))

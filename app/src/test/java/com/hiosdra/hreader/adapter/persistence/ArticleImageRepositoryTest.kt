@@ -181,7 +181,14 @@ class ArticleImageRepositoryTest {
                 staging
             )
 
-            assertEquals("image/png", result?.contentType)
+            assertEquals("image/png", (result as ArticleImageDownload.Downloaded).contentType)
+            assertEquals(
+                ArticleImageDownload.Unavailable,
+                ArticleImageRemoteDownloader(client, policy).download(
+                    "http://127.0.0.1:${server.address.port}/missing.png",
+                    staging
+                )
+            )
             assertNull(receivedToken.get())
         } finally {
             server.stop(0)

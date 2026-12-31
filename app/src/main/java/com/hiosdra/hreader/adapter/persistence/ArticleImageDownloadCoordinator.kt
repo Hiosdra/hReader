@@ -27,21 +27,14 @@ internal class ArticleImageDownloadCoordinator(
 
     suspend fun schedule(
         entryId: Long,
-        imageUrls: List<String>,
         leadImageUrl: String?,
-        downloadAllImages: Boolean,
         imageLimiter: Semaphore?
     ) {
-        val urls = if (downloadAllImages) {
-            (listOfNotNull(leadImageUrl) + imageUrls).distinct()
-        } else {
-            listOfNotNull(leadImageUrl).distinct()
-        }
-        if (urls.isEmpty()) return
+        if (leadImageUrl == null) return
         imageJobsMutex.withLock {
             if (imageJobs[entryId]?.isActive == true) return@withLock
             val job = imageScope.launch(start = CoroutineStart.UNDISPATCHED) {
-                downloadImagesForEntry(entryId, urls, imageLimiter)
+                downloadImagesForEntry(entryId, listOf(leadImageUrl), imageLimiter)
             }
             imageJobs[entryId] = job
             job.invokeOnCompletion {

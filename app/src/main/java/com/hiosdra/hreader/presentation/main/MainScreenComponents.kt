@@ -67,6 +67,8 @@ internal fun OfflinePreparationProgressBanner(progress: OfflinePreparationProgre
         OfflinePreparationStage.SYNCING -> stringResource(R.string.offline_syncing_articles)
         OfflinePreparationStage.DOWNLOADING_CONTENT ->
             stringResource(R.string.offline_downloading_content, count)
+        OfflinePreparationStage.DOWNLOADING_IMAGES ->
+            stringResource(R.string.offline_downloading_images, count)
         OfflinePreparationStage.ARCHIVING_PAGES ->
             stringResource(R.string.offline_saving_pages, count)
         OfflinePreparationStage.IDLE -> if (progress.isFullOffline) {

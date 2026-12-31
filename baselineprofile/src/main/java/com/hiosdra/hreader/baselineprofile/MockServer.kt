@@ -1,5 +1,6 @@
 package com.hiosdra.hreader.baselineprofile
 
+import android.graphics.Color
 import java.net.HttpURLConnection
 import java.net.URL
 import org.json.JSONObject
@@ -7,6 +8,7 @@ import org.json.JSONObject
 internal object MockServer {
     const val ADDRESS = "http://127.0.0.1:8765"
     const val USERNAME = "demo"
+    val OFFLINE_PICTURE_COLOR = Color.rgb(43, 71, 53)
     const val TOKEN = "hreader-demo-token"
     private const val TIMEOUT_MILLIS = 120_000L
     private const val POLL_MILLIS = 500L
@@ -20,6 +22,8 @@ internal object MockServer {
     fun awaitContentFetched(entryId: Long) = await("content_fetched", entryId)
 
     fun awaitPageFetched(entryId: Long) = await("page_fetched", entryId)
+
+    fun awaitImageFetched(entryId: Long) = await("image_fetched", entryId)
 
     fun isRead(entryId: Long): Boolean = entryId in ids("read")
 

@@ -33,6 +33,7 @@ data class OfflineSettingsActions(
     val onTravelModePrepare: (Boolean) -> Unit,
     val onBacklogTargetChange: (Int) -> Unit,
     val onImageDownloadEnabledChange: (Boolean) -> Unit,
+    val onImagesUnmeteredOnlyChange: (Boolean) -> Unit,
     val onImageCacheBudgetChange: (Int) -> Unit
 )
 
