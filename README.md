@@ -1,79 +1,65 @@
+<div align="center">
+
+<img src="docs/images/icon.png" width="112" alt="hReader icon">
 
 # hReader
 
+**A calm Android reader for your own FreshRSS or Miniflux server.**<br>
+Full articles, offline, read aloud. No ads, no tracking, no hReader account.
+
 [![CI](https://github.com/Hiosdra/hReader/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/Hiosdra/hReader/actions/workflows/ci.yml)
+[![License: AGPL-3.0-only](https://img.shields.io/badge/license-AGPL--3.0--only-E0C295)](LICENSE)
+![Android 10+](https://img.shields.io/badge/Android-10%2B-A4D388)
 
-hReader is an Android RSS reader for people who run their own FreshRSS or
-Miniflux server. It downloads articles to your device, makes them comfortable
-to read without an internet connection, and synchronizes your reading state
-with the server you choose.
+<img src="docs/images/list.webp" width="24%" alt="Unread articles grouped by day">
+<img src="docs/images/reader.webp" width="24%" alt="An article open in the reader">
+<img src="docs/images/listen.webp" width="24%" alt="An article being read aloud">
+<img src="docs/images/travel.webp" width="24%" alt="Travel mode with every article ready offline">
 
-> hReader is an RSS client, not an RSS service. You need your own FreshRSS or
-> Miniflux instance to use it.
+</div>
 
-## Key features
+## Why hReader
 
-- all-article and unread views, feed filtering, and search;
-- add feeds using a feed or website URL, including sharing a page from your browser;
-- import and export subscriptions as OPML;
-- mark articles read or unread, with optional automatic marking while reading;
-- a reader with adjustable text size, Bionic Reading, saved reading position, and image support;
-- switch between feed content, the full article, and the original web page;
-- automatic background sync with Wi-Fi, roaming, frequency, and quiet-hours controls;
-- prepare articles, images, and original pages for offline reading;
-- read articles aloud using the system voice or a downloaded neural voice;
-- optional AI article summaries and verification signals;
-- local management of cached data, downloaded pages, images, and models.
+- **The whole article, not the teaser.** When a feed carries only a summary, hReader shows the full
+  text fetched by your server.
+- **Really offline.** Text and images are stored as articles arrive. Before a trip, Travel mode
+  downloads up to 1,000 articles, with the original web pages if you want them.
+- **Listen instead.** Use the system voice or a neural voice that runs on your phone, with the
+  screen off.
+- **Less noise.** Mute topics you never open, and see how many of your sources carry the same story.
+- **Yours.** The app talks directly to your server. AI is optional, can run on the phone, and one
+  switch turns all of it off.
 
-## Supported servers
+Also: search, OPML import and export, subscribing from the browser's share menu, adjustable text
+size, Bionic Reading, and an interface in 11 languages.
 
-- **Miniflux** — sign in with an API token;
-- **FreshRSS** — sign in with a username and API password; the integration is marked experimental in the app.
+## Get started
 
-hReader works with one server at a time. Switching to another server removes
-the previous account's downloaded articles, feeds, and images from the device,
-then starts a fresh sync. Nothing is deleted from the previous server.
+You need Android 10 or newer and a running [Miniflux](https://miniflux.app) or
+[FreshRSS](https://freshrss.org) server. hReader is a client, not an RSS service.
 
-## Requirements
+**Install.** There is no stable release yet. The first one will appear in
+[GitHub Releases](https://github.com/Hiosdra/hReader/releases) and on Google Play.
 
-- Android 10 or newer;
-- a running FreshRSS or Miniflux instance, reachable over HTTPS with a certificate from a public
-  authority or from your own authority installed in Android settings;
-- the server address and API credentials;
-- an internet connection for initial setup and synchronization.
+**Connect.** Choose your server, enter its address, for example `https://rss.example.com`, and your
+credentials. Then select **Test connection** and **Start reading**.
 
-## Installation
+| Server | What to enter | Where to find it |
+| --- | --- | --- |
+| Miniflux | API token | **Settings → API keys** |
+| FreshRSS (experimental) | Username and API password | **Profile → API management** |
 
-When available, install hReader from its [Google Play listing](https://play.google.com/store/apps/details?id=com.hiosdra.hreader).
-For pre-release builds, look for ready-to-install packages in [GitHub Releases](https://github.com/Hiosdra/hReader/releases).
-If there is no current APK there, the project does not currently provide a
-stable user release — files from individual CI runs are test artifacts.
+The server must use HTTPS, with a certificate from a public authority or from your own authority
+installed in Android settings.
 
-After installing the app:
+**Add feeds.** Paste a feed or website address in the subscriptions panel, or import an OPML file.
+Feeds already on your server appear after the first sync.
 
-1. Choose **Miniflux** or **FreshRSS**.
-2. Enter your instance address, for example `https://rss.example.com`.
-3. Enter your API credentials:
-   - FreshRSS: your username and API password from **Profile → API management**;
-   - Miniflux: an API token from **Settings → API keys**.
-4. Select **Test connection**, then start synchronization.
+## Learn more
 
-## Getting started
-
-After the first sync, open **Subscriptions** and add feeds using a feed or
-website URL. If a website exposes more than one feed, hReader lets you choose
-the one to subscribe to. You can also import your subscriptions from an OPML
-file.
-
-From the main screen you can:
-
-- switch between all articles and unread articles;
-- browse articles from a single feed;
-- search downloaded articles;
-- refresh your data manually;
-- open **Settings**, **Sync health**, or **Travel mode**.
-
-## Reading articles
+<details>
+<summary><b>Reading</b></summary>
+<br>
 
 hReader shows which copy of the content is currently being displayed. Depending
 on the server and available data, you may see:
@@ -88,38 +74,46 @@ feed and makes that fallback clear in the reader. You can open the original
 article in Chrome, share its link, or optionally open it through a selected
 third-party paywall-bypass service. Those services are not part of hReader.
 
-## Offline reading and Travel mode
+</details>
 
-In **Settings → Offline reading** or **Travel mode**, choose what to download
-before you leave home:
+<details>
+<summary><b>Offline reading and Travel mode</b></summary>
+<br>
+
+Choose **Download for offline reading** in the article list menu, or open **Settings → Travel mode**
+to decide what to download:
 
 - unread articles only, or up to 200, 500, or 1,000 articles;
 - article content and optionally images;
 - original web pages as an additional download.
 
-The app shows progress and estimates network and storage usage. Full pages are
-saved only when you start the full-page download — preparing articles for
-offline reading does not automatically save every original website.
+The app shows progress and estimates network and storage usage. Original pages are saved only when
+you turn on **Download full pages**.
 
-A saved page is a static snapshot. Without an internet connection, JavaScript,
-logins, cookies, paywalls, forms, live updates, embedded frames, and streaming
-media may not work. Articles already stored on the device remain available, but
-refreshing and changing subscriptions require a connection to the server.
+A saved page is a static snapshot. Without an internet connection, JavaScript, logins, cookies,
+paywalls, forms, live updates, embedded frames, and streaming media may not work. Refreshing and
+changing subscriptions require a connection to the server.
 
-## Read aloud
+</details>
 
-Select **Read aloud** in an article. The system voice is available, along with
-optional neural voices downloaded to the device, including:
+<details>
+<summary><b>Read aloud</b></summary>
+<br>
+
+Open the menu in an article and select **Read aloud**. Besides the system voice, you can download:
 
 - Supertonic 3 — a multilingual voice, including Polish;
 - Coqui M-AILABS — a Polish female voice;
 - Kokoro — English and Chinese voices.
 
-You can adjust reading speed, choose a voice for a specific language, and tune
-advanced parameters. If a downloaded voice cannot start, hReader automatically
-tries the system voice.
+You can adjust reading speed, choose a voice for a specific language, and tune advanced parameters.
+If a downloaded voice cannot start, hReader automatically tries the system voice.
 
-## AI features
+</details>
+
+<details>
+<summary><b>AI features and how to turn them off</b></summary>
+<br>
 
 AI is optional. hReader provides:
 
@@ -137,19 +131,29 @@ Automatic pre-generated summaries require you to enable the option separately
 for the selected feed. AI analysis is not fact-checking: the model cannot
 browse the internet or verify claims.
 
+Grouping the same story from several sources uses a small model on the phone, downloaded
+over an unmetered network. Mute rule suggestions use on-device Gemma.
+
 To use hReader without any of this, turn on **No AI or content matching** in
-**Settings → Privacy & diagnostics**. It turns off all AI features, story grouping,
-and mute rule suggestions, and hides their settings.
-Mute rules you have already accepted keep working. A Gemma
-model you have already downloaded stays on the device until you remove it in
-**Settings → Storage**.
+**Settings → Privacy & diagnostics**. It turns off all AI features, story grouping, and mute rule
+suggestions, and hides their settings. Mute rules you have already accepted keep working. A Gemma
+model you have already downloaded stays on the device until you remove it in **Settings → Storage**.
 
-## Synchronization
+</details>
 
-Synchronization can run automatically in the background. You can restrict it to
-Wi-Fi, allow or block syncing while roaming, set quiet hours, and choose a safe
-or fast mode. **Sync health** shows when feeds were last checked and whether the
-most recent synchronization completed successfully.
+<details>
+<summary><b>Synchronization</b></summary>
+<br>
+
+Synchronization runs automatically in the background. You can restrict it to Wi-Fi, allow or block
+syncing while roaming, set quiet hours, and choose a safe or fast mode. **Data freshness** shows
+when feeds were last checked and whether the most recent synchronization completed successfully.
+
+hReader works with one server at a time. Switching to another server removes the previous account's
+downloaded articles, feeds, and images from the device, then starts a fresh sync. Nothing is
+deleted from the previous server.
+
+</details>
 
 ## Privacy
 
@@ -166,23 +170,35 @@ configure.
 
 Read the full [privacy policy](PRIVACY_POLICY.md).
 
-## Important limitations
+## Good to know
 
 - FreshRSS support is currently experimental.
-- hReader does not replace a FreshRSS or Miniflux server and cannot work without a configured instance.
-- Offline reading only covers data downloaded in advance.
 - AI results are useful for getting oriented in an article, not proof that its claims are true.
-- Paywall bypass uses third-party services and is subject to their privacy policies.
+- Opening an article through a paywall-bypass service is optional and subject to that service's
+  privacy policy.
 
-## Help and issue reports
+## Help and contributing
 
-Report problems and suggestions in [GitHub Issues](https://github.com/Hiosdra/hReader/issues).
-Include your phone model, Android version, selected backend, and a description
-of the problem. Do not include API passwords, tokens, or complete server
-credentials.
+Report problems and suggestions in [GitHub Issues](https://github.com/Hiosdra/hReader/issues) with
+your phone model, Android version, and server type. Never include passwords, tokens, or complete
+server credentials.
 
-The source code, change history, and current project information are available
-in the [hReader repository](https://github.com/Hiosdra/hReader).
+To build the app or send a change, read [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## How AI is used in this project
+
+I am a software developer, and have been since before Covid. I started hReader when the best AI
+could offer was an ordinary chat, before the age of agents. I build it with AI, always going one
+step further than I currently do in my commercial work.
+
+I designed the architecture myself. I read part of the code, not all of it, and I keep improving my
+harness based on the mistakes found along the way.
+
+I am a technical person, not a marketer, so AI also helps me with marketing materials, including
+this page. They still say what I think: it starts with a need and then I reach for AI, not the other
+way around.
+
+## License
 
 The hReader project code is licensed under [GNU AGPL-3.0-only](LICENSE). See
 the [third-party notices](NOTICE.md), the [versioned notices inventory](docs/third-party-notices-inventory-2026-12-29.md),
