@@ -179,6 +179,10 @@ can still be reachable over a VPN.
 
 - `SpeechAudioFocus` takes full audio focus, so other apps stop playing. A call or another short sound pauses reading
   and it resumes by itself; disconnecting headphones or pausing by hand waits for the reader.
+- Sherpa and the QNN provider share one ONNX Runtime, and the Sherpa library loads only with the exact version it was built
+  against. `tools/build_sherpa_onnx.sh` builds it for the version in `libs.versions.toml`; raise both together.
+- Sherpa stays on 1.13: version 2 removed eSpeak NG, so Kokoro would silently skip English words missing from its lexicon,
+  such as names.
 - `ArticleTtsPlaybackService` holds a partial wake lock only while an article is being read, because on-device voices
   need the processor with the screen off.
 

@@ -22,7 +22,7 @@ internal fun npuCache(context: Context, model: TtsModel): File =
 private fun npuVersion(context: Context, model: TtsModel): String = buildString {
     val artifact = checkNotNull(TtsModelPackageCatalog.packageFor(model))
     val source = File(context.filesDir, "tts_models/${artifact.directoryName}")
-    appendLine("1/1.27.0/2.9.0/2.53.0")
+    appendLine("1/1.32.0/2.9.0/2.53.0")
     appendLine(Build.FINGERPRINT)
     appendLine(artifact.archive?.sha256.orEmpty())
     artifact.files.forEach { appendLine(it.sha256) }

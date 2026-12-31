@@ -1,6 +1,6 @@
 # hReader third-party notices
 
-Inventory ID: [`hreader-notices-2026-12-29.3`](docs/third-party-notices-inventory-2026-12-29.md)\
+Inventory ID: [`hreader-notices-2026-12-29.4`](docs/third-party-notices-inventory-2026-12-29.md)\
 Snapshot date: `2026-12-29`
 
 The hReader project code is licensed under GNU AGPL-3.0-only; the full text is
@@ -16,7 +16,7 @@ downloaded model pins, embedded archive licenses and remaining release gates.
 ## Current release blockers
 
 - Matcha, Piper Lessac and Vocos are not supported or distributed by hReader.
-- The speech engines share ONNX Runtime 1.27.0. The ONNX Runtime QNN provider
+- The speech engines share ONNX Runtime 1.32.0. The ONNX Runtime QNN provider
   2.9.0 and Qualcomm QNN Runtime 2.53.0 support Snapdragon acceleration.
   Their licenses and notices are under `app/src/main/assets/licenses/`.
   The Qualcomm binary components have separate AI Stack terms. Review
