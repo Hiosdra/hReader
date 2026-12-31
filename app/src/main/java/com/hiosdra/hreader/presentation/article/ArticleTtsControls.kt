@@ -53,6 +53,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -389,11 +390,7 @@ private fun ArticleTtsStatusText(
     val status = when {
         state.error != null -> state.error
         state.isPreparing -> stringResource(R.string.article_preparing_voice)
-        state.totalChunks > 0 -> stringResource(
-            R.string.tts_chunk_progress,
-            (state.currentChunk + 1).coerceAtMost(state.totalChunks),
-            state.totalChunks
-        )
+        state.totalChunks > 0 -> state.progressPercent(LocalLocale.current.platformLocale)
         else -> stringResource(R.string.article_read_aloud)
     }
     Text(

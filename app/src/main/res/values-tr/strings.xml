@@ -18,7 +18,6 @@
     <string name="tts_voice_model_default">Ses modeli</string>
     <string name="tts_preparing_voice">%1$s hazırlanıyor</string>
     <string name="tts_paused">Duraklatıldı</string>
-    <string name="tts_chunk_progress">%2$d parçanın %1$d. parçası</string>
     <string name="tts_cpu_preparing_npu">CPU · NPU hazırlanıyor</string>
     <plurals name="tts_synthesis_rate">
         <item quantity="one">Ses sentezi · %1$,d kelime/dk</item>

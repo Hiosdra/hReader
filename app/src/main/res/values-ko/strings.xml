@@ -18,7 +18,6 @@
     <string name="tts_voice_model_default">음성 모델</string>
     <string name="tts_preparing_voice">%1$s 준비 중</string>
     <string name="tts_paused">일시중지됨</string>
-    <string name="tts_chunk_progress">%2$d개 중 %1$d번째 청크</string>
     <string name="tts_cpu_preparing_npu">CPU · NPU 준비 중</string>
     <plurals name="tts_synthesis_rate">
         <item quantity="other">음성 합성 · 분당 %1$,d단어</item>

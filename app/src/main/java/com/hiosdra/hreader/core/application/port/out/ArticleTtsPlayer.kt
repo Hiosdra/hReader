@@ -1,6 +1,8 @@
 package com.hiosdra.hreader.core.application.port.out
 
 import com.hiosdra.hreader.core.application.tts.TtsModel
+import java.text.NumberFormat
+import java.util.Locale
 import kotlinx.coroutines.flow.StateFlow
 
 enum class TtsSynthesisBackend { CPU, NPU }
@@ -27,6 +29,9 @@ data class ArticleTtsState(
 ) {
     val progress: Float
         get() = if (totalChunks == 0) 0f else currentChunk.toFloat() / totalChunks
+
+    fun progressPercent(locale: Locale): String =
+        NumberFormat.getPercentInstance(locale).format(progress.coerceIn(0f, 1f))
 
     val canSkipParagraphs: Boolean
         get() = articleId != null && (isPlaying || isPaused || isPreparing)

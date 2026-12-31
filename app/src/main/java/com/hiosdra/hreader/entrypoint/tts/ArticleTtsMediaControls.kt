@@ -98,6 +98,6 @@ internal fun Context.statusText(state: ArticleTtsState): String = when {
         R.string.tts_preparing_voice,
         state.model?.let { getString(it.displayNameRes) } ?: getString(R.string.tts_voice_model_default)
     )
-    state.totalChunks > 0 -> getString(R.string.tts_chunk_progress, state.currentChunk + 1, state.totalChunks)
+    state.totalChunks > 0 -> state.progressPercent(resources.configuration.locales[0])
     else -> getString(R.string.notification_tts_title)
 }
