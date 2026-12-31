@@ -43,7 +43,7 @@ internal class SherpaTtsEngine(
             this.speed = speed
             silenceScale = settings.silenceScale
             adapter.configureGeneration(this, settings, language)
-            phonemeCodepoints = phonemizer?.sentences(text)?.map { it.codePoints().toArray() }?.toTypedArray()
+            phonemeCodepoints = phonemizer?.sentences(text, language)?.map { it.codePoints().toArray() }?.toTypedArray()
         }
         if (config.phonemeCodepoints?.isEmpty() == true) return TtsAudio(FloatArray(0), engine.sampleRate())
         val audio = engine.generateWithConfig(text, config)

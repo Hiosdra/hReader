@@ -1,6 +1,7 @@
 package com.hiosdra.hreader.adapter.tts
 
 import android.content.Context
+import android.net.ConnectivityManager
 import android.os.StatFs
 import com.hiosdra.hreader.R
 import com.hiosdra.hreader.adapter.tts.npu.NpuConnection
@@ -53,6 +54,9 @@ class TtsModelManager(
     }
 
     fun directory(model: TtsModel): File = File(modelRoot, TtsModelPackageCatalog.directoryName(model))
+
+    override fun canRead(model: TtsModel, language: String): Boolean =
+        TtsModelPackageCatalog.packageFor(model)?.canRead(language, directory(model)) ?: true
 
     override fun markDownloadEnqueued(model: TtsModel) {
         _statuses.value = _statuses.value + (model to TtsModelStatus.Downloading(0f))
@@ -347,10 +351,15 @@ class TtsModelManager(
                 if (_statuses.value[model] != TtsModelStatus.Available) return@withLock
                 val content = directory(model)
                 artifact.deleteUnusedEntries(content)
-                artifact.supplementalFiles.filterNot { it.isPresent(content) }.forEach { addMissingFile(it, content) }
+                artifact.supplementalFiles
+                    .filterNot { it.isPresent(content) || it.size > MAX_METERED_BYTES && isNetworkMetered() }
+                    .forEach { addMissingFile(it, content) }
             }
         }
     }
+
+    private fun isNetworkMetered(): Boolean =
+        appContext.getSystemService(ConnectivityManager::class.java).isActiveNetworkMetered
 
     private suspend fun addMissingFile(remote: RemoteFile, content: File) {
         val pending = File(content, "${remote.name}.download")
@@ -437,6 +446,7 @@ class TtsModelManager(
     private class ModelIntegrityException(message: String) : IllegalStateException(message)
 
     private companion object {
+        const val MAX_METERED_BYTES = 5_000_000L
         const val INTEGRITY_MARKER = ".hreader-integrity-v1"
         const val INTEGRITY_MARKER_VERSION = "hreader-tts-model-v1"
         val RETIRED_MODEL_DIRECTORIES = listOf("kokoro", "kitten-mini-en-v0_8")

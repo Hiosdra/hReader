@@ -5,10 +5,22 @@ import java.io.File
 
 internal class KokoroPhonemizer(
     private val english: EnglishPronunciation,
-    private val chinese: PronunciationLexicon
+    private val chinese: PronunciationLexicon,
+    private val numbers: NumberWords,
+    private val japanese: () -> JapanesePronunciation?,
+    private val pronunciations: (String) -> LanguagePronunciation?
 ) {
-    fun sentences(text: String): List<String> {
-        val source = EnglishSpokenForm.of(PUNCTUATION.entries.fold(text) { result, (from, to) -> result.replace(from, to) })
+    private val spokenForms = mutableMapOf<String, SpokenForm>()
+
+    fun sentences(text: String, language: String = ENGLISH): List<String> {
+        val punctuated = PUNCTUATION.entries.fold(text) { result, (from, to) -> result.replace(from, to) }
+        val source = when (language) {
+            in SpokenForm.languages -> spokenForms.getOrPut(language) { SpokenForm(language, numbers) }.of(punctuated)
+            else -> EnglishSpokenForm.of(punctuated)
+        }
+        val pieces = PIECE.findAll(source).map(MatchResult::value).toList()
+        val pronunciation = pronunciations(language)
+        pronunciation?.prepare(pieces.filter { it.first().isLetter() && it.isSpokenIn(language) })
         val sentences = mutableListOf<String>()
         val current = StringBuilder()
         var afterSpace = false
@@ -27,8 +39,7 @@ internal class KokoroPhonemizer(
             isEnding = false
         }
 
-        PIECE.findAll(source).forEach { match ->
-            val piece = match.value
+        pieces.forEachIndexed { index, piece ->
             val first = piece.first()
             if (isEnding && !first.isWhitespace() && first !in SENTENCE_ENDS && (first !in CLOSING || afterSpace)) finish()
             when {
@@ -37,14 +48,24 @@ internal class KokoroPhonemizer(
                     append(piece)
                     if (first in SENTENCE_ENDS) isEnding = true
                 }
-                first.isChinese() -> append(chineseSounds(piece))
-                first.isLetter() -> append(english.of(piece))
+                first.isEastAsian() && language == JAPANESE -> append(japanese()?.of(piece).orEmpty())
+                first.isEastAsian() -> append(chineseSounds(piece))
+                first.isLetter() -> {
+                    val native = pronunciation?.takeIf { piece.isSpokenIn(language) }
+                    append(native?.of(piece, pieces.neighbour(index, -1), pieces.neighbour(index, 1)) ?: english.of(piece))
+                }
                 first != '\'' -> afterSpace = true
             }
         }
         finish()
         return sentences.filter { sentence -> sentence.any(Char::isLetter) }.fold(mutableListOf(), ::joinShort)
     }
+
+    private fun String.isSpokenIn(language: String): Boolean =
+        !first().isEastAsian() && (language !in OTHER_SCRIPTS || first() >= FIRST_COMBINING_MARK)
+
+    private fun List<String>.neighbour(index: Int, direction: Int): String? =
+        getOrNull(index + 2 * direction)?.takeIf { this[index + direction].isBlank() && it.first().isLetter() }
 
     private fun chineseSounds(text: String): String = buildString {
         var index = 0
@@ -65,9 +86,13 @@ internal class KokoroPhonemizer(
         return sentences
     }
 
-    private fun Char.isChinese(): Boolean = this in '\u4e00'..'\u9fff'
+    private fun Char.isEastAsian(): Boolean = this in '\u4e00'..'\u9fff' || this in '\u3040'..'\u30ff' || this in "々〇"
 
     companion object {
+        private const val ENGLISH = "en"
+        private const val JAPANESE = "ja"
+        private const val FIRST_COMBINING_MARK = '\u0300'
+        private val OTHER_SCRIPTS = setOf(JAPANESE, "hi")
         private const val SHORT_SENTENCE = 10
         private const val JOINED_SENTENCE = 48
         private const val SENTENCE_ENDS = ".!?;…"
@@ -75,20 +100,41 @@ internal class KokoroPhonemizer(
         private const val OPENING = "(“"
         private const val CLOSING = "\")”"
         private const val SPOKEN_PUNCTUATION = ";:,.!?—…\"()“”"
-        private val PIECE = Regex("""[\u4e00-\u9fff]+|(?:(?![\u4e00-\u9fff])[\p{L}\p{M}])+(?:'\p{L}+)*|\s+|.""")
+        private val PIECE = Regex("""[\u3040-\u30ff\u4e00-\u9fff々〇]+|(?:(?![\u3040-\u30ff\u4e00-\u9fff々〇])[\p{L}\p{M}])+(?:'\p{L}+)*|\s+|.""")
         private val PUNCTUATION = mapOf(
             "，" to ",", "、" to ",", "；" to ";", "：" to ",", "。" to ".", "？" to "?", "！" to "!",
-            "’" to "'", "..." to "…", " - " to ", "
+            "’" to "'", "..." to "…", " - " to ", ", "«" to "“", "»" to "”", "「" to "“", "」" to "”", "『" to "“", "』" to "”",
+            "（" to "(", "）" to ")", "।" to ".", "・" to " "
         )
 
-        fun open(root: File, files: SherpaModelFiles.Kokoro): KokoroPhonemizer {
+        fun open(root: File, files: SherpaModelFiles.Kokoro, numbers: NumberWords = IcuNumberWords()): KokoroPhonemizer {
             val lexicon = PronunciationLexicon(root.resolve(files.englishLexicon))
             val guesser = root.resolve(files.pronunciationModel)
             val model by lazy { GraphemeToPhonemeModel(guesser) }
+            val multilingual = root.resolve(files.multilingualPronunciationModel)
+            val multilingualModel by lazy { MultilingualPronunciationModel(multilingual) }
+            val learned = LEARNED.mapValues { (_, learned) ->
+                val (code, sounds) = learned
+                LearnedPronunciation(code, sounds) { word, language -> multilingualModel.phonemes(word, language) }
+            }
+            val japaneseReadings = root.resolve(files.japaneseReadings)
+            val japanese by lazy { JapanesePronunciation(PronunciationLexicon(japaneseReadings, separator = '\t')) }
             return KokoroPhonemizer(
                 english = EnglishPronunciation(lexicon::get) { word -> if (guesser.isFile) model.phonemes(word) else null },
-                chinese = PronunciationLexicon(root.resolve(files.chineseLexicon))
+                chinese = PronunciationLexicon(root.resolve(files.chineseLexicon)),
+                numbers = numbers,
+                japanese = { if (japaneseReadings.isFile) japanese else null },
+                pronunciations = { language ->
+                    if (language == "es") SpanishPronunciation else learned[language]?.takeIf { multilingual.isFile }
+                }
             )
         }
+
+        private val LEARNED = mapOf(
+            "fr" to ("fra" to FrenchSounds),
+            "it" to ("ita" to ItalianSounds),
+            "pt" to ("por-bz" to PortugueseSounds),
+            "hi" to ("hin" to HindiSounds)
+        )
     }
 }

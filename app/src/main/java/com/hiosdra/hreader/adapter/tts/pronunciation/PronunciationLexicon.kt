@@ -2,7 +2,8 @@ package com.hiosdra.hreader.adapter.tts.pronunciation
 
 import java.io.File
 
-internal class PronunciationLexicon(file: File) {
+internal class PronunciationLexicon(file: File, separator: Char = ' ') {
+    private val separator = separator.code.toByte()
     private val content = file.readBytes()
     private val slots = IntArray(slotCount(content.count { it == LINE_END } + 1))
     private var longestWord = 0
@@ -11,8 +12,8 @@ internal class PronunciationLexicon(file: File) {
         var start = 0
         while (start < content.size) {
             val end = content.indexOf(LINE_END, start)
-            val separator = content.indexOf(SEPARATOR, start)
-            if (separator < end) add(start, separator)
+            val wordEnd = content.indexOf(this.separator, start)
+            if (wordEnd < end) add(start, wordEnd)
             start = end + 1
         }
     }
@@ -53,7 +54,7 @@ internal class PronunciationLexicon(file: File) {
 
     private fun matches(entry: Int, source: ByteArray, start: Int, end: Int): Boolean {
         val length = end - start
-        if (entry + length >= content.size || content[entry + length] != SEPARATOR) return false
+        if (entry + length >= content.size || content[entry + length] != separator) return false
         for (i in 0 until length) if (content[entry + i] != source[start + i]) return false
         return true
     }
@@ -63,7 +64,6 @@ internal class PronunciationLexicon(file: File) {
         const val HASH_MULTIPLIER = -1640531527
         const val CONTINUATION_MASK = 0xC0
         const val CONTINUATION = 0x80
-        const val SEPARATOR = ' '.code.toByte()
 
         fun slotCount(entries: Int): Int = Integer.highestOneBit(entries) * 4
 

@@ -50,6 +50,10 @@ helper data with separate attribution requirements. The complete helper texts ar
 - `kokoro/NOTICE.md`, `kokoro/LICENSE`: Kokoro v1.0 archive
 - `english-pronunciation/NOTICE.md`, `english-pronunciation/LICENSE`: model that pronounces English words
   missing from the Kokoro lexicon, downloaded with the voice
+- `multilingual-pronunciation/NOTICE.md`, `multilingual-pronunciation/LICENSE`: model that pronounces French,
+  Italian, Portuguese and Hindi, downloaded with the voice
+- `japanese-readings/NOTICE.md`, `japanese-readings/LICENSE`, `japanese-readings/CC-BY-SA-3.0`: readings of
+  Japanese words, downloaded with the voice
 - `helpers/cppjieba/NOTICE.md`, `helpers/cppjieba/LICENSE`: cppjieba-derived data
 
 The supported archive hashes are recorded in the two model notice files and

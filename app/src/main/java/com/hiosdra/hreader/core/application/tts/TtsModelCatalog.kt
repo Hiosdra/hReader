@@ -27,7 +27,9 @@ object TtsModelCatalog {
         "pm_santa", "zf_xiaobei", "zf_xiaoni", "zf_xiaoxiao", "zf_xiaoyi", "zm_yunjian", "zm_yunxi",
         "zm_yunxia", "zm_yunyang", "em_santa"
     )
-
+    private val kokoroVoiceInitials = mapOf(
+        "en" to "ab", "es" to "e", "fr" to "f", "hi" to "h", "it" to "i", "ja" to "j", "pt" to "p", "zh" to "z"
+    )
 
     private val definitions = listOf(
         TtsModelDefinition(
@@ -41,7 +43,7 @@ object TtsModelCatalog {
         ),
         TtsModelDefinition(
             model = TtsModel.KOKORO,
-            supportedLanguages = setOf("en", "zh"),
+            supportedLanguages = setOf("en", "zh", "es", "fr", "hi", "it", "ja", "pt"),
             voiceNames = kokoroVoiceNames
         ),
         TtsModelDefinition(
@@ -67,6 +69,13 @@ object TtsModelCatalog {
 
     fun voiceName(model: TtsModel, voiceId: Int): String =
         definition(model).voiceNames.getOrNull(voiceId) ?: voiceId.toString()
+
+    fun kokoroVoiceFor(language: String, selected: Int): Int {
+        val initials = kokoroVoiceInitials[normalizeLanguage(language)] ?: return selected
+        if (kokoroVoiceNames.getOrNull(selected)?.first()?.let(initials::contains) == true) return selected
+        val candidates = listOf(DEFAULT_KOKORO_VOICE) + kokoroVoiceNames.indices
+        return candidates.first { kokoroVoiceNames[it].first() in initials }
+    }
 
     fun supertonicVoiceName(voiceId: Int): String =
         supertonicVoiceNames[voiceId.coerceIn(supertonicVoiceNames.indices)]

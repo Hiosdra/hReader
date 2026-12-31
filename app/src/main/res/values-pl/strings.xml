@@ -614,7 +614,7 @@ Zsynchronizuj artykuły, aby zobaczyć statystyki.</string>
     <string name="tts_model_supertonic_name">Supertonic 3</string>
     <string name="tts_model_supertonic_description">Wielojęzyczny głos neuronowy · pobranie 129 MB</string>
     <string name="tts_model_kokoro_name">Kokoro</string>
-    <string name="tts_model_kokoro_description">Angielskie i chińskie głosy neuronowe · 54 głosy · pobranie 350 MB</string>
+    <string name="tts_model_kokoro_description">Głosy neuronowe dla 8 języków · 54 głosy · pobranie 390 MB</string>
     <string name="tts_model_coqui_pl_mai_female_name">Coqui M-AILABS (żeński)</string>
     <string name="tts_model_coqui_pl_mai_female_description">Polski głos neuronowy Coqui · pobranie 71 MB</string>
     <string name="tts_model_android_name">Głos systemowy</string>

@@ -50,6 +50,30 @@ dc4a02e62d4fcb4bb4097ecf00db89b8e1a12a549a52ab6adfbba220b80a55c5
 
 Source: https://huggingface.co/PeterReid/graphemes_to_phonemes_en_us
 
+## Multilingual pronunciation model
+
+MIT. Gives the pronunciation of French, Italian, Portuguese and Hindi words
+and is downloaded with the Kokoro voice from a pinned revision. SHA-256:
+f99c71101b772bdb4d5e93c4033f0b7c878bbbdb9b95c41f97aa42140963b389
+
+Sources:
+
+- https://huggingface.co/charsiu/g2p_multilingual_byT5_tiny_8_layers_100
+- https://github.com/lingjzhu/CharsiuG2P
+
+## Japanese readings
+
+CC BY-SA 3.0. Readings of Japanese words from EDICT, the property of the
+Electronic Dictionary Research and Development Group, converted by the
+MIT-licensed ipa-dict project. Downloaded with the Kokoro voice from a pinned
+revision. SHA-256:
+66fc9b2187be77627d155269288df0ed45ca8c8fbf465341f8a70b4f758c82b6
+
+Sources:
+
+- https://github.com/open-dict-data/ipa-dict
+- https://www.edrdg.org/jmdict/edict.html
+
 The full model and helper-data texts are bundled under
 `app/src/main/assets/licenses/models/` and exposed by the in-app legal screen.
 

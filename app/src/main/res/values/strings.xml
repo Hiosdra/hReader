@@ -649,7 +649,7 @@
     <string name="tts_model_supertonic_name">Supertonic 3</string>
     <string name="tts_model_supertonic_description">Multilingual neural voice · 129 MB download</string>
     <string name="tts_model_kokoro_name">Kokoro</string>
-    <string name="tts_model_kokoro_description">English and Chinese neural voices · 54 voices · 350 MB download</string>
+    <string name="tts_model_kokoro_description">Neural voices for 8 languages · 54 voices · 390 MB download</string>
     <string name="tts_model_coqui_pl_mai_female_name">Coqui M-AILABS (female)</string>
     <string name="tts_model_coqui_pl_mai_female_description">Polish Coqui neural voice · 71 MB download</string>
     <string name="tts_model_android_name">System voice</string>

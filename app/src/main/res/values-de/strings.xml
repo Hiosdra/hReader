@@ -538,7 +538,7 @@ Artikel synchronisieren, um Leistungswerte zu sehen.</string>
     <string name="tts_model_supertonic_name">Supertonic 3</string>
     <string name="tts_model_supertonic_description">Mehrsprachige neuronale Stimme · 129 MB Download</string>
     <string name="tts_model_kokoro_name">Kokoro</string>
-    <string name="tts_model_kokoro_description">Neuronale Stimmen für Englisch und Chinesisch · 54 Stimmen · 350 MB Download</string>
+    <string name="tts_model_kokoro_description">Neuronale Stimmen für 8 Sprachen · 54 Stimmen · 390 MB Download</string>
     <string name="tts_model_coqui_pl_mai_female_name">Coqui M-AILABS (weiblich)</string>
     <string name="tts_model_coqui_pl_mai_female_description">Polnische Coqui-Stimme · 71 MB Download</string>
     <string name="tts_model_android_name">Systemstimme</string>

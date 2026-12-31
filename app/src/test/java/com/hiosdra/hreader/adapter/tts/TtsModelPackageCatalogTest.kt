@@ -76,6 +76,25 @@ class TtsModelPackageCatalogTest {
     }
 
     @Test
+    fun `a language is read only with its own file`() {
+        val root = Files.createTempDirectory("hreader-tts-package").toFile()
+        try {
+            val kokoro = checkNotNull(TtsModelPackageCatalog.packageFor(TtsModel.KOKORO))
+            assertTrue(kokoro.canRead("en", root))
+            assertTrue(kokoro.canRead("es", root))
+            assertFalse(kokoro.canRead("fr", root))
+            assertFalse(kokoro.canRead("ja", root))
+            assertTrue(kokoro.supplementalFiles.containsAll(kokoro.languageFiles.values))
+
+            val readings = kokoro.languageFiles.getValue("ja")
+            java.io.RandomAccessFile(root.resolve(readings.name), "rw").use { it.setLength(readings.size) }
+            assertTrue(kokoro.canRead("ja", root))
+        } finally {
+            root.deleteRecursively()
+        }
+    }
+
+    @Test
     fun `preflight includes model bytes and staging headroom`() {
         val packageDefinition =
             checkNotNull(TtsModelPackageCatalog.packageFor(TtsModel.SUPERTONIC))

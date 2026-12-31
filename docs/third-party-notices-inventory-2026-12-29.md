@@ -1,6 +1,6 @@
 # hReader production third-party notices inventory
 
-Inventory ID: `hreader-notices-2026-12-31.1`\
+Inventory ID: `hreader-notices-2026-12-31.2`\
 Snapshot date: `2026-12-31`  
 Source tree anchor: `100980836246c9ac2869477864e70dda78a7154c` plus the
 changes committed with this file. Earlier inventories are in the Git history.
@@ -138,6 +138,8 @@ because hReader downloads or converts the files.
 | Coqui Polish VITS `mai_female` | HF revision `19e9a1a8e697491e5b9849f8f904584792d60fb8`; `model.onnx` SHA-256 `74bd98e84c42961d58b3523ec2a9a98549480b23c3d9e8e1dd52e2f03eb00575` (71,024,119 bytes); `tokens.txt` SHA-256 `4b4ba3385bf661b87735835de24365e25623d250be0621bc184dff050df4c2fb` (1,410 bytes) | Coqui metadata identifies the model as BSD-3-Clause. The metadata provenance and full BSD-3-Clause text are bundled under `assets/licenses/models/coqui-pl-mai-female/`. | Yellow pending final APK/AAB asset and UI scan |
 | Kokoro v1.0 multilingual | `kokoro-multi-lang-v1_0-2026-12-26.tar.bz2` from the `tts-models-v1` release of this repository; SHA-256 `554078e536e7f426be00f3bda601307dbc26b3baa3607af962abe61fe167c25c`; 349,894,751 bytes | Archive contains the same Apache-2.0 `LICENSE` (SHA-256 `cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30`) and a README that attributes the voices to the official Kokoro-82M source. Model and helper-data notices are bundled under `assets/licenses/models/kokoro/` and `assets/licenses/models/helpers/`. It is an unmodified copy of the file sherpa-onnx published on 2026-12-26, which differs from the previous one only in `lexicon-zh.txt`. | Yellow pending final APK/AAB asset and UI scan |
 | English pronunciation model for Kokoro | `https://huggingface.co/PeterReid/graphemes_to_phonemes_en_us/resolve/a5631b285d18d59483c32c0c3379cb9fac924f4b/model.safetensors`; SHA-256 `dc4a02e62d4fcb4bb4097ecf00db89b8e1a12a549a52ab6adfbba220b80a55c5`; 3,011,692 bytes | The model card declares Apache-2.0. It was trained on the Misaki dictionaries, also Apache-2.0. The license and attribution are bundled under `assets/licenses/models/english-pronunciation/`. | Yellow pending final APK/AAB asset and UI scan |
+| Multilingual pronunciation model for Kokoro | `https://huggingface.co/charsiu/g2p_multilingual_byT5_tiny_8_layers_100/resolve/dce2650e2dbb40518fbc6da92f3c0a78bc5e3ab5/pytorch_model.bin`; SHA-256 `f99c71101b772bdb4d5e93c4033f0b7c878bbbdb9b95c41f97aa42140963b389`; 29,149,085 bytes | The CharsiuG2P repository that publishes the model is MIT; the model page states no license. The license and attribution are bundled under `assets/licenses/models/multilingual-pronunciation/`. | Yellow pending final APK/AAB asset and UI scan |
+| Japanese readings for Kokoro | `https://raw.githubusercontent.com/open-dict-data/ipa-dict/972cd67dd5f96bc5660e28070cde26e3928abcd7/data/ja.txt`; SHA-256 `66fc9b2187be77627d155269288df0ed45ca8c8fbf465341f8a70b4f758c82b6`; 6,795,765 bytes | ipa-dict is MIT and names EDICT, CC BY-SA 3.0, as the source of its Japanese data. The file is downloaded unmodified. Both licenses and the attribution are bundled under `assets/licenses/models/japanese-readings/`. | Yellow pending final APK/AAB asset and UI scan |
 
 Helper-data rules:
 
@@ -175,6 +177,9 @@ silence a CI failure.
 - [Kokoro v1.0 model card](https://huggingface.co/hexgrad/Kokoro-82M)
 - [English pronunciation model card](https://huggingface.co/PeterReid/graphemes_to_phonemes_en_us)
 - [Misaki](https://github.com/hexgrad/misaki)
+- [CharsiuG2P](https://github.com/lingjzhu/CharsiuG2P)
+- [ipa-dict credits](https://github.com/open-dict-data/ipa-dict#credits)
+- [EDICT](https://www.edrdg.org/jmdict/edict.html)
 - [LJ Speech public-domain statement](https://keithito.com/LJ-Speech-Dataset/)
 - [eSpeak NG GPL-3.0-or-later statement](https://github.com/espeak-ng/espeak-ng)
 - [CppJieba MIT license](https://github.com/yanyiwu/cppjieba/blob/master/LICENSE)

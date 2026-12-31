@@ -521,7 +521,7 @@
     <string name="tts_model_supertonic_name">Supertonic 3</string>
     <string name="tts_model_supertonic_description">多语言神经语音 · 下载 129 MB</string>
     <string name="tts_model_kokoro_name">Kokoro</string>
-    <string name="tts_model_kokoro_description">英语和中文神经语音 · 54 个声音 · 下载 350 MB</string>
+    <string name="tts_model_kokoro_description">8 种语言的神经语音 · 54 个声音 · 下载 390 MB</string>
     <string name="tts_model_coqui_pl_mai_female_name">Coqui M-AILABS（女声）</string>
     <string name="tts_model_coqui_pl_mai_female_description">波兰语 Coqui 神经语音 · 下载 71 MB</string>
     <string name="tts_model_android_name">系统语音</string>

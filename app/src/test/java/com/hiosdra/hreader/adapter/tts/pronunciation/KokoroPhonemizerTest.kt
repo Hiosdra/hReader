@@ -26,7 +26,7 @@ class KokoroPhonemizerTest {
         folder.root.resolve("chinese.txt").writeText("今 ʨ i n →\n今天 ʨ i n → t ʰ j ɛ n →\n好 x a u ↓\n")
         KokoroPhonemizer.open(
             folder.root,
-            SherpaModelFiles.Kokoro("model", "voices", "tokens", "english.txt", "chinese.txt", "missing")
+            SherpaModelFiles.Kokoro("model", "voices", "tokens", "english.txt", "chinese.txt", "missing", "missing", "missing")
         )
     }
 
@@ -52,6 +52,12 @@ class KokoroPhonemizerTest {
     fun `Chinese text is matched by the longest known phrase`() {
         assertEquals(listOf("ʨin→tʰjɛn→xau↓."), phonemizer.sentences("今天好。"))
         assertEquals(listOf("tˌivˈi ʨin→xau↓"), phonemizer.sentences("TV 今好"))
+    }
+
+    @Test
+    fun `each language has its own pronunciation`() {
+        assertEquals(listOf("ˈola, mˈundo."), phonemizer.sentences("Hola, mundo.", "es"))
+        assertEquals(listOf("həlˈO"), phonemizer.sentences("Hello", "hi"))
     }
 
     @Test

@@ -5,6 +5,7 @@ import com.k2fsa.sherpa.onnx.OfflineTtsKokoroModelConfig
 import com.hiosdra.hreader.adapter.tts.pronunciation.KokoroPhonemizer
 import com.hiosdra.hreader.core.application.tts.TtsAdvancedSettings
 import com.hiosdra.hreader.core.application.tts.TtsEngineFamily
+import com.hiosdra.hreader.core.application.tts.TtsModelCatalog
 import java.io.File
 
 internal object KokoroTtsModelAdapter : SherpaTtsModelAdapter {
@@ -32,7 +33,7 @@ internal object KokoroTtsModelAdapter : SherpaTtsModelAdapter {
         settings: TtsAdvancedSettings,
         language: String
     ) {
-        config.sid = settings.kokoroSpeaker
+        config.sid = TtsModelCatalog.kokoroVoiceFor(language, settings.kokoroSpeaker)
     }
 }
 

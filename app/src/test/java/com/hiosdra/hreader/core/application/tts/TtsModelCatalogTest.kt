@@ -41,6 +41,21 @@ class TtsModelCatalogTest {
     }
 
     @Test
+    fun `a Kokoro voice of another language is replaced by a native one`() {
+        fun voice(language: String, selected: Int) =
+            TtsModelCatalog.voiceName(TtsModel.KOKORO, TtsModelCatalog.kokoroVoiceFor(language, selected))
+
+        assertEquals("ff_siwis", voice("fr", TtsModelCatalog.DEFAULT_KOKORO_VOICE))
+        assertEquals("ef_dora", voice("ES", TtsModelCatalog.DEFAULT_KOKORO_VOICE))
+        assertEquals("pm_alex", voice("pt", 43))
+        assertEquals("bf_emma", voice("en", 21))
+        assertEquals("af_heart", voice("en", 30))
+        TtsModelCatalog.definition(TtsModel.KOKORO).supportedLanguages.forEach { language ->
+            assertTrue(TtsModelCatalog.kokoroVoiceFor(language, 0) in TtsModelCatalog.voiceIdRange(TtsModel.KOKORO))
+        }
+    }
+
+    @Test
     fun `exposes union of neural model languages`() {
         assertTrue("pl" in TtsModelCatalog.supportedLanguages)
         assertTrue("zh" in TtsModelCatalog.supportedLanguages)

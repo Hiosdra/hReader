@@ -49,6 +49,21 @@ internal val LICENSED_COMPONENTS = listOf(
         listOf(license("models/english-pronunciation/LICENSE"), origin("models/english-pronunciation/NOTICE.md"))
     ),
     LicensedComponent(
+        "CharsiuG2P",
+        listOf(
+            license("models/multilingual-pronunciation/LICENSE"),
+            origin("models/multilingual-pronunciation/NOTICE.md")
+        )
+    ),
+    LicensedComponent(
+        "EDICT, ipa-dict",
+        listOf(
+            license("models/japanese-readings/CC-BY-SA-3.0"),
+            license("models/japanese-readings/LICENSE"),
+            origin("models/japanese-readings/NOTICE.md")
+        )
+    ),
+    LicensedComponent(
         "cppjieba",
         listOf(license("models/helpers/cppjieba/LICENSE"), origin("models/helpers/cppjieba/NOTICE.md"))
     ),

@@ -35,6 +35,11 @@ opened from the legal screen.
   eSpeak NG and cppjieba license texts. The app deletes the unused eSpeak NG data after unpacking.
 - A 3 MB model that pronounces English words missing from the Kokoro lexicon comes from a pinned
   Hugging Face revision under Apache-2.0. Its notice is in `models/english-pronunciation/`.
+- A 29 MB model that pronounces French, Italian, Portuguese and Hindi for Kokoro comes from a
+  pinned Hugging Face revision of CharsiuG2P under MIT. Its notice is in
+  `models/multilingual-pronunciation/`.
+- The 7 MB list of Japanese readings for Kokoro comes from a pinned revision of ipa-dict. Its data
+  comes from EDICT under CC BY-SA 3.0. Its notice is in `models/japanese-readings/`.
 - EmbeddingGemma 300M comes from the `embedding-model-v1` release of this repository, where it is
   redistributed unmodified under the Gemma Terms of Use, not Apache-2.0. The release carries the
   required notice, a copy of the terms and the Section 3.2 use restrictions as a condition of use;

@@ -121,7 +121,7 @@ Open the menu in an article and select **Read aloud**. Besides the system voice,
 
 - Supertonic 3 — a multilingual voice, including Polish;
 - Coqui M-AILABS — a Polish female voice;
-- Kokoro — English and Chinese voices.
+- Kokoro — English, Chinese, French, Hindi, Italian, Japanese, Portuguese and Spanish voices.
 
 You can adjust reading speed, choose a voice for a specific language, and tune advanced parameters.
 If a downloaded voice cannot start, hReader automatically tries the system voice.

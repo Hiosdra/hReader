@@ -6,6 +6,7 @@ import com.hiosdra.hreader.adapter.tts.pronunciation.KokoroPhonemizer
 import com.hiosdra.hreader.adapter.tts.pronunciation.KokoroTokens
 import com.hiosdra.hreader.core.application.tts.TtsAdvancedSettings
 import com.hiosdra.hreader.core.application.tts.TtsModel
+import com.hiosdra.hreader.core.application.tts.TtsModelCatalog
 
 internal class KokoroVoice(sessions: QnnSessions) : NpuVoice {
     private val files = checkNotNull(TtsModelPackageCatalog.packageFor(TtsModel.KOKORO)).engineFiles as SherpaModelFiles.Kokoro
@@ -18,9 +19,9 @@ internal class KokoroVoice(sessions: QnnSessions) : NpuVoice {
     private val wave = sessions.cpu("kokoro_wave")
 
     override fun generate(text: String, language: String, speed: Float, settings: TtsAdvancedSettings) =
-        synthesizeParts(text, if (language == "zh") 18 else 64) { piece ->
-            val speaker = settings.kokoroSpeaker
-            phonemizer.sentences(piece).map(vocabulary::of).synthesizeSentences { tokens ->
+        synthesizeParts(text, if (language in DENSE_SCRIPTS) 18 else 64) { piece ->
+            val speaker = TtsModelCatalog.kokoroVoiceFor(language, settings.kokoroSpeaker)
+            phonemizer.sentences(piece, language).map(vocabulary::of).synthesizeSentences { tokens ->
                 if (tokens.size !in 3..511) return@synthesizeSentences null
                 val offset = (speaker * 510 + tokens.size - 2) * 256 * Float.SIZE_BYTES
                 val audio = synthesize(tokens, styles.readStyle(offset, 256), speed)
@@ -64,6 +65,7 @@ internal class KokoroVoice(sessions: QnnSessions) : NpuVoice {
     }
 
     private companion object {
+        val DENSE_SCRIPTS = setOf("zh", "ja")
         const val FRAMES = 143
         const val DOUBLE = 2 * FRAMES
         const val SPECTRUM = 120 * FRAMES + 1
