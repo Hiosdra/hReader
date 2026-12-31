@@ -16,6 +16,7 @@ import com.hiosdra.hreader.adapter.ai.embedding.EmbeddingGemmaEmbedder
 import com.hiosdra.hreader.adapter.ai.embedding.EmbeddingModelManager
 import com.hiosdra.hreader.core.application.port.out.StoryStore
 import com.hiosdra.hreader.core.application.port.out.TextEmbedder
+import com.hiosdra.hreader.core.application.usecase.story.RelatedSourcesUseCase
 import com.hiosdra.hreader.core.application.usecase.story.StoryGroupingUseCase
 import com.hiosdra.hreader.entrypoint.worker.FeedIconWorker
 import com.hiosdra.hreader.entrypoint.worker.ReadStatusUploadWorker
@@ -105,6 +106,7 @@ import com.hiosdra.hreader.presentation.feeds.FeedsViewModel
 import com.hiosdra.hreader.presentation.feeds.add.AddFeedViewModel
 import com.hiosdra.hreader.presentation.main.ArticlePagingProvider
 import com.hiosdra.hreader.presentation.main.MainViewModel
+import com.hiosdra.hreader.presentation.story.RelatedSourcesViewModel
 import com.hiosdra.hreader.presentation.settings.SettingsViewModel
 import com.hiosdra.hreader.presentation.sync.SyncHealthViewModel
 import com.hiosdra.hreader.adapter.observability.ErrorReportingManager
@@ -233,6 +235,7 @@ val appModule = module {
         EmbeddingModelDownloadScheduler(androidApplication(), get<EmbeddingModelGateway>())
     }
     single<TextEmbedder> { EmbeddingGemmaEmbedder(get()) }
+    single { RelatedSourcesUseCase(get<StoryStore>(), get<SmartFeaturesPreferences>()) }
     single { StoryGroupingUseCase(get<StoryStore>(), get<TextEmbedder>(), get<SmartFeaturesPreferences>()) }
     single<FeedBoilerplateSource> { FeedBoilerplateRepository(get()) }
     single<ReadingHistoryStore> { ReadingHistoryRepository(get(), get()) }
@@ -526,6 +529,7 @@ val appModule = module {
             aiPreferences = get<AiPreferences>(),
             images = get<ArticleImageLoader>(),
             smartFeatures = get<SmartFeaturesPreferences>(),
+            relatedSources = get<RelatedSourcesUseCase>(),
             network = get<NetworkStatus>()
         )
     }
@@ -609,6 +613,7 @@ val appModule = module {
     worker { ReadStatusUploadWorker(get(), get(), get()) }
     viewModel { CurationViewModel(get()) }
     viewModel { MainViewModel(get(), get(), get(), get()) }
+    viewModel { RelatedSourcesViewModel(get(), get()) }
     viewModel { FeedsViewModel(get(), get<SyncHealthUseCase>().observeSyncActivity()) }
     viewModel { ArticleViewModel(get(), get(), get()) }
     viewModel { AddFeedViewModel(get()) }

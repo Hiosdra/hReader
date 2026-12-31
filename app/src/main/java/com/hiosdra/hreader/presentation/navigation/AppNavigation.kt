@@ -59,6 +59,8 @@ import com.hiosdra.hreader.presentation.settings.TtsSettingsScreen
 import com.hiosdra.hreader.presentation.sync.SyncHealthScreen
 import com.hiosdra.hreader.presentation.network.LocalNetworkAccessViewModel
 import com.hiosdra.hreader.presentation.network.rememberLocalNetworkPermissionRequest
+import com.hiosdra.hreader.presentation.story.RelatedSourcesSheet
+import com.hiosdra.hreader.presentation.story.RelatedSourcesViewModel
 import com.hiosdra.hreader.presentation.theme.Motion
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import kotlinx.coroutines.CancellationException
@@ -184,25 +186,30 @@ fun AppNavigation(
                     defaultValue = 0L
                 },
                 navArgument("search") { type = NavType.StringType; defaultValue = "" },
+                navArgument("story") { type = NavType.BoolType; defaultValue = false },
             )
         ) { backStackEntry ->
             val routeArguments = backStackEntry.arguments.toArticleRouteArguments()
             if (routeArguments == null) {
                 Text(text = stringResource(R.string.article_load_error))
             } else {
-                ArticleScreen(
-                    navController = navController,
-                    routeArguments = routeArguments,
-                    paywallBypassService = koinInject<PaywallBypass>(),
-                    ttsModelManager = koinInject<TtsModelGateway>(),
-                    ttsController = koinInject<ArticleTtsPlayer>(),
-                    articleImageLoader = koinInject<ArticleImageLoader>(),
-                    coilImageLoader = koinInject<CoilImageLoader>(),
-                    remoteResourcePolicy = koinInject<RemoteResourcePolicy>(),
-                    articleImageSharer = koinInject<ArticleImageSharer>(),
-                    articleImageDownloader = koinInject<ArticleImageDownloader>(),
-                    viewModel = koinViewModel()
-                )
+                val feedIcons by koinInject<FeedIconStore>().icons.collectAsStateWithLifecycle()
+                CompositionLocalProvider(LocalFeedIcons provides feedIcons) {
+                    ArticleScreen(
+                        navController = navController,
+                        routeArguments = routeArguments,
+                        paywallBypassService = koinInject<PaywallBypass>(),
+                        ttsModelManager = koinInject<TtsModelGateway>(),
+                        ttsController = koinInject<ArticleTtsPlayer>(),
+                        articleImageLoader = koinInject<ArticleImageLoader>(),
+                        coilImageLoader = koinInject<CoilImageLoader>(),
+                        remoteResourcePolicy = koinInject<RemoteResourcePolicy>(),
+                        articleImageSharer = koinInject<ArticleImageSharer>(),
+                        articleImageDownloader = koinInject<ArticleImageDownloader>(),
+                        viewModel = koinViewModel(),
+                        relatedSourcesViewModel = koinViewModel()
+                    )
+                }
             }
         }
         composable(
@@ -269,6 +276,7 @@ private fun MainWithSubscriptions(
     networkStatus: NetworkStatus,
     feedIconStore: FeedIconStore,
     localNetworkViewModel: LocalNetworkAccessViewModel = koinViewModel(),
+    relatedSourcesViewModel: RelatedSourcesViewModel = koinViewModel(),
 ) {
     val needsLocalNetworkAccess by localNetworkViewModel.isMissing.collectAsStateWithLifecycle()
     val allowLocalNetwork = rememberLocalNetworkPermissionRequest(onGranted = mainViewModel::refreshFromNetwork)
@@ -309,7 +317,12 @@ private fun MainWithSubscriptions(
                 onFeedMarkedRead = onFeedMarkedRead,
                 needsLocalNetworkAccess = needsLocalNetworkAccess,
                 onAllowLocalNetwork = allowLocalNetwork,
+                onShowRelatedSources = relatedSourcesViewModel::show,
             )
         }
+        RelatedSourcesSheet(
+            viewModel = relatedSourcesViewModel,
+            onOpen = { navController.navigate(Routes.storyArticle(it)) }
+        )
     }
 }

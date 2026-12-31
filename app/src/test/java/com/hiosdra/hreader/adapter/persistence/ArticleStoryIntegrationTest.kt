@@ -10,6 +10,7 @@ import com.hiosdra.hreader.adapter.persistence.room.entity.ArticleListItem
 import com.hiosdra.hreader.adapter.persistence.room.entity.FeedEntity
 import com.hiosdra.hreader.core.application.story.StoryLink
 import com.hiosdra.hreader.core.domain.model.ArticleStatus
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -97,6 +98,33 @@ class ArticleStoryIntegrationTest {
         val counts = listPage().associate { it.id to it.relatedStoryCount }
 
         assertEquals(mapOf("1" to 1, "2" to 1, "3" to 0), counts)
+    }
+
+    @Test
+    fun `a story lists its articles with their sources and read state`() = runBlocking {
+        stories.replaceLinks(listOf(1L, 2L), listOf(StoryLink(1, 1, 0.9f), StoryLink(2, 1, 0.9f)))
+        database.articleMutationDao().updateStatusForIds(listOf("2"), ArticleStatus.READ, Instant.EPOCH)
+
+        val story = stories.observeStoryArticles(1L).first()
+
+        assertEquals(listOf(1L, 2L), story.map { it.id })
+        assertEquals(listOf("The Verge", "Android Authority"), story.map { it.feedTitle })
+        assertEquals(listOf(false, true), story.map { it.isRead })
+        assertTrue(stories.observeStoryArticles(3L).first().isEmpty())
+    }
+
+    @Test
+    fun `counts match the articles that can still be opened`() = runBlocking {
+        stories.replaceLinks(
+            listOf(1L, 2L, 99L),
+            listOf(StoryLink(1, 1, 0.9f), StoryLink(2, 1, 0.9f), StoryLink(99, 1, 0.9f))
+        )
+
+        val readerCount = database.articleQueryDao().getArticlesWithFeedByIds(listOf("1")).first().single()
+
+        assertEquals(1, listPage().single { it.id == "1" }.relatedStoryCount)
+        assertEquals(1, readerCount.toEntry().relatedStoryCount)
+        assertEquals(2, stories.observeStoryArticles(1L).first().size)
     }
 
     @Test

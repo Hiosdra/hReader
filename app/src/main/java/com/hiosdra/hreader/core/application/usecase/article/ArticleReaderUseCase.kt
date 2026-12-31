@@ -17,6 +17,7 @@ import com.hiosdra.hreader.core.application.port.out.ListDirection
 import com.hiosdra.hreader.core.application.port.out.CredibilityStore
 import com.hiosdra.hreader.core.application.port.out.NetworkStatus
 import com.hiosdra.hreader.core.application.port.out.ReaderPreferences
+import com.hiosdra.hreader.core.application.usecase.story.RelatedSourcesUseCase
 import com.hiosdra.hreader.core.domain.model.ArticleListQuery
 import com.hiosdra.hreader.core.domain.model.ArticleStatus
 import com.hiosdra.hreader.core.domain.model.CredibilityReport
@@ -47,6 +48,7 @@ class ArticleReaderUseCase(
     private val aiPreferences: AiPreferences,
     private val images: ArticleImageLoader,
     private val smartFeatures: SmartFeaturesPreferences,
+    private val relatedSources: RelatedSourcesUseCase,
     network: NetworkStatus
 ) {
     val isOnline: StateFlow<Boolean> = network.isOnline
@@ -71,6 +73,8 @@ class ArticleReaderUseCase(
         direction: ListDirection,
         limit: Int
     ): List<Long> = articles.listNeighbours(query, articleId, direction, limit)
+
+    suspend fun getStoryArticleIds(articleId: Long): List<Long> = relatedSources.storyArticleIds(articleId)
 
     fun observeArticles(ids: List<Long>): Flow<List<Entry>> = articles.getArticlesByIds(ids)
 

@@ -26,7 +26,8 @@ internal data class ArticleScreenTopBarState(
     val defaultPaywallBypassMethod: PaywallBypassMethod?,
     val canUsePaywallBypass: Boolean,
     val displayedProvenance: ArticleContentProvenance?,
-    val markUnreadAsReadUpToLabel: String? = null
+    val markUnreadAsReadUpToLabel: String? = null,
+    val relatedSourceCount: Int = 0
 )
 
 internal data class ArticleScreenTopBarActions(
@@ -40,7 +41,8 @@ internal data class ArticleScreenTopBarActions(
     val onBypassPaywall: (PaywallBypassMethod) -> Unit,
     val onOpenPaywallMethodPicker: () -> Unit,
     val onSwitchToFeed: () -> Unit,
-    val onMarkUnreadAsReadUpTo: () -> Unit = {}
+    val onMarkUnreadAsReadUpTo: () -> Unit = {},
+    val onShowRelatedSources: () -> Unit = {}
 )
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -72,7 +74,9 @@ internal fun ArticleScreenTopBar(
             onBypassPaywall = actions.onBypassPaywall,
             onOpenPaywallMethodPicker = actions.onOpenPaywallMethodPicker,
             markUnreadAsReadUpToLabel = state.markUnreadAsReadUpToLabel,
-            onMarkUnreadAsReadUpTo = actions.onMarkUnreadAsReadUpTo
+            onMarkUnreadAsReadUpTo = actions.onMarkUnreadAsReadUpTo,
+            relatedSourceCount = state.relatedSourceCount,
+            onShowRelatedSources = actions.onShowRelatedSources
         )
         if (state.isWebViewMode && state.displayedProvenance != null) {
             Row(

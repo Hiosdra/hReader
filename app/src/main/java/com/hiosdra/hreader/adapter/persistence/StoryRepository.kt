@@ -4,9 +4,14 @@ import com.hiosdra.hreader.adapter.persistence.room.dao.ArticleStoryDao
 import com.hiosdra.hreader.adapter.persistence.room.entity.ArticleEmbedding
 import com.hiosdra.hreader.adapter.persistence.room.entity.ArticleStoryLink
 import com.hiosdra.hreader.core.application.port.out.StoryStore
+import com.hiosdra.hreader.core.application.story.StoryArticle
 import com.hiosdra.hreader.core.application.story.StoryCandidate
 import com.hiosdra.hreader.core.application.story.StoryEmbedding
 import com.hiosdra.hreader.core.application.story.StoryLink
+import com.hiosdra.hreader.core.domain.model.ArticleStatus
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import java.time.Instant
@@ -34,6 +39,21 @@ internal class StoryRepository(
     override suspend fun replaceLinks(windowEntryIds: List<Long>, links: List<StoryLink>) {
         dao.replaceLinks(windowEntryIds, links.map { ArticleStoryLink(it.entryId, it.storyId, it.similarity) })
     }
+
+    override fun observeStoryArticles(entryId: Long): Flow<List<StoryArticle>> =
+        dao.observeStoryArticles(entryId).map { rows ->
+            rows.mapNotNull { row ->
+                val id = row.articleId.toLongOrNull() ?: return@mapNotNull null
+                StoryArticle(
+                    id = id,
+                    title = row.title,
+                    feedId = row.feedId,
+                    feedTitle = row.feedTitle.orEmpty(),
+                    publishedAt = row.publishedAt,
+                    isRead = row.status == ArticleStatus.READ
+                )
+            }
+        }.distinctUntilChanged()
 
     override suspend fun deleteOrphans() {
         dao.deleteOrphanEmbeddings()

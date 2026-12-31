@@ -5,4 +5,10 @@
         <item quantity="many">+%d fonti</item>
         <item quantity="other">+%d fonti</item>
     </plurals>
+    <plurals name="article_show_related_sources">
+        <item quantity="one">Mostra %d altra fonte su questa notizia</item>
+        <item quantity="many">Mostra altre %d fonti su questa notizia</item>
+        <item quantity="other">Mostra altre %d fonti su questa notizia</item>
+    </plurals>
+    <string name="related_sources_title">Altre fonti su questa notizia</string>
 </resources>

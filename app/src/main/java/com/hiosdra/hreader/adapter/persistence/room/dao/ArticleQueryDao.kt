@@ -9,6 +9,13 @@ import com.hiosdra.hreader.core.domain.model.ArticleStatus
 import kotlinx.coroutines.flow.Flow
 import java.time.Instant
 
+private const val RELATED_STORY_COUNT =
+    "(SELECT COUNT(*) FROM article_story_links mine " +
+        "INNER JOIN article_story_links other ON other.storyId = mine.storyId " +
+        "AND other.entryId != mine.entryId " +
+        "INNER JOIN articles sibling ON sibling.id = CAST(other.entryId AS TEXT) " +
+        "WHERE mine.entryId = CAST(a.id AS INTEGER)) AS relatedStoryCount"
+
 private const val LIST_COLUMNS =
     "a.id AS id, a.title AS title, a.author AS author, a.url AS url, " +
         "a.publishedAt AS publishedAt, a.preview AS preview, a.readingTime AS readingTime, " +
@@ -16,9 +23,7 @@ private const val LIST_COLUMNS =
         "a.backlogFetchedAt AS backlogFetchedAt, a.feedId AS feedId, " +
         "f.title AS feedTitle, f.siteUrl AS feedSiteUrl, f.feedUrl AS feedUrl, " +
         "f.autoMarkRead AS feedAutoMarkRead, " +
-        "(SELECT COUNT(*) FROM article_story_links mine " +
-        "INNER JOIN article_story_links other ON other.storyId = mine.storyId " +
-        "AND other.entryId != mine.entryId WHERE mine.entryId = CAST(a.id AS INTEGER)) AS relatedStoryCount"
+        RELATED_STORY_COUNT
 
 private const val FROM_ARTICLES_WITH_FEED = "FROM articles a LEFT JOIN feeds f ON f.id = a.feedId"
 private const val FROM_ARTICLES = "FROM articles a"
@@ -363,7 +368,7 @@ interface ArticleQueryDao {
             "a.enclosures AS enclosures, a.status AS status, " +
             "a.backlogFetchedAt AS backlogFetchedAt, a.feedId AS feedId, " +
             "f.title AS feedTitle, f.siteUrl AS feedSiteUrl, f.feedUrl AS feedUrl, " +
-            "f.autoMarkRead AS feedAutoMarkRead " +
+            "f.autoMarkRead AS feedAutoMarkRead, $RELATED_STORY_COUNT " +
             "$FROM_ARTICLES_WITH_FEED " +
             "WHERE a.id IN (:ids) ORDER BY a.publishedAt ASC, a.id ASC"
     )

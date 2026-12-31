@@ -3,4 +3,8 @@
     <plurals name="article_related_sources">
         <item quantity="other">출처 +%d개</item>
     </plurals>
+    <plurals name="article_show_related_sources">
+        <item quantity="other">이 주제의 다른 출처 %d개 보기</item>
+    </plurals>
+    <string name="related_sources_title">이 주제의 다른 출처</string>
 </resources>

@@ -61,7 +61,8 @@ internal fun ArticleReaderItem.toEntry(): Entry = Entry(
     readingTime = readingTime,
     enclosures = enclosures,
     status = status ?: ArticleStatus.UNREAD,
-    isBacklog = backlogFetchedAt != null
+    isBacklog = backlogFetchedAt != null,
+    relatedStoryCount = relatedStoryCount
 )
 
 internal fun FeedEntity.toArticleFeed(): Feed = Feed(

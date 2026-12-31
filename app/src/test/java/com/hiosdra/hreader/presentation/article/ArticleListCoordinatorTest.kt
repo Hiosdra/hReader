@@ -78,6 +78,20 @@ class ArticleListCoordinatorTest {
         assertTrue(navigation.entries.isEmpty())
     }
 
+    @Test
+    fun `a story pages only through its own articles`() {
+        coEvery { reader.getStoryArticleIds(700L) } returns listOf(3L, 700L, 701L)
+        coordinator.open(ArticleListSource(ArticleListQuery(), 700L, storyOnly = true))
+
+        assertEquals(listOf(3L, 700L, 701L), navigation.entries.map { it.id })
+        assertEquals(700L, navigation.entries[navigation.currentIndex].id)
+        assertEquals(2, navigation.currentListPosition)
+        assertEquals(3, navigation.listSize)
+        select(2)
+        select(0)
+        assertEquals(3, navigation.entries.size)
+    }
+
     @OptIn(ExperimentalFoundationApi::class)
     @Test
     fun `earlier articles joining the pager do not move the open one`() {

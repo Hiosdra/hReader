@@ -80,6 +80,19 @@ class RoutesTest {
     }
 
     @Test
+    fun `a story route opens only the articles of that story`() {
+        assertTrue(Routes.storyArticle(42L).endsWith("&story=true"))
+
+        val parsed = Bundle().apply {
+            putLong("startId", 42L)
+            putBoolean("story", true)
+        }.toArticleRouteArguments()
+
+        assertEquals(true, parsed?.storyOnly)
+        assertEquals(false, parsed?.followsChronology)
+    }
+
+    @Test
     fun `article arguments reject a missing or invalid start article`() {
         assertEquals(null, Bundle().toArticleRouteArguments())
         assertEquals(

@@ -4,4 +4,9 @@
         <item quantity="one">+%d kaynak</item>
         <item quantity="other">+%d kaynak</item>
     </plurals>
+    <plurals name="article_show_related_sources">
+        <item quantity="one">Bu haberin diğer %d kaynağını göster</item>
+        <item quantity="other">Bu haberin diğer %d kaynağını göster</item>
+    </plurals>
+    <string name="related_sources_title">Bu haberin diğer kaynakları</string>
 </resources>

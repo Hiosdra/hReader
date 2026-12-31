@@ -25,6 +25,7 @@ private const val MAX_WINDOW_SIZE = 300
 internal data class ArticleListSource(
     val query: ArticleListQuery,
     val startArticleId: Long,
+    val storyOnly: Boolean = false,
 )
 
 private data class LoadedWindow(
@@ -81,6 +82,7 @@ internal class ArticleListCoordinator(
     }
 
     private suspend fun resolve(source: ArticleListSource): Boolean {
+        if (source.storyOnly) return resolveStory(source.startArticleId)
         val found = reader.getArticleListWindow(query, source.startArticleId, WINDOW_RADIUS)
         if (found.ids.isEmpty()) return false
         show(
@@ -92,6 +94,16 @@ internal class ArticleListCoordinator(
             ),
             found.currentIndex,
             found.totalCount
+        )
+        return true
+    }
+
+    private suspend fun resolveStory(startArticleId: Long): Boolean {
+        val ids = reader.getStoryArticleIds(startArticleId)
+        show(
+            LoadedWindow(ids = ids, startIndex = 0, hasBefore = false, hasAfter = false),
+            ids.indexOf(startArticleId).coerceAtLeast(0),
+            ids.size
         )
         return true
     }
