@@ -3,8 +3,10 @@ package com.hiosdra.hreader.adapter.tts.npu
 import android.app.Service
 import android.content.Intent
 import android.os.IBinder
+import android.os.PowerManager
 import android.os.SharedMemory
 import android.util.Log
+import com.hiosdra.hreader.core.application.port.out.TtsSynthesisBackend
 import com.hiosdra.hreader.core.application.tts.TtsAdvancedSettings
 import com.hiosdra.hreader.core.application.tts.TtsModel
 import kotlinx.coroutines.CoroutineScope
@@ -16,30 +18,39 @@ internal class NpuSpeechService : Service() {
     private var sessions: QnnSessions? = null
     private var active: TtsModel? = null
     private var activeThreads = 0
+    private var activeBackend: TtsSynthesisBackend? = null
     private var voice: NpuVoice? = null
     @Volatile private var destroyed = false
 
     private val binder = object : INpuSpeech.Stub() {
-        override fun prepare(model: String, threads: Int, preload: Boolean): Int = synchronized(lock) {
+        override fun prepare(model: String, threads: Int, preload: Boolean, backend: Int): Int = synchronized(lock) {
             if (destroyed) return INpuSpeech.SKIPPED
-            if (active?.name == model && activeThreads == threads) return INpuSpeech.READY
+            if (active?.name == model && activeThreads == threads && matchesBackend(backend)) {
+                return readyCode(checkNotNull(activeBackend))
+            }
             if (preload && active != null) return INpuSpeech.SKIPPED
             releaseVoice()
             val selected = TtsModel.valueOf(model)
-            try {
-                val opened = QnnSessions(this@NpuSpeechService, selected, threads)
-                voice = opened.open()
-                sessions = opened
-                active = selected
-                activeThreads = threads
-                INpuSpeech.READY
-            } catch (failure: HtpUnavailable) {
-                logFailure("Checking HTP", failure.cause ?: failure)
-                INpuSpeech.HTP_UNAVAILABLE
-            } catch (failure: Throwable) {
-                logFailure("Opening $model", failure)
-                INpuSpeech.VOICE_FAILED
+            val candidates = backendCandidates(backend)
+            var unavailable = false
+            for (candidate in candidates) {
+                try {
+                    val opened = QnnSessions(this@NpuSpeechService, selected, threads, candidate)
+                    voice = opened.open()
+                    sessions = opened
+                    active = selected
+                    activeThreads = threads
+                    activeBackend = candidate
+                    return readyCode(candidate)
+                } catch (failure: HtpUnavailable) {
+                    unavailable = true
+                    logFailure("Checking $candidate", failure.cause ?: failure)
+                } catch (failure: Throwable) {
+                    logFailure("Opening $model on $candidate", failure)
+                    if (candidate == candidates.last()) return INpuSpeech.VOICE_FAILED
+                }
             }
+            return if (unavailable) INpuSpeech.HTP_UNAVAILABLE else INpuSpeech.VOICE_FAILED
         }
 
         override fun generate(
@@ -92,8 +103,28 @@ internal class NpuSpeechService : Service() {
         super.onDestroy()
     }
 
+    private fun backendCandidates(backend: Int): List<TtsSynthesisBackend> = when (backend) {
+        INpuSpeech.BACKEND_NPU -> listOf(TtsSynthesisBackend.NPU)
+        INpuSpeech.BACKEND_GPU -> listOf(TtsSynthesisBackend.GPU)
+        else -> buildList {
+            val power = getSystemService(PowerManager::class.java)
+            if (power != null && Snapdragon.isCandidate(power)) add(TtsSynthesisBackend.NPU)
+            add(TtsSynthesisBackend.GPU)
+        }
+    }
+
+    private fun matchesBackend(requested: Int): Boolean = when (requested) {
+        INpuSpeech.BACKEND_NPU -> activeBackend == TtsSynthesisBackend.NPU
+        INpuSpeech.BACKEND_GPU -> activeBackend == TtsSynthesisBackend.GPU
+        else -> activeBackend != null
+    }
+
+    private fun readyCode(backend: TtsSynthesisBackend): Int =
+        if (backend == TtsSynthesisBackend.GPU) INpuSpeech.READY_GPU else INpuSpeech.READY
+
     private fun releaseVoice() {
         active = null
+        activeBackend = null
         voice = null
         sessions?.close()
         sessions = null

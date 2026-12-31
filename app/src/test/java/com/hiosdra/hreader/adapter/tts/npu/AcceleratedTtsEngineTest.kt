@@ -71,7 +71,7 @@ class AcceleratedTtsEngineTest {
         val model = TtsModel.KOKORO
         val settings = TtsAdvancedSettings()
         val remote = mockk<INpuSpeech> {
-            every { prepare(model.name, settings.numThreads, false) } returns INpuSpeech.HTP_UNAVAILABLE
+            every { prepare(model.name, settings.numThreads, false, INpuSpeech.BACKEND_AUTO) } returns INpuSpeech.HTP_UNAVAILABLE
         }
         val binder = mockk<IBinder> { every { queryLocalInterface(any()) } returns remote }
         var attempts = 0
@@ -99,6 +99,41 @@ class AcceleratedTtsEngineTest {
         assertEquals(1, attempts)
         assertFalse(NpuConnection.supported(context, model))
         assertFalse(NpuConnection.supported(context, TtsModel.SUPERTONIC))
+    }
+
+    @Test
+    fun `a non-Snapdragon arm64 device can connect to the GPU backend`() {
+        ShadowVMRuntime.setIs64Bit(true)
+        ShadowBuild.setSupportedAbis(arrayOf("arm64-v8a"))
+        ShadowBuild.setHardware("exynos2400")
+        val model = TtsModel.SUPERTONIC
+        val settings = TtsAdvancedSettings()
+        val remote = mockk<INpuSpeech> {
+            every { prepare(model.name, settings.numThreads, false, INpuSpeech.BACKEND_AUTO) } returns INpuSpeech.READY_GPU
+        }
+        val binder = mockk<IBinder> { every { queryLocalInterface(any()) } returns remote }
+        var attempts = 0
+        val context = object : ContextWrapper(RuntimeEnvironment.getApplication()) {
+            override fun bindService(service: Intent, flags: Int, executor: Executor, conn: ServiceConnection): Boolean {
+                attempts++
+                conn.onServiceConnected(checkNotNull(service.component), binder)
+                return true
+            }
+
+            override fun unbindService(conn: ServiceConnection) = Unit
+        }
+        val audio = TtsAudio(floatArrayOf(0.5f), model.sampleRate)
+        val cpu = mockk<NeuralTtsEngine>(relaxUnitFun = true) {
+            every { supportedModels } returns setOf(model)
+            every { generate(model, "Hello.", 1f, "en", settings) } returns audio
+        }
+        assertTrue(NpuConnection.supported(context, model))
+        val engine = AcceleratedTtsEngine(context, cpu)
+        val first = engine.generate(model, "Hello.", 1f, "en", settings)
+        assertEquals(TtsSynthesisBackend.CPU, first.backend)
+        assertEquals(1, attempts)
+        assertNull(first.npuPreparation)
+        engine.release()
     }
 
     @Test

@@ -23,6 +23,13 @@
     <string name="tts_preparing_voice">Preparing %1$s</string>
     <string name="tts_paused">Paused</string>
     <string name="tts_cpu_preparing_npu">CPU · Preparing NPU</string>
+    <string name="tts_backend_title">Synthesis backend</string>
+    <string name="tts_backend_choose_best">Choose best for this device</string>
+    <string name="tts_backend_benchmarking">Testing %1$s…</string>
+    <string name="tts_backend_benchmark_result">%1$s · %2$.1f s start · %3$d words/min</string>
+    <string name="tts_backend_benchmark_selected">Selected %1$s for %2$s</string>
+    <string name="tts_backend_benchmark_failed">Could not complete the benchmark</string>
+    <string name="tts_backend_benchmark_needs_voice">Download a neural voice to run the benchmark</string>
     <plurals name="tts_synthesis_rate">
         <item quantity="one">Speech synthesis · %1$,d word/min</item>
         <item quantity="other">Speech synthesis · %1$,d words/min</item>

@@ -19,6 +19,13 @@
     <string name="tts_preparing_voice">正在准备 %1$s</string>
     <string name="tts_paused">已暂停</string>
     <string name="tts_cpu_preparing_npu">CPU · 正在准备 NPU</string>
+    <string name="tts_backend_title">合成后端</string>
+    <string name="tts_backend_choose_best">为本设备选择最佳后端</string>
+    <string name="tts_backend_benchmarking">正在测试 %1$s…</string>
+    <string name="tts_backend_benchmark_result">%1$s · 启动 %2$.1f 秒 · %3$d 词/分</string>
+    <string name="tts_backend_benchmark_selected">已为 %2$s 选择 %1$s</string>
+    <string name="tts_backend_benchmark_failed">无法完成基准测试</string>
+    <string name="tts_backend_benchmark_needs_voice">请先下载神经网络语音以运行测试</string>
     <plurals name="tts_synthesis_rate">
         <item quantity="other">语音合成 · 每分钟 %1$,d 词</item>
     </plurals>

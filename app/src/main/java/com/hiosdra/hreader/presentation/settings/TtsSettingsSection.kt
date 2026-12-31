@@ -32,10 +32,16 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.hiosdra.hreader.R
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.OutlinedButton
+import com.hiosdra.hreader.core.application.port.out.TtsBackendBenchmarker
+import com.hiosdra.hreader.core.application.port.out.TtsBenchmarkOutcome
 import com.hiosdra.hreader.core.application.port.out.TtsModelDownloadRequester
 import com.hiosdra.hreader.core.application.port.out.TtsModelGateway
 import com.hiosdra.hreader.core.application.port.out.TtsPreferences
+import com.hiosdra.hreader.core.application.port.out.TtsSynthesisBackend
 import com.hiosdra.hreader.core.application.tts.TtsAdvancedSettings
+import com.hiosdra.hreader.core.application.tts.TtsBackendPreference
 import com.hiosdra.hreader.core.application.tts.TtsEngineFamily
 import com.hiosdra.hreader.core.application.tts.TtsModel
 import com.hiosdra.hreader.core.application.tts.TtsModelCatalog
@@ -51,12 +57,17 @@ internal fun TtsSettingsSection(
     preferences: TtsPreferences,
     modelManager: TtsModelGateway,
     downloadScheduler: TtsModelDownloadRequester,
+    benchmarker: TtsBackendBenchmarker? = null,
     onRequestNotifications: (() -> Unit) -> Unit
 ) {
     val statuses by modelManager.statuses.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
     var speed by remember { mutableFloatStateOf(preferences.getTtsSpeed()) }
     var selectedModel by remember { mutableStateOf(preferences.getTtsModel()) }
+    var selectedBackend by remember { mutableStateOf(preferences.getTtsBackendPreference()) }
+    var testingBackend by remember { mutableStateOf<TtsSynthesisBackend?>(null) }
+    var benchmarkOutcome by remember { mutableStateOf<TtsBenchmarkOutcome?>(null) }
+    var benchmarkFailed by remember { mutableStateOf(false) }
     var advancedExpanded by remember { mutableStateOf(false) }
     var advanced by remember {
         mutableStateOf(preferences.getTtsAdvancedSettings())
@@ -186,6 +197,42 @@ internal fun TtsSettingsSection(
                 )
             }
             HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
+            val benchmarkModel = selectedModel.takeIf {
+                !it.bundled && statuses[it] == TtsModelStatus.Available
+            } ?: models.firstOrNull { !it.bundled && statuses[it] == TtsModelStatus.Available }
+            TtsBackendSection(
+                selected = selectedBackend,
+                benchmarkModel = benchmarkModel,
+                testingBackend = testingBackend,
+                outcome = benchmarkOutcome,
+                failed = benchmarkFailed,
+                canBenchmark = benchmarker != null,
+                onBackendChange = {
+                    selectedBackend = it
+                    preferences.setTtsBackendPreference(it)
+                },
+                onRunBenchmark = {
+                    val runner = benchmarker ?: return@TtsBackendSection
+                    val target = benchmarkModel ?: return@TtsBackendSection
+                    scope.launch {
+                        benchmarkFailed = false
+                        benchmarkOutcome = null
+                        testingBackend = TtsSynthesisBackend.CPU
+                        try {
+                            val result = runner.benchmark(target) { active ->
+                                testingBackend = active
+                            }
+                            selectedBackend = result.recommended
+                            benchmarkOutcome = result
+                        } catch (_: Exception) {
+                            benchmarkFailed = true
+                        } finally {
+                            testingBackend = null
+                        }
+                    }
+                }
+            )
+            HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
             Text(stringResource(R.string.tts_voices_by_language), style = MaterialTheme.typography.bodyLarge)
             Text(
                 text = stringResource(R.string.tts_language_description),
@@ -244,6 +291,131 @@ internal fun TtsSettingsSection(
         }
     }
 }
+
+@Composable
+private fun TtsBackendSection(
+    selected: TtsBackendPreference,
+    benchmarkModel: TtsModel?,
+    testingBackend: TtsSynthesisBackend?,
+    outcome: TtsBenchmarkOutcome?,
+    failed: Boolean,
+    canBenchmark: Boolean,
+    onBackendChange: (TtsBackendPreference) -> Unit,
+    onRunBenchmark: () -> Unit
+) {
+    var backendMenuExpanded by remember { mutableStateOf(false) }
+    val running = testingBackend != null
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = stringResource(R.string.tts_backend_title),
+                style = MaterialTheme.typography.bodyLarge,
+                modifier = Modifier.weight(1f)
+            )
+            Box {
+                TextButton(
+                    onClick = { backendMenuExpanded = true },
+                    enabled = !running
+                ) {
+                    Text(stringResource(selected.displayNameRes))
+                }
+                DropdownMenu(
+                    expanded = backendMenuExpanded,
+                    onDismissRequest = { backendMenuExpanded = false }
+                ) {
+                    TtsBackendPreference.entries.forEach { option ->
+                        DropdownMenuItem(
+                            text = { Text(stringResource(option.displayNameRes)) },
+                            onClick = {
+                                onBackendChange(option)
+                                backendMenuExpanded = false
+                            }
+                        )
+                    }
+                }
+            }
+        }
+        if (canBenchmark) {
+            OutlinedButton(
+                onClick = onRunBenchmark,
+                enabled = !running && benchmarkModel != null,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                if (running) {
+                    CircularProgressIndicator(
+                        modifier = Modifier
+                            .padding(end = 8.dp)
+                            .size(16.dp),
+                        strokeWidth = 2.dp
+                    )
+                    Text(
+                        stringResource(
+                            R.string.tts_backend_benchmarking,
+                            stringResource(testingBackend.displayNameRes)
+                        )
+                    )
+                } else {
+                    Text(stringResource(R.string.tts_backend_choose_best))
+                }
+            }
+            if (benchmarkModel == null) {
+                Text(
+                    text = stringResource(R.string.tts_backend_benchmark_needs_voice),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
+        if (failed) {
+            Text(
+                text = stringResource(R.string.tts_backend_benchmark_failed),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.error
+            )
+        }
+        outcome?.let { result ->
+            Text(
+                text = stringResource(
+                    R.string.tts_backend_benchmark_selected,
+                    stringResource(result.recommended.displayNameRes),
+                    stringResource(result.model.displayNameRes)
+                ),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.primary
+            )
+            result.measurements.forEach { measurement ->
+                Text(
+                    text = stringResource(
+                        R.string.tts_backend_benchmark_result,
+                        stringResource(measurement.backend.displayNameRes),
+                        measurement.startupMs / 1000f,
+                        measurement.wordsPerMinute
+                    ),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
+    }
+}
+
+private val TtsBackendPreference.displayNameRes: Int
+    get() = when (this) {
+        TtsBackendPreference.AUTO -> R.string.ai_backend_auto
+        TtsBackendPreference.NPU -> R.string.ai_backend_npu
+        TtsBackendPreference.GPU -> R.string.ai_backend_gpu
+        TtsBackendPreference.CPU -> R.string.ai_backend_cpu
+    }
+
+private val TtsSynthesisBackend.displayNameRes: Int
+    get() = when (this) {
+        TtsSynthesisBackend.NPU -> R.string.ai_backend_npu
+        TtsSynthesisBackend.GPU -> R.string.ai_backend_gpu
+        TtsSynthesisBackend.CPU -> R.string.ai_backend_cpu
+    }
 
 private fun languageDisplayName(language: String): String =
     Locale.forLanguageTag(language).getDisplayLanguage(Locale.getDefault())

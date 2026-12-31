@@ -1,6 +1,7 @@
 package com.hiosdra.hreader.core.application.port.out
 
 import com.hiosdra.hreader.core.application.tts.TtsAdvancedSettings
+import com.hiosdra.hreader.core.application.tts.TtsBackendPreference
 import com.hiosdra.hreader.core.application.tts.TtsModel
 
 interface TtsPreferences {
@@ -13,4 +14,6 @@ interface TtsPreferences {
     fun setTtsSpeed(speed: Float)
     fun getTtsAdvancedSettings(): TtsAdvancedSettings
     fun setTtsAdvancedSettings(settings: TtsAdvancedSettings)
+    fun getTtsBackendPreference(): TtsBackendPreference = TtsBackendPreference.AUTO
+    fun setTtsBackendPreference(preference: TtsBackendPreference) = Unit
 }

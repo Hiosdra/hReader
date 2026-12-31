@@ -5,7 +5,7 @@ import java.text.NumberFormat
 import java.util.Locale
 import kotlinx.coroutines.flow.StateFlow
 
-enum class TtsSynthesisBackend { CPU, NPU }
+enum class TtsSynthesisBackend { CPU, GPU, NPU }
 
 data class TtsSynthesis(
     val backend: TtsSynthesisBackend,

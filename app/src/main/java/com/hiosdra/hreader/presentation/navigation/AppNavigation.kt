@@ -37,6 +37,7 @@ import com.hiosdra.hreader.core.application.port.out.NetworkStatus
 import com.hiosdra.hreader.core.application.port.out.PaywallBypass
 import com.hiosdra.hreader.core.application.port.out.PreferenceWriteBarrier
 import com.hiosdra.hreader.core.application.port.out.RemoteResourcePolicy
+import com.hiosdra.hreader.core.application.port.out.TtsBackendBenchmarker
 import com.hiosdra.hreader.core.application.port.out.TtsModelDownloadRequester
 import com.hiosdra.hreader.core.application.port.out.TtsModelGateway
 import com.hiosdra.hreader.core.application.port.out.TtsPreferences
@@ -238,7 +239,8 @@ fun AppNavigation(
                 navController = navController,
                 ttsPreferences = koinInject<TtsPreferences>(),
                 ttsModelManager = koinInject<TtsModelGateway>(),
-                ttsModelDownloadScheduler = koinInject<TtsModelDownloadRequester>()
+                ttsModelDownloadScheduler = koinInject<TtsModelDownloadRequester>(),
+                ttsBackendBenchmarker = koinInject<TtsBackendBenchmarker>()
             )
         }
         composable(Routes.LICENSES) {

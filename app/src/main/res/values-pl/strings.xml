@@ -21,6 +21,13 @@
     <string name="tts_preparing_voice">Przygotowywanie: %1$s</string>
     <string name="tts_paused">Wstrzymano</string>
     <string name="tts_cpu_preparing_npu">CPU · Włączanie NPU</string>
+    <string name="tts_backend_title">Silnik syntezy</string>
+    <string name="tts_backend_choose_best">Dobierz najlepszy dla tego telefonu</string>
+    <string name="tts_backend_benchmarking">Testowanie %1$s…</string>
+    <string name="tts_backend_benchmark_result">%1$s · %2$.1f s start · %3$d słów/min</string>
+    <string name="tts_backend_benchmark_selected">Wybrano %1$s dla %2$s</string>
+    <string name="tts_backend_benchmark_failed">Nie udało się ukończyć testu</string>
+    <string name="tts_backend_benchmark_needs_voice">Pobierz głos neuronowy, aby uruchomić test</string>
     <plurals name="tts_synthesis_rate">
         <item quantity="one">Synteza · %1$,d słowo/min</item>
         <item quantity="few">Synteza · %1$,d słowa/min</item>

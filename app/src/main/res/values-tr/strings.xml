@@ -19,6 +19,13 @@
     <string name="tts_preparing_voice">%1$s hazırlanıyor</string>
     <string name="tts_paused">Duraklatıldı</string>
     <string name="tts_cpu_preparing_npu">CPU · NPU hazırlanıyor</string>
+    <string name="tts_backend_title">Sentezleme arka ucu</string>
+    <string name="tts_backend_choose_best">Bu cihaz için en iyisini seç</string>
+    <string name="tts_backend_benchmarking">%1$s test ediliyor…</string>
+    <string name="tts_backend_benchmark_result">%1$s · %2$.1f sn başlangıç · %3$d kelime/dk</string>
+    <string name="tts_backend_benchmark_selected">%2$s için %1$s seçildi</string>
+    <string name="tts_backend_benchmark_failed">Test tamamlanamadı</string>
+    <string name="tts_backend_benchmark_needs_voice">Testi çalıştırmak için nöral bir ses indirin</string>
     <plurals name="tts_synthesis_rate">
         <item quantity="one">Ses sentezi · %1$,d kelime/dk</item>
         <item quantity="other">Ses sentezi · %1$,d kelime/dk</item>
