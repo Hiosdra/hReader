@@ -6,7 +6,7 @@ Last updated: 31 December 2026
 
 hReader is published by Oskar Drozda.
 
-Privacy contact: the [hReader GitHub repository](https://github.com/Hiosdra/hReader).
+Privacy contact: [oskardrozdadev@gmail.com](mailto:oskardrozdadev@gmail.com) or the [hReader GitHub repository](https://github.com/Hiosdra/hReader).
 
 ## Scope of this policy
 
@@ -196,7 +196,7 @@ data, or uninstalls hReader. Data stored by an RSS server, OpenRouter, Sentry, a
 or a source server is subject to that operator's policies. Disabling Sentry stops future sending,
 but does not automatically delete events already delivered to Sentry.
 
-For questions about local data or this policy, use the [hReader GitHub repository](https://github.com/Hiosdra/hReader).
+For questions about local data or this policy, use [oskardrozdadev@gmail.com](mailto:oskardrozdadev@gmail.com) or the [hReader GitHub repository](https://github.com/Hiosdra/hReader).
 Deleting data from an external server requires contacting that server's operator.
 
 ## Security
