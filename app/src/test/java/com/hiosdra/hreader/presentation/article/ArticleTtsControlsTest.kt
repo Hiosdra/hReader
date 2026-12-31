@@ -73,6 +73,7 @@ class ArticleTtsControlsTest {
         }
         composeTestRule.assertControlsAreAccessible()
 
+        composeTestRule.onNodeWithText("33%", useUnmergedTree = true).assertIsDisplayed()
         composeTestRule.onNodeWithText("NPU", useUnmergedTree = true).assertDoesNotExist()
         composeTestRule.onNodeWithText(synthesisRate(1250), useUnmergedTree = true)
             .assertDoesNotExist()

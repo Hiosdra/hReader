@@ -22,7 +22,6 @@
     <string name="tts_voice_model_default">Voice model</string>
     <string name="tts_preparing_voice">Preparing %1$s</string>
     <string name="tts_paused">Paused</string>
-    <string name="tts_chunk_progress">Chunk %1$d of %2$d</string>
     <string name="tts_cpu_preparing_npu">CPU · Preparing NPU</string>
     <plurals name="tts_synthesis_rate">
         <item quantity="one">Speech synthesis · %1$,d word/min</item>

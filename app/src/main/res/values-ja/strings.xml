@@ -18,7 +18,6 @@
     <string name="tts_voice_model_default">音声モデル</string>
     <string name="tts_preparing_voice">%1$s を準備中</string>
     <string name="tts_paused">一時停止中</string>
-    <string name="tts_chunk_progress">%2$d 個中 %1$d 個目</string>
     <string name="tts_cpu_preparing_npu">CPU · NPU 準備中</string>
     <plurals name="tts_synthesis_rate">
         <item quantity="other">音声合成 · 毎分 %1$,d 語</item>
