@@ -316,6 +316,7 @@ sentry {
 dependencies {
     // AndroidX Core & Lifecycle
     implementation(libs.androidx.activity.compose)
+    implementation(libs.google.play.auth)
     implementation(libs.androidx.browser)
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.datastore.preferences)

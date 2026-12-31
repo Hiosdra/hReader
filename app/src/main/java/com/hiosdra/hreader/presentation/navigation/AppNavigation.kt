@@ -1,5 +1,6 @@
 package com.hiosdra.hreader.presentation.navigation
 
+import com.hiosdra.hreader.presentation.settings.BackupSection
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -118,6 +119,7 @@ fun AppNavigation(
     ) {
         composable(Routes.SERVER_SETUP) {
             ServerSetupScreen(
+                backups = { BackupSection(koinViewModel(), restoreOnly = true) },
                 settingsViewModel = koinViewModel(),
                 onSetupFinished = {
                     val nextDestination = if (errorReporter.hasExplicitChoice()) {
@@ -231,6 +233,7 @@ fun AppNavigation(
         }
         composable(Routes.SETTINGS) { _ ->
             SettingsScreen(
+                backups = { BackupSection(koinViewModel()) },
                 navController = navController,
                 settingsViewModel = koinViewModel(),
                 readingHistoryViewModel = koinViewModel(),

@@ -13,6 +13,12 @@ The complete versioned production inventory is in
 It records selected Gradle runtime roots, exact local/native artifact hashes,
 downloaded model pins, embedded archive licenses and remaining release gates.
 
+## Google Drive authorization
+
+The optional Google Drive backup uses Google Play services Auth
+(`com.google.android.gms:play-services-auth:21.4.0`). Its published metadata lists the
+[Android Software Development Kit License](https://developer.android.com/studio/terms.html).
+
 ## Current release blockers
 
 - Matcha, Piper Lessac and Vocos are not supported or distributed by hReader.

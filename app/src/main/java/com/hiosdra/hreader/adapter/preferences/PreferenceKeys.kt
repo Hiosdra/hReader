@@ -18,6 +18,7 @@ internal object BackendPreferenceKeys {
 }
 
 internal object SecretPreferenceKeys {
+    val backupConfiguration = stringPreferencesKey("backup_config_encrypted_v1")
     const val FRESHRSS_USERNAME = "freshrss_username"
     const val FRESHRSS_API_PASSWORD = "freshrss_api_password"
     const val MINIFLUX_API_TOKEN = "miniflux_api_token"
