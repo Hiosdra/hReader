@@ -37,7 +37,8 @@ then starts a fresh sync. Nothing is deleted from the previous server.
 ## Requirements
 
 - Android 10 or newer;
-- a running FreshRSS or Miniflux instance, reachable over HTTPS with a certificate from a public authority;
+- a running FreshRSS or Miniflux instance, reachable over HTTPS with a certificate from a public
+  authority or from your own authority installed in Android settings;
 - the server address and API credentials;
 - an internet connection for initial setup and synchronization.
 

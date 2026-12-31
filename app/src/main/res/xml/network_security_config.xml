@@ -1,7 +1,24 @@
 <?xml version="1.0" encoding="utf-8"?><!--
    Release builds talk to the backend over HTTPS only. The debug variant overrides this file to
    allow cleartext, which is where a plain-HTTP server on the local network belongs.
+   Certificate authorities installed by the user are trusted, because self-hosted servers often
+   have one of their own. The hosted services accept only public authorities.
 -->
-<network-security-config>
-    <base-config cleartextTrafficPermitted="false" />
+<network-security-config xmlns:tools="http://schemas.android.com/tools">
+    <base-config cleartextTrafficPermitted="false">
+        <trust-anchors>
+            <certificates src="system" />
+            <certificates
+                src="user"
+                tools:ignore="AcceptsUserCertificates" />
+        </trust-anchors>
+    </base-config>
+    <domain-config>
+        <domain includeSubdomains="true">openrouter.ai</domain>
+        <domain includeSubdomains="true">sentry.io</domain>
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+        <certificateTransparency enabled="true" />
+    </domain-config>
 </network-security-config>

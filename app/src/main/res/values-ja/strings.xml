@@ -331,7 +331,7 @@
     <string name="settings_prepare_cache_failed">ローカルキャッシュを準備できませんでした。</string>
     <plurals name="settings_connected"><item quantity="other">接続しました。%1$d 件の購読が見つかりました。</item></plurals>
     <string name="settings_connect_failed">サーバーに接続できませんでした。</string>
-    <string name="settings_connect_failed_secure">安全な接続を確立できませんでした。サーバーには公的な認証局の証明書を使用した HTTPS が必要です。自己署名証明書とプライベート証明書は使用できません。</string>
+    <string name="settings_connect_failed_secure">安全な接続を確立できませんでした。サーバーには信頼された証明書を使用した HTTPS が必要です。独自の認証局を使用している場合は、先にその認証局の証明書を Android の設定でインストールしてください。</string>
     <string name="server_url_requires_https">このバージョンの hReader は HTTPS でのみ接続します。サーバーで HTTPS を設定し、https:// で始まるアドレスを入力してください。</string>
     <string name="settings_clear_articles_failed">ダウンロード済みの記事を消去できませんでした。</string>
     <string name="server_url">サーバーURL</string>

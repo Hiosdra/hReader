@@ -332,7 +332,7 @@
     <string name="settings_prepare_cache_failed">Yerel önbellek hazırlanamadı.</string>
     <plurals name="settings_connected"><item quantity="one">Bağlandı. %1$d abonelik bulundu.</item><item quantity="other">Bağlandı. %1$d abonelik bulundu.</item></plurals>
     <string name="settings_connect_failed">Sunucuya bağlanılamadı.</string>
-    <string name="settings_connect_failed_secure">Güvenli bağlantı kurulamadı. Sunucunun, genel bir sertifika yetkilisinden alınmış sertifikayla HTTPS kullanması gerekir. Kendinden imzalı ve özel sertifikalar kabul edilmez.</string>
+    <string name="settings_connect_failed_secure">Güvenli bağlantı kurulamadı. Sunucunun güvenilir bir sertifikayla HTTPS kullanması gerekir. Kendi sertifika yetkilinizi kullanıyorsa önce bu yetkilinin sertifikasını Android ayarlarından yükleyin.</string>
     <string name="server_url_requires_https">hReader’ın bu sürümü yalnızca HTTPS üzerinden bağlanır. Sunucunuzda HTTPS’yi yapılandırın ve https:// ile başlayan bir adres girin.</string>
     <string name="settings_clear_articles_failed">İndirilen makaleler temizlenemedi.</string>
     <string name="server_url">Sunucu URL’si</string>

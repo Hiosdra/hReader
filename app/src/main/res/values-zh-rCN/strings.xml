@@ -331,7 +331,7 @@
     <string name="settings_prepare_cache_failed">无法准备本地缓存。</string>
     <plurals name="settings_connected"><item quantity="other">已连接。找到 %1$d 个订阅。</item></plurals>
     <string name="settings_connect_failed">无法连接服务器。</string>
-    <string name="settings_connect_failed_secure">无法建立安全连接。服务器需要使用由公共证书颁发机构签发证书的 HTTPS。不接受自签名证书和私有证书。</string>
+    <string name="settings_connect_failed_secure">无法建立安全连接。服务器需要使用具有受信任证书的 HTTPS。如果服务器使用您自己的证书颁发机构，请先在 Android 设置中安装该机构的证书。</string>
     <string name="server_url_requires_https">此版本的 hReader 仅通过 HTTPS 连接。请在服务器上配置 HTTPS，并输入以 https:// 开头的地址。</string>
     <string name="settings_clear_articles_failed">无法清除下载的文章。</string>
     <string name="server_url">服务器网址</string>
