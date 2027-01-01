@@ -6,6 +6,7 @@ import kotlinx.coroutines.flow.StateFlow
 
 interface TtsModelGateway {
     val statuses: StateFlow<Map<TtsModel, TtsModelStatus>>
+    fun canRead(model: TtsModel, language: String): Boolean = true
     fun markDownloadEnqueued(model: TtsModel)
     fun markDownloadCancelled(model: TtsModel)
     fun markDownloadFailed(model: TtsModel, message: String)

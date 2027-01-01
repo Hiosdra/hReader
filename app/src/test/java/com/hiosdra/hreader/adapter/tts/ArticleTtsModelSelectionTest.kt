@@ -21,6 +21,21 @@ class ArticleTtsModelSelectionTest {
     }
 
     @Test
+    fun `falls back to Android while files of the language are missing`() {
+        fun model(language: String) = resolveArticleTtsModel(
+            modelOverride = null,
+            settingsModel = TtsModel.KOKORO,
+            language = language,
+            statuses = mapOf(TtsModel.KOKORO to TtsModelStatus.Available),
+            supportsArm64 = true,
+            canRead = { _, language -> language != "fr" }
+        )
+
+        assertEquals(TtsModel.ANDROID, model("fr"))
+        assertEquals(TtsModel.KOKORO, model("es"))
+    }
+
+    @Test
     fun `falls back to Android when the requested model is not installed`() {
         assertEquals(
             TtsModel.ANDROID,

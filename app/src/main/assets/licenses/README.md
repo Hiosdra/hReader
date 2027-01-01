@@ -37,16 +37,16 @@ notice of its own. `localagents-rag/THIRD_PARTY_NOTICE.txt` lists the code found
 `protobuf/LICENSE` is the upstream BSD-3-Clause license of `com.google.protobuf:protobuf-javalite`,
 which serializes requests for the Google AI Edge RAG embedding model.
 
-## sherpa-onnx 1.13.8
+## sherpa-onnx 2.0.4
 
 `sherpa-onnx/LICENSE` is the upstream Apache-2.0 license for the local AAR.
 `tools/build_sherpa_onnx.sh` builds its JNI library from the unmodified upstream
 tag, because the published one needs another ONNX Runtime version.
 The AAR SHA-256 is
-`6929d1fe06fcfb9f26a278a3374965add29f75b9b7cd2c90c7bcde141332a857`.
+`b808db3dd3cc373f11732c8f4b1eed32a62410c2150fe6a770985c9eb2f1d026`.
 
-The JNI library contains eSpeak NG, licensed under GPL-3.0-or-later, and other third-party code.
-`sherpa-onnx/THIRD_PARTY_NOTICE.txt` lists it with versions, licenses and the eSpeak NG source.
+The JNI library contains other third-party code. `sherpa-onnx/THIRD_PARTY_NOTICE.txt` lists it with
+versions and licenses.
 
 The APK uses the Sherpa Java classes and JNI library with the shared
 ONNX Runtime Android 1.32.0. The MIT license and upstream notices are in

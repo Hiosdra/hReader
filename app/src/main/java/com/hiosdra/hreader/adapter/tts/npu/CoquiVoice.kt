@@ -4,7 +4,7 @@ import com.hiosdra.hreader.core.application.tts.TtsAdvancedSettings
 import com.hiosdra.hreader.core.application.tts.TtsModel
 
 internal class CoquiVoice(sessions: QnnSessions) : NpuVoice {
-    private val tokenizer = sessions.own(SherpaTokenizer(sessions, TtsModel.COQUI_PL_MAI_FEMALE))
+    private val tokenizer = sessions.own(SherpaTokenizer(sessions))
     private val direct = if (sessions.compilesContext) null else sessions.gpuOriginal()
     private val head = if (sessions.compilesContext) sessions.cpu("coqui_text") else null
     private val flow = if (sessions.compilesContext) sessions.htp("flow", sessions.graph("coqui_flow", keep = false), "frames" to 1024) else null

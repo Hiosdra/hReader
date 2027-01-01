@@ -185,7 +185,8 @@ class ArticleTtsController internal constructor(
         settingsModel = preferences.getTtsModelForLanguage(language),
         language = language,
         statuses = modelManager.statuses.value,
-        supportsArm64 = Build.SUPPORTED_64_BIT_ABIS.contains("arm64-v8a")
+        supportsArm64 = Build.SUPPORTED_64_BIT_ABIS.contains("arm64-v8a"),
+        canRead = modelManager::canRead
     )
 
     override fun skipToNextParagraph() {

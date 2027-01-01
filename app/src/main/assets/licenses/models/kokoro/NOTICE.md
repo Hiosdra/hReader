@@ -8,7 +8,8 @@ hReader supports one Kokoro package:
 `LICENSE` is the Apache-2.0 text included by the model archive. The archive
 also contains helper data which retains its own attribution:
 
-- eSpeak NG pronunciation data: GPL-3.0-or-later; see `../helpers/espeak-ng/`.
+- eSpeak NG pronunciation data: GPL-3.0-or-later. hReader does not use it and
+  deletes it after unpacking the archive.
 - cppjieba-derived dictionary data: MIT attribution; see
   `../helpers/cppjieba/`.
 - Lexicons, FSTs and voice tables retain the provenance of the exact archive.

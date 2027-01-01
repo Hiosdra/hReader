@@ -141,7 +141,7 @@ val hasReleaseSigning = releaseStoreFile.exists() &&
 val debugStoreFile = rootProject.file(
     signingValue("DEBUG_KEYSTORE_PATH") ?: "keystore/debug.keystore"
 )
-val sherpaOnnxAar = layout.projectDirectory.file("libs/sherpa-onnx-1.13.8-arm64.aar")
+val sherpaOnnxAar = layout.projectDirectory.file("libs/sherpa-onnx-2.0.4-arm64.aar")
 val speechLibraries = configurations.create("speechLibraries") {
     isCanBeConsumed = false
     isTransitive = false
@@ -282,7 +282,7 @@ ksp {
 
 val prepareTtsRuntime = tasks.register<PrepareTtsRuntime>("prepareTtsRuntime") {
     archives.from(sherpaOnnxAar, speechLibraries)
-    checksums.put("sherpa-onnx-1.13.8-arm64.aar", "6929d1fe06fcfb9f26a278a3374965add29f75b9b7cd2c90c7bcde141332a857")
+    checksums.put("sherpa-onnx-2.0.4-arm64.aar", "b808db3dd3cc373f11732c8f4b1eed32a62410c2150fe6a770985c9eb2f1d026")
     checksums.put("onnxruntime-android-1.32.0.aar", "8e8dbb412ed4939675a157702f0c1e3621b436a645af7f7244536ac20bfad628")
     checksums.put("onnxruntime-android-qnn-2.9.0.aar", "a232f448629c0207532193d72d16640c6f46eb5712cc5cdcfb63681278b2133a")
     checksums.put("qnn-runtime-2.53.0.aar", "19145be81c2a0d9d067a8b9570dbda29686946757f482337cff25fd8126bccb7")

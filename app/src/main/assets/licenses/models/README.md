@@ -48,7 +48,12 @@ The Kokoro archive includes its own Apache-2.0 license text and also carries
 helper data with separate attribution requirements. The complete helper texts are under `helpers/`.
 
 - `kokoro/NOTICE.md`, `kokoro/LICENSE`: Kokoro v1.0 archive
-- `helpers/espeak-ng/NOTICE.md`, `helpers/espeak-ng/COPYING`: eSpeak NG code and data
+- `english-pronunciation/NOTICE.md`, `english-pronunciation/LICENSE`: model that pronounces English words
+  missing from the Kokoro lexicon, downloaded with the voice
+- `multilingual-pronunciation/NOTICE.md`, `multilingual-pronunciation/LICENSE`: model that pronounces French,
+  Italian, Portuguese and Hindi, downloaded with the voice
+- `japanese-readings/NOTICE.md`, `japanese-readings/LICENSE`, `japanese-readings/CC-BY-SA-3.0`: readings of
+  Japanese words, downloaded with the voice
 - `helpers/cppjieba/NOTICE.md`, `helpers/cppjieba/LICENSE`: cppjieba-derived data
 
 The supported archive hashes are recorded in the two model notice files and

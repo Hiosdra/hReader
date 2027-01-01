@@ -44,13 +44,54 @@ class TtsModelPackageCatalogTest {
         val coqui = TtsModelPackageCatalog.packageFor(TtsModel.COQUI_PL_MAI_FEMALE)
         assertTrue(coqui?.engineFiles is SherpaModelFiles.Vits)
         assertEquals(listOf("model.onnx", "tokens.txt"), coqui?.files?.map(RemoteFile::name))
-        assertEquals("", (coqui?.engineFiles as SherpaModelFiles.Vits).dataDir)
-        assertNull(coqui.archive)
+        assertNull(coqui?.archive)
         TtsModelCatalog.models
             .filter { it.family == TtsEngineFamily.VITS }
             .forEach { model ->
                 assertTrue(TtsModelPackageCatalog.packageFor(model)?.engineFiles is SherpaModelFiles.Vits)
             }
+    }
+
+    @Test
+    fun `an installed voice stays usable while its supplemental file is missing`() {
+        val root = Files.createTempDirectory("hreader-tts-package").toFile()
+        try {
+            val addition = RemoteFile("addition", "https://example.invalid/addition", "hash", 2)
+            val packageDefinition = TtsModelPackage(
+                directoryName = "test",
+                engineFiles = SherpaModelFiles.Vits("model.onnx", "tokens.txt"),
+                requiredFiles = listOf("model.onnx"),
+                supplementalFiles = listOf(addition)
+            )
+            root.resolve("model.onnx").writeText("123")
+
+            assertTrue(packageDefinition.isComplete(root))
+            assertFalse(addition.isPresent(root))
+
+            root.resolve("addition").writeText("12")
+            assertTrue(addition.isPresent(root))
+        } finally {
+            root.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun `a language is read only with its own file`() {
+        val root = Files.createTempDirectory("hreader-tts-package").toFile()
+        try {
+            val kokoro = checkNotNull(TtsModelPackageCatalog.packageFor(TtsModel.KOKORO))
+            assertTrue(kokoro.canRead("en", root))
+            assertTrue(kokoro.canRead("es", root))
+            assertFalse(kokoro.canRead("fr", root))
+            assertFalse(kokoro.canRead("ja", root))
+            assertTrue(kokoro.supplementalFiles.containsAll(kokoro.languageFiles.values))
+
+            val readings = kokoro.languageFiles.getValue("ja")
+            java.io.RandomAccessFile(root.resolve(readings.name), "rw").use { it.setLength(readings.size) }
+            assertTrue(kokoro.canRead("ja", root))
+        } finally {
+            root.deleteRecursively()
+        }
     }
 
     @Test
@@ -75,7 +116,7 @@ class TtsModelPackageCatalogTest {
         try {
             val packageDefinition = TtsModelPackage(
                 directoryName = "test",
-                engineFiles = SherpaModelFiles.Vits("model.onnx", "tokens.txt", "data"),
+                engineFiles = SherpaModelFiles.Vits("model.onnx", "tokens.txt"),
                 requiredFiles = listOf("model.onnx"),
                 files = listOf(RemoteFile("model.onnx", "https://example.invalid/model", "hash", 3))
             )

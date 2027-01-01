@@ -1,6 +1,7 @@
 package com.hiosdra.hreader.adapter.tts
 
 import android.content.Context
+import android.net.ConnectivityManager
 import android.os.StatFs
 import com.hiosdra.hreader.R
 import com.hiosdra.hreader.adapter.tts.npu.NpuConnection
@@ -48,10 +49,14 @@ class TtsModelManager(
         statusScope.launch {
             deleteRetiredModels()
             refreshInstalledStatuses()
+            updateInstalledModels()
         }
     }
 
     fun directory(model: TtsModel): File = File(modelRoot, TtsModelPackageCatalog.directoryName(model))
+
+    override fun canRead(model: TtsModel, language: String): Boolean =
+        TtsModelPackageCatalog.packageFor(model)?.canRead(language, directory(model)) ?: true
 
     override fun markDownloadEnqueued(model: TtsModel) {
         _statuses.value = _statuses.value + (model to TtsModelStatus.Downloading(0f))
@@ -126,6 +131,7 @@ class TtsModelManager(
                         progressTotal = archiveSize + artifact.supplementalFiles.sumOf(RemoteFile::size)
                     )
                 }
+                artifact.deleteUnusedEntries(content)
                 check(artifact.isComplete(content)) {
                     "Model download is incomplete"
                 }
@@ -328,9 +334,7 @@ class TtsModelManager(
         val artifact = TtsModelPackageCatalog.packageFor(model) ?: return false
         val content = directory(model)
         if (!artifact.isComplete(content)) return false
-        return (artifact.files + artifact.supplementalFiles).all { remote ->
-            File(content, remote.name).sha256() == remote.sha256
-        }
+        return artifact.files.all { remote -> File(content, remote.name).sha256() == remote.sha256 }
     }
 
     private fun deleteRetiredModels() {
@@ -339,6 +343,40 @@ class TtsModelManager(
             .filter(File::exists)
             .forEach(File::deleteRecursively)
     }
+
+    private suspend fun updateInstalledModels() {
+        TtsModelCatalog.models.forEach { model ->
+            val artifact = TtsModelPackageCatalog.packageFor(model) ?: return@forEach
+            modelLocks.getValue(model).withLock {
+                if (_statuses.value[model] != TtsModelStatus.Available) return@withLock
+                val content = directory(model)
+                artifact.deleteUnusedEntries(content)
+                artifact.supplementalFiles
+                    .filterNot { it.isPresent(content) || it.size > MAX_METERED_BYTES && isNetworkMetered() }
+                    .forEach { addMissingFile(it, content) }
+            }
+        }
+    }
+
+    private fun isNetworkMetered(): Boolean =
+        appContext.getSystemService(ConnectivityManager::class.java).isActiveNetworkMetered
+
+    private suspend fun addMissingFile(remote: RemoteFile, content: File) {
+        val pending = File(content, "${remote.name}.download")
+        try {
+            downloadTo(remote.url, pending, remote.size) {}
+            if (pending.sha256() == remote.sha256) pending.renameTo(File(content, remote.name))
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            return
+        } finally {
+            pending.delete()
+        }
+    }
+
+    private fun TtsModelPackage.deleteUnusedEntries(content: File) =
+        unusedEntries.forEach { File(content, it).deleteRecursively() }
 
     private suspend fun refreshInstalledStatuses() {
         TtsModelCatalog.models.filterNot(TtsModel::bundled).forEach { model ->
@@ -384,8 +422,7 @@ class TtsModelManager(
         append(INTEGRITY_MARKER_VERSION).append('\n')
         append(artifact.directoryName).append('\n')
         artifact.requiredFiles.sorted().forEach { append("file:").append(it).append('\n') }
-        artifact.requiredDirectories.sorted().forEach { append("dir:").append(it).append('\n') }
-        (artifact.files + artifact.supplementalFiles).sortedBy(RemoteFile::name).forEach { file ->
+        artifact.files.sortedBy(RemoteFile::name).forEach { file ->
             append(file.name).append(':').append(file.size).append(':').append(file.sha256).append('\n')
         }
         artifact.archive?.let { append("archive:").append(it.size).append(':').append(it.sha256).append('\n') }
@@ -409,6 +446,7 @@ class TtsModelManager(
     private class ModelIntegrityException(message: String) : IllegalStateException(message)
 
     private companion object {
+        const val MAX_METERED_BYTES = 5_000_000L
         const val INTEGRITY_MARKER = ".hreader-integrity-v1"
         const val INTEGRITY_MARKER_VERSION = "hreader-tts-model-v1"
         val RETIRED_MODEL_DIRECTORIES = listOf("kokoro", "kitten-mini-en-v0_8")

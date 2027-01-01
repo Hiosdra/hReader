@@ -106,7 +106,7 @@ class NpuTtsEngineTest {
         val generated = QnnSessions(context, model, options.numThreads).use { sessions ->
             val voice = sessions.open()
             if (model == TtsModel.COQUI_PL_MAI_FEMALE) {
-                SherpaTokenizer(sessions, model).use { tokenizer ->
+                SherpaTokenizer(sessions).use { tokenizer ->
                     val sentences = tokenizer.sentences(text)
                     assertEquals(2, sentences.size)
                     assertTrue(sentences.all { it.first() == 3L && it.last() == 3L })

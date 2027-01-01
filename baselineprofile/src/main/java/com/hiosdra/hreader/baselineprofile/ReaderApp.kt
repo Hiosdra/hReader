@@ -10,6 +10,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.BySelector
 import androidx.test.uiautomator.Configurator
+import androidx.test.uiautomator.StaleObjectException
 import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.UiObject2
 import androidx.test.uiautomator.Until
@@ -46,14 +47,14 @@ internal class ReaderApp(private val device: UiDevice) {
 
     fun connectToMockServer(address: String = MockServer.ADDRESS) {
         tap(By.text("Miniflux"))
-        find(TEXT_FIELD).text = address
+        enterText(address)
         finishSetup(secretLabel = "API token")
     }
 
     fun connectToMockFreshRss() {
         tap(By.textStartsWith("FreshRSS"))
-        textFields(count = 2)[0].text = MockServer.ADDRESS
-        textFields(count = 2)[1].text = MockServer.USERNAME
+        enterText(MockServer.ADDRESS, field = 0, fieldCount = 2)
+        enterText(MockServer.USERNAME, field = 1, fieldCount = 2)
         finishSetup(secretLabel = "API password")
     }
 
@@ -61,7 +62,7 @@ internal class ReaderApp(private val device: UiDevice) {
         tap(By.text(secretLabel))
         val save = By.text("Save")
         find(save)
-        find(TEXT_FIELD).text = MockServer.TOKEN
+        enterText(MockServer.TOKEN)
         tap(save)
         tap(By.text("Test connection"))
         tap(By.text("Start reading"))
@@ -95,7 +96,7 @@ internal class ReaderApp(private val device: UiDevice) {
 
     fun search(query: String) {
         tap(By.desc("Search"))
-        find(TEXT_FIELD).text = query
+        enterText(query)
     }
 
     fun closeSearch() = tap(By.desc("Close search"))
@@ -151,6 +152,24 @@ internal class ReaderApp(private val device: UiDevice) {
     fun find(selector: BySelector): UiObject2 =
         checkNotNull(device.wait(Until.findObject(selector), TIMEOUT_MILLIS)) { "Not on screen: $selector" }
 
+    private fun enterText(value: String, field: Int = 0, fieldCount: Int = 1) {
+        val deadline = System.currentTimeMillis() + TIMEOUT_MILLIS
+        while (true) {
+            val entered = try {
+                textFields(fieldCount)[field].text = value
+                device.waitForIdle()
+                textFields(fieldCount)[field].text.orEmpty().shows(value)
+            } catch (_: StaleObjectException) {
+                false
+            }
+            if (entered) return
+            check(System.currentTimeMillis() < deadline) { "Text field $field did not accept the text" }
+        }
+    }
+
+    private fun String.shows(value: String): Boolean =
+        this == value || (length == value.length && all { it == PASSWORD_MASK })
+
     private fun textFields(count: Int): List<UiObject2> {
         val deadline = System.currentTimeMillis() + TIMEOUT_MILLIS
         while (true) {
@@ -200,6 +219,7 @@ internal class ReaderApp(private val device: UiDevice) {
         const val PICTURE_PIXEL_SHARE = 500
         const val COLOR_TOLERANCE = 6
         const val SWIPE_STEPS = 12
+        const val PASSWORD_MASK = '•'
         val TEXT_FIELD: BySelector = By.clazz("android.widget.EditText")
     }
 }

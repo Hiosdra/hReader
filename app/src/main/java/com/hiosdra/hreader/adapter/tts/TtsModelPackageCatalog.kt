@@ -1,6 +1,7 @@
 package com.hiosdra.hreader.adapter.tts
 
 import com.hiosdra.hreader.core.application.tts.TtsModel
+import com.hiosdra.hreader.core.application.tts.TtsModelCatalog
 import java.io.File
 
 internal sealed interface SherpaModelFiles {
@@ -18,14 +19,16 @@ internal sealed interface SherpaModelFiles {
         val model: String,
         val voices: String,
         val tokens: String,
-        val dataDir: String,
-        val lexicon: String
+        val englishLexicon: String,
+        val chineseLexicon: String,
+        val pronunciationModel: String,
+        val multilingualPronunciationModel: String,
+        val japaneseReadings: String
     ) : SherpaModelFiles
 
     data class Vits(
         val model: String,
-        val tokens: String,
-        val dataDir: String
+        val tokens: String
     ) : SherpaModelFiles
 }
 
@@ -33,10 +36,11 @@ internal data class TtsModelPackage(
     val directoryName: String,
     val engineFiles: SherpaModelFiles,
     val requiredFiles: List<String>,
-    val requiredDirectories: List<String> = emptyList(),
     val files: List<RemoteFile> = emptyList(),
     val supplementalFiles: List<RemoteFile> = emptyList(),
-    val archive: RemoteFile? = null
+    val archive: RemoteFile? = null,
+    val unusedEntries: List<String> = emptyList(),
+    val languageFiles: Map<String, RemoteFile> = emptyMap()
 )
 
 internal object TtsModelPackageCatalog {
@@ -67,8 +71,11 @@ internal object TtsModelPackageCatalog {
                 model = "model.onnx",
                 voices = "voices.bin",
                 tokens = "tokens.txt",
-                dataDir = "espeak-ng-data",
-                lexicon = "lexicon-us-en.txt,lexicon-zh.txt"
+                englishLexicon = "lexicon-us-en.txt",
+                chineseLexicon = "lexicon-zh.txt",
+                pronunciationModel = ENGLISH_PRONUNCIATION_MODEL.name,
+                multilingualPronunciationModel = MULTILINGUAL_PRONUNCIATION_MODEL.name,
+                japaneseReadings = JAPANESE_READINGS.name
             ),
             requiredFiles = listOf(
                 "model.onnx",
@@ -77,20 +84,22 @@ internal object TtsModelPackageCatalog {
                 "lexicon-us-en.txt",
                 "lexicon-zh.txt"
             ),
-            requiredDirectories = listOf("espeak-ng-data"),
+            supplementalFiles = listOf(ENGLISH_PRONUNCIATION_MODEL, MULTILINGUAL_PRONUNCIATION_MODEL, JAPANESE_READINGS),
             archive = RemoteFile(
                 name = "kokoro-multi-lang-v1_0-2026-12-26.tar.bz2",
                 url = "$TTS_RELEASE_ROOT/kokoro-multi-lang-v1_0-2026-12-26.tar.bz2",
                 sha256 = "554078e536e7f426be00f3bda601307dbc26b3baa3607af962abe61fe167c25c",
                 size = 349_894_751
-            )
+            ),
+            unusedEntries = listOf("espeak-ng-data", "dict"),
+            languageFiles = listOf("fr", "hi", "it", "pt").associateWith { MULTILINGUAL_PRONUNCIATION_MODEL } +
+                ("ja" to JAPANESE_READINGS)
         ),
         TtsModel.COQUI_PL_MAI_FEMALE to TtsModelPackage(
             directoryName = "vits-coqui-pl-mai_female",
             engineFiles = SherpaModelFiles.Vits(
                 model = "model.onnx",
-                tokens = "tokens.txt",
-                dataDir = ""
+                tokens = "tokens.txt"
             ),
             requiredFiles = listOf("model.onnx", "tokens.txt"),
             files = COQUI_FILES
@@ -112,13 +121,13 @@ internal data class RemoteFile(
 
 internal fun TtsModelPackage.isComplete(directory: File): Boolean =
     requiredFiles.all { File(directory, it).isFile } &&
-        requiredDirectories.all {
-            val required = File(directory, it)
-            required.isDirectory && required.walkTopDown().any(File::isFile)
-        } &&
-        (files + supplementalFiles).all { remote ->
-            File(directory, remote.name).let { it.isFile && it.length() == remote.size }
-        }
+        files.all { it.isPresent(directory) }
+
+internal fun TtsModelPackage.canRead(language: String, directory: File): Boolean =
+    languageFiles[TtsModelCatalog.normalizeLanguage(language)]?.isPresent(directory) ?: true
+
+internal fun RemoteFile.isPresent(directory: File): Boolean =
+    File(directory, name).let { it.isFile && it.length() == size }
 
 internal fun TtsModelPackage.requiredStorageBytes(): Long {
     val downloadBytes = (archive?.size ?: 0L) +
@@ -131,6 +140,26 @@ internal fun TtsModelPackage.requiredStorageBytes(): Long {
 internal fun hasEnoughTtsModelStorage(availableBytes: Long, requiredBytes: Long): Boolean =
     availableBytes >= requiredBytes
 
+private val ENGLISH_PRONUNCIATION_MODEL = RemoteFile(
+    name = "graphemes-to-phonemes-en-us.safetensors",
+    url = "https://huggingface.co/PeterReid/graphemes_to_phonemes_en_us/resolve/" +
+        "a5631b285d18d59483c32c0c3379cb9fac924f4b/model.safetensors",
+    sha256 = "dc4a02e62d4fcb4bb4097ecf00db89b8e1a12a549a52ab6adfbba220b80a55c5",
+    size = 3_011_692
+)
+private val MULTILINGUAL_PRONUNCIATION_MODEL = RemoteFile(
+    name = "g2p-multilingual-byt5-tiny-8-layers.bin",
+    url = "https://huggingface.co/charsiu/g2p_multilingual_byT5_tiny_8_layers_100/resolve/" +
+        "dce2650e2dbb40518fbc6da92f3c0a78bc5e3ab5/pytorch_model.bin",
+    sha256 = "f99c71101b772bdb4d5e93c4033f0b7c878bbbdb9b95c41f97aa42140963b389",
+    size = 29_149_085
+)
+private val JAPANESE_READINGS = RemoteFile(
+    name = "japanese-readings.txt",
+    url = "https://raw.githubusercontent.com/open-dict-data/ipa-dict/972cd67dd5f96bc5660e28070cde26e3928abcd7/data/ja.txt",
+    sha256 = "66fc9b2187be77627d155269288df0ed45ca8c8fbf465341f8a70b4f758c82b6",
+    size = 6_795_765
+)
 private const val SUPERTONIC_HF_REVISION = "cca5a0e6c96e1d2c720986bf7e75fcc81dee3ae4"
 private const val COQUI_HF_REVISION = "19e9a1a8e697491e5b9849f8f904584792d60fb8"
 private const val TTS_RELEASE_ROOT =

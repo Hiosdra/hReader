@@ -1,6 +1,6 @@
 # hReader third-party notices
 
-Inventory ID: [`hreader-notices-2026-12-29.5`](docs/third-party-notices-inventory-2026-12-29.md)\
+Inventory ID: [`hreader-notices-2026-12-31.1`](docs/third-party-notices-inventory-2026-12-29.md)\
 Snapshot date: `2026-12-31`
 
 The hReader project code is licensed under GNU AGPL-3.0-only; the full text is
@@ -23,8 +23,8 @@ opened from the legal screen.
 - The exact `THIRD_PARTY_NOTICE.txt` of LiteRT-LM is in `litert/`, and that of
   its LiteRT runtime in `litert-runtime/`.
 - Notices of the supported models and their helper data are in `models/`.
-- The Sherpa library contains eSpeak NG and other third-party code, listed in
-  `sherpa-onnx/THIRD_PARTY_NOTICE.txt` with a link to the eSpeak NG source.
+- The Sherpa library contains other third-party code, listed in
+  `sherpa-onnx/THIRD_PARTY_NOTICE.txt`.
 - `localagents-rag` ships no notice for its native library. The third-party code found in it is
   listed in `localagents-rag/THIRD_PARTY_NOTICE.txt`.
 
@@ -32,7 +32,14 @@ opened from the legal screen.
 
 - Kokoro v1.0 comes from the `tts-models-v1` release of this repository as an unmodified copy of
   the archive, because the upstream file is replaced in place. The release carries the Kokoro,
-  eSpeak NG and cppjieba license texts.
+  eSpeak NG and cppjieba license texts. The app deletes the unused eSpeak NG data after unpacking.
+- A 3 MB model that pronounces English words missing from the Kokoro lexicon comes from a pinned
+  Hugging Face revision under Apache-2.0. Its notice is in `models/english-pronunciation/`.
+- A 29 MB model that pronounces French, Italian, Portuguese and Hindi for Kokoro comes from a
+  pinned Hugging Face revision of CharsiuG2P under MIT. Its notice is in
+  `models/multilingual-pronunciation/`.
+- The 7 MB list of Japanese readings for Kokoro comes from a pinned revision of ipa-dict. Its data
+  comes from EDICT under CC BY-SA 3.0. Its notice is in `models/japanese-readings/`.
 - EmbeddingGemma 300M comes from the `embedding-model-v1` release of this repository, where it is
   redistributed unmodified under the Gemma Terms of Use, not Apache-2.0. The release carries the
   required notice, a copy of the terms and the Section 3.2 use restrictions as a condition of use;
