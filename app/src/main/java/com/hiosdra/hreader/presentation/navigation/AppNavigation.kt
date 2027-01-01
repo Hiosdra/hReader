@@ -31,6 +31,7 @@ import com.hiosdra.hreader.core.application.port.out.ArticleImageLoader
 import com.hiosdra.hreader.core.application.port.out.ArticleImageSharer
 import com.hiosdra.hreader.core.application.port.out.ArticleTtsPlayer
 import com.hiosdra.hreader.core.application.port.out.BackendPreferences
+import com.hiosdra.hreader.core.domain.model.BackendType
 import com.hiosdra.hreader.core.application.port.out.ErrorReporter
 import com.hiosdra.hreader.core.application.port.out.FeedIconStore
 import com.hiosdra.hreader.core.application.port.out.NetworkStatus
@@ -97,15 +98,17 @@ fun AppNavigation(
 
     val configured = remember { backendPreferences.hasBackendCredentials() }
     val hasSentryChoice = remember { errorReporter.hasExplicitChoice() }
-    val destinationAfterConsent = remember(entryPoint) {
-        if (entryPoint is EntryPoint.AddFeed) Routes.addFeed(entryPoint.url) else Routes.MAIN
-    }
+    fun destinationAfterConsent(): String =
+        if (entryPoint is EntryPoint.AddFeed && backendPreferences.getBackendType() != BackendType.DEMO) {
+            Routes.addFeed(entryPoint.url)
+        } else {
+            Routes.MAIN
+        }
     val startDestination = remember(entryPoint, configured, hasSentryChoice) {
         when {
             !configured -> Routes.SERVER_SETUP
             !hasSentryChoice -> Routes.SENTRY_CONSENT
-            entryPoint is EntryPoint.AddFeed -> Routes.addFeed(entryPoint.url)
-            else -> Routes.MAIN
+            else -> destinationAfterConsent()
         }
     }
     NavHost(
@@ -121,7 +124,7 @@ fun AppNavigation(
                 settingsViewModel = koinViewModel(),
                 onSetupFinished = {
                     val nextDestination = if (errorReporter.hasExplicitChoice()) {
-                        destinationAfterConsent
+                        destinationAfterConsent()
                     } else {
                         Routes.SENTRY_CONSENT
                     }
@@ -135,7 +138,7 @@ fun AppNavigation(
             SentryConsentScreen(
                 errorReporter = errorReporter,
                 onChoiceSaved = {
-                    navController.navigate(destinationAfterConsent) {
+                    navController.navigate(destinationAfterConsent()) {
                         popUpTo(Routes.SENTRY_CONSENT) { inclusive = true }
                     }
                 }

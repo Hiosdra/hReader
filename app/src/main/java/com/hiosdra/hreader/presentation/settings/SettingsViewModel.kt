@@ -272,6 +272,10 @@ class SettingsViewModel(
         _aiModels.value = _aiModels.value.copy(selectedModelId = model.id)
     }
 
+    fun selectSetupBackend(backendType: BackendType) {
+        updateServerDraft { it.copy(backendType = backendType) }
+    }
+
     fun onBackendTypeRequested(backendType: BackendType) {
         if (backendType == _uiState.value.backendType) return
         if (settings.getLastSyncTimestamp() == 0L) {
@@ -312,18 +316,7 @@ class SettingsViewModel(
             _uiState.value = _uiState.value.copy(isSwitchingBackend = true, signOutCompleted = false)
             val signedOut = runCatchingCancellable {
                 val configuration = settings.getBackendConfiguration()
-                settings.applyBackendConfiguration(
-                    configuration.copy(
-                        backendType = when {
-                            configuration.backendType != BackendType.DEMO -> configuration.backendType
-                            configuration.minifluxServerUrl.isNotBlank() && configuration.minifluxSecret.isBlank() -> BackendType.MINIFLUX
-                            else -> BackendType.FRESHRSS
-                        },
-                        freshRssUsername = if (configuration.backendType == BackendType.DEMO) configuration.freshRssUsername else "",
-                        freshRssSecret = if (configuration.backendType == BackendType.FRESHRSS) "" else configuration.freshRssSecret,
-                        minifluxSecret = if (configuration.backendType == BackendType.MINIFLUX) "" else configuration.minifluxSecret
-                    )
-                )
+                settings.applyBackendConfiguration(configuration.signedOut())
             }
             settings.schedulePeriodicSync()
             serverDraft = settings.getBackendConfiguration()
@@ -387,7 +380,7 @@ class SettingsViewModel(
     fun onSetupFinished(onFinished: () -> Unit = {}) = afterLocalNetworkAccess { finishSetup(onFinished) }
 
     fun startDemo(onFinished: () -> Unit) {
-        finishSetup(onFinished, settings.getBackendConfiguration().copy(backendType = BackendType.DEMO))
+        finishSetup(onFinished, settings.getBackendConfiguration().enterDemo())
     }
 
     private fun finishSetup(onFinished: () -> Unit, configuration: BackendConfiguration = serverDraft) {
@@ -406,7 +399,9 @@ class SettingsViewModel(
             }
             serverDraft = settings.getBackendConfiguration()
             settings.schedulePeriodicSync()
-            settings.syncNow(forceFullSync = true, userVisible = true)
+            if (configuration.backendType != BackendType.DEMO) {
+                settings.syncNow(forceFullSync = true, userVisible = true)
+            }
             onFinished()
         }
     }

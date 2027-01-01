@@ -36,6 +36,8 @@ internal class BackendPreferencesStore(
 
     override fun getBackendConfiguration(): BackendConfiguration = BackendConfiguration(
         backendType = getBackendType(),
+        demoReturnBackend = storage.get(BackendPreferenceKeys.demoReturnBackend)
+            ?.let { BackendType.fromName(it) }?.takeUnless { it == BackendType.DEMO },
         freshRssServerUrl = getServerUrl(BackendType.FRESHRSS),
         freshRssUsername = getFreshRssUsername(),
         freshRssSecret = getBackendSecret(BackendType.FRESHRSS),
@@ -44,11 +46,21 @@ internal class BackendPreferencesStore(
     )
 
     override fun setBackendConfiguration(configuration: BackendConfiguration) {
+        val previous = getBackendConfiguration()
         storage.update {
+            if (configuration.demoReturnBackend != null) {
+                this[BackendPreferenceKeys.demoReturnBackend] = configuration.demoReturnBackend.name
+            } else {
+                remove(BackendPreferenceKeys.demoReturnBackend)
+            }
             this[BackendPreferenceKeys.backendType] = configuration.backendType.name
             this[BackendPreferenceKeys.freshRssServerUrl] = configuration.freshRssServerUrl
             this[BackendPreferenceKeys.minifluxServerUrl] = configuration.minifluxServerUrl
         }
+        if (previous.freshRssUsername == configuration.freshRssUsername &&
+            previous.freshRssSecret == configuration.freshRssSecret &&
+            previous.minifluxSecret == configuration.minifluxSecret
+        ) return
         secrets.update {
             secrets.writeSecretValue(
                 this,

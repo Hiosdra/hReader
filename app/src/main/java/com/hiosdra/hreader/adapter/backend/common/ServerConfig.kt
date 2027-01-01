@@ -18,7 +18,7 @@ private const val GOOGLE_READER_ENDPOINT = "api/greader.php"
 
 class ServerConfig(
     private val preferencesManager: BackendPreferences,
-    private val resetDemo: () -> Unit = {}
+    private val resetDemo: suspend () -> Unit = {}
 ) : BackendIdentity, BackendSessionStore {
     private val activeConfiguration = AtomicReference<BackendConfiguration?>(null)
     private val configurationMutex = Mutex()

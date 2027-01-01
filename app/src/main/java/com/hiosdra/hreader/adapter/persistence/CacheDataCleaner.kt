@@ -13,7 +13,8 @@ internal class CacheDataCleaner(
     private val imagesDir: File,
     private val pagesDir: File,
     private val maintenance: CacheMaintenanceStore? = null,
-    private val feedIcons: FeedIconStore? = null
+    private val feedIcons: FeedIconStore? = null,
+    private val clearFeedCaches: suspend () -> Unit = {}
 ) {
     suspend fun clearAll() {
         feedIcons?.clear()
@@ -40,6 +41,7 @@ internal class CacheDataCleaner(
             db.articleStoryDao().clearTriage()
             db.articleStoryDao().clearLinks()
         }
+        clearFeedCaches()
     }
 
     suspend fun repair() {

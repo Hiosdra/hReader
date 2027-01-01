@@ -13,6 +13,7 @@ internal object BackendPreferenceKeys {
     const val MINIFLUX_SERVER_URL = "miniflux_server_url"
 
     val backendType = stringPreferencesKey(BACKEND_TYPE)
+    val demoReturnBackend = stringPreferencesKey("demo_return_backend")
     val freshRssServerUrl = stringPreferencesKey(FRESHRSS_SERVER_URL)
     val minifluxServerUrl = stringPreferencesKey(MINIFLUX_SERVER_URL)
 }

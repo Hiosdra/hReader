@@ -89,7 +89,7 @@ internal fun ArticleScreenTopBar(
                     provenance = state.displayedProvenance,
                     onSwitchToFeed = actions.onSwitchToFeed
                 )
-                if (!state.entryUrl.isNullOrBlank()) {
+                if (state.entryUrl.isExternalArticleUrl()) {
                     ArticleOpenInChromeChip(
                         isOnline = state.isOnline,
                         onOpenInChrome = actions.onOpenInChrome,

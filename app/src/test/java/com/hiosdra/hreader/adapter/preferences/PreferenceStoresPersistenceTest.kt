@@ -39,6 +39,45 @@ class PreferenceStoresPersistenceTest {
     }
 
     @Test
+    fun demoRestoresAnEmptyMinifluxSetupWithoutRewritingFreshRssSecrets() = runBlocking {
+        val context = RuntimeEnvironment.getApplication()
+        val setup = com.hiosdra.hreader.core.application.settings.BackendConfiguration(
+            backendType = BackendType.MINIFLUX,
+            freshRssServerUrl = "https://reader.example",
+            freshRssUsername = "reader",
+            freshRssSecret = "test-password"
+        )
+        val first = newStorage(context)
+        try {
+            first.awaitReady()
+            val backend = BackendPreferencesStore(first, SecretPreferences(first, newCipher()))
+            backend.setBackendConfiguration(setup)
+            first.awaitWrites()
+            val before = checkNotNull(first.getSecret(SecretPreferenceKeys.freshRssApiPasswordEncrypted))
+            backend.setBackendConfiguration(setup.enterDemo())
+            first.awaitWrites()
+            assertEquals(before, first.getSecret(SecretPreferenceKeys.freshRssApiPasswordEncrypted))
+        } finally {
+            first.close()
+        }
+        val reopened = newStorage(context)
+        try {
+            reopened.awaitReady()
+            val backend = BackendPreferencesStore(reopened, SecretPreferences(reopened, newCipher()))
+            assertTrue(backend.hasBackendCredentials())
+            assertEquals(BackendType.DEMO, backend.getBackendType())
+            val encrypted = checkNotNull(reopened.getSecret(SecretPreferenceKeys.freshRssApiPasswordEncrypted))
+            backend.setBackendConfiguration(backend.getBackendConfiguration().signedOut())
+            reopened.awaitWrites()
+            assertEquals(setup, backend.getBackendConfiguration())
+            assertTrue(!backend.hasBackendCredentials())
+            assertEquals(encrypted, reopened.getSecret(SecretPreferenceKeys.freshRssApiPasswordEncrypted))
+        } finally {
+            reopened.close()
+        }
+    }
+
+    @Test
     fun `capability stores persist concurrent unrelated updates and keep secrets separate`() = runBlocking {
         val context = RuntimeEnvironment.getApplication()
         val firstStorage = newStorage(context)

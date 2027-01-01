@@ -70,6 +70,20 @@ class SettingsViewModelTest {
         assertEquals(SERVER_URL, current.minifluxServerUrl)
     }
 
+    @Test
+    fun selectingAnotherServerDuringSetupNeverCommitsDraftCredentials() {
+        val model = viewModel()
+        model.onUsernameChange("reader")
+        model.onSecretChange("unused")
+        model.selectSetupBackend(BackendType.MINIFLUX)
+        coVerify(exactly = 0) { settings.applyBackendConfiguration(any()) }
+        model.startDemo {}
+        coVerify(exactly = 1) {
+            settings.applyBackendConfiguration(BackendConfiguration(BackendType.FRESHRSS, freshRssServerUrl = SERVER_URL).enterDemo())
+        }
+        io.mockk.verify(exactly = 0) { settings.syncNow(any(), any()) }
+    }
+
     @After
     fun tearDown() = Dispatchers.resetMain()
 

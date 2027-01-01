@@ -221,7 +221,7 @@ fun ArticleScreen(
 
     val currentEntry = navigation.entries.getOrNull(navigation.currentIndex)
     val currentOfflinePage = currentEntry?.let { content.offlinePages[it.id] }
-    val currentWebViewAvailable = content.isOnline || currentOfflinePage != null
+    val currentWebViewAvailable = currentEntry?.url.isExternalArticleUrl() && (content.isOnline || currentOfflinePage != null)
     val currentWebViewActive = isWebViewMode && currentWebViewAvailable
     val currentDisplayedProvenance = currentEntry?.let { entry ->
         uiState.displayedProvenance(entry, currentWebViewActive)
@@ -293,19 +293,19 @@ fun ArticleScreen(
         currentEntry?.takeIf { it.url == url }?.let { viewModel.recordInteraction(it.id, interaction) }
     }
     val openArticleInChrome: (String) -> Unit = { url ->
-        if (content.isOnline && url.isNotBlank()) {
+        if (content.isOnline && url.isExternalArticleUrl()) {
             recordCurrentArticleInteraction(url, ArticleInteraction.OPENED_IN_BROWSER)
             dispatchEffect(ArticleRouteEffect.OpenBrowser(url))
         }
     }
     val openArticleThroughPaywall: (String, PaywallBypassMethod) -> Unit = { url, method ->
-        if (content.isOnline && url.isNotBlank()) {
+        if (content.isOnline && url.isExternalArticleUrl()) {
             recordCurrentArticleInteraction(url, ArticleInteraction.OPENED_THROUGH_PAYWALL_BYPASS)
             dispatchEffect(ArticleRouteEffect.OpenPaywall(url, method))
         }
     }
     val canUsePaywallBypass = currentEntry?.url?.let { url ->
-        url.isNotBlank() && !paywallBypassService.isPaywallBypassUrl(url)
+        url.isExternalArticleUrl() && !paywallBypassService.isPaywallBypassUrl(url)
     } == true
     val markUnreadAsReadUpToLabel = if (currentEntry != null && navigation.listSize > 0 && routeArguments.followsChronology) {
         stringResource(
@@ -359,7 +359,7 @@ fun ArticleScreen(
             isWebViewMode = !isWebViewMode
         },
         onShare = {
-            currentEntry?.let { entry ->
+            currentEntry?.takeIf { it.url.isExternalArticleUrl() }?.let { entry ->
                 viewModel.recordInteraction(entry.id, ArticleInteraction.SHARED)
                 dispatchEffect(ArticleRouteEffect.ShareArticle(entry.title, entry.url))
             }
@@ -417,7 +417,7 @@ fun ArticleScreen(
         onAnalyzeCredibility = if (ai.featuresEnabled) viewModel::analyzeCredibility else null,
         defaultPaywallBypassMethod = configuredPaywallBypassMethod,
         canUsePaywallBypass = { url ->
-            url.isNotBlank() && !paywallBypassService.isPaywallBypassUrl(url)
+            url.isExternalArticleUrl() && !paywallBypassService.isPaywallBypassUrl(url)
         },
         onShowRelatedSources = relatedSourcesViewModel::show,
         onOpenInChrome = openArticleInChrome,

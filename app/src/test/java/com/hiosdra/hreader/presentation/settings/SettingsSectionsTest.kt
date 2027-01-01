@@ -87,6 +87,37 @@ class SettingsSectionsTest {
     }
 
     @Test
+    fun demoExitExposesCleanupErrorsAndRemainsAccessible() {
+        val context = RuntimeEnvironment.getApplication()
+        val state = ServerSettingsUiState(
+            statusMessage = com.hiosdra.hreader.presentation.text.UiText.Resource(R.string.settings_clear_articles_failed)
+        )
+        composeTestRule.setContent { HReaderTheme { DemoServerSection(state) {} } }
+        composeTestRule.assertControlsAreAccessible()
+        composeTestRule.onNodeWithText(context.getString(R.string.settings_clear_articles_failed)).assertIsDisplayed()
+        composeTestRule.onNodeWithText(context.getString(R.string.leave_demo)).assertIsDisplayed()
+    }
+
+    @Test
+    fun demoKeepsServerExitAndOmitsNetworkDownloadSettings() {
+        val context = RuntimeEnvironment.getApplication()
+        composeTestRule.setContent {
+            HReaderTheme {
+                SettingsHome(
+                    summaries = emptyMap(),
+                    onOpen = {},
+                    contentPadding = androidx.compose.foundation.layout.PaddingValues(),
+                    isDemo = true
+                )
+            }
+        }
+        composeTestRule.assertControlsAreAccessible()
+        composeTestRule.onNodeWithText(context.getString(R.string.settings_rss_server)).assertIsDisplayed()
+        composeTestRule.onNodeWithText(context.getString(R.string.settings_sync)).assertDoesNotExist()
+        composeTestRule.onNodeWithText(context.getString(R.string.travel_mode_title)).assertDoesNotExist()
+    }
+
+    @Test
     fun `settings home lists every page with its one-line status and opens it`() {
         val opened = AtomicReference<SettingsPage?>(null)
         val context = RuntimeEnvironment.getApplication()

@@ -46,7 +46,7 @@ internal fun ArticleContentHeader(
     val onAnalyzeCredibility: ((Boolean) -> Unit)? = bindings.onAnalyzeCredibility?.let {
         callback -> { force: Boolean -> callback(entry.id, force) }
     }
-    val onOpenOriginal = entry.url.takeIf { isOnline && it.isNotBlank() }?.let {
+    val onOpenOriginal = entry.url.takeIf { isOnline && it.isExternalArticleUrl() }?.let {
         { bindings.onOpenInChrome(it) }
     }
     val provenanceStatus: @Composable () -> Unit = {
@@ -97,7 +97,7 @@ internal fun ArticleContentHeader(
                 }
             },
             trailingActions = {
-                if (entry.url.isNotBlank()) {
+                if (entry.url.isExternalArticleUrl()) {
                     ArticleOpenOriginalButton(
                         isOnline = isOnline,
                         onOpenInChrome = { bindings.onOpenInChrome(entry.url) }

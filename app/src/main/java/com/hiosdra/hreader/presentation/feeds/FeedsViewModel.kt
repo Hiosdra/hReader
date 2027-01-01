@@ -30,6 +30,7 @@ data class FeedsUiState(
     val messageCanRetry: Boolean = false,
     val isBusy: Boolean = false,
     val isOnline: Boolean = true,
+    val isDemo: Boolean = false,
     val contentAssessments: Map<Long, FeedContentAssessment> = emptyMap()
 )
 
@@ -39,7 +40,11 @@ class FeedsViewModel(
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(
-        FeedsUiState(isOnline = feeds.isOnline.value, smartFeaturesEnabled = feeds.smartFeaturesEnabled())
+        FeedsUiState(
+            isDemo = feeds.isDemo,
+            isOnline = feeds.isOnline.value,
+            smartFeaturesEnabled = feeds.smartFeaturesEnabled()
+        )
     )
     val uiState: StateFlow<FeedsUiState> = _uiState.asStateFlow()
 
@@ -140,7 +145,7 @@ class FeedsViewModel(
                 rowOrder = syncBaselineRowOrder
             }
             isDrawerVisible = true
-            if (!hasRefreshedFromNetwork && feeds.isOnline.value) {
+            if (!hasRefreshedFromNetwork && (feeds.isOnline.value || feeds.isDemo)) {
                 refreshFeedsOnly()
             }
         } else {
@@ -211,7 +216,7 @@ class FeedsViewModel(
             }
 
             val shouldRefresh = refreshFromNetwork || cachedFeeds.isEmpty()
-            if (!feeds.isOnline.value || !shouldRefresh) {
+            if ((!feeds.isOnline.value && !feeds.isDemo) || !shouldRefresh) {
                 _uiState.value = _uiState.value.copy(isLoading = false)
                 return@launch
             }
@@ -396,7 +401,7 @@ class FeedsViewModel(
         retry: (() -> Unit)? = null,
         action: suspend () -> T
     ) {
-        if (!feeds.isOnline.value) {
+        if (!feeds.isOnline.value && !feeds.isDemo) {
             retryAction = null
             _uiState.value = _uiState.value.copy(
                 message = UiText.Resource(R.string.feeds_need_connection),

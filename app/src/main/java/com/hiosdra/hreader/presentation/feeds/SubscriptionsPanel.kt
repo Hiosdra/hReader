@@ -153,7 +153,7 @@ fun SubscriptionsPanel(
                 style = MaterialTheme.typography.titleLarge,
                 modifier = Modifier.focusRequester(titleFocus).focusable()
             )
-            Row {
+            if (!uiState.isDemo) Row {
                 IconButton(onClick = onAddFeed, enabled = isOnline) {
                     Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.feeds_add_subscription))
                 }
@@ -194,7 +194,7 @@ fun SubscriptionsPanel(
                 onDismiss = viewModel::dismissMessage
             )
         }
-        if (!isOnline && !offlineMessageDismissed) {
+        if (!uiState.isDemo && !isOnline && !offlineMessageDismissed) {
             FeedActionFeedback(
                 message = UiText.Resource(R.string.feeds_offline_changes),
                 isError = true,
@@ -208,6 +208,9 @@ fun SubscriptionsPanel(
                 Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     CircularProgressIndicator()
                 }
+            }
+            uiState.isDemo && uiState.feeds.isEmpty() -> {
+                Text(stringResource(R.string.demo_description), modifier = Modifier.padding(24.dp))
             }
             uiState.error != null && uiState.feeds.isEmpty() -> {
                 Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -301,7 +304,7 @@ fun SubscriptionsPanel(
                         PanelRow(
                             icon = { FeedIcon(feed.id, feed.title, size = 32.dp) },
                             title = feed.title,
-                            subtitle = feed.siteUrl,
+                            subtitle = feed.siteUrl.takeUnless { uiState.isDemo },
                             unreadCount = uiState.unreadCounts[feed.id] ?: 0,
                             selected = feed.id == selectedFeedId,
                             onClick = { onSelectFeed(feed.id) },

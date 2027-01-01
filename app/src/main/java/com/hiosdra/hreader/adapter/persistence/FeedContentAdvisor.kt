@@ -23,6 +23,8 @@ class FeedContentAdvisor(
 ) : FeedContentPolicy {
     private val automaticChoices = ConcurrentHashMap<Long, AutomaticChoice>()
 
+    internal fun clear() = automaticChoices.clear()
+
     override suspend fun prefersFeedContent(feedId: Long): Boolean {
         val feed = feedDao.getFeedById(feedId) ?: return false
         return when (feed.contentMode) {

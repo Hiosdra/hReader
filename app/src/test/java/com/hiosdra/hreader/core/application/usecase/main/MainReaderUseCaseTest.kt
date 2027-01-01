@@ -32,6 +32,30 @@ import org.junit.Test
 @OptIn(ExperimentalCoroutinesApi::class)
 class MainReaderUseCaseTest {
     @Test
+    fun restoredDemoRebuildsOnlyAnEmptyIdleInbox() = runTest {
+        val articles = mockk<ArticleQueryStore>()
+        val counts = MutableStateFlow(com.hiosdra.hreader.core.domain.model.ArticleStatusCounts(0, 0))
+        every { articles.observeStatusCounts(null) } returns counts
+        val sync = mockk<SyncRequester>(relaxed = true)
+        val active = MutableStateFlow(true)
+        every { sync.observeSyncActivity() } returns active
+        val network = mockk<NetworkStatus>()
+        every { network.isOnline } returns MutableStateFlow(false)
+        val reader = MainReaderUseCase(
+            articles, mockk(), mockk(relaxed = true), mockk(), mockk(), sync, mockk(),
+            FakeSmartFeaturesPreferences(), network
+        ) { true }
+        reader.ensureCacheOwner()
+        active.value = false
+        counts.value = counts.value.copy(read = 90)
+        reader.ensureCacheOwner()
+        io.mockk.verify(exactly = 0) { sync.request(any()) }
+        counts.value = counts.value.copy(read = 0)
+        reader.ensureCacheOwner()
+        io.mockk.verify(exactly = 1) { sync.request(SyncIntent.User(forceFullSync = true, userVisible = false)) }
+    }
+
+    @Test
     fun `manual refresh asks for all unread pages only when the server hides read changes`() {
         val network = mockk<NetworkStatus>()
         every { network.isOnline } returns MutableStateFlow(true)

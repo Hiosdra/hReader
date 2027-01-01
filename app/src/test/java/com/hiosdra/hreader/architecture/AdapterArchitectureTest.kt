@@ -6,18 +6,15 @@ import org.junit.Test
 
 class AdapterArchitectureTest {
     @Test
-    fun freshRssAndMinifluxAdaptersShouldBeIndependent() {
-        noClasses()
-            .that().resideInAPackage("com.hiosdra.hreader.adapter.backend.freshrss..")
-            .should().dependOnClassesThat()
-            .resideInAPackage("com.hiosdra.hreader.adapter.backend.miniflux..")
-            .check(productionClasses)
-
-        noClasses()
-            .that().resideInAPackage("com.hiosdra.hreader.adapter.backend.miniflux..")
-            .should().dependOnClassesThat()
-            .resideInAPackage("com.hiosdra.hreader.adapter.backend.freshrss..")
-            .check(productionClasses)
+    fun backendAdaptersShouldBeIndependent() {
+        val packages = listOf("freshrss", "miniflux", "demo").map { "com.hiosdra.hreader.adapter.backend.$it.." }
+        packages.forEach { backend ->
+            noClasses()
+                .that().resideInAPackage(backend)
+                .should().dependOnClassesThat()
+                .resideInAnyPackage(*(packages - backend).toTypedArray())
+                .check(productionClasses)
+        }
     }
 
     @Test
@@ -27,7 +24,8 @@ class AdapterArchitectureTest {
             .should().dependOnClassesThat()
             .resideInAnyPackage(
                 "com.hiosdra.hreader.adapter.backend.freshrss..",
-                "com.hiosdra.hreader.adapter.backend.miniflux.."
+                "com.hiosdra.hreader.adapter.backend.miniflux..",
+                "com.hiosdra.hreader.adapter.backend.demo.."
             )
             .check(productionClasses)
     }

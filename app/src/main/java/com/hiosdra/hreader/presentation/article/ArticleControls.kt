@@ -48,6 +48,9 @@ import com.hiosdra.hreader.R
 import com.hiosdra.hreader.presentation.story.showRelatedSourcesLabel
 import com.hiosdra.hreader.presentation.theme.Motion
 
+internal fun String?.isExternalArticleUrl(): Boolean =
+    !isNullOrBlank() && !startsWith("https://demo.invalid/", ignoreCase = true)
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun ArticleTopBar(
@@ -104,7 +107,7 @@ internal fun ArticleTopBar(
         actions = {
             val overflowExpanded = remember { mutableStateOf(false) }
             if (!entryUrl.isNullOrBlank()) {
-                FeedWebToggle(
+                if (entryUrl.isExternalArticleUrl()) FeedWebToggle(
                     isWebViewMode = isWebViewMode,
                     canUseWebView = canUseWebView,
                     onToggleWebView = onToggleWebView
@@ -145,7 +148,7 @@ internal fun ArticleTopBar(
                             leadingIcon = { Icon(painterResource(R.drawable.ic_layers_24), contentDescription = null) }
                         )
                     }
-                    if (!entryUrl.isNullOrBlank()) {
+                    if (entryUrl.isExternalArticleUrl()) {
                         val externalActionOfflineDescription = stringResource(
                             R.string.article_external_actions_requires_connection
                         )

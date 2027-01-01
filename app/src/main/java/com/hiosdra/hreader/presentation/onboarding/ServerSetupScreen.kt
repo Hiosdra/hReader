@@ -76,12 +76,15 @@ fun ServerSetupScreen(
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
-            TextButton(
+            androidx.compose.material3.FilledTonalButton(
                 onClick = { settingsViewModel.startDemo(onSetupFinished) },
                 enabled = !serverSettings.isTesting && !serverSettings.isApplying && !serverSettings.isSwitchingBackend,
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Text(stringResource(R.string.try_demo))
+            }
+            if (serverSettings.isApplying) {
+                androidx.compose.material3.LinearProgressIndicator(Modifier.fillMaxWidth())
             }
             Card(
                 modifier = Modifier.fillMaxWidth(),
@@ -90,11 +93,7 @@ fun ServerSetupScreen(
             ) {
                 BackendServerFields(
                     state = serverSettings,
-                    onBackendTypeChange = { backendType ->
-                        requestNotificationPermission {
-                            settingsViewModel.onBackendTypeRequested(backendType)
-                        }
-                    },
+                    onBackendTypeChange = settingsViewModel::selectSetupBackend,
                     onServerUrlChange = settingsViewModel::onServerUrlChange,
                     onUsernameChange = settingsViewModel::onUsernameChange,
                     onSecretChange = settingsViewModel::onSecretChange,
@@ -121,7 +120,7 @@ fun ServerSetupScreen(
             }
             if (serverSettings.isConnected) {
                 Button(
-                    onClick = { settingsViewModel.onSetupFinished(onSetupFinished) },
+                    onClick = { requestNotificationPermission { settingsViewModel.onSetupFinished(onSetupFinished) } },
                     enabled = serverSettings.hasAllFields,
                     modifier = Modifier.fillMaxWidth()
                 ) {
@@ -129,7 +128,7 @@ fun ServerSetupScreen(
                 }
             } else {
                 TextButton(
-                    onClick = { settingsViewModel.onSetupFinished(onSetupFinished) },
+                    onClick = { requestNotificationPermission { settingsViewModel.onSetupFinished(onSetupFinished) } },
                     enabled = serverSettings.hasAllFields,
                     modifier = Modifier.fillMaxWidth()
                 ) {

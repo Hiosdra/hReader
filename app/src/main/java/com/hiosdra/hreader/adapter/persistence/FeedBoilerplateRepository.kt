@@ -44,6 +44,11 @@ internal class FeedBoilerplateRepository(
     private val previewsBuiltWith = ConcurrentHashMap<Long, FeedBoilerplate>()
     private val relearnMutex = Mutex()
 
+    suspend fun clear() = relearnMutex.withLock {
+        learned.clear()
+        previewsBuiltWith.clear()
+    }
+
     override fun cachedForFeed(feedId: Long): FeedBoilerplate? {
         val cached = learned[feedId] ?: return null
         return cached.boilerplate.takeIf { cached.learnedAt.plus(LEARNED_BOILERPLATE_LIFETIME).isAfter(now()) }

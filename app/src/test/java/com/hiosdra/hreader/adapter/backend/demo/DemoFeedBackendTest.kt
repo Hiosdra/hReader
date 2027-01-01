@@ -27,7 +27,10 @@ import java.time.Clock
 @Config(application = Application::class, sdk = [35])
 class DemoFeedBackendTest {
     private val state = RuntimeEnvironment.getApplication().getSharedPreferences("demo", 0)
-    private val backend = DemoFeedBackend(state, Clock.systemUTC()).also { it.reset() }
+    private val backend = DemoFeedBackend(state, Clock.systemUTC())
+
+    @org.junit.Before
+    fun resetDemo() = kotlinx.coroutines.runBlocking { backend.reset() }
 
     @Test
     fun pagesAndRefreshDeliverDistinctOfflineStories() = runTest {
@@ -45,6 +48,20 @@ class DemoFeedBackendTest {
         val stories = mockk<StoryStore>(relaxed = true)
         backend.linkStories(stories)
         coVerify { stories.replaceLinks(any(), match { it.size == 20 && it.groupBy { link -> link.storyId }.size == 10 }) }
+    }
+
+    @Test
+    fun paginationSkipsHiddenFeedsAndReadItemsWithoutLosingTheLastPage() = runTest {
+        backend.deleteFeed(10)
+        backend.updateEntriesStatus(listOf(1L, 2L), ArticleStatus.READ)
+        val first = backend.getUnreadEntries(40)
+        val second = backend.getUnreadEntries(40, checkNotNull(first.cursor))
+        assertEquals(39, second.entries.size)
+        assertEquals(null, second.cursor)
+        assertEquals(79, backend.getUnreadCounts().values.sum())
+        assertEquals(79, (first.entries + second.entries).map { it.id }.distinct().size)
+        assertEquals(null, backend.fetchFullContent(10L))
+        assertEquals(second.entries.last().content, backend.fetchFullContent(second.entries.last().id))
     }
 
     @Test

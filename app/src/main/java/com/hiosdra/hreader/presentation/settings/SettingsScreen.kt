@@ -48,6 +48,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import androidx.navigation.compose.currentBackStackEntryAsState
 import com.hiosdra.hreader.R
+import com.hiosdra.hreader.presentation.text.resolve
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.FilledTonalButton
 import com.hiosdra.hreader.core.domain.model.BackendType
 import com.hiosdra.hreader.core.application.ai.GemmaModelStatus
 import com.hiosdra.hreader.presentation.components.rememberNotificationPermissionRequest
@@ -56,6 +59,28 @@ import com.hiosdra.hreader.core.application.observability.SyncPerformanceRecord
 import com.hiosdra.hreader.presentation.navigation.Routes
 import com.hiosdra.hreader.presentation.network.LocalNetworkPermissionEffect
 import com.hiosdra.hreader.presentation.theme.Motion
+
+@Composable
+internal fun DemoServerSection(state: ServerSettingsUiState, onLeave: () -> Unit) {
+    SettingsCard {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text(
+                stringResource(R.string.demo_description),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            state.statusMessage?.let { Text(it.resolve(), color = MaterialTheme.colorScheme.error) }
+            if (state.isSwitchingBackend) LinearProgressIndicator(Modifier.fillMaxWidth())
+            FilledTonalButton(
+                enabled = !state.isSwitchingBackend,
+                onClick = onLeave,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text(stringResource(R.string.leave_demo))
+            }
+        }
+    }
+}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -174,6 +199,7 @@ fun SettingsScreen(
                         },
                         contentPadding = readablePadding,
                         listState = homeListState,
+                        isDemo = serverSettings.backendType == BackendType.DEMO,
                         smartFeaturesEnabled = preferences.smartFeaturesEnabled,
                         modifier = Modifier.padding(paddingValues)
                     )
@@ -188,13 +214,7 @@ fun SettingsScreen(
                     ) {
                         when (page) {
                             SettingsPage.SERVER -> if (serverSettings.backendType == BackendType.DEMO) {
-                                Text(stringResource(R.string.demo_description))
-                                TextButton(
-                                    enabled = !serverSettings.isSwitchingBackend,
-                                    onClick = actions.localData.onSignOut
-                                ) {
-                                    Text(stringResource(R.string.leave_demo))
-                                }
+                                DemoServerSection(serverSettings, actions.localData.onSignOut)
                             } else {
                                 SettingsCard {
                                     BackendServerFields(

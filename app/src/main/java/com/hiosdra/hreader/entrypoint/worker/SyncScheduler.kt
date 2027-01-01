@@ -274,7 +274,7 @@ class SyncScheduler(
     override fun request(intent: SyncIntent): SyncOperationId? {
         if (!backendPreferences.hasBackendCredentials()) return null
         if (isDemo && intent == SyncIntent.Background) return null
-        val plan = syncCoordinator.plan(intent)
+        val plan = syncCoordinator.plan(intent).let { if (isDemo) it.copy(ignoreQuietHours = true) else it }
         val defaultTitleRes = when (intent) {
             SyncIntent.Resync -> R.string.notification_resync_title
             SyncIntent.PrepareOffline -> R.string.notification_offline_title

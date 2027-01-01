@@ -65,7 +65,7 @@ private const val WRITE_TIMEOUT_SECONDS = 30L
 private val MAX_NETWORK_REQUESTS = SyncMode.FAST.maxConcurrentNetworkRequests
 
 val networkModule = module {
-    single { DemoFeedBackend(get<android.content.Context>().getSharedPreferences("demo", 0), get()) }
+    single { DemoFeedBackend(androidApplication().getSharedPreferences("demo", android.content.Context.MODE_PRIVATE), get()) }
     single { ServerConfig(get(), get<DemoFeedBackend>()::reset) }
     single { NetworkMetricsCollector() }
     single<BackendIdentity> { get<ServerConfig>() }

@@ -129,7 +129,11 @@ internal fun MainTopBar(bindings: MainTopBarBindings) {
         TopAppBar(
             title = {
                 MainTitle(
-                    title = uiState.feedTitle ?: stringResource(if (uiState.isDemo) R.string.demo_mode else R.string.main_all_articles),
+                    title = if (uiState.isDemo) {
+                        listOfNotNull(stringResource(R.string.demo_mode), uiState.feedTitle).joinToString(" · ")
+                    } else {
+                        uiState.feedTitle ?: stringResource(R.string.main_all_articles)
+                    },
                     unreadCount = bindings.unreadCount
                 )
             },
@@ -239,7 +243,7 @@ internal fun MainTopBar(bindings: MainTopBarBindings) {
                                 }
                             )
                         }
-                        DropdownMenuItem(
+                        if (!uiState.isDemo) DropdownMenuItem(
                             text = {
                                 Text(
                                     stringResource(R.string.offline_download_reading),
@@ -256,9 +260,9 @@ internal fun MainTopBar(bindings: MainTopBarBindings) {
                                     }
                                 }
                             },
-                            enabled = (uiState.isOnline || uiState.isDemo) && !uiState.offlinePreparation.isRunning
+                            enabled = uiState.isOnline && !uiState.offlinePreparation.isRunning
                         )
-                        DropdownMenuItem(
+                        if (!uiState.isDemo) DropdownMenuItem(
                             text = {
                                 Text(
                                     stringResource(R.string.curation_title),
