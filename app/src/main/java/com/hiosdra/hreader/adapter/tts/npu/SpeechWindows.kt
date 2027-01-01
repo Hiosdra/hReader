@@ -53,7 +53,7 @@ private fun FloatArray.matchLoudness(window: SpeechWindow, earlier: SpeechWindow
     val end = earlier.start + earlier.frames - UNSTEADY_EDGE
     val reference = audio.power((begin - earlier.start) * frameSize, (end - earlier.start) * frameSize)
     val own = power((begin - window.start) * frameSize, (end - window.start) * frameSize)
-    val gain = sqrt((reference + SILENCE) / (own + SILENCE)).toFloat().coerceIn(0.5f, 1.5f)
+    val gain = sqrt((reference + SILENCE) / (own + SILENCE)).toFloat().coerceIn(0.5f, 1f)
     for (index in indices) this[index] *= gain
 }
 
