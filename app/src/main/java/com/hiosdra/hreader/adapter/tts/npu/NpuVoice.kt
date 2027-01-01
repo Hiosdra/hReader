@@ -1,5 +1,6 @@
 package com.hiosdra.hreader.adapter.tts.npu
 
+import com.hiosdra.hreader.adapter.tts.TtsTextProcessor
 import com.hiosdra.hreader.core.application.tts.TtsAdvancedSettings
 import com.hiosdra.hreader.core.application.tts.TtsModel
 import java.io.File
@@ -46,21 +47,28 @@ internal fun synthesizeParts(
             audio.add(samples)
             continue
         }
-        val middle = piece.length / 2
-        val boundaries = (1 until piece.length).filter {
-            val previous = piece[it - 1]
-            previous.isWhitespace() || previous in ",;:!?。！？、，；：" ||
-                Character.isIdeographic(previous.code)
-        }
-        val sentenceEnd = boundaries.filter {
-            abs(middle - it) <= piece.length / 4 && (piece[it - 1] in "!?。！？" ||
-                it > 1 && piece[it - 2] == '.' && piece[it - 1].isWhitespace())
-        }
-        val split = sentenceEnd.ifEmpty { boundaries }.minByOrNull { abs(middle - it) } ?: return null
-        pending.addFirst(piece.substring(split).trim())
-        pending.addFirst(piece.substring(0, split).trim())
+        val (first, second) = divide(piece) ?: return null
+        pending.addFirst(second)
+        pending.addFirst(first)
     }
     return audio.joinSamples()
+}
+
+private fun divide(text: String): Pair<String, String>? {
+    val sentences = TtsTextProcessor.sentences(text)
+    if (sentences.size > 1) {
+        val lengths = sentences.runningFold(0) { length, sentence -> length + sentence.length }
+        val count = (1 until sentences.size).minBy { abs(text.length / 2 - lengths[it]) }
+        return sentences.take(count).joinToString(" ") to sentences.drop(count).joinToString(" ")
+    }
+    val middle = text.length / 2
+    val words = (1 until text.length).filter { text[it - 1].isWhitespace() || Character.isIdeographic(text[it - 1].code) }
+    val clauses = (1 until text.length).filter {
+        abs(middle - it) <= text.length / 4 &&
+            (text[it - 1] in "、，；：" || text[it - 1] in ",;:" && text[it].isWhitespace())
+    }
+    val split = clauses.ifEmpty { words }.minByOrNull { abs(middle - it) } ?: return null
+    return text.substring(0, split).trim() to text.substring(split).trim()
 }
 
 internal fun List<LongArray>.synthesizeSentences(synthesize: (LongArray) -> FloatArray?): FloatArray? {

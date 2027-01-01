@@ -67,7 +67,12 @@ class NpuTtsEngineTest {
             val ready = SystemClock.elapsedRealtime()
             val cache = npuCache(context, model)
             val stages = cache.listFiles().orEmpty().count { it.name.endsWith(".ctx.onnx") }
-            assertEquals(if (model == TtsModel.SUPERTONIC) 8 else 2, stages)
+            val expected = when (model) {
+                TtsModel.SUPERTONIC -> 8
+                TtsModel.KOKORO -> 1
+                else -> 2
+            }
+            assertEquals(expected, stages)
             status("openMs=${ready - start} stages=$stages bytes=${cache.walk().filter { it.isFile }.sumOf { it.length() }}")
             val samples = checkNotNull(voice.generate(text, language, 1f, settings))
             validate(samples, "direct", SystemClock.elapsedRealtime() - ready)
@@ -130,7 +135,7 @@ class NpuTtsEngineTest {
         val damaged = cache.resolve(when (model) {
             TtsModel.SUPERTONIC -> "duration96.ctx.onnx"
             TtsModel.COQUI_PL_MAI_FEMALE -> "flow.ctx.onnx"
-            TtsModel.KOKORO -> "encoder.ctx.onnx"
+            TtsModel.KOKORO -> "generator.ctx.onnx"
             else -> error("Not a neural model")
         })
         check(damaged.delete())

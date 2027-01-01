@@ -1,12 +1,11 @@
 package com.hiosdra.hreader.adapter.tts
 
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class TtsSpeechSegmenterTest {
     @Test
-    fun `starts with a short segment split at a clause boundary`() {
+    fun `starts with the whole first sentence`() {
         val chunks = listOf(
             TtsChunk(
                 text = "The first paragraph opens with a long clause, which then continues for quite a while " +
@@ -17,9 +16,14 @@ class TtsSpeechSegmenterTest {
 
         val segments = TtsSpeechSegmenter.segments(chunks, 0).toList()
 
-        assertEquals("The first paragraph opens with a long clause,", segments.first().text)
-        assertTrue(segments.first().text.length <= 60)
-        assertEquals(chunks.single().text, segments.joinToString(" ") { it.text })
+        assertEquals(
+            listOf(
+                "The first paragraph opens with a long clause, which then continues for quite a while " +
+                    "before it finally reaches its conclusion.",
+                "Then another sentence follows."
+            ),
+            segments.map { it.text }
+        )
     }
 
     @Test

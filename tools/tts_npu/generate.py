@@ -6,7 +6,7 @@ import numpy as np
 import onnx
 
 from graph import Rewrite, subgraph, tokenizer, value
-from kokoro import encoder, generator
+from kokoro import generator
 from recipe import GraphSource
 
 
@@ -98,15 +98,10 @@ def kokoro(model):
     graph = model.graph
     at = lambda i, *shape: value(graph.node[i].output[0], *shape)
     assert graph.node[4779].name == "/decoder/generator/conv_post/Conv"
-    pre = [
-        at(2776, 1, 512, "frames"), at(2572, 1, "double"), at(2578, 1, "double"),
-        at(2781, 1, 128), at(3281, 1, 22, "spec"),
-    ]
-    encoded = [at(3056, 1, 512, "double")]
+    decoded = [at(3056, 1, 512, "double"), at(2578, 1, "double"), at(2781, 1, 128), at(3281, 1, 22, "spec")]
     spectrum = [at(4779, 1, 22, "spec")]
-    yield "text", subgraph(model, "text", graph.input, pre)
-    yield "encoder", encoder(subgraph(model, "encoder", pre, encoded))
-    yield "generator", generator(subgraph(model, "generator", encoded + pre, spectrum))
+    yield "text", subgraph(model, "text", graph.input, decoded)
+    yield "generator", generator(subgraph(model, "generator", decoded, spectrum))
     yield "wave", subgraph(model, "wave", spectrum, [value("audio", "wave")])
 
 
