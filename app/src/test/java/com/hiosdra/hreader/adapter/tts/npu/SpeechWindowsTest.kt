@@ -49,16 +49,16 @@ class SpeechWindowsTest {
     }
 
     @Test
-    fun `a louder window is brought to the level of the previous one`() {
-        val sentence = FloatArray(250 * frameSize) { sin(it * 2 * PI / 97).toFloat() / 2 }
-        val windows = speechWindows(FloatArray(250) { 1f }, 143)
+    fun `statistics of windows add up to those of the whole sentence`() {
+        val combined = SpeechStatistics.combined(
+            listOf(
+                SpeechWindow(0, 143, 0, 100) to SpeechStatistics(floatArrayOf(1f, 5f), floatArrayOf(2f, 0f)),
+                SpeechWindow(90, 143, 100, 200) to SpeechStatistics(floatArrayOf(3f, 5f), floatArrayOf(4f, 0f))
+            )
+        )
 
-        val joined = joinWindows(windows, frameSize) { window ->
-            val gain = if (window.start == 0) 1f else 1.4f
-            window.cutFrom(sentence).also { audio -> audio.indices.forEach { audio[it] *= gain } }
-        }
-
-        assertArrayEquals(sentence, joined, 2e-3f)
+        assertArrayEquals(floatArrayOf(2f, 5f), combined.means, 1e-6f)
+        assertArrayEquals(floatArrayOf(4f, 0f), combined.variances, 1e-6f)
     }
 
     private fun SpeechWindow.cutFrom(sentence: FloatArray) =

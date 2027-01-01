@@ -16,84 +16,29 @@ SPECTRUM = FRAMES * 120 + 1
 def fix_sizes(model):
     for item in (*model.graph.input, *model.graph.output):
         for dim in item.type.tensor_type.shape.dim:
-            sizes = {"frames": FRAMES, "double": FRAMES * 2, "spec": SPECTRUM}
+            sizes = {"double": FRAMES * 2, "spec": SPECTRUM}
             if dim.dim_param in sizes:
                 dim.dim_value = sizes[dim.dim_param]
 
 
-def expand_decoder(model):
-    r = Rewrite(model)
-    for i, node in enumerate(model.graph.node):
-        if node.op_type not in ("ConvTranspose", "Resize"):
-            r.nodes.append(node)
-            continue
-        name = f"up{i}_"
-        x = node.input[0]
-        if node.op_type == "ConvTranspose":
-            assert attributes(node)["group"] == 1090
-            weights = r.weights[node.input[1]]
-            bias = r.const(name + "bias", r.weights[node.input[2]].reshape(1, -1, 1))
-            coeff = [r.const(name + str(j), weights[:, :, j].reshape(1, -1, 1)) for j in range(3)]
-            even = r.add(name + "even", "Add", r.add(name + "e", "Mul", x, coeff[1]), bias)
-            padded = r.add(name + "pad", "Pad", x, r.const(name + "pads", [0, 0, 0, 0, 0, 1], "i8"), mode="constant")
-            shifted = r.add(name + "slice", "Slice", padded, r.const("start", [1], "i8"),
-                            r.const("end", [2147483647], "i8"), r.const("axis", [2], "i8"))
-            right = r.add(name + "right", "Mul", x, coeff[2])
-            left = r.add(name + "left", "Mul", shifted, coeff[0])
-            odd = r.add(name + "odd", "Add", r.add(name + "sum", "Add", right, left), bias)
-        else:
-            even = odd = x
-        axis = r.const("pair_axis", [3], "i8")
-        a = r.add(name + "a", "Unsqueeze", even, axis)
-        b = r.add(name + "b", "Unsqueeze", odd, axis)
-        pair = r.add(name + "pair", "Concat", a, b, axis=3)
-        r.add(name + "flat", "Reshape", pair, r.const("pair_shape", [1, 1090, -1], "i8"), out=node.output[0])
-    return r.finish("upsample")
-
-
-def normalize(r, node, key, mask, scale, axes):
+def normalize(r, node, key, mask, scale, shared):
     assert np.all(r.weights[node.input[1]] == 1) and np.all(r.weights[node.input[2]] == 0)
+    own, means, variances = shared
     x = node.input[0]
     valid = r.add(key + "masked", "Mul", x, mask)
-    avg = r.add(key + "avg", "ReduceMean", valid, axes=axes, keepdims=1)
-    mean = r.add(key + "mean", "Mul", avg, scale)
-    delta = r.add(key + "diff", "Sub", x, mean)
-    masked = r.add(key + "valid", "Mul", delta, mask)
+    avg = r.add(key + "avg", "ReduceMean", valid, axes=[2, 3], keepdims=1)
+    own_mean = r.add(key + "own_mean", "Mul", avg, scale)
+    mean = r.add(key + "mean", "Add", r.add(key + "used_mean", "Mul", own_mean, own), means)
+    own_delta = r.add(key + "own_diff", "Sub", x, own_mean)
+    masked = r.add(key + "valid", "Mul", own_delta, mask)
     square = r.add(key + "square", "Mul", masked, masked)
-    raw = r.add(key + "raw", "ReduceMean", square, axes=axes, keepdims=1)
-    variance = r.add(key + "variance", "Mul", raw, scale)
+    raw = r.add(key + "raw", "ReduceMean", square, axes=[2, 3], keepdims=1)
+    own_variance = r.add(key + "own_variance", "Mul", raw, scale)
+    variance = r.add(key + "variance", "Add", r.add(key + "used_variance", "Mul", own_variance, own), variances)
     eps = r.const(key + "eps", attributes(node)["epsilon"])
-    denom = r.add(key + "sqrt", "Sqrt", r.add(key + "offset", "Add", variance, eps))
-    if len(axes) == 1:
-        r.add(key + "norm", "Div", delta, denom, out=node.output[0])
-    else:
-        inv = r.add(key + "inv", "Reciprocal", denom)
-        r.add(key + "norm", "Mul", delta, inv, out=node.output[0])
-
-
-def encoder(model):
-    model = expand_decoder(model)
-    fix_sizes(model)
-    graph = model.graph
-    graph.input.extend([value("mf", 1, 1, FRAMES), value("m2", 1, 1, 2 * FRAMES)])
-    dims = shapes(model)
-    r = Rewrite(model)
-    for name in ("mf", "m2"):
-        fraction = r.add(name + "valid", "ReduceMean", name, axes=[2], keepdims=1)
-        r.add(name + "inv", "Reciprocal", fraction, out=name + "scale")
-    for i, node in enumerate(graph.node):
-        key = f"enc{i}_"
-        y = node.output[0]
-        if node.op_type == "InstanceNormalization":
-            mask = "mf" if dims[node.input[0]][-1] == FRAMES else "m2"
-            normalize(r, node, key, mask, mask + "scale", [2])
-        elif node.op_type == "LeakyRelu" or i == 268 or y == graph.output[0].name:
-            mask = "mf" if dims.get(y, [2 * FRAMES])[-1] == FRAMES else "m2"
-            result = r.add(key + "op", node.op_type, *node.input, **attributes(node))
-            r.add(key + "valid", "Mul", result, mask, out=y)
-        else:
-            r.nodes.append(node)
-    return r.finish("encoder")
+    inv = r.add(key + "inv", "Reciprocal", r.add(key + "sqrt", "Sqrt", r.add(key + "offset", "Add", variance, eps)))
+    r.add(key + "norm", "Mul", r.add(key + "diff", "Sub", x, mean), inv, out=node.output[0])
+    return own_mean, own_variance
 
 
 def optimize(model):
@@ -202,12 +147,23 @@ def generator(model):
         masks[length] = r.add(label + "reshape", "Reshape", label, shape)
         fraction = r.add(label + "frac", "ReduceMean", masks[length], axes=[2, 3], keepdims=1)
         factors[length] = r.add(label + "inv", "Reciprocal", fraction)
+    channels = [dims[node.input[0]][1] for node in graph.node if node.op_type == "InstanceNormalization"]
+    graph.input.append(value("own", 1, 1, 1, 1))
+    for name in ("means", "variances"):
+        graph.input.append(value(name, 1, sum(channels), 1, 1))
+    statistics = []
+    position = 0
     for i, node in enumerate(graph.node):
         key = f"out{i}_"
         x = node.input[0]
         if node.op_type == "InstanceNormalization":
             length = prod(dims[x][2:])
-            normalize(r, node, key, masks[length], factors[length], [2, 3])
+            start = r.const(key + "start", [position], "i8")
+            position += dims[x][1]
+            end = r.const(key + "end", [position], "i8")
+            shared = ["own"] + [r.add(key + name, "Slice", name, start, end, r.const("channel_axis", [1], "i8"))
+                                for name in ("means", "variances")]
+            statistics.append(normalize(r, node, key, masks[length], factors[length], shared))
         elif node.op_type == "Reshape" and node.name.endswith("_flatten"):
             conv = graph.node[i + 1]
             assert conv.op_type in ("Conv", "ConvTranspose")
@@ -218,6 +174,8 @@ def generator(model):
             r.add(key + "flat", "Reshape", valid, node.input[1], out=node.output[0])
         else:
             r.nodes.append(node)
+    for name, parts in zip(("own_means", "own_variances"), zip(*statistics)):
+        graph.output.append(value(r.add(name, "Concat", *parts, axis=1, out=name), 1, sum(channels), 1, 1))
     result = r.finish("generator")
     result.graph.initializer.sort(key=lambda t: t.name)
     return result

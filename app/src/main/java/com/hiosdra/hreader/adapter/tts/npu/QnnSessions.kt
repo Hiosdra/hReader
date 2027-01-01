@@ -29,10 +29,12 @@ internal fun clearAcceleratorCache(context: Context, model: TtsModel) {
     gpuCache(context, model).deleteRecursively()
 }
 
+private fun graphVersion(model: TtsModel): Int = if (model == TtsModel.KOKORO) 2 else 1
+
 private fun npuVersion(context: Context, model: TtsModel): String = buildString {
     val artifact = checkNotNull(TtsModelPackageCatalog.packageFor(model))
     val source = File(context.filesDir, "tts_models/${artifact.directoryName}")
-    appendLine("1/1.32.0/2.9.0/2.53.0")
+    appendLine("${graphVersion(model)}/1.32.0/2.9.0/2.53.0")
     appendLine(Build.FINGERPRINT)
     appendLine(artifact.archive?.sha256.orEmpty())
     artifact.files.forEach { appendLine(it.sha256) }
