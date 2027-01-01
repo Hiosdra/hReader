@@ -16,7 +16,8 @@ class SmartFeaturesUseCase(
     private val stories: StoryStore,
     private val gemmaDownloads: GemmaModelDownloadRequester,
     private val gemma: GemmaModelLifecycle,
-    private val scope: CoroutineScope
+    private val scope: CoroutineScope,
+    private val refreshDemoLinks: suspend () -> Unit = {}
 ) {
     private val transitions = Mutex()
 
@@ -32,9 +33,20 @@ class SmartFeaturesUseCase(
         if (!areEnabled()) applyPreference()
     }
 
+    internal suspend fun refreshDemoStories() = transitions.withLock {
+        if (areEnabled()) refreshDemoLinks()
+    }
+
     private fun applyPreference() {
         scope.launch {
-            transitions.withLock { if (areEnabled()) work.resumeSmartWork() else stopEverything() }
+            transitions.withLock {
+                if (areEnabled()) {
+                    work.resumeSmartWork()
+                    refreshDemoLinks()
+                } else {
+                    stopEverything()
+                }
+            }
         }
     }
 

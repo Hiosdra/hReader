@@ -30,7 +30,7 @@ data class ServerSettingsUiState(
     val needsLocalNetworkAccess: Boolean = false
 ) {
     val hasAllFields: Boolean
-        get() = serverUrl.isNotBlank() &&
+        get() = backendType == BackendType.DEMO || serverUrl.isNotBlank() &&
             secret.isNotBlank() &&
             (!backendType.requiresUsername || username.isNotBlank())
 }

@@ -85,6 +85,16 @@ class SyncSchedulerTest {
     }
 
     @Test
+    fun demoRunsOfflineWithoutNetworkPrefetch() {
+        every { backendPreferences.getBackendType() } returns com.hiosdra.hreader.core.domain.model.BackendType.DEMO
+        val request = slot<OneTimeWorkRequest>()
+        scheduler.syncNow(forceFullSync = true, userVisible = true)
+        verify { workManager.enqueueUniqueWork("SyncPipeline", ExistingWorkPolicy.REPLACE, capture(request)) }
+        assertEquals(NetworkType.NOT_REQUIRED, request.captured.workSpec.constraints.requiredNetworkType)
+        verify(exactly = 0) { workContinuation.then(any<OneTimeWorkRequest>()) }
+    }
+
+    @Test
     fun prepareForOffline_replacesTheExistingSyncPipeline() {
         val request = slot<OneTimeWorkRequest>()
 

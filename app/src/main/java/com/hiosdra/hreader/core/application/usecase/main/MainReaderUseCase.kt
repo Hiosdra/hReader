@@ -19,6 +19,7 @@ import com.hiosdra.hreader.core.domain.model.ArticleStatus
 import com.hiosdra.hreader.core.domain.model.ArticleStatusCounts
 import com.hiosdra.hreader.core.domain.model.Feed
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
@@ -33,15 +34,26 @@ class MainReaderUseCase(
     private val sync: SyncRequester,
     private val backend: FeedBackend,
     private val smartFeatures: SmartFeaturesPreferences,
-    network: NetworkStatus
+    network: NetworkStatus,
+    private val demoActive: () -> Boolean = { false }
 ) {
+    val isDemo: Boolean get() = demoActive()
     val isOnline: StateFlow<Boolean> = network.isOnline
 
     fun observeStatusCounts(feedId: Long?): Flow<ArticleStatusCounts> = articles.observeStatusCounts(feedId)
 
     suspend fun getFeed(feedId: Long): Feed? = articles.getFeed(feedId)
 
-    suspend fun ensureCacheOwner() = cache.ensureCacheOwner()
+    suspend fun ensureCacheOwner(): Boolean {
+        val changed = cache.ensureCacheOwner()
+        if (isDemo && !sync.observeSyncActivity().first()) {
+            val counts = articles.observeStatusCounts(null).first()
+            if (counts.read == 0 && counts.unread == 0) {
+                sync.request(SyncIntent.User(forceFullSync = true, userVisible = false))
+            }
+        }
+        return changed
+    }
 
     fun requestRefresh(): SyncOperationId? =
         sync.request(SyncIntent.User(forceFullSync = !backend.reportsReadChanges, userVisible = true))

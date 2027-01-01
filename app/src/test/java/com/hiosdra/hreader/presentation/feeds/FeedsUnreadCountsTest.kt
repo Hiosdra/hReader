@@ -34,6 +34,26 @@ class FeedsUnreadCountsTest {
     val composeTestRule = createComposeRule()
 
     @Test
+    fun demoLoadsSubscriptionsInAirplaneModeBeforeTheCacheIsPopulated() {
+        val feed = Feed(1L, "Demo feed", null, "https://demo.invalid/1/feed.xml")
+        val store = mockk<FeedStore>(relaxed = true)
+        every { store.observeUnreadCounts() } returns MutableStateFlow(emptyMap())
+        coEvery { store.getCachedFeeds() } returns emptyList()
+        coEvery { store.refreshFeeds() } returns listOf(feed)
+        val network = object : NetworkStatus {
+            override val isOnline = MutableStateFlow(false)
+        }
+        val feeds = FeedUseCase(store, network, FakeSmartFeaturesPreferences()) { true }
+        val model = FeedsViewModel(feeds, MutableStateFlow(false))
+        composeTestRule.setContent {
+            val state by model.uiState.collectAsStateWithLifecycle()
+            Text(state.feeds.firstOrNull()?.title.orEmpty())
+        }
+        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithText(feed.title).assertIsDisplayed()
+    }
+
+    @Test
     fun `view-model unread count follows local changes while the drawer stays open`() {
         val localCounts = MutableStateFlow(mapOf(7L to 4))
         val feed = Feed(

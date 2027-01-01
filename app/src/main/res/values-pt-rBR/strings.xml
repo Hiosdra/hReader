@@ -654,4 +654,8 @@
     <string name="local_network_banner_message">Permita que o hReader acesse dispositivos por perto para sincronizar com seu servidor.</string>
     <string name="local_network_allow">Permitir acesso</string>
     <string name="ai_model_unsupported_device">Este dispositivo não pode executar o modelo local. É necessário um processador de 64 bits.</string>
+    <string name="demo_mode">Demonstração</string>
+    <string name="try_demo">Testar sem servidor</string>
+    <string name="demo_description">Os artigos fictícios ficam neste dispositivo. Ao sair, a demonstração é reiniciada e a configuração do servidor é aberta.</string>
+    <string name="leave_demo">Sair e reiniciar a demonstração</string>
 </resources>

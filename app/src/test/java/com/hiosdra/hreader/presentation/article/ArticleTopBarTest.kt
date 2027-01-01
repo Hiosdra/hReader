@@ -207,7 +207,18 @@ class ArticleTopBarTest {
         assertEquals(1, opens.get())
     }
 
+    @Test
+    fun demoOmitsSharingAndWebModeEvenWhenOnline() {
+        val context = RuntimeEnvironment.getApplication()
+        setContent(entryUrl = "https://demo.invalid/1/1", isOnline = true)
+        composeTestRule.onNodeWithContentDescription(context.getString(R.string.article_web_unavailable_offline))
+            .assertDoesNotExist()
+        composeTestRule.onNodeWithContentDescription(context.getString(R.string.action_more)).performClick()
+        composeTestRule.onNodeWithText(context.getString(R.string.action_share)).assertDoesNotExist()
+    }
+
     private fun setContent(
+        entryUrl: String = "https://example.com/article",
         isWebViewMode: Boolean = false,
         canUseWebView: Boolean = false,
         onToggleWebView: () -> Unit = {},
@@ -227,7 +238,7 @@ class ArticleTopBarTest {
         composeTestRule.setContent {
             HReaderTheme {
                 ArticleTopBar(
-                    entryUrl = "https://example.com/article",
+                    entryUrl = entryUrl,
                     feedTitle = "Inbox",
                     listPosition = 2,
                     listSize = 10,

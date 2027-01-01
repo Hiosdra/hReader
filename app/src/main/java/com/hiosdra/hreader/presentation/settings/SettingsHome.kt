@@ -66,10 +66,12 @@ internal fun SettingsHome(
     contentPadding: PaddingValues,
     modifier: Modifier = Modifier,
     listState: LazyListState = rememberLazyListState(),
-    smartFeaturesEnabled: Boolean = true
+    smartFeaturesEnabled: Boolean = true,
+    isDemo: Boolean = false
 ) {
     val pagesByCategory = SettingsPage.entries
         .filter { smartFeaturesEnabled || !it.configuresAi }
+        .filterNot { isDemo && (it == SettingsPage.SYNC || it == SettingsPage.TRAVEL) }
         .groupBy { it.category }
     LazyColumn(
         modifier = modifier,

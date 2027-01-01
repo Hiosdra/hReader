@@ -21,6 +21,7 @@ import com.hiosdra.hreader.adapter.backend.common.FRESHRSS_PLACEHOLDER_BASE_URL
 import com.hiosdra.hreader.adapter.backend.common.FeedDiscoveryService
 import com.hiosdra.hreader.adapter.backend.common.MINIFLUX_PLACEHOLDER_BASE_URL
 import com.hiosdra.hreader.adapter.backend.common.ServerConfig
+import com.hiosdra.hreader.adapter.backend.demo.DemoFeedBackend
 import com.hiosdra.hreader.adapter.backend.freshrss.FreshRssApiService
 import com.hiosdra.hreader.adapter.backend.freshrss.FreshRssBackend
 import com.hiosdra.hreader.adapter.backend.freshrss.GoogleReaderAuthInterceptor
@@ -64,7 +65,8 @@ private const val WRITE_TIMEOUT_SECONDS = 30L
 private val MAX_NETWORK_REQUESTS = SyncMode.FAST.maxConcurrentNetworkRequests
 
 val networkModule = module {
-    single { ServerConfig(get()) }
+    single { DemoFeedBackend(androidApplication().getSharedPreferences("demo", android.content.Context.MODE_PRIVATE), get()) }
+    single { ServerConfig(get(), get<DemoFeedBackend>()::reset) }
     single { NetworkMetricsCollector() }
     single<BackendIdentity> { get<ServerConfig>() }
     single<BackendSessionStore> { get<ServerConfig>() }
@@ -137,7 +139,8 @@ val networkModule = module {
         DelegatingFeedBackend(
             config = get(),
             freshRssBackend = get(named(FRESHRSS_RETROFIT)),
-            minifluxBackend = get(named(MINIFLUX_RETROFIT))
+            minifluxBackend = get(named(MINIFLUX_RETROFIT)),
+            demoBackend = get<DemoFeedBackend>()
         )
     }
 

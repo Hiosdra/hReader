@@ -746,4 +746,8 @@
     <string name="local_network_banner_message">Allow hReader to access nearby devices so it can sync with your server.</string>
     <string name="local_network_allow">Allow access</string>
     <string name="ai_model_unsupported_device">This device cannot run the local model. It needs a 64-bit processor.</string>
+    <string name="demo_mode">Demo</string>
+    <string name="try_demo">Try demo without a server</string>
+    <string name="demo_description">These fictional articles are stored on this device. Leaving resets the demo and returns to server setup.</string>
+    <string name="leave_demo">Leave and reset demo</string>
 </resources>

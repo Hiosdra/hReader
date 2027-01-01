@@ -59,7 +59,7 @@ fun FeedDetailScreen(feedId: Long, navController: NavController, viewModel: Feed
     val scope = rememberCoroutineScope()
     val copiedMessage = stringResource(R.string.article_copied)
 
-    val hasContentModes = feed?.contentMode != null
+    val hasContentModes = !uiState.isDemo && feed?.contentMode != null
     LaunchedEffect(feedId, hasContentModes) {
         if (hasContentModes) viewModel.assessContent(feedId)
     }
@@ -101,7 +101,7 @@ fun FeedDetailScreen(feedId: Long, navController: NavController, viewModel: Feed
                 )
             }
             if (feed != null) {
-                SettingsCard {
+                if (!uiState.isDemo) SettingsCard {
                     Column {
                         FeedAddress(
                             label = stringResource(R.string.feeds_site_url),
@@ -127,7 +127,7 @@ fun FeedDetailScreen(feedId: Long, navController: NavController, viewModel: Feed
                     }
                 }
                 Spacer(modifier = Modifier.height(16.dp))
-                feed.contentMode?.let { mode ->
+                if (hasContentModes) feed.contentMode?.let { mode ->
                     FeedContentModeCard(
                         selected = mode,
                         assessment = uiState.contentAssessments[feed.id],
@@ -136,7 +136,7 @@ fun FeedDetailScreen(feedId: Long, navController: NavController, viewModel: Feed
                     )
                     Spacer(modifier = Modifier.height(16.dp))
                 }
-                if (uiState.smartFeaturesEnabled) {
+                if (uiState.smartFeaturesEnabled && !uiState.isDemo) {
                     SettingsCard {
                         Column {
                             FeedSwitchSetting(

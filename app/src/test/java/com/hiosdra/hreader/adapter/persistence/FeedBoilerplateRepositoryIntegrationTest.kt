@@ -31,6 +31,15 @@ class FeedBoilerplateRepositoryIntegrationTest {
     ).allowMainThreadQueries().build()
     private val repository = FeedBoilerplateRepository(database.feedBoilerplateDao())
 
+    @Test
+    fun clearingLearnedTextReleasesPreviouslyUsedFeedIds() = runBlocking {
+        seed(feedId = 1L, count = 6)
+        repository.forFeed(1L)
+        assertTrue(repository.cachedForFeed(1L) != null)
+        repository.clear()
+        assertEquals(null, repository.cachedForFeed(1L))
+    }
+
     @After
     fun tearDown() {
         database.close()

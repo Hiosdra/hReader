@@ -21,6 +21,19 @@ import java.time.ZoneOffset
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class ReadingHistoryUseCaseTest {
+    @Test
+    fun demoIgnoresHistoryWithoutChangingTheRecordingPreference() = runTest(UnconfinedTestDispatcher()) {
+        val useCase = ReadingHistoryUseCase(store, preferences, backgroundScope, isDemo = { true })
+        useCase.recordInteraction(1L, ArticleInteraction.SHARED)
+        useCase.recordImpressions(listOf(1L))
+        useCase.forgetBulkRead(now)
+        useCase.awaitPendingWrites()
+        coVerify(exactly = 0) { store.recordInteraction(any(), any(), any()) }
+        coVerify(exactly = 0) { store.recordImpressions(any(), any()) }
+        coVerify(exactly = 0) { store.forgetBulkRead(any()) }
+        assertTrue(useCase.isEnabled())
+    }
+
     private val now = Instant.parse("2026-12-02T08:00:00Z")
     private val store = mockk<ReadingHistoryStore>(relaxed = true)
     private var enabled = true

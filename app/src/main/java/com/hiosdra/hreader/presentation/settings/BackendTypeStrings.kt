@@ -7,6 +7,7 @@ import com.hiosdra.hreader.core.domain.model.BackendType
 @get:StringRes
 internal val BackendType.displayNameRes: Int
     get() = when (this) {
+        BackendType.DEMO -> R.string.demo_mode
         BackendType.FRESHRSS -> R.string.backend_freshrss
         BackendType.MINIFLUX -> R.string.backend_miniflux
     }
@@ -14,6 +15,7 @@ internal val BackendType.displayNameRes: Int
 @get:StringRes
 internal val BackendType.secretLabelRes: Int
     get() = when (this) {
+        BackendType.DEMO -> R.string.demo_mode
         BackendType.FRESHRSS -> R.string.backend_freshrss_secret_label
         BackendType.MINIFLUX -> R.string.backend_miniflux_secret_label
     }
@@ -21,6 +23,7 @@ internal val BackendType.secretLabelRes: Int
 @get:StringRes
 internal val BackendType.secretHintRes: Int
     get() = when (this) {
+        BackendType.DEMO -> R.string.demo_mode
         BackendType.FRESHRSS -> R.string.backend_freshrss_secret_hint
         BackendType.MINIFLUX -> R.string.backend_miniflux_secret_hint
     }

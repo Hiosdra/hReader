@@ -654,4 +654,8 @@
     <string name="local_network_banner_message">Autorisez hReader à accéder aux appareils à proximité pour qu’il puisse se synchroniser avec votre serveur.</string>
     <string name="local_network_allow">Autoriser l’accès</string>
     <string name="ai_model_unsupported_device">Cet appareil ne peut pas exécuter le modèle local. Un processeur 64 bits est nécessaire.</string>
+    <string name="demo_mode">Démo</string>
+    <string name="try_demo">Essayer sans serveur</string>
+    <string name="demo_description">Ces articles fictifs sont stockés sur cet appareil. Quitter réinitialise la démo et ouvre la configuration du serveur.</string>
+    <string name="leave_demo">Quitter et réinitialiser la démo</string>
 </resources>

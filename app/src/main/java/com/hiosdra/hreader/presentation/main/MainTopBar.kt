@@ -93,7 +93,7 @@ internal fun MainTopBar(bindings: MainTopBarBindings) {
     val uiState = bindings.uiState
     Column(modifier = Modifier.fillMaxWidth()) {
         AnimatedVisibility(
-            visible = !uiState.isOnline && !bindings.offlineBannerDismissed,
+            visible = !uiState.isDemo && !uiState.isOnline && !bindings.offlineBannerDismissed,
             enter = Motion.expand(),
             exit = Motion.collapse()
         ) {
@@ -129,7 +129,11 @@ internal fun MainTopBar(bindings: MainTopBarBindings) {
         TopAppBar(
             title = {
                 MainTitle(
-                    title = uiState.feedTitle ?: stringResource(R.string.main_all_articles),
+                    title = if (uiState.isDemo) {
+                        listOfNotNull(stringResource(R.string.demo_mode), uiState.feedTitle).joinToString(" · ")
+                    } else {
+                        uiState.feedTitle ?: stringResource(R.string.main_all_articles)
+                    },
                     unreadCount = bindings.unreadCount
                 )
             },
@@ -171,7 +175,7 @@ internal fun MainTopBar(bindings: MainTopBarBindings) {
                 }
                 IconButton(
                     onClick = {
-                        if (uiState.isOnline && !uiState.isRefreshing) {
+                        if ((uiState.isOnline || uiState.isDemo) && !uiState.isRefreshing) {
                             bindings.onRefresh()
                         }
                     },
@@ -239,7 +243,7 @@ internal fun MainTopBar(bindings: MainTopBarBindings) {
                                 }
                             )
                         }
-                        DropdownMenuItem(
+                        if (!uiState.isDemo) DropdownMenuItem(
                             text = {
                                 Text(
                                     stringResource(R.string.offline_download_reading),
@@ -258,7 +262,7 @@ internal fun MainTopBar(bindings: MainTopBarBindings) {
                             },
                             enabled = uiState.isOnline && !uiState.offlinePreparation.isRunning
                         )
-                        DropdownMenuItem(
+                        if (!uiState.isDemo) DropdownMenuItem(
                             text = {
                                 Text(
                                     stringResource(R.string.curation_title),

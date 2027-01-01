@@ -48,6 +48,42 @@ class SettingsViewModelTest {
         coEvery { localNetwork.isMissingFor(any()) } returns false
     }
 
+    @Test
+    fun demoUsesSavedConfigurationWithoutSubmittingDraftSecrets() {
+        var current = BackendConfiguration(BackendType.MINIFLUX, minifluxServerUrl = SERVER_URL)
+        every { settings.getBackendConfiguration() } answers { current }
+        coEvery { settings.applyBackendConfiguration(any()) } answers {
+            current = firstArg()
+            true
+        }
+        val model = viewModel()
+        model.onSecretChange("unsaved")
+        var finished = false
+        model.startDemo { finished = true }
+        assertTrue(finished)
+        assertEquals(BackendType.DEMO, current.backendType)
+        assertEquals("", current.minifluxSecret)
+        coVerify(exactly = 0) { settings.verifyConnection(any()) }
+        model.signOut()
+        assertTrue(model.uiState.value.signOutCompleted)
+        assertEquals(BackendType.MINIFLUX, current.backendType)
+        assertEquals(SERVER_URL, current.minifluxServerUrl)
+    }
+
+    @Test
+    fun selectingAnotherServerDuringSetupNeverCommitsDraftCredentials() {
+        val model = viewModel()
+        model.onUsernameChange("reader")
+        model.onSecretChange("unused")
+        model.selectSetupBackend(BackendType.MINIFLUX)
+        coVerify(exactly = 0) { settings.applyBackendConfiguration(any()) }
+        model.startDemo {}
+        coVerify(exactly = 1) {
+            settings.applyBackendConfiguration(BackendConfiguration(BackendType.FRESHRSS, freshRssServerUrl = SERVER_URL).enterDemo())
+        }
+        io.mockk.verify(exactly = 0) { settings.syncNow(any(), any()) }
+    }
+
     @After
     fun tearDown() = Dispatchers.resetMain()
 

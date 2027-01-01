@@ -1,5 +1,6 @@
 package com.hiosdra.hreader.entrypoint.worker
 
+import com.hiosdra.hreader.core.domain.model.BackendType
 import android.content.Context
 import android.net.NetworkCapabilities
 import android.net.NetworkRequest
@@ -108,6 +109,7 @@ class SyncScheduler(
     },
     private val syncCoordinator: SyncCoordinator = SyncCoordinator()
 ) : SyncRequester {
+    private val isDemo get() = backendPreferences.getBackendType() == BackendType.DEMO
     private var connectivityObservationStarted = false
 
     private val workManager: WorkManager
@@ -158,7 +160,7 @@ class SyncScheduler(
 
     override fun schedulePeriodicSync() {
         enqueueMaintenance()
-        if (!backendPreferences.hasBackendCredentials()) {
+        if (isDemo || !backendPreferences.hasBackendCredentials()) {
             workManager.cancelUniqueWork(CONTENT_SYNC_WORK)
             return
         }
@@ -184,6 +186,7 @@ class SyncScheduler(
     }
 
     override fun resumeSmartWork() {
+        if (isDemo) return
         if (!backendPreferences.hasBackendCredentials()) return
         scheduleCuration()
         enqueueStoryGrouping()
@@ -229,6 +232,7 @@ class SyncScheduler(
     }
 
     override fun enqueuePrefetch(runId: String?) {
+        if (isDemo) return
         val syncRunId = runId ?: UUID.randomUUID().toString()
         workManager.beginUniqueWork(
             SYNC_PIPELINE_WORK,
@@ -240,6 +244,7 @@ class SyncScheduler(
     }
 
     override fun enqueueAfterDownload(downloadImages: Boolean) {
+        if (isDemo) return
         if (downloadImages) enqueueImages(ExistingWorkPolicy.KEEP)
         if (smartFeatures.areSmartFeaturesEnabled()) {
             workManager.enqueueUniqueWork(AI_PRELOAD_WORK, ExistingWorkPolicy.KEEP, aiOverviewPreloadRequest())
@@ -250,7 +255,7 @@ class SyncScheduler(
     override fun rescheduleImageDownload() = enqueueImages(ExistingWorkPolicy.REPLACE)
 
     private fun enqueueImages(policy: ExistingWorkPolicy) {
-        if (!backendPreferences.hasBackendCredentials() || !syncPreferences.getImageDownloadEnabled()) {
+        if (isDemo || !backendPreferences.hasBackendCredentials() || !syncPreferences.getImageDownloadEnabled()) {
             workManager.cancelUniqueWork(ARTICLE_IMAGE_WORK)
             return
         }
@@ -268,7 +273,8 @@ class SyncScheduler(
 
     override fun request(intent: SyncIntent): SyncOperationId? {
         if (!backendPreferences.hasBackendCredentials()) return null
-        val plan = syncCoordinator.plan(intent)
+        if (isDemo && intent == SyncIntent.Background) return null
+        val plan = syncCoordinator.plan(intent).let { if (isDemo) it.copy(ignoreQuietHours = true) else it }
         val defaultTitleRes = when (intent) {
             SyncIntent.Resync -> R.string.notification_resync_title
             SyncIntent.PrepareOffline -> R.string.notification_offline_title
@@ -297,6 +303,10 @@ class SyncScheduler(
     ): SyncOperationId {
         val syncRunId = UUID.randomUUID().toString()
         val syncWork = syncRequest(plan, operationTitle, syncRunId)
+        if (isDemo) {
+            workManager.enqueueUniqueWork(SYNC_PIPELINE_WORK, policy, syncWork)
+            return SyncOperationId(syncWork.id.toString())
+        }
         var continuation = workManager
             .beginUniqueWork(SYNC_PIPELINE_WORK, policy, syncWork)
             .then(prefetchRequest(plan, operationTitle, syncRunId))
@@ -387,7 +397,7 @@ class SyncScheduler(
         workManager.enqueueUniqueWork(
             READ_STATUS_WORK,
             ExistingWorkPolicy.REPLACE,
-            oneTimeRequest<ReadStatusUploadWorker>(constraints = networkConstraints())
+            oneTimeRequest<ReadStatusUploadWorker>(constraints = if (isDemo) Constraints.NONE else networkConstraints())
         )
     }
 
@@ -433,7 +443,7 @@ class SyncScheduler(
         operationTitle: String,
         runId: String
     ) = oneTimeRequest<ContentSyncWorker>(
-        constraints = networkConstraints(
+        constraints = if (isDemo) Constraints.NONE else networkConstraints(
             avoidLowStorage = plan.travelMode,
             avoidLowBattery = plan.travelMode && !plan.expedited
         ),

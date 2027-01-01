@@ -136,6 +136,8 @@ import com.hiosdra.hreader.core.application.port.out.ArticleSyncStore
 import com.hiosdra.hreader.core.application.port.out.ArticleTtsPlayer
 import com.hiosdra.hreader.core.application.port.out.ArticleTtsPlaybackServiceControl
 import com.hiosdra.hreader.core.application.port.out.BackendPreferences
+import com.hiosdra.hreader.core.domain.model.BackendType
+import com.hiosdra.hreader.adapter.backend.demo.DemoFeedBackend
 import com.hiosdra.hreader.core.application.port.out.BackendSessionStore
 import com.hiosdra.hreader.core.application.port.out.CacheStore
 import com.hiosdra.hreader.core.application.port.out.CacheMaintenanceStore
@@ -237,7 +239,8 @@ val appModule = module {
     single<TextEmbedder> { EmbeddingGemmaEmbedder(get()) }
     single { RelatedSourcesUseCase(get<StoryStore>(), get<SmartFeaturesPreferences>()) }
     single { StoryGroupingUseCase(get<StoryStore>(), get<TextEmbedder>(), get<SmartFeaturesPreferences>()) }
-    single<FeedBoilerplateSource> { FeedBoilerplateRepository(get()) }
+    single { FeedBoilerplateRepository(get()) }
+    single<FeedBoilerplateSource> { get<FeedBoilerplateRepository>() }
     single<ReadingHistoryStore> { ReadingHistoryRepository(get(), get()) }
     single { get<AppDatabase>().articleQueryDao() }
     single { get<AppDatabase>().articleRecordDao() }
@@ -293,7 +296,12 @@ val appModule = module {
             api = get(),
             preferences = get(),
             performance = get(),
-            backendIdentity = get()
+            backendIdentity = get(),
+            afterPublish = {
+                if (get<BackendSessionStore>().getBackendConfiguration().backendType == BackendType.DEMO) {
+                    get<SmartFeaturesUseCase>().refreshDemoStories()
+                }
+            }
         )
     }
     single {
@@ -383,7 +391,11 @@ val appModule = module {
             imagesDir = File(androidApplication().filesDir, "article_images"),
             pagesDir = File(androidApplication().filesDir, "article_pages"),
             maintenance = get(),
-            feedIcons = get()
+            feedIcons = get(),
+            clearFeedCaches = {
+                get<FeedBoilerplateRepository>().clear()
+                get<FeedContentAdvisor>().clear()
+            }
         )
     }
     single<FeedIconStore> {
@@ -425,6 +437,7 @@ val appModule = module {
         ReadingHistoryUseCase(
             store = get<ReadingHistoryStore>(),
             preferences = get<ReadingHistoryPreferences>(),
+            isDemo = { get<BackendSessionStore>().getBackendConfiguration().backendType == BackendType.DEMO },
             scope = get(named("applicationScope"))
         )
     }
@@ -548,11 +561,16 @@ val appModule = module {
             syncHealth = get<SyncHealthStore>(),
             sync = get<SyncRequester>(),
             backend = get<FeedBackend>(),
+            demoActive = { get<BackendSessionStore>().getBackendConfiguration().backendType == BackendType.DEMO },
             smartFeatures = get<SmartFeaturesPreferences>(),
             network = get<NetworkStatus>()
         )
     }
-    single { FeedUseCase(get<FeedStore>(), get<NetworkStatus>(), get<SmartFeaturesPreferences>()) }
+    single {
+        FeedUseCase(get<FeedStore>(), get<NetworkStatus>(), get<SmartFeaturesPreferences>()) {
+            get<BackendSessionStore>().getBackendConfiguration().backendType == BackendType.DEMO
+        }
+    }
     single {
         SettingsUseCase(
             backendSession = get<BackendSessionStore>(),
@@ -583,7 +601,12 @@ val appModule = module {
             stories = get<StoryStore>(),
             gemmaDownloads = get<GemmaModelDownloadRequester>(),
             gemma = get<GemmaModelLifecycle>(),
-            scope = get(named("applicationScope"))
+            scope = get(named("applicationScope")),
+            refreshDemoLinks = {
+                if (get<BackendSessionStore>().getBackendConfiguration().backendType == BackendType.DEMO) {
+                    get<DemoFeedBackend>().linkStories(get<StoryStore>())
+                }
+            }
         )
     }
     single {

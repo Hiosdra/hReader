@@ -42,7 +42,7 @@ fun BackendServerFields(
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            BackendType.entries.forEach { backendType ->
+            BackendType.entries.filterNot { it == BackendType.DEMO }.forEach { backendType ->
                 FilterChip(
                     shape = CircleShape,
                     selected = state.backendType == backendType,

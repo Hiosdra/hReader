@@ -11,13 +11,15 @@ import java.time.Instant
 class DelegatingFeedBackend(
     private val config: ServerConfig,
     private val freshRssBackend: FeedBackend,
-    private val minifluxBackend: FeedBackend
+    private val minifluxBackend: FeedBackend,
+    private val demoBackend: FeedBackend
 ) : FeedBackend {
 
     private val active: FeedBackend
         get() = when (config.backendType()) {
             BackendType.FRESHRSS -> freshRssBackend
             BackendType.MINIFLUX -> minifluxBackend
+            BackendType.DEMO -> demoBackend
         }
 
     override val reportsReadChanges: Boolean

@@ -21,6 +21,21 @@ class SmartFeaturesUseCaseTest {
     private val downloads = mockk<GemmaModelDownloadRequester>(relaxed = true)
     private val gemma = mockk<GemmaModelLifecycle>(relaxed = true)
 
+    @Test
+    fun demoLinksRespectOptOutAndReturnWhenReenabled() = kotlinx.coroutines.runBlocking {
+        var refreshes = 0
+        val useCase = SmartFeaturesUseCase(
+            FakeSmartFeaturesPreferences(false), work, stories, downloads, gemma, CoroutineScope(Dispatchers.Unconfined)
+        ) { refreshes++ }
+        useCase.refreshDemoStories()
+        assertTrue(refreshes == 0)
+        useCase.setEnabled(true)
+        assertTrue(refreshes == 1)
+        useCase.setEnabled(false)
+        useCase.refreshDemoStories()
+        assertTrue(refreshes == 1)
+    }
+
     private fun useCase(enabled: Boolean) = SmartFeaturesUseCase(
         FakeSmartFeaturesPreferences(enabled), work, stories, downloads, gemma, CoroutineScope(Dispatchers.Unconfined)
     )
