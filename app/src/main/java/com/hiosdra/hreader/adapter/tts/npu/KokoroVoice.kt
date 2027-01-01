@@ -1,5 +1,6 @@
 package com.hiosdra.hreader.adapter.tts.npu
 
+import ai.onnxruntime.OnnxTensor
 import com.hiosdra.hreader.adapter.tts.SherpaModelFiles
 import com.hiosdra.hreader.adapter.tts.TtsModelPackageCatalog
 import com.hiosdra.hreader.adapter.tts.pronunciation.KokoroPhonemizer
@@ -19,14 +20,12 @@ internal class KokoroVoice(sessions: QnnSessions) : NpuVoice {
     private val wave = sessions.cpu("kokoro_wave")
 
     override fun generate(text: String, language: String, speed: Float, settings: TtsAdvancedSettings) =
-        synthesizeParts(text, if (language in DENSE_SCRIPTS) 18 else 64) { piece ->
+        phonemizer.sentences(text, language).map(vocabulary::of).synthesizeSentences { tokens ->
+            if (tokens.size !in 3..511) return@synthesizeSentences null
             val speaker = TtsModelCatalog.kokoroVoiceFor(language, settings.kokoroSpeaker)
-            phonemizer.sentences(piece, language).map(vocabulary::of).synthesizeSentences { tokens ->
-                if (tokens.size !in 3..511) return@synthesizeSentences null
-                val offset = (speaker * 510 + tokens.size - 2) * 256 * Float.SIZE_BYTES
-                val audio = synthesize(tokens, styles.readStyle(offset, 256), speed)
-                audio?.scaleSilence(TtsModel.KOKORO.sampleRate, settings.silenceScale)
-            }
+            val offset = (speaker * 510 + tokens.size - 2) * 256 * Float.SIZE_BYTES
+            val audio = synthesize(tokens, styles.readStyle(offset, 256), speed)
+            audio?.scaleSilence(TtsModel.KOKORO.sampleRate, settings.silenceScale)
         }
 
     private fun synthesize(ids: LongArray, style: FloatArray, speed: Float): FloatArray? = Tensors().use { t ->
@@ -37,19 +36,33 @@ internal class KokoroVoice(sessions: QnnSessions) : NpuVoice {
             "speed" to t.floats(floatArrayOf(speed), 1)
         )
         val frames = prepared.tensor().width()
-        if (frames !in 1..FRAMES) return null
-        val voice = prepared.tensor(3)
+        if (frames < 1) return null
+        val intonation = Intonation(
+            features = prepared.tensor().samples(),
+            pitch = prepared.tensor(1).samples(),
+            energy = prepared.tensor(2).samples(),
+            noise = prepared.tensor(4).samples()
+        )
+        val loudness = FloatArray(frames) { intonation.energy[2 * it] + intonation.energy[2 * it + 1] }
+        joinWindows(speechWindows(loudness, FRAMES), FRAME_SIZE) { window ->
+            decode(window, intonation, prepared.tensor(3)).copyOf(window.frames * FRAME_SIZE)
+        }
+    }
+
+    private fun decode(window: SpeechWindow, intonation: Intonation, voice: OnnxTensor): FloatArray = Tensors().use { t ->
+        val frames = window.frames
+        val start = window.start
         val encoded = t.run(
             encoder,
-            "/MatMul_1_output_0" to t.floats(prepared.tensor().samples().resizeRows(512, FRAMES), 1, 512, FRAMES),
-            "/If_output_0" to t.floats(prepared.tensor(1).samples().copyOf(DOUBLE), 1, DOUBLE),
-            "/If_1_output_0" to t.floats(prepared.tensor(2).samples().copyOf(DOUBLE), 1, DOUBLE),
+            "/MatMul_1_output_0" to t.floats(intonation.features.resizeRows(512, FRAMES, start), 1, 512, FRAMES),
+            "/If_output_0" to t.floats(intonation.pitch.resizeRows(1, DOUBLE, 2 * start), 1, DOUBLE),
+            "/If_1_output_0" to t.floats(intonation.energy.resizeRows(1, DOUBLE, 2 * start), 1, DOUBLE),
             "/Slice_2_output_0" to voice,
             "mf" to t.mask(FRAMES, frames),
             "m2" to t.mask(DOUBLE, frames * 2)
         )
         val length = frames * 120 + 1
-        val noise = prepared.tensor(4).samples().resizeRows(22, SPECTRUM)
+        val noise = intonation.noise.resizeRows(22, SPECTRUM, 120 * start)
         val spectrum = t.run(
             generator,
             "/decoder/decode.3/Mul_output_0" to encoded.tensor(),
@@ -64,9 +77,16 @@ internal class KokoroVoice(sessions: QnnSessions) : NpuVoice {
         ).tensor().samples()
     }
 
+    private class Intonation(
+        val features: FloatArray,
+        val pitch: FloatArray,
+        val energy: FloatArray,
+        val noise: FloatArray
+    )
+
     private companion object {
-        val DENSE_SCRIPTS = setOf("zh", "ja")
         const val FRAMES = 143
+        const val FRAME_SIZE = 600
         const val DOUBLE = 2 * FRAMES
         const val SPECTRUM = 120 * FRAMES + 1
     }

@@ -232,7 +232,7 @@ internal object TtsTextProcessor {
 
     private fun findSplitIndex(text: String, maxCharacters: Int): Int {
         val limit = safeCharacterBoundary(text, maxCharacters)
-        val punctuation = text.substring(0, limit).indexOfLast { it in ",;:" }
+        val punctuation = (limit - 1 downTo 1).firstOrNull { text[it] in ",;:" && !text[it + 1].isDigit() } ?: -1
         if (punctuation > 0) return punctuation + 1
         val whitespace = text.lastIndexOf(' ', limit - 1)
         return if (whitespace > 0) whitespace else limit

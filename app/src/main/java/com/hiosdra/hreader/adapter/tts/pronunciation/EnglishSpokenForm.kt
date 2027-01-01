@@ -3,7 +3,8 @@ package com.hiosdra.hreader.adapter.tts.pronunciation
 internal object EnglishSpokenForm {
     private val webAddress = Regex("""(?i)\bhttps?://(?:www\.)?""")
     private val initials = Regex("""(?<![\p{L}\d.])(?:\p{L}\.){2,}(\s*$)?""")
-    private val titles = Regex("""\b(Mr|Mrs|Ms|Dr|Prof|St)\.(?=\s)|\b(Jan|Feb|Aug|Sept|Oct|Nov|Dec)\.(?=\s+\d)""")
+    private val titles = Regex("""\b(Mr|Mrs|Ms|Dr|Prof|St)\.(?=\s)|\b(Jan|Feb|Aug|Sept|Oct|Nov|Dec)\.(?=\s+\d)|""" +
+            """\b(Inc|Corp|Co|Ltd|etc)\.(?=\s+\p{Ll})""")
     private val dotBeforeName = Regex("""(?<=[\p{L}\d])\.(?=\p{Ll})""")
     private val time = Regex("""(?<![\d:])([01]?\d|2[0-3]):([0-5]\d)(?![\d:])""")
     private val version = Regex("""\d+(?:\.\d+){2,}""")

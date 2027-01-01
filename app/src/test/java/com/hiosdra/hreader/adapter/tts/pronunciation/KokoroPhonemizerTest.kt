@@ -4,6 +4,7 @@ import com.hiosdra.hreader.adapter.tts.SherpaModelFiles
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
@@ -46,6 +47,28 @@ class KokoroPhonemizerTest {
             phonemizer.sentences("Wonderful world. Hello! Wonderful world?")
         )
         assertEquals(listOf("\"wˈʌndəɹfəl!\"", "wˈʌndəɹfəl…"), phonemizer.sentences("\"Wonderful!\" Wonderful..."))
+    }
+
+    @Test
+    fun `a sentence goes on after a semicolon and before a small letter`() {
+        assertEquals(
+            listOf("wˈʌndəɹfəl wˈɜɹld; wˈʌndəɹfəl wˈɜɹld."),
+            phonemizer.sentences("Wonderful world; wonderful world.")
+        )
+        assertEquals(
+            listOf("wˈʌndəɹfəl wˈɜɹld. wˈʌndəɹfəl wˈɜɹld."),
+            phonemizer.sentences("Wonderful world. wonderful world.")
+        )
+    }
+
+    @Test
+    fun `a sentence too long for the voice is divided at a pause`() {
+        val clause = List(20) { "wonderful" }.joinToString(" ")
+
+        val sentences = phonemizer.sentences("$clause, $clause, $clause.")
+
+        assertEquals(3, sentences.sumOf { sentence -> sentence.count { it in ",." } })
+        assertTrue(sentences.size > 1 && sentences.all { it.length <= 500 && it.last() in ",." })
     }
 
     @Test

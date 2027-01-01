@@ -195,6 +195,9 @@ can still be reachable over a VPN.
   `MultilingualPronunciationModel` (CharsiuG2P). The model gives no stress, so `LanguageSounds` adds it and turns the sounds
   into the symbols Kokoro was trained on. Numbers are written by ICU. Files over 5 MB join an installed voice only on an
   unmetered network, and until then `canRead` leaves that language to the system voice.
+- Speech is divided between sentences; a sentence is cut only when a voice cannot take it whole, and then at a clause first.
+  Accelerated Kokoro decodes 143 frames (3.6 s) at once, so `SpeechWindows` computes the intonation of the whole sentence and
+  joins overlapping windows of sound at quiet places, each brought to the loudness of the previous one.
 - `TtsModelCatalog.kokoroVoiceFor` replaces a chosen voice of another language with the first one of the article's language.
 - `ArticleTtsPlaybackService` holds a partial wake lock only while an article is being read, because on-device voices
   need the processor with the screen off.

@@ -2,6 +2,7 @@ package com.hiosdra.hreader.adapter.tts.pronunciation
 
 import com.hiosdra.hreader.adapter.tts.SherpaModelFiles
 import java.io.File
+import kotlin.math.abs
 
 internal class KokoroPhonemizer(
     private val english: EnglishPronunciation,
@@ -41,7 +42,9 @@ internal class KokoroPhonemizer(
 
         pieces.forEachIndexed { index, piece ->
             val first = piece.first()
-            if (isEnding && !first.isWhitespace() && first !in SENTENCE_ENDS && (first !in CLOSING || afterSpace)) finish()
+            if (isEnding && !first.isWhitespace() && !first.isLowerCase() && first !in SENTENCE_ENDS &&
+                (first !in CLOSING || afterSpace)
+            ) finish()
             when {
                 first in SPOKEN_PUNCTUATION -> {
                     if (first in ATTACHED_TO_WORD) afterSpace = false
@@ -58,7 +61,9 @@ internal class KokoroPhonemizer(
             }
         }
         finish()
-        return sentences.filter { sentence -> sentence.any(Char::isLetter) }.fold(mutableListOf(), ::joinShort)
+        return sentences.filter { sentence -> sentence.any(Char::isLetter) }
+            .fold(mutableListOf(), ::joinShort)
+            .flatMap(::withinLimit)
     }
 
     private fun String.isSpokenIn(language: String): Boolean =
@@ -74,6 +79,15 @@ internal class KokoroPhonemizer(
             word?.let(chinese::get)?.let(::append)
             index += word?.length ?: 1
         }
+    }
+
+    private fun withinLimit(sentence: String): List<String> {
+        if (sentence.length <= MAX_SYMBOLS) return listOf(sentence)
+        val pauses = (1 until sentence.length).filter { sentence[it] == ' ' }
+        val middle = sentence.length / 2
+        val clauses = pauses.filter { sentence[it - 1] in CLAUSE_ENDS && abs(middle - it) <= sentence.length / 4 }
+        val split = clauses.ifEmpty { pauses }.minByOrNull { abs(middle - it) } ?: middle
+        return withinLimit(sentence.take(split).trim()) + withinLimit(sentence.drop(split).trim())
     }
 
     private fun joinShort(sentences: MutableList<String>, sentence: String): MutableList<String> {
@@ -95,7 +109,9 @@ internal class KokoroPhonemizer(
         private val OTHER_SCRIPTS = setOf(JAPANESE, "hi")
         private const val SHORT_SENTENCE = 10
         private const val JOINED_SENTENCE = 48
-        private const val SENTENCE_ENDS = ".!?;…"
+        private const val SENTENCE_ENDS = ".!?…"
+        private const val CLAUSE_ENDS = ".,!?;:…—"
+        private const val MAX_SYMBOLS = 500
         private const val ATTACHED_TO_WORD = ".,!?;:)”"
         private const val OPENING = "(“"
         private const val CLOSING = "\")”"

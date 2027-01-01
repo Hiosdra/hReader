@@ -74,6 +74,29 @@ class NpuVoiceTest {
     }
 
     @Test
+    fun `an uneven pair of sentences is divided between them`() {
+        assertEquals(
+            listOf("Yes.", "We continued our journey through the mountains."),
+            partsOf("Yes. We continued our journey through the mountains.", 48)
+        )
+    }
+
+    @Test
+    fun `a long sentence is divided at a pause before a space between words`() {
+        assertEquals(
+            listOf("When the morning train arrived,", "we continued our journey on foot."),
+            partsOf("When the morning train arrived, we continued our journey on foot.", 40)
+        )
+    }
+
+    private fun partsOf(text: String, limit: Int) = buildList {
+        synthesizeParts(text, limit) {
+            add(it)
+            floatArrayOf(1f)
+        }
+    }
+
+    @Test
     fun `a phrase without spaces can split between Chinese characters`() {
         val audio = synthesizeParts("语音合成", 1) { floatArrayOf(it.single().code.toFloat()) }
         assertArrayEquals("语音合成".map { it.code.toFloat() }.toFloatArray(), checkNotNull(audio), 0f)

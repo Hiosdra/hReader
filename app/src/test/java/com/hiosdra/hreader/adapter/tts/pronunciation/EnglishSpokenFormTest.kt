@@ -79,6 +79,8 @@ class EnglishSpokenFormTest {
         assertSpoken("the U S president", "the U.S. president")
         assertSpoken("in the U S.", "in the U.S.")
         assertSpoken("Dr Smith arrived.", "Dr. Smith arrived.")
+        assertSpoken("Example Inc said so.", "Example Inc. said so.")
+        assertSpoken("It belongs to Example Inc. They said so.", "It belongs to Example Inc. They said so.")
         assertSpoken("on Sept twelve", "on Sept. 12")
         assertSpoken("One. Two.", "One. Two.")
     }

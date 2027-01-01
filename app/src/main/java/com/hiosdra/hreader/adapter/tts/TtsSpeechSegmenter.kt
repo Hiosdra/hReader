@@ -8,8 +8,6 @@ internal data class TtsSpeechSegment(
 
 internal object TtsSpeechSegmenter {
     private val RAMP_LIMITS = listOf(60, 120, 200)
-    private const val MIN_SPLIT_INDEX = 20
-    private const val CLAUSE_PUNCTUATION = ",;:—–"
 
     fun segments(
         chunks: List<TtsChunk>,
@@ -50,27 +48,10 @@ internal object TtsSpeechSegmenter {
     }
 
     private fun nextPiece(sentences: ArrayDeque<String>, limit: Int): String {
-        val first = sentences.removeFirst()
-        if (first.length > limit) {
-            val splitIndex = splitIndex(first, limit) ?: return first
-            sentences.addFirst(first.substring(splitIndex).trim())
-            return first.substring(0, splitIndex).trim()
-        }
-        val piece = StringBuilder(first)
+        val piece = StringBuilder(sentences.removeFirst())
         while (sentences.isNotEmpty() && piece.length + 1 + sentences.first().length <= limit) {
             piece.append(' ').append(sentences.removeFirst())
         }
         return piece.toString()
-    }
-
-    private fun splitIndex(sentence: String, limit: Int): Int? {
-        val searchEnd = minOf(limit, sentence.length - 1)
-        if (searchEnd < MIN_SPLIT_INDEX) return null
-        val punctuation = (searchEnd - 1 downTo MIN_SPLIT_INDEX).firstOrNull {
-            sentence[it] in CLAUSE_PUNCTUATION && sentence[it + 1].isWhitespace()
-        }
-        if (punctuation != null) return punctuation + 1
-        val whitespace = sentence.lastIndexOf(' ', searchEnd)
-        return whitespace.takeIf { it >= MIN_SPLIT_INDEX }
     }
 }
