@@ -11,11 +11,13 @@ data class BackendConfiguration(
     val minifluxSecret: String = ""
 ) {
     fun serverUrlFor(backendType: BackendType): String = when (backendType) {
+        BackendType.DEMO -> ""
         BackendType.FRESHRSS -> freshRssServerUrl
         BackendType.MINIFLUX -> minifluxServerUrl
     }
 
     fun secretFor(backendType: BackendType): String = when (backendType) {
+        BackendType.DEMO -> ""
         BackendType.FRESHRSS -> freshRssSecret
         BackendType.MINIFLUX -> minifluxSecret
     }

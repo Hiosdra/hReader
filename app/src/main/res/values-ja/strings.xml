@@ -642,4 +642,8 @@
     <string name="local_network_banner_message">サーバーと同期できるように、付近のデバイスへのアクセスを hReader に許可してください。</string>
     <string name="local_network_allow">アクセスを許可</string>
     <string name="ai_model_unsupported_device">このデバイスではローカルモデルを実行できません。64 ビットのプロセッサが必要です。</string>
+    <string name="demo_mode">デモ</string>
+    <string name="try_demo">サーバーなしで試す</string>
+    <string name="demo_description">架空の記事は端末に保存されます。終了するとデモがリセットされ、サーバー設定に戻ります。</string>
+    <string name="leave_demo">デモを終了してリセット</string>
 </resources>

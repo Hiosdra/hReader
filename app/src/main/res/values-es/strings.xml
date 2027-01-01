@@ -657,4 +657,8 @@ Sincroniza artículos para ver las métricas.</string>
     <string name="local_network_banner_message">Permite que hReader acceda a dispositivos cercanos para sincronizar con tu servidor.</string>
     <string name="local_network_allow">Permitir acceso</string>
     <string name="ai_model_unsupported_device">Este dispositivo no puede ejecutar el modelo local. Necesita un procesador de 64 bits.</string>
+    <string name="demo_mode">Demo</string>
+    <string name="try_demo">Probar sin servidor</string>
+    <string name="demo_description">Los artículos ficticios se guardan en este dispositivo. Al salir se reinicia la demo y se abre la configuración del servidor.</string>
+    <string name="leave_demo">Salir y reiniciar la demo</string>
 </resources>

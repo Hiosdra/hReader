@@ -33,8 +33,10 @@ class MainReaderUseCase(
     private val sync: SyncRequester,
     private val backend: FeedBackend,
     private val smartFeatures: SmartFeaturesPreferences,
-    network: NetworkStatus
+    network: NetworkStatus,
+    private val demoActive: () -> Boolean = { false }
 ) {
+    val isDemo: Boolean get() = demoActive()
     val isOnline: StateFlow<Boolean> = network.isOnline
 
     fun observeStatusCounts(feedId: Long?): Flow<ArticleStatusCounts> = articles.observeStatusCounts(feedId)

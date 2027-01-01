@@ -136,6 +136,8 @@ import com.hiosdra.hreader.core.application.port.out.ArticleSyncStore
 import com.hiosdra.hreader.core.application.port.out.ArticleTtsPlayer
 import com.hiosdra.hreader.core.application.port.out.ArticleTtsPlaybackServiceControl
 import com.hiosdra.hreader.core.application.port.out.BackendPreferences
+import com.hiosdra.hreader.core.domain.model.BackendType
+import com.hiosdra.hreader.adapter.backend.demo.DemoFeedBackend
 import com.hiosdra.hreader.core.application.port.out.BackendSessionStore
 import com.hiosdra.hreader.core.application.port.out.CacheStore
 import com.hiosdra.hreader.core.application.port.out.CacheMaintenanceStore
@@ -293,7 +295,14 @@ val appModule = module {
             api = get(),
             preferences = get(),
             performance = get(),
-            backendIdentity = get()
+            backendIdentity = get(),
+            afterPublish = {
+                if (get<BackendPreferences>().getBackendType() == BackendType.DEMO &&
+                    get<SmartFeaturesPreferences>().areSmartFeaturesEnabled()
+                ) {
+                    get<DemoFeedBackend>().linkStories(get<StoryStore>())
+                }
+            }
         )
     }
     single {
@@ -425,6 +434,7 @@ val appModule = module {
         ReadingHistoryUseCase(
             store = get<ReadingHistoryStore>(),
             preferences = get<ReadingHistoryPreferences>(),
+            isDemo = { get<BackendPreferences>().getBackendType() == BackendType.DEMO },
             scope = get(named("applicationScope"))
         )
     }
@@ -548,6 +558,7 @@ val appModule = module {
             syncHealth = get<SyncHealthStore>(),
             sync = get<SyncRequester>(),
             backend = get<FeedBackend>(),
+            demoActive = { get<BackendPreferences>().getBackendType() == BackendType.DEMO },
             smartFeatures = get<SmartFeaturesPreferences>(),
             network = get<NetworkStatus>()
         )

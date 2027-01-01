@@ -72,6 +72,7 @@ class SettingsUseCase(
     suspend fun applyBackendConfiguration(configuration: BackendConfiguration): Boolean {
         if (configuration == backendSession.getBackendConfiguration()) return false
         sync.cancelAllSync()
+        if (configuration.backendType == BackendType.DEMO) sync.cancelSmartWork()
         preferenceWrites?.awaitWrites()
         backendSession.commitBackendConfiguration(configuration)
         preferenceWrites?.awaitWrites()

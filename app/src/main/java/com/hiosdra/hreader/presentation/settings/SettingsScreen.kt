@@ -48,6 +48,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import androidx.navigation.compose.currentBackStackEntryAsState
 import com.hiosdra.hreader.R
+import com.hiosdra.hreader.core.domain.model.BackendType
 import com.hiosdra.hreader.core.application.ai.GemmaModelStatus
 import com.hiosdra.hreader.presentation.components.rememberNotificationPermissionRequest
 import com.hiosdra.hreader.core.application.observability.SyncPerformanceOperation
@@ -186,7 +187,15 @@ fun SettingsScreen(
                         verticalArrangement = Arrangement.spacedBy(16.dp)
                     ) {
                         when (page) {
-                            SettingsPage.SERVER -> {
+                            SettingsPage.SERVER -> if (serverSettings.backendType == BackendType.DEMO) {
+                                Text(stringResource(R.string.demo_description))
+                                TextButton(
+                                    enabled = !serverSettings.isSwitchingBackend,
+                                    onClick = actions.localData.onSignOut
+                                ) {
+                                    Text(stringResource(R.string.leave_demo))
+                                }
+                            } else {
                                 SettingsCard {
                                     BackendServerFields(
                                         state = serverSettings,

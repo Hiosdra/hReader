@@ -648,4 +648,8 @@
     <string name="local_network_banner_message">Sunucunuzla eşitlenebilmesi için hReader’ın yakındaki cihazlara erişmesine izin verin.</string>
     <string name="local_network_allow">Erişime izin ver</string>
     <string name="ai_model_unsupported_device">Bu cihaz yerel modeli çalıştıramaz. 64 bit işlemci gerekir.</string>
+    <string name="demo_mode">Demo</string>
+    <string name="try_demo">Sunucu olmadan dene</string>
+    <string name="demo_description">Kurgusal makaleler bu cihazda saklanır. Çıkınca demo sıfırlanır ve sunucu ayarlarına dönülür.</string>
+    <string name="leave_demo">Demodan çık ve sıfırla</string>
 </resources>

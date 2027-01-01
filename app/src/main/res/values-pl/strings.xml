@@ -725,4 +725,8 @@ Zsynchronizuj artykuły, aby zobaczyć statystyki.</string>
     <string name="local_network_banner_message">Zezwól hReaderowi na dostęp do urządzeń w pobliżu, aby mógł synchronizować się z serwerem.</string>
     <string name="local_network_allow">Zezwól na dostęp</string>
     <string name="ai_model_unsupported_device">To urządzenie nie uruchomi lokalnego modelu. Wymaga on procesora 64-bitowego.</string>
+    <string name="demo_mode">Demo</string>
+    <string name="try_demo">Wypróbuj bez serwera</string>
+    <string name="demo_description">Fikcyjne artykuły są zapisane na urządzeniu. Wyjście resetuje demo i przywraca ekran konfiguracji serwera.</string>
+    <string name="leave_demo">Wyjdź i zresetuj demo</string>
 </resources>

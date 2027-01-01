@@ -20,7 +20,8 @@ class ReadingHistoryUseCase(
     private val store: ReadingHistoryStore,
     private val preferences: ReadingHistoryPreferences,
     scope: CoroutineScope,
-    private val clock: Clock = Clock.systemUTC()
+    private val clock: Clock = Clock.systemUTC(),
+    private val isDemo: () -> Boolean = { false }
 ) {
     private val writes = Channel<suspend () -> Unit>(Channel.UNLIMITED)
 
@@ -67,6 +68,7 @@ class ReadingHistoryUseCase(
     }
 
     fun forgetBulkRead(markedAt: Instant) {
+        if (isDemo()) return
         enqueue { store.forgetBulkRead(markedAt) }
     }
 
@@ -82,7 +84,7 @@ class ReadingHistoryUseCase(
     suspend fun clear() = awaitInOrder { store.clear() }
 
     private fun record(write: suspend () -> Unit) {
-        if (!isEnabled()) return
+        if (isDemo() || !isEnabled()) return
         enqueue(write)
     }
 

@@ -79,6 +79,16 @@ class ServerSetupScreenTest {
         assertEquals(1, finished.get())
     }
 
+    @Test
+    fun demoNeedsNoServerOrSecret() {
+        val state = ServerSettingsUiState()
+        val model = viewModel(state)
+        setContent(state, model)
+        composeTestRule.onNodeWithText(RuntimeEnvironment.getApplication().getString(R.string.try_demo))
+            .performScrollTo().assertIsDisplayed().performClick()
+        io.mockk.verify(exactly = 1) { model.startDemo(any()) }
+    }
+
     private fun viewModel(state: ServerSettingsUiState): SettingsViewModel =
         mockk<SettingsViewModel>(relaxed = true).also {
             every { it.uiState } returns MutableStateFlow(state)

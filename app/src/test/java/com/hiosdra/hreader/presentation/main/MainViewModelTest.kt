@@ -55,6 +55,7 @@ class MainViewModelTest {
             )
         )
         val reader = mockk<MainReaderUseCase>()
+        every { reader.isDemo } returns false
         every { reader.isOnline } returns MutableStateFlow(true)
         every { reader.observeSmartFeaturesEnabled() } returns flowOf(true)
         every { reader.observeSync() } returns pipeline
@@ -90,6 +91,7 @@ class MainViewModelTest {
     @Test
     fun refreshDuringAnOfflineDownloadExplainsWhyItWaits() = runTest {
         val reader = mockk<MainReaderUseCase>(relaxed = true)
+        every { reader.isDemo } returns false
         every { reader.isOnline } returns MutableStateFlow(true)
         every { reader.observeSmartFeaturesEnabled() } returns flowOf(true)
         every { reader.observeSync() } returns flowOf(SyncOperationStatus())
@@ -116,6 +118,7 @@ class MainViewModelTest {
     fun turningSmartFeaturesOffClearsTheModelWarningAndSkipsTheModelCheck() = runTest {
         val smartFeatures = MutableStateFlow(false)
         val reader = mockk<MainReaderUseCase>(relaxed = true)
+        every { reader.isDemo } returns false
         every { reader.isOnline } returns MutableStateFlow(true)
         every { reader.observeSmartFeaturesEnabled() } returns smartFeatures
         coEvery { reader.checkSelectedAiModel() } returns SelectedModelStatus.Unavailable("gone")

@@ -21,6 +21,7 @@ data class MainUiState(
     val feedTitle: String? = null,
     val searchQuery: String = "",
     val unavailableAiModelId: String? = null,
+    val isDemo: Boolean = false,
     val isOnline: Boolean = true,
     val showReadArticles: Boolean = false,
     val unreadCount: Int = 0,

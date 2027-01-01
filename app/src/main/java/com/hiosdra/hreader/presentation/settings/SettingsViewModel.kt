@@ -314,7 +314,12 @@ class SettingsViewModel(
                 val configuration = settings.getBackendConfiguration()
                 settings.applyBackendConfiguration(
                     configuration.copy(
-                        freshRssUsername = "",
+                        backendType = when {
+                            configuration.backendType != BackendType.DEMO -> configuration.backendType
+                            configuration.minifluxServerUrl.isNotBlank() && configuration.minifluxSecret.isBlank() -> BackendType.MINIFLUX
+                            else -> BackendType.FRESHRSS
+                        },
+                        freshRssUsername = if (configuration.backendType == BackendType.DEMO) configuration.freshRssUsername else "",
                         freshRssSecret = if (configuration.backendType == BackendType.FRESHRSS) "" else configuration.freshRssSecret,
                         minifluxSecret = if (configuration.backendType == BackendType.MINIFLUX) "" else configuration.minifluxSecret
                     )
@@ -334,6 +339,7 @@ class SettingsViewModel(
     fun onServerUrlChange(serverUrl: String) {
         updateServerDraft { draft ->
             when (draft.backendType) {
+                BackendType.DEMO -> draft
                 BackendType.FRESHRSS -> draft.copy(freshRssServerUrl = serverUrl)
                 BackendType.MINIFLUX -> draft.copy(minifluxServerUrl = serverUrl)
             }
@@ -347,6 +353,7 @@ class SettingsViewModel(
     fun onSecretChange(secret: String) {
         updateServerDraft { draft ->
             when (draft.backendType) {
+                BackendType.DEMO -> draft
                 BackendType.FRESHRSS -> draft.copy(freshRssSecret = secret)
                 BackendType.MINIFLUX -> draft.copy(minifluxSecret = secret)
             }
@@ -379,11 +386,18 @@ class SettingsViewModel(
 
     fun onSetupFinished(onFinished: () -> Unit = {}) = afterLocalNetworkAccess { finishSetup(onFinished) }
 
-    private fun finishSetup(onFinished: () -> Unit) {
+    fun startDemo(onFinished: () -> Unit) {
+        finishSetup(onFinished, settings.getBackendConfiguration().copy(backendType = BackendType.DEMO))
+    }
+
+    private fun finishSetup(onFinished: () -> Unit, configuration: BackendConfiguration = serverDraft) {
+        if (_uiState.value.isApplying || _uiState.value.isSwitchingBackend || _uiState.value.isTesting) return
+        _uiState.value = _uiState.value.copy(isApplying = true)
         viewModelScope.launch {
             val applied = runCatchingCancellable {
-                settings.applyBackendConfiguration(serverDraft)
+                settings.applyBackendConfiguration(configuration)
             }
+            _uiState.value = _uiState.value.copy(isApplying = false)
             if (applied.isFailure) {
                 _uiState.value = _uiState.value.copy(
                     statusMessage = UiText.Resource(R.string.settings_prepare_cache_failed)

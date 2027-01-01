@@ -642,4 +642,8 @@
     <string name="local_network_banner_message">请允许 hReader 访问附近的设备，以便与您的服务器同步。</string>
     <string name="local_network_allow">允许访问</string>
     <string name="ai_model_unsupported_device">此设备无法运行本地模型，需要 64 位处理器。</string>
+    <string name="demo_mode">演示</string>
+    <string name="try_demo">无需服务器即可体验</string>
+    <string name="demo_description">虚构文章保存在本机。退出后将重置演示并返回服务器设置。</string>
+    <string name="leave_demo">退出并重置演示</string>
 </resources>

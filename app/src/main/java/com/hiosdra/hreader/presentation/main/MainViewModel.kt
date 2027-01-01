@@ -54,6 +54,7 @@ class MainViewModel(
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(
         MainUiState(
+            isDemo = reader.isDemo,
             isOnline = reader.isOnline.value,
             showReadArticles = savedStateHandle[KEY_SHOW_READ] ?: false,
             searchQuery = savedStateHandle[KEY_SEARCH_QUERY] ?: ""
@@ -145,7 +146,7 @@ class MainViewModel(
             _uiState.update { it.copy(notice = UiText.Resource(R.string.main_refresh_waits_for_offline)) }
             return
         }
-        if (!_uiState.value.isOnline) {
+        if (!_uiState.value.isOnline && !_uiState.value.isDemo) {
             _uiState.update { it.copy(error = UiText.Resource(R.string.error_need_connection_refresh)) }
             return
         }
@@ -189,7 +190,7 @@ class MainViewModel(
     }
 
     fun prepareForOffline(): Boolean {
-        if (!_uiState.value.isOnline) {
+        if (!_uiState.value.isOnline && !_uiState.value.isDemo) {
             _uiState.update { it.copy(error = UiText.Resource(R.string.error_need_connection_refresh)) }
             return false
         }

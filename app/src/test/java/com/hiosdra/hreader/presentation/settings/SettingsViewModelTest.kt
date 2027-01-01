@@ -48,6 +48,28 @@ class SettingsViewModelTest {
         coEvery { localNetwork.isMissingFor(any()) } returns false
     }
 
+    @Test
+    fun demoUsesSavedConfigurationWithoutSubmittingDraftSecrets() {
+        var current = BackendConfiguration(BackendType.MINIFLUX, minifluxServerUrl = SERVER_URL)
+        every { settings.getBackendConfiguration() } answers { current }
+        coEvery { settings.applyBackendConfiguration(any()) } answers {
+            current = firstArg()
+            true
+        }
+        val model = viewModel()
+        model.onSecretChange("unsaved")
+        var finished = false
+        model.startDemo { finished = true }
+        assertTrue(finished)
+        assertEquals(BackendType.DEMO, current.backendType)
+        assertEquals("", current.minifluxSecret)
+        coVerify(exactly = 0) { settings.verifyConnection(any()) }
+        model.signOut()
+        assertTrue(model.uiState.value.signOutCompleted)
+        assertEquals(BackendType.MINIFLUX, current.backendType)
+        assertEquals(SERVER_URL, current.minifluxServerUrl)
+    }
+
     @After
     fun tearDown() = Dispatchers.resetMain()
 

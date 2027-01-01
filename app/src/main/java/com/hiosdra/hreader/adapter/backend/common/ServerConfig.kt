@@ -16,7 +16,10 @@ import kotlinx.coroutines.sync.withLock
 
 private const val GOOGLE_READER_ENDPOINT = "api/greader.php"
 
-class ServerConfig(private val preferencesManager: BackendPreferences) : BackendIdentity, BackendSessionStore {
+class ServerConfig(
+    private val preferencesManager: BackendPreferences,
+    private val resetDemo: () -> Unit = {}
+) : BackendIdentity, BackendSessionStore {
     private val activeConfiguration = AtomicReference<BackendConfiguration?>(null)
     private val configurationMutex = Mutex()
 
@@ -32,6 +35,9 @@ class ServerConfig(private val preferencesManager: BackendPreferences) : Backend
 
     override suspend fun commitBackendConfiguration(configuration: BackendConfiguration) {
         configurationMutex.withLock {
+            if (backendType() != configuration.backendType &&
+                (backendType() == BackendType.DEMO || configuration.backendType == BackendType.DEMO)
+            ) resetDemo()
             activeConfiguration.set(configuration)
             preferencesManager.setBackendConfiguration(configuration)
         }
@@ -51,6 +57,7 @@ class ServerConfig(private val preferencesManager: BackendPreferences) : Backend
     }
 
     override fun isComplete(): Boolean = when (val backendType = backendType()) {
+        BackendType.DEMO -> true
         BackendType.FRESHRSS ->
             googleReaderBaseUrl() != null && username().isNotEmpty() && secretFor(backendType).isNotEmpty()
         BackendType.MINIFLUX ->

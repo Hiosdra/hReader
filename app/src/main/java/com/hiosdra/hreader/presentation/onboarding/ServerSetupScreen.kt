@@ -76,6 +76,13 @@ fun ServerSetupScreen(
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
+            TextButton(
+                onClick = { settingsViewModel.startDemo(onSetupFinished) },
+                enabled = !serverSettings.isTesting && !serverSettings.isApplying && !serverSettings.isSwitchingBackend,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text(stringResource(R.string.try_demo))
+            }
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = MaterialTheme.shapes.medium,

@@ -16,16 +16,16 @@ internal class BackendPreferencesStore(
     }
 
     override fun getServerUrl(backendType: BackendType): String =
-        storage.get(backendType.serverUrlKey()).orEmpty()
+        backendType.serverUrlKey()?.let { storage.get(it) }.orEmpty()
 
     override fun setServerUrl(backendType: BackendType, url: String) {
-        storage.set(backendType.serverUrlKey(), url)
+        backendType.serverUrlKey()?.let { storage.set(it, url) }
     }
 
-    override fun getBackendSecret(backendType: BackendType): String = secrets.get(backendType.secretKey())
+    override fun getBackendSecret(backendType: BackendType): String = backendType.secretKey()?.let { secrets.get(it) }.orEmpty()
 
     override fun setBackendSecret(backendType: BackendType, secret: String) {
-        secrets.set(backendType.secretKey(), secret)
+        backendType.secretKey()?.let { secrets.set(it, secret) }
     }
 
     override fun getFreshRssUsername(): String = secrets.get(SecretId.FRESHRSS_USERNAME)
@@ -70,6 +70,7 @@ internal class BackendPreferencesStore(
 
     override fun hasBackendCredentials(): Boolean {
         val backendType = getBackendType()
+        if (backendType == BackendType.DEMO) return true
         return getServerUrl(backendType).isNotBlank() &&
             getBackendSecret(backendType).isNotBlank() &&
             (!backendType.requiresUsername || getFreshRssUsername().isNotBlank())
@@ -77,11 +78,13 @@ internal class BackendPreferencesStore(
 }
 
 private fun BackendType.serverUrlKey() = when (this) {
+    BackendType.DEMO -> null
     BackendType.FRESHRSS -> BackendPreferenceKeys.freshRssServerUrl
     BackendType.MINIFLUX -> BackendPreferenceKeys.minifluxServerUrl
 }
 
 private fun BackendType.secretKey() = when (this) {
+    BackendType.DEMO -> null
     BackendType.FRESHRSS -> SecretId.FRESHRSS_API_PASSWORD
     BackendType.MINIFLUX -> SecretId.MINIFLUX_API_TOKEN
 }

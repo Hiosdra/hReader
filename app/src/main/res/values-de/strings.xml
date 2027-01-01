@@ -660,4 +660,8 @@ Artikel synchronisieren, um Leistungswerte zu sehen.</string>
     <string name="local_network_banner_message">Erlaube hReader den Zugriff auf Geräte in der Nähe, damit es mit deinem Server synchronisieren kann.</string>
     <string name="local_network_allow">Zugriff erlauben</string>
     <string name="ai_model_unsupported_device">Dieses Gerät kann das lokale Modell nicht ausführen. Es benötigt einen 64-Bit-Prozessor.</string>
+    <string name="demo_mode">Demo</string>
+    <string name="try_demo">Ohne Server ausprobieren</string>
+    <string name="demo_description">Die Beispielartikel liegen auf diesem Gerät. Beim Verlassen wird die Demo zurückgesetzt und die Einrichtung geöffnet.</string>
+    <string name="leave_demo">Demo verlassen und zurücksetzen</string>
 </resources>

@@ -31,7 +31,8 @@ internal class ArticleSyncEngine(
     private val api: FeedBackend,
     private val preferences: SyncPreferences,
     private val performance: SyncPerformanceTracker,
-    private val backendIdentity: BackendIdentity
+    private val backendIdentity: BackendIdentity,
+    private val afterPublish: suspend () -> Unit = {}
 ) : ArticleSyncStore {
     private val syncMutex = Mutex()
     private val syncCoordinator = ArticleSyncCoordinator(
@@ -72,6 +73,8 @@ internal class ArticleSyncEngine(
         if (!useIncremental) preferences.setLastFullSyncTimestamp(run.checkpoint.startedAt)
         retentionCoordinator.pruneExpiredReadArticles()
         offlineBacklogTopUp.run(currentOwner)
+        checkSession(currentOwner)
+        afterPublish()
 
         performance.logBatchInfo(ENTRIES_PAGE_LIMIT, published.stats.fetched)
         performance.logArticleSyncStats(published.stats)
